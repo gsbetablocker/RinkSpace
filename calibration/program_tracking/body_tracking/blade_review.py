@@ -6,6 +6,8 @@ import av,cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 from .footwear_fit import point_polyline_distance
 from .rebuild_prepare import digest
+from .review_delivery import deliver_body_review
+from rinkspace.review.body_storage import Programme
 from .blade_cotracker_review import overlap_error
 
 LABELS={'tracked_candidate':'前后刀线相符（待整段核对）','source_annotation':'原图起点标线','image_candidate_unconfirmed':'候选未确认','not_located':'未定位'}
@@ -13,7 +15,15 @@ COLORS=[(70,230,80),(250,190,60)]
 
 
 def render(root,output,programme,source_index_path=None):
-    root,output,programme=Path(root),Path(output),Path(programme);track=json.loads((output/'tracks.json').read_text(encoding='utf8'));index_path=Path(source_index_path) if source_index_path else output/'source_index.json';idx=json.loads(index_path.read_text(encoding='utf8'));rows=track['rows'];
+    root, output, programme = (Path(p).absolute() for p in (root, output, programme))
+    scope = Programme.from_binding(programme) if programme.parent.name == "programmes" and programme.parents[2].name == "events" else None
+    if scope:
+        scope.managed_output(output)
+    parameter = output / 'tracks.json'
+    parameter_sha = digest(parameter)
+    track = json.loads(parameter.read_text(encoding='utf8'))
+    index_path = Path(source_index_path) if source_index_path else output/'source_index.json'
+    idx=json.loads(index_path.read_text(encoding='utf8'));rows=track['rows']
     if [r['pts'] for r in rows]!=[r['pts'] for r in idx['rows']]:raise ValueError('Track and source-index exposure order differs')
     pts=[r['pts'] for r in rows];by={t:i for i,t in enumerate(pts)};font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',21);small=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',18);records=[]
     for role,name in [('source_anchors','footwear_s01_joint_semantics_v2_20261029.json'),('development','footwear_s01_geometry_check_20261029.json'),('earlier_development','footwear_s01_check_20261029.json')]:
@@ -23,6 +33,8 @@ def render(root,output,programme,source_index_path=None):
     (output/'source_curve_checks.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf8')
     checks=[];tiles=[];sample_times=np.linspace(24.6,44.96,28);chosen={pts[int(np.argmin(abs(np.asarray(pts)/12800-t)))] for t in sample_times}|{q['pts'] for q in records}|{r['pts'] for r in rows if any(f['status']=='source_annotation' for f in r['feet'])};start=time.perf_counter();video=output/'S01_blades_continuous.mp4'
     if video.exists():raise FileExistsError(video)
+    pending = video.with_suffix('.pending.mp4')
+    source_video = root / 'offline_review/source_s01.mp4'
     def draw_curves(image,r,offset=np.zeros(2),scale=1):
         for foot,item in enumerate(r['feet']):
             if item['curve_uv'] is None:continue
@@ -31,7 +43,7 @@ def render(root,output,programme,source_index_path=None):
                 for k in range(0,len(curve)-1,2):cv2.line(image,tuple(curve[k]),tuple(curve[k+1]),color,1,cv2.LINE_AA)
             else:cv2.polylines(image,[curve],False,color,1,cv2.LINE_AA)
             cv2.putText(image,'AB'[foot],tuple(curve[len(curve)//2]),cv2.FONT_HERSHEY_SIMPLEX,.45,color,1,cv2.LINE_AA)
-    with (output/'render_progress.jsonl').open('w',encoding='utf8',buffering=1) as log,av.open(str(root/'offline_review/source_s01.mp4')) as source,av.open(str(video),'w') as dest:
+    with (output/'render_progress.jsonl').open('w',encoding='utf8',buffering=1) as log,av.open(str(source_video)) as source,av.open(str(pending),'w') as dest:
         source.streams.video[0].codec_context.thread_count=2;stream=dest.add_stream('libx264',rate=50);stream.width=1920;stream.height=816;stream.pix_fmt='yuv420p';stream.codec_context.thread_count=2;stream.options={'crf':'18','preset':'fast'};stream.time_base=Fraction(1,12800);frame_count=0
         for frame in source.decode(video=0):
             if frame.pts not in by:continue
@@ -49,9 +61,6 @@ def render(root,output,programme,source_index_path=None):
         group=[im for _,im in tiles[begin:begin+12]]
         while len(group)%4:group.append(np.full_like(group[0],22))
         cv2.imwrite(str(output/f'continuous_review_{page}.png'),np.vstack([np.hstack(group[j:j+4]) for j in range(0,len(group),4)]))
-    with av.open(str(video)) as c:
-        decoded=[f.pts for f in c.decode(video=0)];tb=c.streams.video[0].time_base
-    expected=np.arange(1143)/50;np.testing.assert_allclose(np.array(decoded)*float(tb),expected,atol=1e-9)
     gaps=[]
     for foot in [0,1]:
         states=[r['feet'][foot]['status'] for r in rows];a=0
@@ -59,7 +68,17 @@ def render(root,output,programme,source_index_path=None):
             if b==len(states) or states[b]!=states[a]:
                 if states[a]!='tracked_candidate':gaps.append(dict(track='AB'[foot],status=states[a],first_source_seconds=rows[a]['source_seconds'],last_source_seconds=rows[b-1]['source_seconds'],exposures=b-a))
                 a=b
-    result=dict(schema='rinkspace.s01-full-blade-review.v1',source_exposures=1143,video=str(video.resolve()),source_time_range_seconds=[22.12,44.96],playback_zero_corresponds_to_source_seconds=22.12,source_time_base=[1,12800],output_native_exposures_verified=True,camera_updated=False,body_updated=False,contact_feedback=False,counts=track['counts'],source_curve_checks=records,unconfirmed_intervals=gaps,accuracy_accepted=False,whole_video_human_acceptance=False,video_sha256=digest(video));(output/'review_report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8');print(json.dumps(dict(video=str(video),frames=1143,curve_checks=records)),flush=True);return result
+    result=dict(schema='rinkspace.s01-full-blade-review.v1',source_exposures=1143,video=str(video.resolve()),source_time_range_seconds=[22.12,44.96],playback_zero_corresponds_to_source_seconds=22.12,source_time_base=[1,12800],output_native_exposures_verified=True,camera_updated=False,body_updated=False,contact_feedback=False,counts=track['counts'],source_curve_checks=records,unconfirmed_intervals=gaps,accuracy_accepted=False,whole_video_human_acceptance=False)
+    def evidence(review):
+        result['video_sha256'] = review.sha256
+        (output/'review_report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8')
+
+    deliver_body_review(scope, pending, video, source_video=source_video, pts=pts, time_base=(1, 12800),
+                        parameter=parameter, parameter_sha256=parameter_sha, family='continuous_blade_tracks',
+                        evidence=evidence)
+    print(json.dumps(dict(video=str(video),frames=1143,curve_checks=records)),flush=True)
+    return result
+
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--output',required=True);p.add_argument('--programme',required=True);p.add_argument('--source-index');a=p.parse_args();render(a.root,a.output,a.programme,a.source_index)

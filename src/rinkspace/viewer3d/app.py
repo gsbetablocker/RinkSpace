@@ -38,6 +38,15 @@ class ResultsPlayer(Viewer):
             server_enabled=False, backface_culling=False, shadows_enabled=False,
             background_color=[.12, .15, .19, 1.], font_size=16,
             export_dir=str(catalog.session_root)))
+        # A fresh comparison frames both meshes on its first render. Bake and
+        # read those sequences before creating the native window / event queue.
+        self._comparison_sequences = {}
+        compared = catalog.config.get('comparison_variants', [])
+        if not restore and compared and catalog.config.get('initial_view', 'free') in (
+                'free', 'top', 'side', 'end', 'grasp', 'support_top', 'support_side'):
+            for name in dict.fromkeys(compared):
+                print('Loading 3D comparison: ' + name, flush=True)
+                self._display_sequence(catalog.variant(name))
         super().__init__(title='RinkSpace 三维结果播放器 · '+catalog.config.get('shot',''), size=size)
         install_dynamic_buffers(self.imgui)
         # pyimgui retains filename bytes on this IO wrapper.
@@ -172,16 +181,26 @@ class ResultsPlayer(Viewer):
                     name='Source nominal-plane conditional range '+str(row.get('id','')),is_selectable=False)
                 self.world_region_nodes.append((row,node));self.scene.add(node,enabled=False)
 
-    def load_variant(self, name):
-        definition = self.catalog.variant(name)
-        body_overlay = (read_body_overlay(self.catalog.result_path(definition), self.catalog.pts)
-                        if self.catalog.config.get('source_body_observations_default') else None)
+    def _display_sequence(self, definition):
         path,_ = self.catalog.cache_path(definition)
+        name = definition['id']
+        cached = getattr(self, '_comparison_sequences', {}).get(name)
+        if cached is not None and cached.path == path:
+            return cached
         if not (path/'metadata.json').is_file():
             from .prepare import prepare_variant
             path = prepare_variant(self.catalog,definition)
         sequence = CachedSequence(path)
         np.testing.assert_array_equal(sequence.state['pts'], self.catalog.pts)
+        if name in self.catalog.config.get('comparison_variants', []):
+            self._comparison_sequences[name] = sequence
+        return sequence
+
+    def load_variant(self, name):
+        definition = self.catalog.variant(name)
+        body_overlay = (read_body_overlay(self.catalog.result_path(definition), self.catalog.pts)
+                        if self.catalog.config.get('source_body_observations_default') else None)
+        sequence = self._display_sequence(definition)
         frame = self.frame
         s = sequence.state
         use_com = self.trajectory_reference == 'com'
@@ -485,13 +504,7 @@ class ResultsPlayer(Viewer):
             if name==self.variant['id']:
                 sequence=self.sequence
             else:
-                definition=self.catalog.variant(name);path,_=self.catalog.cache_path(definition)
-                sequence=cache.get(name)
-                if sequence is None or sequence.path!=path:
-                    if not (path/'metadata.json').is_file():
-                        from .prepare import prepare_variant
-                        path=prepare_variant(self.catalog,definition)
-                    sequence=CachedSequence(path)
+                sequence=self._display_sequence(self.catalog.variant(name))
             np.testing.assert_array_equal(sequence.state['pts'],self.catalog.pts)
             cache[name]=sequence;sequences[name]=sequence
         return sequences
@@ -575,6 +588,9 @@ class ResultsPlayer(Viewer):
 
     def on_render(self,render_time,frame_time,**kwargs):
         super().on_render(render_time,frame_time,**kwargs)
+        if getattr(self, '_announce_first_frame', False):
+            self._announce_first_frame = False
+            print('RinkSpace 3D ready.', flush=True)
         if time.monotonic()-self._last_saved>1:self.save_session()
         if getattr(self, "verification", None) and not kwargs.get("export", False):self.verification.tick(self,render_time)
 
@@ -1032,11 +1048,14 @@ def main():
     parser.add_argument('--self-check',action='store_true',help='Verify this application against its own rendered frames; exits after checks')
     args=parser.parse_args()
     catalog=ResultCatalog(args.project,args.data_root,args.config)
-    player=ResultsPlayer(catalog,args.variant,restore=not args.fresh)
-    if args.self_check:
-        from .verify import PlayerVerification
-        player.verification=PlayerVerification(catalog)
-    player.run()
+    from .cache_use import cache_use
+    with cache_use(catalog.cache_root):
+        player=ResultsPlayer(catalog,args.variant,restore=not args.fresh)
+        player._announce_first_frame = True
+        if args.self_check:
+            from .verify import PlayerVerification
+            player.verification=PlayerVerification(catalog)
+        player.run()
 
 
 if __name__=='__main__':main()

@@ -46,7 +46,13 @@ source-edge 的运行库与链接中间文件位于 `Data/runtime_tools/program_
 
 场景历史资产与导入／安装中间文件的旧路径、SHA、字节数和 Data 地址见[归档映射](events/ankara_2026/scene/archive.json)。`AssetStore(root).resolve(old_path, must_exist=True)` 查询原件；原件内部相对引用仍以原项目目录为基准，经同一 AssetStore 解析。共享 `legacy_paths` 与本机设置按键合并，本机同名项优先。当前场景求值、prepare/review 和公开测试不要求这些历史原件存在。
 
-冈田芽衣全节目鞋刀源观测由 AssetStore 解析到节目 Data 的 `source_work/body_skate_whole_1115.json`。原始曝光、像素坐标及观测资格随该记录保存。
+四节目的现用联合输入位于 Data 的 `events/ankara_2026/scene/s14_boards_1118/`，包含指定版检查点、62 镜头的准备观测和源包。`input_locations.json` 记录旧址、现址及 SHA-256。联合工具读取迁移后的 setup 时校验源登记和迁移版的文件身份。共同场景的模板位置见[场地资源映射](events/ankara_2026/scene/field/crease_offset_1118.assets.json)。 Ad13／26 的冻结身份继续读取 Data 中登记的原件，公开[数值副本](events/ankara_2026/scene/ad13/assets_1028.json)的身份见[公开派生登记](configs/privacy_derivatives.json)。
+
+冈田芽衣的连续轨迹查询使用节目 Data 的 `source_work/body_prepared/`。修订观测地址见其中的 `observation_revisions.json`，全节目鞋刀源观测位于同级 `source_work/body_skate_whole_1115.json`，按原有身份和路径映射读取。
+
+[人体回投交付](calibration/program_tracking/body_tracking/review_delivery.py)支持合并分片和整片编码。按源时间基逐帧通过校验并核对参数身份后，按同一节目、原片、曝光序列与审阅类型登记交付。历史在相应 Data 节目的 `body_review_history.json`。已合并分片和过时审阅产物的回收以[保留与清理实现](src/rinkspace/review/body_storage.py)为准，现用回放、对照及正在播放的共享缓存受保护。
+
+本机维护证据在 Data 的 `maintenance/cleanup_20261123/verification.json`。此次移出 OneDrive 的原文、证据 ZIP 和历史参数按 `maintenance/publication_20261123/archive_manifest.json` 定位，可用旧路径和 SHA-256 核对。
 
 旧地址别名见 [path_aliases.json](configs/path_aliases.json)，ResourceRegistry 的适用范围见[资源接口](docs/PORTABLE_RESOURCES.md)。
 

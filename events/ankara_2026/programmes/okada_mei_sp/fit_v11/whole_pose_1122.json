@@ -1,0 +1,216 @@
+{
+  "query": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\tools\\identity_refit\\query_single_motion.py",
+  "call": "ProgrammeMotion()(source_seconds)",
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "source_seconds": [
+    22.12,
+    188.68
+  ],
+  "shoe_order": [
+    "left",
+    "right"
+  ],
+  "equipment_nodes": [
+    "鞋口中心",
+    "鞋头",
+    "鞋跟",
+    "刀尾",
+    "钢刃中点",
+    "前刀齿"
+  ],
+  "scale": {
+    "fitted_ratio_to_parent": 0.9984807372093201,
+    "metric_calibration_verified": false
+  },
+  "reconstruction": "一条源时间三维轨迹。SMPL-X 的 55 个节点、双踝三轴转动、每只刚性鞋的 6 个材料节点和一条刀身中心线。滑冰鞋通过固定安装参数随脚运动。",
+  "shoe_nodes_in_replay": "双鞋十二个节点全部按行时刻回投。实心点为可见材料，断开的细圈标记被挡住的推断节点。鞋廓和刀线按深度遮挡绘制。",
+  "parameter": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\whole_pose_1122.npz",
+  "sha256": "f7bd3655cea089ac748b99c6dcd5582324e31bba0090da70531c6d31db073a6e",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion",
+  "frames": 8329,
+  "source": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\source.json",
+  "source_sha256": "499cd52484aeb2617d547ba251eccda18ad98d4c787de1ccc22aff9cb7dc02b2",
+  "video": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\native_nodes.mp4",
+    "model_sha256": "f7bd3655cea089ac748b99c6dcd5582324e31bba0090da70531c6d31db073a6e",
+    "video_sha256": "43b8806394922c5332c7628f33a952dcce6279d615ac64317c56d5752c5011e7",
+    "source_pts": [
+      283136,
+      2415104
+    ],
+    "frames": 8329,
+    "nodes_per_exposure": {
+      "body": 55,
+      "left_shoe": 6,
+      "right_shoe": 6
+    },
+    "shoe_visibility": "双鞋十二个节点全部按行时刻回投。实心点为可见材料，断开的细圈标记被挡住的推断节点。鞋廓和刀线按深度遮挡绘制。",
+    "timestamp": "原片 mm:ss.mmm, rounded from each source PTS and its rational time base",
+    "audio": "source segment",
+    "raster": [
+      1920,
+      1080
+    ]
+  },
+  "previous_parameter_sha256": "2181afcedfad39bf25d23255e23884eee59039a8313313d8c4d618279920860e",
+  "previous_registration": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\jump_opening_motion\\registration.json",
+  "method_sha256": {
+    "fit_single_motion.py": "7f53e979f756a2b53aced2a63a60d81b52517efa3973e0f06ee350733431ae00",
+    "single_motion_feet.py": "844e8add7ca324cb429c356be13509f0b18386ac1ce78064c811316140bc6496",
+    "single_motion_upper.py": "16c98ef9bc6260a14c78f13ac054489322a44a553c2b3c5f23b2f569db7360f2",
+    "single_motion_hands.py": "372929366d1b0126486bf59131e4df5a96c09299a14197cb1dbe9ff0169f8032",
+    "refine_programme_motion.py": "7457a39c265ff0dde8e5c4adc456e9520a011e174baa77d4dfac5ee8b2f830f1",
+    "native_shoe_fit.py": "42c3acd2161e2b4f27b2faa4afd1e842e740a02f7893fbee971822c271e0c818",
+    "occluded_skates.py": "62622ce60edf127770f5a6d69eba694c751de3b28214bc394121a8b1c6b51282",
+    "visible_skate_input.py": "d9e9f0dfd761b4d58e7b6de3faa22a64be80ce002672e1afa2c430a1d9d11fc9",
+    "tighten_visible_material.py": "9f114a904f3e7ad756720848a9969b704238393ab10bd4a47d88d37f78541a21",
+    "finish_crossing_tracks.py": "854d39fd6712ac4cc0bc3b2b65fceaee3eaea963b6574fec6a7f7637fa7f109c",
+    "review_occluded_skates.py": "cebf5430a1193c06f80f25bdf98a3c84c899c63d806acb96d626c0a8f81527fe",
+    "query_single_motion.py": "3abb98f086d3abc88ea1115b21588663eec2b9ed3af5d59de7b2b762f03dd998",
+    "review_single_motion.py": "3098eacf27d4423f91640e918fcf7e26016f3968c10e59d7fd61aaeef0db430b",
+    "whole_camera_overlay.py": "1bc74d81100db228fc381f2c740393a19fd0e5335edfff7e382dc0f0b119450d",
+    "fit_visible_programme.py": "c48050ba57050ed636d46dbccf08f20967ff23b9e8fb0afe6dba28020cac091d",
+    "visual_body_controls.py": "b50374d8d167ae71b9f58e1110ab3fae4aedd03803d2cfdef6e98f34338fc409",
+    "wholebody_pixels.py": "5a036612008c5dbf97edad19f69656537ffcebaf6b47e4190d67e5d52f4ef848",
+    "bind_continuous_contacts.py": "6523b560a7f740833fe489563a7185b911f2556763adb2aa25dca00028e24159",
+    "review_visible_programme.py": "2315810ee2b83e26c5b88984bc812552d5f55e1c2c97ea39d9178a1ce6c2d11f",
+    "visible_outline_fit.py": "a02d8dce4559fe74c7fe5ff7604ce8fe1b8e8c3ec25d4198201ca095c162b0f7",
+    "continuous_skate_mount.py": "c6dc68c009973546254afc96f6442b47e8cecdcef83eaa3ae49098ee7e5aaa6a",
+    "calibration/program_tracking/body_tracking/absolute_motion_state.py": "2634ccd226c06fa5d8cafe4cc384fa019b023569ce4386d4de64430544d9159f",
+    "calibration/program_tracking/body_tracking/blade_trajectory.py": "a3deaf20ef2570526b9220de924f89db08762044cf4045d6562b851d57067bef",
+    "experiments/skate_video_v1/programme_motion_followup.py": "e9c00e569f0ee971d9904bd3cd2c71a2d9df2965ab9e3a966766184b0901bcad",
+    "rail_source_fit.py": "29799257bb11f955d248d1f073f6d991597bb0f874c5bac702771c48d02a2352",
+    "visible_rail_ends.py": "8152ceb424ea527237d3eca585d8f5622ddb5165590de73ee9d7dc77690c92bd",
+    "turned_steel.py": "d7066fb62a6ca7b3a5ade05c0e257c52bae8c87bba07bfc70e2fe12a97137503",
+    "fit_rail_trajectory.py": "d6c265f7426214deb6f2ae1deb85497e169ac54b420e7ef58a12017ce0c6b53d",
+    "review_rail_trajectory.py": "8d2bb956bfe06f3b7a7817420d94d543c09891b5a829da2998e6462732f275ee",
+    "review_blade_transport.py": "89ba4983421d6be8d42e7ef955c440246e34e204566904de6a5d091ff9148fc0",
+    "blade_motion_refit.py": "7178478836debde795508a43961604133386f5a93e21118053c24b2afd629230",
+    "blade_motion_review.py": "8ebdf833b953f083e5f149bf8d7360c6cefb54d0e60b2d848867df482924f06a",
+    "blade_motion_materials.py": "750de9b17deff1ee32e5ea8116a07552caeedc45ac148735ee2fb55274a49821",
+    "axial_steel.py": "c257463272dd951d7cd69b056bb6a1cea2e55ee203c709b3a118cc509e6bcaaf",
+    "axial_terminal_refit.py": "a289f4bd70d871258949ae7113aee72b69e2b1a14732b4e51b3b05a35ed19487",
+    "body_rotation_refit.py": "32e94feb91443597356c8f9ded59be85edc28c4d1dda65050bb6e5e40ce16692",
+    "review_body_rotation.py": "9cdcd2fd16e5e8355703cd46a622827bae7395dd717642ab0ba86b445119d154",
+    "articulation_refit.py": "a7d24e804257c60081380649ec60292862ac3401f5d25223520fc4296b7325f4",
+    "review_articulation.py": "012269b88f9dbfd1e1d48055258b2f3615d0c7038c76614d00f626d85952af25",
+    "whole_camera_playback.py": "4bca2845ca3458ee0b6ed79edd30e28c3b73d22cd2b3a1f0e263438c5ae7dacb",
+    "articulation_material_refit.py": "7187c66762c1d060ee6dfb6ba2eb996bec17910ab54d5a5e1d00920c0d9ac07f",
+    "articulation_arm_motion.py": "e106727495bdb357705d07ed27f3e9af885c5a4a4be941ed974cc9ea9022d5c8",
+    "articulation_leg_motion.py": "104b0552ccae2ef871ac5e18e98698108dfdb30e7a4bec36d2856e47eaea6c8a",
+    "articulation_shank_roll.py": "2cc2dd33598f9bc7a326a522a568c9dade72a98b7211f65e35b21746ad9f370e",
+    "jump_pose_refit.py": "74badcda252070730a6fed6a5a8936ea02ae17d9400958607fba5cda66d22341",
+    "review_jump_pose.py": "a1a4d05c7bf9173e93d5b3011ee6cb51cca684b4c83376bb49cd2569aa0c0d8c",
+    "blade_trajectory.py": "7e5cabcbe189361ab1717a1f353da755b439015d34b8215727d2c09590e28368",
+    "absolute_motion_state.py": "9b9da767338192a1d027343a3978bb02022e3b4f1b23a04bce751dc7523924dc",
+    "jump_exit_refit.py": "33ae4f8081f28b4a2df927b946acaa2e01c1e636ba46bb1b306aaea75dfbbc23",
+    "jump_exit_surface.py": "ba7d9ea94b07bf37203eeac4e9f29e3af24dead4ac389c4369e107592f3dcdd7",
+    "jump_exit_bilateral.py": "5c7e68cf3114f0b6a1812397cdf51d50282cefdc22b525b6f30db2ad4529a57b",
+    "jump_exit_clearance.py": "c164593222edb1e4c9461a8d5fa0040d0503f0a725a39f4e74fd5a9d5295fe21",
+    "polish_jump_openings.py": "9ed95a1fe58710b8b218360a4f7f249d3b581f409adb8f29255ce43e9ecfd13f",
+    "release_blade_motion.py": "deafeab11f20b80764da8674c318dc16981435455e9424f075d7de85d41a1dac",
+    "review_jump_exit.py": "c9d0f2b223343a91a006e0ec4713aae910b9378261a8fdc0215c59e9afce871e",
+    "whole_pose_repair.py": "56c314987b6dddaae4717cc24f8993d97dfff237006056e0984194e5e69ae8f4",
+    "whole_pose_audit.py": "2febc4279c901963f3110d8b70c3a9caaa84ff2d20550b407eb8445f3ab60426",
+    "whole_pose_source.py": "0f5d1bd5bb0b37adf6c6c85ffbe845e16632649c053f26d48cc9b263c02f28b7",
+    "whole_pose_verify.py": "f66e244f56d93f318400ee0184fcefb3b8b476eafdf4cf68174ca86033673b1d",
+    "whole_flight_balance.py": "ad2000bb04c0e1d75798b2e61e93b308788f3b0cfd46ca4b6148b21bb91ff465",
+    "whole_pose_finish.py": "521e3025114d53df47675cbc5f8f100e247aa40c46323c3a76138ab2897b28b1",
+    "whole_lutz_pelvis.py": "23245840a2d8579ad52873ced01a00ebf4bd5e8045271b6e808b88d85f5dbc91",
+    "whole_pose_paths.py": "406045bc25a9bbc26eca3e694241f88ec404adac38dada67b5454049dca3beba",
+    "whole_knee_clearance.py": "d66dc6829e94f3076ad007944d0078d74ca2d0999af743d28e9f3d761267d66d",
+    "whole_arm_pixels.py": "5b08f9b7b05303664479f3e5f89335ce9aaf0dd0bfbac4c26566be9a6e4df458",
+    "lutz_source_arms.py": "7f3e07b2c5c8b41a76df0afe9282f78ddb144b84ad20984e139f298d311ee28b",
+    "whole_pose_between.py": "947850e444f71033082eaa8e94e5290543ff6886b8c333229c8d3428ec5e6281",
+    "lutz_upper_motion.py": "0ea34649d1b4b9bbd7a3c407446d3243ea97bc1df306201a1dc1cb0de4b0edc0"
+  },
+  "viewer": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\viewer3d.json",
+  "viewer_launcher": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\START_REFITTED_3D.cmd",
+  "query_launcher": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\QUERY_POSE.cmd",
+  "compact_trajectory": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\trajectory.npz",
+  "input_and_fit_log": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\fit_summary.json",
+  "source_pixel_series": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\pixel_errors.npz",
+  "jump_raster_review": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\jump_rasters.json",
+  "source_clock_readback": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\clock_readback.json",
+  "player_mesh_check": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\player_mesh_check.json",
+  "programme_review": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\programme_review.json",
+  "jump_dynamics": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion_kinematics.json",
+  "surface_check": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion_player.npz",
+  "source_windows": [
+    [
+      "3F",
+      47.72,
+      49.14,
+      48.2,
+      48.76
+    ],
+    [
+      "3T",
+      49.16,
+      50.54,
+      49.55,
+      50.09
+    ],
+    [
+      "2A",
+      77.28,
+      78.64,
+      77.7,
+      78.17
+    ],
+    [
+      "3Lz",
+      116.74,
+      118.18,
+      117.19,
+      117.77
+    ]
+  ],
+  "blade_motion_review": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\blade_motion_review.json",
+  "validation": "全节目按原片逐帧回投并检查模型网格。剩余相交、关节和运动学误差见 programme_review。",
+  "status": "provisional_final",
+  "source_fit_comparison": {
+    "jump_opening_motion": {
+      "programme": [
+        3.956430717436163,
+        20.746216288799147
+      ],
+      "3Lz": [
+        3.711992606307083,
+        14.481140655355606
+      ]
+    },
+    "source_checked_motion": {
+      "programme": [
+        3.9030914825103955,
+        20.624499448635248
+      ],
+      "3Lz": [
+        3.5354812574697108,
+        14.739676723197974
+      ]
+    }
+  },
+  "remaining_knee_screen": {
+    "left": {
+      "native_angle_deg": -53.45307124741666,
+      "source_seconds": 185.74,
+      "native_below_minus35": 35
+    },
+    "right": {
+      "native_angle_deg": -80.28495038365806,
+      "source_seconds": 102.58,
+      "native_below_minus35": 71
+    }
+  },
+  "designation": {
+    "status": "provisional_final",
+    "label_zh": "暂定最终状态",
+    "designated_on": "2026-11-23",
+    "authority": "explicit_user_instruction",
+    "scope": "冈田芽衣短节目全节目 SMPL-X 人体及双鞋刀连续轨迹"
+  }
+}

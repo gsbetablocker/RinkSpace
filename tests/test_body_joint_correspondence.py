@@ -82,3 +82,12 @@ def test_revision_follows_the_selected_ledger_into_scatter_and_export(tmp_path):
     body.model_oj = body.oj
     with pytest.raises(ValueError, match='stale.*mapping'):
         update_actual_observation_ledger(dict(pts=pts), body)
+
+    relocated = tmp_path / 'current.npz'
+    revised_path.rename(relocated)
+    (tmp_path / 'observation_revisions.json').write_text(
+        json.dumps({str(revised_path): relocated.name}), encoding='utf8')
+    assert programme_observation_path(tmp_path, document) == relocated
+    relocated.write_bytes(b'changed')
+    with pytest.raises(ValueError, match='bound ledger'):
+        programme_observation_path(tmp_path, document)

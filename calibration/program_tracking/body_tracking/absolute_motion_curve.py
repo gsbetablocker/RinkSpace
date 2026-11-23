@@ -24,6 +24,8 @@ import numpy as np
 from scipy.interpolate import BSpline
 from scipy.sparse import csr_matrix, diags
 from scipy.spatial.transform import Rotation
+from .bone_axial_rotation import BoneAxialRotation
+from .joint_rotation_detail import JointRotationDetail
 
 
 def _exp(v):
@@ -66,6 +68,8 @@ class AbsoluteMotionCurve:
     position_controls: np.ndarray
     rotation_controls: np.ndarray
     edge_reference_quaternion: np.ndarray | None = None
+    axial_rotation: BoneAxialRotation | None = None
+    detail: JointRotationDetail | None = None
 
     def __post_init__(self):
         self.knots = np.asarray(self.knots, float).copy()
@@ -73,6 +77,8 @@ class AbsoluteMotionCurve:
         self.rotation_controls = np.asarray(self.rotation_controls, float).copy()
         m = len(self.knots)-4
         r = self.rotation_controls
+        if self.axial_rotation is not None and (len(self.axial_rotation.controls)!=m or self.axial_rotation.chains.max()>=r.shape[1]):
+            raise ValueError('Axial limb rotation and body controls are incompatible')
         if (self.knots.ndim != 1 or m < 4 or np.any(np.diff(self.knots) < 0)
                 or not np.isfinite(self.knots).all()
                 or self.position_controls.shape != (m, 3)
@@ -94,6 +100,9 @@ class AbsoluteMotionCurve:
                     or np.max(abs(np.linalg.norm(q,axis=-1)-1.))>1e-7):
                 raise ValueError('Invalid archived SU(2) edge chart reference')
             self.edge_reference_quaternion=q.copy()
+        if self.detail is not None and (self.detail.joints.max() >= r.shape[1] or
+                self.detail.seconds[0] > self.knots[3] or self.detail.seconds[-1] < self.knots[-4]):
+            raise ValueError('Joint detail must cover this curve and its joint tracks')
         self.rotation_controls.setflags(write=False)
         if self.edge_reference_quaternion is not None:
             self.edge_reference_quaternion.setflags(write=False)
@@ -239,10 +248,20 @@ class AbsoluteMotionCurve:
             for j in range(first+1, last+1):
                 beta = float(row[j:last+1].sum())
                 out[n] = out[n] @ _exp(beta*steps[j-1])
+        if self.detail is not None:self.detail.apply(out,seconds)
+        if self.axial_rotation is not None:self.axial_rotation.apply(out,b)
         return dict(P=b @ self.position_controls, Q=out[:, 0], local_R=out[:, 1:], rotations=out)
 
     def position_derivative(self, seconds, order):
         return self.basis_sparse(seconds, order) @ self.position_controls
+
+    def derivative_quadrature(self):
+        """Times and SI time weights for squared cubic derivatives on every knot span."""
+        edges = np.unique(self.knots[3:-3])
+        width = np.diff(edges)[:, None]
+        nodes, weights = np.polynomial.legendre.leggauss(3)
+        times = edges[:-1, None] + .5 * width * (1. + nodes)
+        return times.ravel(), (.5 * width * weights).ravel()
 
     def retracted(self, position_increment, rotation_increment):
         """New optimization state, with per-control right SO(3) increments."""
@@ -250,7 +269,7 @@ class AbsoluteMotionCurve:
         dr = np.asarray(rotation_increment, float)
         if dp.shape != self.position_controls.shape or dr.shape != self.rotation_controls.shape[:-2]+(3,):
             raise ValueError("Increment shape differs from absolute control layout")
-        return AbsoluteMotionCurve(self.knots, self.position_controls+dp, self.rotation_controls @ _exp(dr),self.edge_reference_quaternion)
+        return AbsoluteMotionCurve(self.knots, self.position_controls+dp, self.rotation_controls @ _exp(dr),self.edge_reference_quaternion,self.axial_rotation,self.detail)
 
     def rotation_control_jacobian(self, second, track=0, epsilon=1e-6):
         """Return {control_index: 3x3 right-tangent block}, for one time/track.
@@ -282,6 +301,10 @@ class AbsoluteMotionCurve:
                     rotation_controls=self.rotation_controls.copy())
         if self.edge_reference_quaternion is not None:
             packet['edge_reference_quaternion']=self.edge_reference_quaternion.copy()
+        if self.axial_rotation is not None:
+            packet.update(state_schema=np.array('rinkspace.absolute-motion-reference.v3'),**self.axial_rotation.packet())
+        if self.detail is not None:
+            packet.update(state_schema=np.array('rinkspace.absolute-motion-reference.v4'),**self.detail.packet())
         return packet
 
 

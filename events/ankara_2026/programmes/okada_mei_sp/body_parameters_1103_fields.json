@@ -1,6 +1,6 @@
 {
   "schema": "rinkspace.body-control-field-audit.v1",
-  "audit_date": "2026-11-19",
+  "audit_date": "2026-11-23",
   "scope": "Published numeric body and skate controls, native source PTS, initial states, and associated provenance. Includes S01, S05, and whole-programme estimates and comparison candidates. Archive fields and payload identities are listed below.",
   "files": [
     {
@@ -33990,6 +33990,5116 @@
           "dtype": "<U64",
           "shape": [],
           "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/blade_contours_1121.npz",
+      "bytes": 6577010,
+      "sha256": "b94a90e4778d2e0770c72418cd2f63de41406341beb861e37bf92dec24254bb2",
+      "fields": [
+        {
+          "name": "schema",
+          "dtype": "<U37",
+          "shape": [],
+          "array_bytes": 148
+        },
+        {
+          "name": "source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "position",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "rotations",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            7,
+            3,
+            3
+          ],
+          "array_bytes": 4600008
+        },
+        {
+          "name": "chart",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            7,
+            4
+          ],
+          "array_bytes": 2044224
+        },
+        {
+          "name": "relative_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_rotations",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "origin_s",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "domain_s",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "review_windows_s",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "bones",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "attachment_R",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "ankle_in_shoe",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ends_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "edges_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            81,
+            3
+          ],
+          "array_bytes": 3888
+        },
+        {
+          "name": "contact_geometry_json",
+          "dtype": "<U37529",
+          "shape": [],
+          "array_bytes": 150116
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/body_2a_1120.npz",
+      "bytes": 20150008,
+      "sha256": "34432070b1d96642ff33d6095c734d1a1870fe1e44f5843d0452572e2c8629b3",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "relative_skate_schema",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_pivot",
+          "dtype": "<U62",
+          "shape": [],
+          "array_bytes": 248
+        },
+        {
+          "name": "relative_skate_coordinates",
+          "dtype": "<U38",
+          "shape": [],
+          "array_bytes": 152
+        },
+        {
+          "name": "base_skate_parameters_json",
+          "dtype": "<U602",
+          "shape": [],
+          "array_bytes": 2408
+        },
+        {
+          "name": "R_FB_initial",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "t_FB_initial_solver",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "template_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "binding_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "seconds",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "parent_hand_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_timing_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_binding_json",
+          "dtype": "<U19642",
+          "shape": [],
+          "array_bytes": 78568
+        },
+        {
+          "name": "fixed_boot_geometry_json",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "x",
+          "dtype": "<f8",
+          "shape": [
+            629804
+          ],
+          "array_bytes": 5038432
+        },
+        {
+          "name": "source_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "programme_double_support_json",
+          "dtype": "<U176",
+          "shape": [],
+          "array_bytes": 704
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U771",
+          "shape": [],
+          "array_bytes": 3084
+        },
+        {
+          "name": "source_pts",
+          "dtype": "<i8",
+          "shape": [
+            8329
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "source_time_base",
+          "dtype": "<i8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "shared_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "source_video_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "full_resume_checkpoint",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "body_observation_ledger_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "joint_registration_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "shared_geometry_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_arm_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "preceding_compact_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "shared_betas",
+          "dtype": "<f4",
+          "shape": [
+            10
+          ],
+          "array_bytes": 40
+        },
+        {
+          "name": "body_length_ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "reviewed_body_observations_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_limb_and_blade_regions_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "additional_support_intervals_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "directed_runner_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "turn_pixel_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "sitspin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "extra_turn_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "paired_spin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_endpoints_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_collar_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_window_selection_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "impulse_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "coupled_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_timeline_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_glides_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_ground_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "continuity_track_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "crossing_marks_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_blades_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_paths_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_rims_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "pose_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "axel_review_summary_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/body_accel_1119.npz",
+      "bytes": 20146881,
+      "sha256": "315c22cd6c04983191038cb1c96598b4cc94962943bb66778e81711fa137ccd7",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "relative_skate_schema",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_pivot",
+          "dtype": "<U62",
+          "shape": [],
+          "array_bytes": 248
+        },
+        {
+          "name": "relative_skate_coordinates",
+          "dtype": "<U38",
+          "shape": [],
+          "array_bytes": 152
+        },
+        {
+          "name": "base_skate_parameters_json",
+          "dtype": "<U602",
+          "shape": [],
+          "array_bytes": 2408
+        },
+        {
+          "name": "R_FB_initial",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "t_FB_initial_solver",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "template_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "binding_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "seconds",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "parent_hand_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_timing_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_binding_json",
+          "dtype": "<U19642",
+          "shape": [],
+          "array_bytes": 78568
+        },
+        {
+          "name": "fixed_boot_geometry_json",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "x",
+          "dtype": "<f8",
+          "shape": [
+            629804
+          ],
+          "array_bytes": 5038432
+        },
+        {
+          "name": "source_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "programme_double_support_json",
+          "dtype": "<U176",
+          "shape": [],
+          "array_bytes": 704
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U912",
+          "shape": [],
+          "array_bytes": 3648
+        },
+        {
+          "name": "source_pts",
+          "dtype": "<i8",
+          "shape": [
+            8329
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "source_time_base",
+          "dtype": "<i8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "shared_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "source_video_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "full_resume_checkpoint",
+          "dtype": "<U110",
+          "shape": [],
+          "array_bytes": 440
+        },
+        {
+          "name": "body_observation_ledger_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "joint_registration_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "shared_geometry_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_arm_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "preceding_compact_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "shared_betas",
+          "dtype": "<f4",
+          "shape": [
+            10
+          ],
+          "array_bytes": 40
+        },
+        {
+          "name": "body_length_ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "reviewed_body_observations_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_limb_and_blade_regions_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "additional_support_intervals_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "directed_runner_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "turn_pixel_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "sitspin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "extra_turn_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "paired_spin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_endpoints_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_collar_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_window_selection_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "impulse_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "coupled_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/body_action_1119.npz",
+      "bytes": 20147986,
+      "sha256": "9084baae61b583d6e510c5f7f0c6a0d8dd6900b8f6f74a9b6561b3365e28e53e",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "relative_skate_schema",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_pivot",
+          "dtype": "<U62",
+          "shape": [],
+          "array_bytes": 248
+        },
+        {
+          "name": "relative_skate_coordinates",
+          "dtype": "<U38",
+          "shape": [],
+          "array_bytes": 152
+        },
+        {
+          "name": "base_skate_parameters_json",
+          "dtype": "<U602",
+          "shape": [],
+          "array_bytes": 2408
+        },
+        {
+          "name": "R_FB_initial",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "t_FB_initial_solver",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "template_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "binding_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "seconds",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "parent_hand_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_timing_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_binding_json",
+          "dtype": "<U19642",
+          "shape": [],
+          "array_bytes": 78568
+        },
+        {
+          "name": "fixed_boot_geometry_json",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "x",
+          "dtype": "<f8",
+          "shape": [
+            629804
+          ],
+          "array_bytes": 5038432
+        },
+        {
+          "name": "source_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "programme_double_support_json",
+          "dtype": "<U176",
+          "shape": [],
+          "array_bytes": 704
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U1133",
+          "shape": [],
+          "array_bytes": 4532
+        },
+        {
+          "name": "source_pts",
+          "dtype": "<i8",
+          "shape": [
+            8329
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "source_time_base",
+          "dtype": "<i8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "shared_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "source_video_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "full_resume_checkpoint",
+          "dtype": "<U108",
+          "shape": [],
+          "array_bytes": 432
+        },
+        {
+          "name": "body_observation_ledger_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "joint_registration_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "shared_geometry_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_arm_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "preceding_compact_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "shared_betas",
+          "dtype": "<f4",
+          "shape": [
+            10
+          ],
+          "array_bytes": 40
+        },
+        {
+          "name": "body_length_ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "reviewed_body_observations_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_limb_and_blade_regions_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "additional_support_intervals_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "directed_runner_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "turn_pixel_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "sitspin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "extra_turn_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "paired_spin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_endpoints_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_collar_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_window_selection_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "impulse_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "coupled_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_timeline_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_glides_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_ground_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/body_continuity_1119.npz",
+      "bytes": 20147870,
+      "sha256": "643e2a62784b304757226e3a0170a7468a3f2b80e398cd0a312b2d022a7f8723",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "relative_skate_schema",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_pivot",
+          "dtype": "<U62",
+          "shape": [],
+          "array_bytes": 248
+        },
+        {
+          "name": "relative_skate_coordinates",
+          "dtype": "<U38",
+          "shape": [],
+          "array_bytes": 152
+        },
+        {
+          "name": "base_skate_parameters_json",
+          "dtype": "<U602",
+          "shape": [],
+          "array_bytes": 2408
+        },
+        {
+          "name": "R_FB_initial",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "t_FB_initial_solver",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "template_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "binding_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "seconds",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "parent_hand_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_timing_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_binding_json",
+          "dtype": "<U19642",
+          "shape": [],
+          "array_bytes": 78568
+        },
+        {
+          "name": "fixed_boot_geometry_json",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "x",
+          "dtype": "<f8",
+          "shape": [
+            629804
+          ],
+          "array_bytes": 5038432
+        },
+        {
+          "name": "source_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "programme_double_support_json",
+          "dtype": "<U176",
+          "shape": [],
+          "array_bytes": 704
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U503",
+          "shape": [],
+          "array_bytes": 2012
+        },
+        {
+          "name": "source_pts",
+          "dtype": "<i8",
+          "shape": [
+            8329
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "source_time_base",
+          "dtype": "<i8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "shared_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "source_video_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "full_resume_checkpoint",
+          "dtype": "<U114",
+          "shape": [],
+          "array_bytes": 456
+        },
+        {
+          "name": "body_observation_ledger_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "joint_registration_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "shared_geometry_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_arm_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "preceding_compact_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "shared_betas",
+          "dtype": "<f4",
+          "shape": [
+            10
+          ],
+          "array_bytes": 40
+        },
+        {
+          "name": "body_length_ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "reviewed_body_observations_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_limb_and_blade_regions_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "additional_support_intervals_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "directed_runner_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "turn_pixel_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "sitspin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "extra_turn_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "paired_spin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_endpoints_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_collar_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_window_selection_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "impulse_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "coupled_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_timeline_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_glides_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_ground_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "continuity_track_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "crossing_marks_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/body_pose_1120.npz",
+      "bytes": 20149944,
+      "sha256": "171ef678e76632b6ef9e5378355176a7a8da7e206d597a38faf4c8020d883338",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "relative_skate_schema",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_pivot",
+          "dtype": "<U62",
+          "shape": [],
+          "array_bytes": 248
+        },
+        {
+          "name": "relative_skate_coordinates",
+          "dtype": "<U38",
+          "shape": [],
+          "array_bytes": 152
+        },
+        {
+          "name": "base_skate_parameters_json",
+          "dtype": "<U602",
+          "shape": [],
+          "array_bytes": 2408
+        },
+        {
+          "name": "R_FB_initial",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "t_FB_initial_solver",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "template_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "binding_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "seconds",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "parent_hand_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_timing_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_binding_json",
+          "dtype": "<U19642",
+          "shape": [],
+          "array_bytes": 78568
+        },
+        {
+          "name": "fixed_boot_geometry_json",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "x",
+          "dtype": "<f8",
+          "shape": [
+            629804
+          ],
+          "array_bytes": 5038432
+        },
+        {
+          "name": "source_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "programme_double_support_json",
+          "dtype": "<U176",
+          "shape": [],
+          "array_bytes": 704
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U1191",
+          "shape": [],
+          "array_bytes": 4764
+        },
+        {
+          "name": "source_pts",
+          "dtype": "<i8",
+          "shape": [
+            8329
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "source_time_base",
+          "dtype": "<i8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "shared_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "source_video_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "full_resume_checkpoint",
+          "dtype": "<U108",
+          "shape": [],
+          "array_bytes": 432
+        },
+        {
+          "name": "body_observation_ledger_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "joint_registration_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "shared_geometry_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_arm_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "preceding_compact_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "shared_betas",
+          "dtype": "<f4",
+          "shape": [
+            10
+          ],
+          "array_bytes": 40
+        },
+        {
+          "name": "body_length_ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "reviewed_body_observations_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_limb_and_blade_regions_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "additional_support_intervals_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "directed_runner_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "turn_pixel_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "sitspin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "extra_turn_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "paired_spin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_endpoints_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_collar_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_window_selection_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "impulse_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "coupled_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_timeline_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_glides_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_ground_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "continuity_track_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "crossing_marks_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_blades_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_paths_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_rims_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "pose_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/body_transfer_1119.npz",
+      "bytes": 20149284,
+      "sha256": "c7346386e502b77aa880d2b17d6253267bc84b39dd667f70c452e699f5d7dfc8",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "relative_skate_schema",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_pivot",
+          "dtype": "<U62",
+          "shape": [],
+          "array_bytes": 248
+        },
+        {
+          "name": "relative_skate_coordinates",
+          "dtype": "<U38",
+          "shape": [],
+          "array_bytes": 152
+        },
+        {
+          "name": "base_skate_parameters_json",
+          "dtype": "<U602",
+          "shape": [],
+          "array_bytes": 2408
+        },
+        {
+          "name": "R_FB_initial",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "t_FB_initial_solver",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "template_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "binding_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "seconds",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "parent_hand_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_timing_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_binding_json",
+          "dtype": "<U19642",
+          "shape": [],
+          "array_bytes": 78568
+        },
+        {
+          "name": "fixed_boot_geometry_json",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "x",
+          "dtype": "<f8",
+          "shape": [
+            629804
+          ],
+          "array_bytes": 5038432
+        },
+        {
+          "name": "source_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "programme_double_support_json",
+          "dtype": "<U176",
+          "shape": [],
+          "array_bytes": 704
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U786",
+          "shape": [],
+          "array_bytes": 3144
+        },
+        {
+          "name": "source_pts",
+          "dtype": "<i8",
+          "shape": [
+            8329
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "source_time_base",
+          "dtype": "<i8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "shared_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "source_video_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "full_resume_checkpoint",
+          "dtype": "<U111",
+          "shape": [],
+          "array_bytes": 444
+        },
+        {
+          "name": "body_observation_ledger_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "joint_registration_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "shared_geometry_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_arm_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "preceding_compact_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "shared_betas",
+          "dtype": "<f4",
+          "shape": [
+            10
+          ],
+          "array_bytes": 40
+        },
+        {
+          "name": "body_length_ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "reviewed_body_observations_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_limb_and_blade_regions_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "additional_support_intervals_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "directed_runner_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "turn_pixel_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "sitspin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "extra_turn_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "paired_spin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_endpoints_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_collar_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_window_selection_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "impulse_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "coupled_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_timeline_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_glides_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_ground_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "continuity_track_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "crossing_marks_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_blades_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_paths_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_rims_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/joint_motion_1121.npz",
+      "bytes": 6577291,
+      "sha256": "6c185b763630c7d1830703d429a703752a945cd87b2f407c7640d6cfa1f94dab",
+      "fields": [
+        {
+          "name": "schema",
+          "dtype": "<U37",
+          "shape": [],
+          "array_bytes": 148
+        },
+        {
+          "name": "source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "position",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "rotations",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            7,
+            3,
+            3
+          ],
+          "array_bytes": 4600008
+        },
+        {
+          "name": "chart",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            7,
+            4
+          ],
+          "array_bytes": 2044224
+        },
+        {
+          "name": "relative_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_rotations",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "origin_s",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "domain_s",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "review_windows_s",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "bones",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "attachment_R",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "ankle_in_shoe",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ends_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "edges_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            81,
+            3
+          ],
+          "array_bytes": 3888
+        },
+        {
+          "name": "contact_geometry_json",
+          "dtype": "<U37529",
+          "shape": [],
+          "array_bytes": 150116
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/joint_motion_1121_body.npz",
+      "bytes": 20115991,
+      "sha256": "3f1f652b5ade6cbe987ecd9a6eeb3b20eaf141c557cbad9f814e6a7b85a2afde",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_parameter_coordinates",
+          "dtype": "<U117",
+          "shape": [],
+          "array_bytes": 468
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "fitted_upper_height_log",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U957",
+          "shape": [],
+          "array_bytes": 3828
+        },
+        {
+          "name": "native_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/joint_named_1121.npz",
+      "bytes": 6577094,
+      "sha256": "79c6c52059e44d31a04e2a288591568f4f8a4636661a06e5af42652fae942e26",
+      "fields": [
+        {
+          "name": "schema",
+          "dtype": "<U37",
+          "shape": [],
+          "array_bytes": 148
+        },
+        {
+          "name": "source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "position",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "rotations",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            7,
+            3,
+            3
+          ],
+          "array_bytes": 4600008
+        },
+        {
+          "name": "chart",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            7,
+            4
+          ],
+          "array_bytes": 2044224
+        },
+        {
+          "name": "relative_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_rotations",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "origin_s",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "domain_s",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "review_windows_s",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "bones",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "attachment_R",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "ankle_in_shoe",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ends_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "edges_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            81,
+            3
+          ],
+          "array_bytes": 3888
+        },
+        {
+          "name": "contact_geometry_json",
+          "dtype": "<U37529",
+          "shape": [],
+          "array_bytes": 150116
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/joint_named_1121_body.npz",
+      "bytes": 20115758,
+      "sha256": "ebfe7592a4bfd0f185a2df0be99fee8bc3c6f6b8cdfd2b3fb9e4e7a78cd1088a",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_parameter_coordinates",
+          "dtype": "<U117",
+          "shape": [],
+          "array_bytes": 468
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "fitted_upper_height_log",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U1026",
+          "shape": [],
+          "array_bytes": 4104
+        },
+        {
+          "name": "native_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/jump_blades_1120.npz",
+      "bytes": 6576792,
+      "sha256": "ff34f9184833562ccc2e5501667379fd9432307f0a5c8df45330369d46752af8",
+      "fields": [
+        {
+          "name": "schema",
+          "dtype": "<U37",
+          "shape": [],
+          "array_bytes": 148
+        },
+        {
+          "name": "source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "position",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "rotations",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            7,
+            3,
+            3
+          ],
+          "array_bytes": 4600008
+        },
+        {
+          "name": "chart",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            7,
+            4
+          ],
+          "array_bytes": 2044224
+        },
+        {
+          "name": "relative_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_rotations",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "origin_s",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "domain_s",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "review_windows_s",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "bones",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "attachment_R",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "ankle_in_shoe",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ends_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "edges_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            81,
+            3
+          ],
+          "array_bytes": 3888
+        },
+        {
+          "name": "contact_geometry_json",
+          "dtype": "<U37529",
+          "shape": [],
+          "array_bytes": 150116
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/jump_contact_1120.npz",
+      "bytes": 20151578,
+      "sha256": "7ce84ed99d8be5fe6338683460c263df8441e8b380a271cc2725f8a8d9cf2105",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "relative_skate_schema",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_pivot",
+          "dtype": "<U62",
+          "shape": [],
+          "array_bytes": 248
+        },
+        {
+          "name": "relative_skate_coordinates",
+          "dtype": "<U38",
+          "shape": [],
+          "array_bytes": 152
+        },
+        {
+          "name": "base_skate_parameters_json",
+          "dtype": "<U602",
+          "shape": [],
+          "array_bytes": 2408
+        },
+        {
+          "name": "R_FB_initial",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "t_FB_initial_solver",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "template_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "binding_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "seconds",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "parent_hand_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_timing_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_binding_json",
+          "dtype": "<U19642",
+          "shape": [],
+          "array_bytes": 78568
+        },
+        {
+          "name": "fixed_boot_geometry_json",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "x",
+          "dtype": "<f8",
+          "shape": [
+            629804
+          ],
+          "array_bytes": 5038432
+        },
+        {
+          "name": "source_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "programme_double_support_json",
+          "dtype": "<U176",
+          "shape": [],
+          "array_bytes": 704
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U2703",
+          "shape": [],
+          "array_bytes": 10812
+        },
+        {
+          "name": "source_pts",
+          "dtype": "<i8",
+          "shape": [
+            8329
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "source_time_base",
+          "dtype": "<i8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "shared_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "source_video_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "full_resume_checkpoint",
+          "dtype": "<U102",
+          "shape": [],
+          "array_bytes": 408
+        },
+        {
+          "name": "body_observation_ledger_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "joint_registration_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "shared_geometry_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_arm_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "preceding_compact_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "shared_betas",
+          "dtype": "<f4",
+          "shape": [
+            10
+          ],
+          "array_bytes": 40
+        },
+        {
+          "name": "body_length_ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "reviewed_body_observations_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "reviewed_limb_and_blade_regions_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "additional_support_intervals_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "directed_runner_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "turn_pixel_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "sitspin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "extra_turn_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "paired_spin_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_endpoints_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_collar_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "acceleration_window_selection_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "impulse_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "coupled_windows_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_timeline_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_glides_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "action_ground_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "continuity_track_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "crossing_marks_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_blades_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_paths_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transfer_rims_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "pose_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "axel_review_summary_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "transition_review_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/mounted_skates_1121.npz",
+      "bytes": 25054778,
+      "sha256": "6768290ea69d62804a8986b766b0b6ccc0322c945814f08f69686b23f123afbd",
+      "fields": [
+        {
+          "name": "schema",
+          "dtype": "<U37",
+          "shape": [],
+          "array_bytes": 148
+        },
+        {
+          "name": "source_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "candidate_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "position",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "rotations",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            7,
+            3,
+            3
+          ],
+          "array_bytes": 4600008
+        },
+        {
+          "name": "chart",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            7,
+            4
+          ],
+          "array_bytes": 2044224
+        },
+        {
+          "name": "relative_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_rotations",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "origin_s",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "domain_s",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "review_windows_s",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "bones",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "attachment_R",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "ankle_in_shoe",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "ends_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "edges_local",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            81,
+            3
+          ],
+          "array_bytes": 3888
+        },
+        {
+          "name": "contact_geometry_json",
+          "dtype": "<U41345",
+          "shape": [],
+          "array_bytes": 165380
+        },
+        {
+          "name": "detail_joints",
+          "dtype": "<i4",
+          "shape": [
+            6
+          ],
+          "array_bytes": 24
+        },
+        {
+          "name": "detail_seconds",
+          "dtype": "<f8",
+          "shape": [
+            133251
+          ],
+          "array_bytes": 1066008
+        },
+        {
+          "name": "detail_vectors",
+          "dtype": "<f8",
+          "shape": [
+            133251,
+            6,
+            3
+          ],
+          "array_bytes": 19188144
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/mounted_skates_1121_body.npz",
+      "bytes": 38983854,
+      "sha256": "57a99a8697f8ed3e3af81feb9c2db45d7d4a15416312f3833721b4ff2c1ca516",
+      "fields": [
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_parameter_coordinates",
+          "dtype": "<U117",
+          "shape": [],
+          "array_bytes": 468
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "fitted_upper_height_log",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U12839",
+          "shape": [],
+          "array_bytes": 51356
+        },
+        {
+          "name": "axial_bone_chains",
+          "dtype": "<i4",
+          "shape": [
+            4,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "axial_bone_axes",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3
+          ],
+          "array_bytes": 192
+        },
+        {
+          "name": "axial_bone_angle_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            4,
+            2
+          ],
+          "array_bytes": 584128
+        },
+        {
+          "name": "detail_joints",
+          "dtype": "<i4",
+          "shape": [
+            6
+          ],
+          "array_bytes": 24
+        },
+        {
+          "name": "detail_seconds",
+          "dtype": "<f8",
+          "shape": [
+            133251
+          ],
+          "array_bytes": 1066008
+        },
+        {
+          "name": "detail_vectors",
+          "dtype": "<f8",
+          "shape": [
+            133251,
+            6,
+            3
+          ],
+          "array_bytes": 19188144
+        },
+        {
+          "name": "native_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "base_skate_parameters_json",
+          "dtype": "<U602",
+          "shape": [],
+          "array_bytes": 2408
+        },
+        {
+          "name": "R_FB_initial",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "t_FB_initial_solver",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "fixed_boot_geometry_json",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "x",
+          "dtype": "<f8",
+          "shape": [
+            629804
+          ],
+          "array_bytes": 5038432
+        }
+      ]
+    },
+    {
+      "path": "fit_v11/whole_pose_1122.npz",
+      "bytes": 75079648,
+      "sha256": "f7bd3655cea089ac748b99c6dcd5582324e31bba0090da70531c6d31db073a6e",
+      "fields": [
+        {
+          "name": "base_skate_parameters_json",
+          "dtype": "<U602",
+          "shape": [],
+          "array_bytes": 2408
+        },
+        {
+          "name": "R_FB_initial",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "t_FB_initial_solver",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "template_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "binding_version",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "parent_hand_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "parent_timing_parameters_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_binding_json",
+          "dtype": "<U19642",
+          "shape": [],
+          "array_bytes": 78568
+        },
+        {
+          "name": "fixed_boot_geometry_json",
+          "dtype": "<U97",
+          "shape": [],
+          "array_bytes": 388
+        },
+        {
+          "name": "base_layer_count",
+          "dtype": "<i4",
+          "shape": [],
+          "array_bytes": 4
+        },
+        {
+          "name": "source_motion_objective_json",
+          "dtype": "<U27148",
+          "shape": [],
+          "array_bytes": 108592
+        },
+        {
+          "name": "source_evidence_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "prepared_input_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "prepared_observations_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "source_motion_parent_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "whole_skate_match_frames",
+          "dtype": "<i8",
+          "shape": [
+            8064
+          ],
+          "array_bytes": 64512
+        },
+        {
+          "name": "whole_skate_match_feet",
+          "dtype": "<i4",
+          "shape": [
+            8064
+          ],
+          "array_bytes": 32256
+        },
+        {
+          "name": "whole_skate_match_vertices",
+          "dtype": "<i4",
+          "shape": [
+            8064,
+            40,
+            2
+          ],
+          "array_bytes": 2580480
+        },
+        {
+          "name": "whole_skate_match_fraction",
+          "dtype": "<f8",
+          "shape": [
+            8064,
+            40
+          ],
+          "array_bytes": 2580480
+        },
+        {
+          "name": "whole_skate_match_target",
+          "dtype": "<f4",
+          "shape": [
+            8064,
+            40,
+            2
+          ],
+          "array_bytes": 2580480
+        },
+        {
+          "name": "whole_skate_match_normal",
+          "dtype": "<f8",
+          "shape": [
+            8064,
+            40,
+            2
+          ],
+          "array_bytes": 5160960
+        },
+        {
+          "name": "whole_skate_match_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "kernel_manifest_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "x",
+          "dtype": "<f8",
+          "shape": [
+            629804
+          ],
+          "array_bytes": 5038432
+        },
+        {
+          "name": "knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "active",
+          "dtype": "<i4",
+          "shape": [
+            69
+          ],
+          "array_bytes": 276
+        },
+        {
+          "name": "seconds",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "physics_times",
+          "dtype": "<f8",
+          "shape": [
+            49973
+          ],
+          "array_bytes": 399784
+        },
+        {
+          "name": "multiplier",
+          "dtype": "<f8",
+          "shape": [
+            16660
+          ],
+          "array_bytes": 133280
+        },
+        {
+          "name": "penalty",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "state_kind",
+          "dtype": "<U18",
+          "shape": [],
+          "array_bytes": 72
+        },
+        {
+          "name": "collar_constraints_enabled",
+          "dtype": "|b1",
+          "shape": [],
+          "array_bytes": 1
+        },
+        {
+          "name": "ice_mode",
+          "dtype": "<U21",
+          "shape": [],
+          "array_bytes": 84
+        },
+        {
+          "name": "ice_is_delivery_gate",
+          "dtype": "|b1",
+          "shape": [],
+          "array_bytes": 1
+        },
+        {
+          "name": "al_row_scope",
+          "dtype": "<U16",
+          "shape": [],
+          "array_bytes": 64
+        },
+        {
+          "name": "ice_soft_policy_json",
+          "dtype": "<U172",
+          "shape": [],
+          "array_bytes": 688
+        },
+        {
+          "name": "state_schema_version",
+          "dtype": "<U28",
+          "shape": [],
+          "array_bytes": 112
+        },
+        {
+          "name": "absolute_rotation_log_chart",
+          "dtype": "<U15",
+          "shape": [],
+          "array_bytes": 60
+        },
+        {
+          "name": "absolute_rotation_edge_reference_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            9126,
+            22,
+            4
+          ],
+          "array_bytes": 6424704
+        },
+        {
+          "name": "absolute_knots",
+          "dtype": "<f8",
+          "shape": [
+            9131
+          ],
+          "array_bytes": 73048
+        },
+        {
+          "name": "absolute_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "absolute_seed_position_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            3
+          ],
+          "array_bytes": 219048
+        },
+        {
+          "name": "absolute_seed_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            22,
+            3,
+            3
+          ],
+          "array_bytes": 14457168
+        },
+        {
+          "name": "absolute_parameter_coordinates",
+          "dtype": "<U117",
+          "shape": [],
+          "array_bytes": 468
+        },
+        {
+          "name": "no_inherited_high_frequency_curve",
+          "dtype": "|b1",
+          "shape": [],
+          "array_bytes": 1
+        },
+        {
+          "name": "relative_skate_schema",
+          "dtype": "<U31",
+          "shape": [],
+          "array_bytes": 124
+        },
+        {
+          "name": "relative_skate_knots",
+          "dtype": "<f8",
+          "shape": [
+            8
+          ],
+          "array_bytes": 64
+        },
+        {
+          "name": "relative_skate_seed_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_rotation_controls",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 576
+        },
+        {
+          "name": "relative_skate_parameter_offset",
+          "dtype": "<i4",
+          "shape": [],
+          "array_bytes": 4
+        },
+        {
+          "name": "relative_skate_parameter_count",
+          "dtype": "<i4",
+          "shape": [],
+          "array_bytes": 4
+        },
+        {
+          "name": "body_parameter_count",
+          "dtype": "<i4",
+          "shape": [],
+          "array_bytes": 4
+        },
+        {
+          "name": "relative_skate_pivot",
+          "dtype": "<U62",
+          "shape": [],
+          "array_bytes": 248
+        },
+        {
+          "name": "relative_skate_coordinates",
+          "dtype": "<U38",
+          "shape": [],
+          "array_bytes": 152
+        },
+        {
+          "name": "sequence_state_scope_seconds",
+          "dtype": "<f8",
+          "shape": [
+            2
+          ],
+          "array_bytes": 16
+        },
+        {
+          "name": "sequence_contact_modes",
+          "dtype": "<i4",
+          "shape": [
+            8329,
+            2
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "sequence_contact_status",
+          "dtype": "<U16",
+          "shape": [
+            8329,
+            2
+          ],
+          "array_bytes": 1066112
+        },
+        {
+          "name": "sequence_contact_mode_names",
+          "dtype": "<U15",
+          "shape": [
+            7
+          ],
+          "array_bytes": 420
+        },
+        {
+          "name": "sequence_contact_association_json",
+          "dtype": "<U2015",
+          "shape": [],
+          "array_bytes": 8060
+        },
+        {
+          "name": "continuous_source_refine_json",
+          "dtype": "<U1416",
+          "shape": [],
+          "array_bytes": 5664
+        },
+        {
+          "name": "visible_source_selection_json",
+          "dtype": "<U2469",
+          "shape": [],
+          "array_bytes": 9876
+        },
+        {
+          "name": "final_visible_selection_json",
+          "dtype": "<U4179",
+          "shape": [],
+          "array_bytes": 16716
+        },
+        {
+          "name": "source_visibility_patch_json",
+          "dtype": "<U2006",
+          "shape": [],
+          "array_bytes": 8024
+        },
+        {
+          "name": "source_upper_merge_json",
+          "dtype": "<U2273",
+          "shape": [],
+          "array_bytes": 9092
+        },
+        {
+          "name": "source_lift_cuff_merge_json",
+          "dtype": "<U1919",
+          "shape": [],
+          "array_bytes": 7676
+        },
+        {
+          "name": "source_reviewed_selection_json",
+          "dtype": "<U30696",
+          "shape": [],
+          "array_bytes": 122784
+        },
+        {
+          "name": "source_late_turn_retained_json",
+          "dtype": "<U553",
+          "shape": [],
+          "array_bytes": 2212
+        },
+        {
+          "name": "final_source_points_sha256",
+          "dtype": "<U64",
+          "shape": [],
+          "array_bytes": 256
+        },
+        {
+          "name": "camera_root_transfer_json",
+          "dtype": "<U4469",
+          "shape": [],
+          "array_bytes": 17876
+        },
+        {
+          "name": "programme_double_support_json",
+          "dtype": "<U176",
+          "shape": [],
+          "array_bytes": 704
+        },
+        {
+          "name": "joint_source_fit_json",
+          "dtype": "<U2526",
+          "shape": [],
+          "array_bytes": 10104
+        },
+        {
+          "name": "fitted_programme_body_scale",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "fitted_upper_height_log",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "axial_bone_chains",
+          "dtype": "<i4",
+          "shape": [
+            4,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "axial_bone_axes",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            3
+          ],
+          "array_bytes": 192
+        },
+        {
+          "name": "axial_bone_angle_controls",
+          "dtype": "<f8",
+          "shape": [
+            9127,
+            4,
+            2
+          ],
+          "array_bytes": 584128
+        },
+        {
+          "name": "detail_joints",
+          "dtype": "<i8",
+          "shape": [
+            6
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "detail_seconds",
+          "dtype": "<f8",
+          "shape": [
+            144085
+          ],
+          "array_bytes": 1152680
+        },
+        {
+          "name": "detail_vectors",
+          "dtype": "<f8",
+          "shape": [
+            144085,
+            6,
+            3
+          ],
+          "array_bytes": 20748240
+        },
+        {
+          "name": "rigid_upper_shape",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "fitted_hand_pose_seconds",
+          "dtype": "<f8",
+          "shape": [
+            8329
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "fitted_hand_pose_rotvec",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2,
+            15,
+            3
+          ],
+          "array_bytes": 5996880
+        },
+        {
+          "name": "csk_seconds",
+          "dtype": "<f8",
+          "shape": [
+            8329
+          ],
+          "array_bytes": 66632
+        },
+        {
+          "name": "csk_sample_times",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2
+          ],
+          "array_bytes": 133264
+        },
+        {
+          "name": "csk_support",
+          "dtype": "|b1",
+          "shape": [
+            8329,
+            2
+          ],
+          "array_bytes": 16658
+        },
+        {
+          "name": "csk_affected",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2
+          ],
+          "array_bytes": 133264
+        },
+        {
+          "name": "csk_pole",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2,
+            3
+          ],
+          "array_bytes": 399792
+        },
+        {
+          "name": "csk_origin",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2,
+            3
+          ],
+          "array_bytes": 399792
+        },
+        {
+          "name": "csk_rotation",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 1199376
+        },
+        {
+          "name": "csk_bones",
+          "dtype": "<f8",
+          "shape": [
+            3,
+            2,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "csk_anchor",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "csk_mount",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "array_bytes": 144
+        },
+        {
+          "name": "csk_ratio",
+          "dtype": "<f8",
+          "shape": [],
+          "array_bytes": 8
+        },
+        {
+          "name": "csk_pose_ids",
+          "dtype": "<i8",
+          "shape": [
+            13
+          ],
+          "array_bytes": 104
+        },
+        {
+          "name": "csk_pose_quat",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            13,
+            4
+          ],
+          "array_bytes": 3464864
+        },
+        {
+          "name": "visible_rail_fit_json",
+          "dtype": "<U2951",
+          "shape": [],
+          "array_bytes": 11804
+        },
+        {
+          "name": "axial_steel_fit_json",
+          "dtype": "<U1006",
+          "shape": [],
+          "array_bytes": 4024
+        },
+        {
+          "name": "body_rotation_fit_json",
+          "dtype": "<U651",
+          "shape": [],
+          "array_bytes": 2604
+        },
+        {
+          "name": "csk_leg_frame_quat",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2,
+            2,
+            4
+          ],
+          "array_bytes": 1066112
+        },
+        {
+          "name": "csk_previous_pole",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2,
+            3
+          ],
+          "array_bytes": 399792
+        },
+        {
+          "name": "csk_leg_fit_weight",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2
+          ],
+          "array_bytes": 133264
+        },
+        {
+          "name": "csk_axial_weight",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            2,
+            2
+          ],
+          "array_bytes": 266528
+        },
+        {
+          "name": "csk_jump_offsets",
+          "dtype": "<i8",
+          "shape": [
+            5
+          ],
+          "array_bytes": 40
+        },
+        {
+          "name": "csk_jump_seconds",
+          "dtype": "<f8",
+          "shape": [
+            284
+          ],
+          "array_bytes": 2272
+        },
+        {
+          "name": "csk_jump_position_m",
+          "dtype": "<f8",
+          "shape": [
+            284,
+            3
+          ],
+          "array_bytes": 6816
+        },
+        {
+          "name": "csk_jump_delta_quat",
+          "dtype": "<f8",
+          "shape": [
+            284,
+            22,
+            4
+          ],
+          "array_bytes": 199936
+        },
+        {
+          "name": "csk_jump_absolute_quat",
+          "dtype": "<f8",
+          "shape": [
+            284,
+            22,
+            4
+          ],
+          "array_bytes": 199936
+        },
+        {
+          "name": "csk_jump_absolute_quat_d1",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            22,
+            4
+          ],
+          "array_bytes": 5632
+        },
+        {
+          "name": "csk_exit_seconds",
+          "dtype": "<f8",
+          "shape": [
+            1245
+          ],
+          "array_bytes": 9960
+        },
+        {
+          "name": "csk_exit_offsets",
+          "dtype": "<i8",
+          "shape": [
+            5
+          ],
+          "array_bytes": 40
+        },
+        {
+          "name": "csk_exit_quat",
+          "dtype": "<f8",
+          "shape": [
+            1245,
+            6,
+            4
+          ],
+          "array_bytes": 239040
+        },
+        {
+          "name": "csk_exit_quat_d1",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            2,
+            6,
+            4
+          ],
+          "array_bytes": 1536
+        },
+        {
+          "name": "csk_exit_joints",
+          "dtype": "<i8",
+          "shape": [
+            6
+          ],
+          "array_bytes": 48
+        },
+        {
+          "name": "csk_anatomy_controls",
+          "dtype": "<f8",
+          "shape": [
+            8329,
+            49
+          ],
+          "array_bytes": 3264968
+        },
+        {
+          "name": "csk_anatomy_bones",
+          "dtype": "<f8",
+          "shape": [
+            4,
+            3,
+            3
+          ],
+          "array_bytes": 288
+        },
+        {
+          "name": "csk_pelvis_seconds",
+          "dtype": "<f8",
+          "shape": [
+            45
+          ],
+          "array_bytes": 360
+        },
+        {
+          "name": "csk_pelvis_offset_m",
+          "dtype": "<f8",
+          "shape": [
+            45,
+            3
+          ],
+          "array_bytes": 1080
+        },
+        {
+          "name": "csk_arm_seconds",
+          "dtype": "<f8",
+          "shape": [
+            481
+          ],
+          "array_bytes": 3848
+        },
+        {
+          "name": "csk_arm_quaternion",
+          "dtype": "<f8",
+          "shape": [
+            481,
+            8,
+            4
+          ],
+          "array_bytes": 123136
+        },
+        {
+          "name": "csk_arm_quaternion_d1",
+          "dtype": "<f8",
+          "shape": [
+            2,
+            8,
+            4
+          ],
+          "array_bytes": 512
         }
       ]
     }

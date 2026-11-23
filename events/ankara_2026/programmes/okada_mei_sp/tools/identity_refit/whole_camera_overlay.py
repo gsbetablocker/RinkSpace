@@ -21,6 +21,7 @@ from compare import bind
 from motion_overlay import mesh_nodes
 from source_review import digest, SourceVideo
 from source_camera_rebind import write
+from review_storage import after_movie, review_commit, file_lock, programme_scope
 from calibration.program_tracking.body_tracking.rebuild_exposure_body import row_weights
 
 
@@ -58,10 +59,33 @@ def row_project(cam, frame, nodes):
             if delta<1e-7:break
     for _ in range(64):
         z=native(at_row(y))
-        delta=np.max(abs(z['row']-y));y=z['row']
+        change=z['row']-y
+        delta=np.max(abs(change))
         if delta<1.e-7:
             return np.column_stack((z['uv'],z['depth'])),float(delta)
-    raise ValueError(('unresolved moving body row',frame,delta))
+        # A fast-moving joint can alternate between adjacent row estimates.
+        # Damping retains the native rolling-shutter equation at convergence.
+        y=y+.5*change
+    from scipy.optimize import brentq
+    z=native(at_row(y))
+    for j in np.flatnonzero(abs(z['row']-y)>=1.e-7):
+        def residual(row):
+            w,_=row_weights(np.array([row]),5)
+            point=w@world_nodes[:,j]
+            return float(native(point)['row'][0]-row)
+        radius=1.
+        while radius<8192.:
+            a,b=y[j]-radius,y[j]+radius
+            if residual(a)*residual(b)<=0:
+                y[j]=brentq(residual,a,b,xtol=1.e-10)
+                break
+            radius*=2.
+        else:
+            raise ValueError(('unbracketed moving body row',frame,j))
+    z=native(at_row(y))
+    delta=np.max(abs(z['row']-y))
+    if delta>=1.e-6:raise ValueError(('unresolved moving body row',frame,delta))
+    return np.column_stack((z['uv'],z['depth'])),float(delta)
 
 
 class DepthMask:
@@ -73,10 +97,12 @@ class DepthMask:
         self.fbo=ctx.framebuffer(ctx.texture((1920,1080),1),ctx.depth_renderbuffer((1920,1080)))
         self.program=ctx.program(vertex_shader='''#version 330
         in vec3 vertex; in float part; flat out float group_id;
+        uniform vec2 depth_bounds;
         void main(){
             float z=vertex.z;
             vec2 ndc=(vertex.xy+0.5)/vec2(960.,540.)-1.;
-            gl_Position=vec4(ndc.x*z,-ndc.y*z,z-0.002,z);
+            float zclip=2.0*depth_bounds.y*(z-depth_bounds.x)/(depth_bounds.y-depth_bounds.x)-z;
+            gl_Position=vec4(ndc.x*z,-ndc.y*z,zclip,z);
             group_id=part;
         }''',fragment_shader='''#version 330
         flat in float group_id; out float value; void main(){value=group_id/255.;}''')
@@ -90,9 +116,20 @@ class DepthMask:
 
     def render(self,points):
         self.data[:,:3]=points
-        self.buffer.write(self.data.tobytes())
-        self.fbo.use();self.fbo.clear(depth=1.);self.vao.render()
-        return np.frombuffer(self.fbo.read(components=1,alignment=1),np.uint8).reshape(1080,1920)[::-1]
+        # Each comparison model owns its own standalone context. Framebuffers, buffers
+        # and VAOs must be accessed with their owning context current on this thread.
+        with self.ctx:
+            depth=points[:,2]
+            positive=depth[depth>0]
+            if positive.size==0 or not np.isfinite(depth).all():
+                raise ValueError('No finite visible geometry depth')
+            near,far=float(positive.min()),float(positive.max())
+            margin=max(.001,.02*(far-near),1e-5*far)
+            self.program['depth_bounds'].value=(max(near*.5,near-margin),far+margin)
+            self.buffer.write(self.data.tobytes())
+            self.fbo.use();self.fbo.clear(depth=1.);self.vao.render()
+            pixels=self.fbo.read(components=1,alignment=1)
+        return np.frombuffer(pixels,np.uint8).reshape(1080,1920)[::-1]
 
 
 def overlay(img,mask):
@@ -199,6 +236,12 @@ def segment(bounds):
 
 
 def run(args):
+    programme_scope().managed_output(args.output)
+    with file_lock(args.output / ".review-render.lock"):
+        _run(args)
+
+
+def _run(args):
     r=json.loads(args.registration.read_text(encoding='utf8'))
     field=Path(r['full_review']['video']['path'])
     if digest(field)!=r['full_review']['video']['sha256']:raise ValueError('Registered field video changed')
@@ -217,16 +260,26 @@ def run(args):
     listing.write_text(''.join("file '"+p.name+"'\n" for p in paths),encoding='ascii')
     dest=args.output/'Okada_body_reprojection.mp4'
     pending=dest.with_suffix('.pending.mp4')
-    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(listing),
-        '-i',str(field),'-map','0:v:0','-map','1:a:0?','-c','copy','-movflags','+faststart',str(pending)],check=True)
+    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',listing.name,
+        '-i',str(field),'-map','0:v:0','-map','1:a:0?','-c','copy','-movflags','+faststart',str(pending)],cwd=listing.parent,check=True)
     with av.open(str(pending)) as c:
         times=np.asarray([float(f.pts*f.time_base) for f in c.decode(video=0)])
         audio=len(c.streams.audio)
+        if (c.streams.video[0].width,c.streams.video[0].height)!=(2560,1144) or len(times)!=len(pts):
+            raise ValueError('Incomplete field overlay or unexpected raster')
     np.testing.assert_allclose(times,(pts-pts[0])/12800.,atol=1e-10,rtol=0)
-    pending.replace(dest)
-    write(args.output/'video.json',dict(**identity,path=str(dest),sha256=digest(dest),source_pts=pts.tolist(),
-        time_base=[1,12800],frames=len(pts),audio_streams=audio,segments=[
-            json.loads(p.with_suffix('.json').read_text()) for p in paths]))
+    with av.open(str(field)) as original:
+        if audio != min(1, len(original.streams.audio)):
+            raise ValueError('Registered field audio differs from the merged review')
+    if digest(args.output/'candidate.npz') != identity['candidate']:
+        raise ValueError('Fitted parameter changed during rendering')
+    receipt=dict(**identity,path=str(dest),sha256=digest(pending),source_pts=pts.tolist(),
+        source_video=r['source']['path'],time_base=[1,12800],frames=len(pts),audio_streams=audio,segments=[
+            json.loads(p.with_suffix('.json').read_text()) for p in paths])
+    with review_commit(args.output):
+        pending.replace(dest)
+        write(args.output/'video.json',receipt)
+        after_movie(args.output, receipt, segments=paths, sidecars=('.json',), indexes=('concat.txt','identity.json'))
 
 
 if __name__=='__main__':

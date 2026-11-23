@@ -8,6 +8,24 @@ from calibration.program_tracking.body_tracking.absolute_motion_curve import Abs
 
 
 class CurveChecks(unittest.TestCase):
+    def test_derivatives_detect_motion_hidden_between_exposures(self):
+        from scipy.linalg import null_space
+        knots = clamped_cubic_knots(np.array([0., .02, .026, .04, .06, .08]))
+        count = len(knots) - 4
+        rotation = np.broadcast_to(np.eye(3), (count, 1, 3, 3)).copy()
+        curve = AbsoluteMotionCurve(knots, np.zeros((count, 3)), rotation)
+        observations = np.arange(5) * .02
+        basis = curve.basis_sparse(observations).toarray()
+        controls = null_space(basis)[:, 0]
+        np.testing.assert_allclose(basis @ controls, 0., atol=1e-12)
+        times, weights = curve.derivative_quadrature()
+        jerk = curve.basis_sparse(times, 3) @ controls
+        self.assertGreater(np.dot(weights, jerk**2), 1.)
+        distinct = np.unique(knots)
+        mid = (distinct[:-1] + distinct[1:]) / 2
+        exact = np.dot(np.diff(distinct), (curve.basis_sparse(mid, 3) @ controls)**2)
+        np.testing.assert_allclose(np.dot(weights, jerk**2), exact, rtol=1e-12)
+
     def curve(self):
         knots = clamped_cubic_knots(np.r_[0., .08, .19, .31, .45, .57, .73, .89, 1.])
         g = greville_times(knots)

@@ -1,0 +1,573 @@
+{
+  "status": "local_review_candidate",
+  "camera": "s14_boards_1118",
+  "field": "lane4_side_1118",
+  "registration": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\s14_boards_1118.json",
+    "sha256": "89193b599084e42a0878eebc19973ecec0b57a60d455c1cdf7078ebe8ca1ea59"
+  },
+  "camera_sha256": "45f4e8541dc93eca57aea440a79d2afe4f8769ba6aeb9ce7be5992fc3060a174",
+  "native_source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\Mei OKADA (JPN) ｜ Junior Women Short Program ｜ Ankara 2026.mp4",
+    "sha256": "e8b53966d56e72f3842d92c3ecbe6e9cc7e4670b7d0c9bd12f58fd2cff5ad57d"
+  },
+  "source_seconds": [
+    22.12,
+    188.68
+  ],
+  "exposures": 8329,
+  "nominal_cm": 152.99998910807523,
+  "stature_mode": "fixed",
+  "ledger": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_accel_1119\\delivered\\body_observations.npz",
+    "sha256": "bcadaccb571ca19396da731573d7c6f0acf93a5545b9b96659307b67330cbcbe"
+  },
+  "independent_3d_ground_truth": false,
+  "id": "body_transfer_1119",
+  "parent": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\body_continuity_1119.json",
+    "sha256": "deb80bda104486334ab1b93d6cd96cec9aabe8a3a35ef085298be00e3ee70396"
+  },
+  "user_accepted": false,
+  "selected_stage": "source_weight_transfer",
+  "counts": {
+    "native": 8329,
+    "shots": 9,
+    "support_runs": 110,
+    "transfers": 29,
+    "foot_identified": 3791,
+    "any_ground": 7654,
+    "flight": 76,
+    "motion_events": 389
+  },
+  "matching_audio_packets": 7810,
+  "scope_note": "原片逐曝光计算，按先后顺序读原片及开脚、交叉窗口。地面反力线与承重代理来自拟合；单机位没有真实足底压力或独立三维真值。",
+  "programme_p95": {
+    "ground": [
+      4.72839535299535,
+      1.378673124933336
+    ],
+    "stance": [
+      4.611857773195496,
+      1.1521703537752077
+    ],
+    "side": [
+      2.572692111537771,
+      0.5820263437527039
+    ],
+    "balance": [
+      56.29639772529762,
+      42.144316515775195
+    ],
+    "free": [
+      147.39387378410862,
+      146.9875811338185
+    ],
+    "freejerk": [
+      2419.7443644458504,
+      2368.215946403212
+    ],
+    "freeheight": [
+      151.90828025633806,
+      151.884353209287
+    ],
+    "freepx": [
+      21.977935423782792,
+      22.159175927580403
+    ],
+    "body": [
+      42.51842201088555,
+      42.25851331845543
+    ]
+  },
+  "source_pixel_checks": {
+    "ankle": [
+      14.792427407974255,
+      16.686933072885154
+    ],
+    "knee": [
+      8.795432318599333,
+      10.263283902315472
+    ]
+  },
+  "change_directions": [
+    {
+      "eligible": 27,
+      "towards": 27
+    },
+    {
+      "eligible": 27,
+      "towards": 27
+    }
+  ],
+  "residuals": {
+    "slip_improved": 103,
+    "slip_measurable": 105,
+    "remaining_height_over_2cm": 7,
+    "remaining_slip_over_half_mps": 15
+  },
+  "compact_parameters": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\body_transfer_1119.npz",
+    "sha256": "c7346386e502b77aa880d2b17d6253267bc84b39dd667f70c452e699f5d7dfc8"
+  },
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\source.json",
+    "sha256": "7567d28000f3b7724c97d2db54d156198ac625251c9a875f6bbce9f4626a1e67"
+  },
+  "source_fit_inputs": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\source_fit_inputs.json",
+    "sha256": "20578534562e398505da6045a4729b032d652165c38131adcba80d31005ed6b0"
+  },
+  "native_fit": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\candidate.npz",
+    "sha256": "cf3c09a6f39267f8e699fb2b486ff9e12df3be1eeae36cfd02eb1439d1f6cfe0"
+  },
+  "native_result": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\result.npz",
+    "sha256": "e482ff4ca351ab26836048cfd7b83303369bb3cf6f034115fa6cb64c70cda15b"
+  },
+  "launcher": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\START_REFITTED_3D.cmd",
+    "sha256": "8eebaa9f5f304b9342d0a783ae0b695469117171ff5e982945a03f558c65b93f"
+  },
+  "viewer": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\viewer3d.json",
+    "sha256": "fa51a24822efdbce0243200b180cb3070b906d008e98a13e33ed167532f624e0"
+  },
+  "reprojection": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\Okada_body_reprojection.mp4",
+    "sha256": "f084945eeac1598569a7960399da19c10bf0099f404fdf59d3dffe7d6fced9e6"
+  },
+  "comparison_video": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\Okada_full_comparison.mp4",
+    "sha256": "34705395e2492343eba5e7a65a3e9f6c731fddfe2a8c64715e910deac9a3aa12"
+  },
+  "audit_html": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\transfer_review_zh.html",
+    "sha256": "d88d3405c86da0055cdef124a8d0af31d9c75617fa9765972b2e35dbcded7f44"
+  },
+  "exposure_csv": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\transfer_exposures.csv",
+    "sha256": "0430b04c70587e667018dc927608afa2a9d1b3dab2d0c10b23623377b3fb2d85"
+  },
+  "remaining_csv": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\remaining_regions.csv",
+    "sha256": "4467985441d9de68928a7a7bfcebec0f2dadbb41251b92799b0681ed3cea5f85"
+  },
+  "model_checks": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\transfer_checks.json",
+    "sha256": "a15a2f732ee9cb53df2c03430fd8c384c23e73db74a0e07959aeb1d9951bb00f"
+  },
+  "source_review": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\transfer_source_1119.json",
+    "sha256": "44a3469b7d8ef650a03eb5107aab0f178a074d63ec5c9a6656245dcaf4a90e39"
+  },
+  "shoe_marks": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\transfer_blades_1119.json",
+    "sha256": "a3c559044cf5134f9149826b85727ce8db5912692c8b7e72f910e30fe6d65e30"
+  },
+  "timeline": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\action_timeline_1119.json",
+    "sha256": "aaf50ca82ca1b8472d0b87ef82b62e5131953febfee6f1eba73afda52f90fa1c"
+  },
+  "player_verification": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\player_check\\checks.json",
+    "sha256": "8b4523db369eae8c2ebdf870f56a943b531de5b20f63799a160efad621ad2794"
+  },
+  "video_verification": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\video.json",
+    "sha256": "6c48912413f1e7a844cf467a73703d22c4ab6cd58ecc4d7537682129acc3e9e2"
+  },
+  "comparison_verification": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\comparison.json",
+    "sha256": "55e9f15302f9d6a0f1052819c6b9c48977b5f93da3d250487dd1d56fcdcf4b88"
+  },
+  "native_observations": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\joint_source_measurements.npz",
+    "sha256": "d61abbfab5e2078a35fc70a3085689757e450a0d6a2ec425d133ab8d1ac68e98"
+  },
+  "source_image_checks": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\image_checks_checked.json",
+    "sha256": "3d8ee1641aeab480b2acbf69ba3b0096e594a95b7cc633fed7b8ad49e4bb7dcb"
+  },
+  "additional_blade_checks": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\transfer_blade_checks.json",
+    "sha256": "a3f12b63318d55636569985512da6e147df8f510d74a47e06a60077c945f53a8"
+  },
+  "rim_review": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\rim_checks.json",
+    "sha256": "44de4b9e416a3f76f8fc9c4a6cd8281b701f8e2dba097fb9b01e4c4c988cf96f"
+  },
+  "ray_sensitivity": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\registered\\source_ray_125.json",
+    "sha256": "011bd25563ad5414e5cf9f7877f75b4912c68566d3f9805c209ecf3d013e3642"
+  },
+  "guard_temporal_check": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\temporal_review.json",
+    "sha256": "2a6928a8d67bb63f93c5ea5eee56c4881108ab98144aa53cf9cd04f2aef624ad"
+  },
+  "guard_marked_source_windows": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\impulse_read.json",
+    "sha256": "7968e7a0f6006e1bcce0cda8cf973956b7701566731397a463ca4e4fffe3e421"
+  },
+  "jerk_review": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\jerk_review.json",
+    "sha256": "6d1cc6ca76fd2a3fa18cd57c48d6b84e4afb2cde2bb58f22a53a666fca9d799d"
+  },
+  "impulse_lineage": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\impulse_lineage.json",
+    "sha256": "ec2057c950ed6470e6eefcea87f42fab58014486fa49979c8c772e69fd19c871"
+  },
+  "identical_segments": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\segment_reuse.json",
+    "sha256": "f7c5b04f6672591aa4efcd328816b8c0258cf66a846303aad9dacef24ed1b330"
+  },
+  "motion_checks": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\subframe_checks.json",
+    "sha256": "c56cfd2fe0caa7b0be97920bb28c68289f7372667cef181923837d75dc986a9b"
+  },
+  "temporal_fits_tried": [
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\continuous\\temporal_review.json",
+      "sha256": "659c7cebc574a6a0a3733cc1eefc11299fe10f9a2cd727e09f20f65fdc5ae3f5"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\guarded\\temporal_review.json",
+      "sha256": "88a81e55d4d5042af67514243855fdbb155b2a9ac5dc91babd99f2197536a63c"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\skating\\temporal_review.json",
+      "sha256": "413744dca6cfdf76ada4d983818c600cf1de720929873c4dc3bf290b199d32cc"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\temporal_review.json",
+      "sha256": "2a6928a8d67bb63f93c5ea5eee56c4881108ab98144aa53cf9cd04f2aef624ad"
+    }
+  ],
+  "temporal_fit_logs": [
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\continuous\\fit.jsonl",
+      "sha256": "1f2baac4db01c47a0c874b95add45167faa8df1ebc6a397ed3c2ceb7c6fcf35f"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\guarded\\fit.jsonl",
+      "sha256": "97336358f9c4fd7053814f0ba6a1f6d6c324811b84eed777f19ca5d94cc56b7c"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\skating\\fit.jsonl",
+      "sha256": "d4252b14ea0a6c1a16342c358b01d8fe6c04d61fd507d9399f066a35782d5428"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\fit.jsonl",
+      "sha256": "2749d4fc0c31251579f0c1f91f257b79a93c7a61431a3a780ed15a9df9cf4b00"
+    }
+  ],
+  "lineage": [
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_continuity_1119\\resolved\\candidate.npz",
+      "sha256": "8abcaef8b7c953b874542fe883e9b39c03ef7f79ab83055b28dfd661d32e703b"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\delivered\\candidate.npz",
+      "sha256": "eee7ce09ab4300402edca269624d1ca189ef0c421575c726eb0122a526407212"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\refined\\candidate.npz",
+      "sha256": "f672de92c1d1fe75c8c138924639245656056583da8f69d7d9f0bfbbb5bae2d8"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\final\\candidate.npz",
+      "sha256": "a917704dca9bb4f1a1314e9f10034537dad0d252986e68b2237bfc2930ef8e94"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\registered\\candidate.npz",
+      "sha256": "0d558ef7fce2c070c5f0e785d0b2576f0454e9969c93b9255fb6ee2de4f4a440"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\rims\\candidate.npz",
+      "sha256": "83a8db542af28109ebf24880f440f1f7badfefb4001dd2c73b7db614f177d915"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\guarded\\candidate.npz",
+      "sha256": "ea77fda41d033a81d574b051f05c12387d8f09687a955474ec9975cd141f0591"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\coupled\\candidate.npz",
+      "sha256": "1ea4111ad28aec7cf283e1bbceec4c58c02c8a949a8c35511f56fa24310d7587"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\skating\\candidate.npz",
+      "sha256": "dc4de02e609ec8378378e983411752c5747f9941afff787c33bd09f041666eca"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\candidate.npz",
+      "sha256": "cf3c09a6f39267f8e699fb2b486ff9e12df3be1eeae36cfd02eb1439d1f6cfe0"
+    }
+  ],
+  "fit_inputs": [
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\transfer_source_1119.json",
+      "sha256": "44a3469b7d8ef650a03eb5107aab0f178a074d63ec5c9a6656245dcaf4a90e39"
+    },
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\transfer_blades_1119.json",
+      "sha256": "a3c559044cf5134f9149826b85727ce8db5912692c8b7e72f910e30fe6d65e30"
+    },
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\transfer_paths_1119.json",
+      "sha256": "d27230b3b32a3263452b6b427cac625bdcb324aa013b56cac5ee1c49f66dff54"
+    },
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\transfer_rims_1119.json",
+      "sha256": "2646fd797c44360551dcd80eb99b9d4ef36126c74b900527775568de720ddb0f"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_continuity_1119\\tracks.npz",
+      "sha256": "60bc308aca1c99c21b32126d072b1adb907cc48efd7129048154ee07b3568d3d"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\shoe_arcs.npz",
+      "sha256": "372ed398e1698646a0b35c6138d3e54b324eaaf3a78063449d8fc9362d6658e7"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\refined_arcs.npz",
+      "sha256": "8940ee6ed44d5804aed57f3253d16ed373eff8afcde1be8ce1c7d2dcf3dfddd0"
+    }
+  ],
+  "source_image_assets": {
+    "directory": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\source",
+    "whole_clock_atlas": 14,
+    "event_atlas": 17,
+    "additional_readings": 4,
+    "source_signals": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\source_frames.npz",
+      "sha256": "45e57a1d57f3fecc487236364eae80deca1cec93063205040b84f2ae3f8e8be9"
+    }
+  },
+  "fit_steps": [
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\tools\\identity_refit\\continuity_refit.py",
+      "sha256": "2e156ffab291309621490690c4eaa0d041b5e7dd14d5cacf051728925430768e"
+    },
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\tools\\identity_refit\\continuity_contours.py",
+      "sha256": "88f9db5043b9366c10e400a5949f98c1650e7d4c742300a42b1e7ba3816cff5e"
+    },
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\tools\\identity_refit\\transfer_refit.py",
+      "sha256": "5b7f8e3c5da6265ebe038c2585a3a0cfa0d68493f39185f69600d4d2929f0ed1"
+    },
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\tools\\identity_refit\\transfer_rim_refit.py",
+      "sha256": "de4e5a80baad3b6a3c064c92b5153ce3533ee5f764bb3eb2610d36670c4d5dc7"
+    },
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\tools\\identity_refit\\transfer_motion_guard.py",
+      "sha256": "f5eee9e0b8a16838f0bd615061102ff11fc42d581f5bc2a6d45fdaeb443bd26d"
+    },
+    {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\tools\\identity_refit\\whole_camera_playback.py",
+      "sha256": "d0d1e205e54abaf36cd3cd13e541dc0048e9d64daf5254597a601a70795db566"
+    }
+  ],
+  "review_tools": [
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\read_source.py",
+      "sha256": "730cccf3273af31fc32460a5736653455c762dcb2a566ef7a0f02c013fc6c51b"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\read_contacts.py",
+      "sha256": "2f86d7024347a24666dd1fe16a63ae9d7bf742c67645996727e5df02be7e4c64"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\read_events.py",
+      "sha256": "86f0a9a3062f3842f5d76958ec091ae790d9973e614463018ccc3517769327be"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\step_marks.py",
+      "sha256": "b48f380c106d655f9d3693919e61037042d1700bd7596649cd30252df58d1b36"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\report.py",
+      "sha256": "fb56fb69b494371e3f65a4b6796bc28a1bc98c49d7b4b5e8f6e8eb03f84dd944"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\handoffs.py",
+      "sha256": "a1e43189f78bf8a0792586aab5b04a55f4030a17d63b3e1edc1ca9f6c2aff9f2"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\comparison_movie.py",
+      "sha256": "706f5a662f882269b016d3d9cd01bc46c8287bda9e2657c83f8d30e1893e1837"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\directed_flow.py",
+      "sha256": "84afdb34be4350d1423a4aa05f6196d8ab1a4c9d62fced5b55a81706ac7e2203"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\source_comparison.py",
+      "sha256": "22345a413babf4cbf2ca8b96baac22e9b1dd51b1ae4aab0513c64f4bee17a2ca"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\charts.py",
+      "sha256": "75ceacbff7ba82e2cc2ee2dd2d931ed0092eb76378578f17aa8bfbf9395a16c9"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\phase_replay.py",
+      "sha256": "4f6488060a5306b8071936c10752ec165318149b183e57814b58176e8b3fe5e7"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\rim_tiles.py",
+      "sha256": "8450d983a6b806b8ed742026e76931d16f778445d1f3c136d5a29fd325b05aaf"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\rim_reads.py",
+      "sha256": "b2b87976d5cf9ffa19203d5bd00ad7578410e1bce0d68bd8eefcffca071269b6"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\rim_report.py",
+      "sha256": "384e77956a35133f16edb9ffc9b6dd9ad2aea1467c920adf341f5bc46d120d3d"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\include_step_reviews.py",
+      "sha256": "3081f2b2a1ef8a889698cea8386c0537cd8efa3b0cfd7b80ec8d3ee728776551"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\temporal_summary.py",
+      "sha256": "b77eda243d90262160ff3755f83517b7da2338718da38382200863d918dede47"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\same_clock.py",
+      "sha256": "89059ce7649a563a3bc2085c76ce51fe44d21c33d2ed359084493995ae2d798f"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\reuse_checked.py",
+      "sha256": "368cf8c8e179721b96c619dbca612d5b973a6c862eda7e9b6ef8b4668e59a596"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\impulse_read.py",
+      "sha256": "d326e0a654b7bdde346ee1219aef5a684b3e1d49b077216d052a3aac16c632ff"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\jerk_review.py",
+      "sha256": "ab14084a3ff196d973e03d3f7ae46c70c47de800cbbfd4032416cbc2c09160f4"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\contact_limits.py",
+      "sha256": "5bc597ea940904d3d268e2271ffc598c35a18ebf1e82c50a5b41daaa33910f39"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\ray_check.py",
+      "sha256": "fd2fb2c63dd88b19d2058aa5e11de185bf0bf890b896c99498cf13776af8574c"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\register.py",
+      "sha256": "57450dba2b46558034faa0dba57a31d8cfb630920923c2e3ebf209d3bcec5ce9"
+    }
+  ],
+  "logs": [
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\delivered\\fit.jsonl",
+      "sha256": "bf020381043516251c5cb3dca38d52e05f0dfd52a8b99e0671923d8bb3dba469"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\refined\\fit.jsonl",
+      "sha256": "67b8dc9188ec271f06cc4c0927df08c54ba0ac51da4886b8ccf5e4ba57d9e8fc"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\final\\fit.jsonl",
+      "sha256": "e59839e9364349a0129ebc8a87afbb7d7190624d7429992eb35c9debb1a98ff3"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\registered\\fit.jsonl",
+      "sha256": "95db5f0ece7258030a688978f20ee9c0ad58cda34100953c9837032d9ae31712"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\rims\\fit.jsonl",
+      "sha256": "ea01027ea0a2f21d07c5f5971cb7e11fc3c1b6e3d32a1f9822552ba7ad8ac5f3"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\guarded\\fit.jsonl",
+      "sha256": "97336358f9c4fd7053814f0ba6a1f6d6c324811b84eed777f19ca5d94cc56b7c"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\coupled\\fit.jsonl",
+      "sha256": "c99c390316fd6328ce60ff3cd3670df38b88d40db70ade5292c699ed234ea9c9"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\skating\\fit.jsonl",
+      "sha256": "d4252b14ea0a6c1a16342c358b01d8fe6c04d61fd507d9399f066a35782d5428"
+    },
+    {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\body_transfer_1119\\checked\\fit.jsonl",
+      "sha256": "2749d4fc0c31251579f0c1f91f257b79a93c7a61431a3a780ed15a9df9cf4b00"
+    }
+  ],
+  "verification": {
+    "candidate_sha256": "cf3c09a6f39267f8e699fb2b486ff9e12df3be1eeae36cfd02eb1439d1f6cfe0",
+    "source_pts": [
+      283136,
+      2415104
+    ],
+    "source_exposures": 8329,
+    "source_frames_compared": 8329,
+    "old_and_new_audio_packets": 7810,
+    "p95_reviewed_support_absolute_height_m": 0.011521703537752077,
+    "flights": [
+      {
+        "source_bounds": [
+          48.34,
+          48.68
+        ],
+        "min_height_cm": [
+          26.058947173767955,
+          26.058947173767955
+        ],
+        "max_com_delta_cm": 0.0
+      },
+      {
+        "source_bounds": [
+          49.68,
+          50.02
+        ],
+        "min_height_cm": [
+          18.16223330887022,
+          18.16223330887022
+        ],
+        "max_com_delta_cm": 0.0
+      },
+      {
+        "source_bounds": [
+          77.8,
+          78.1
+        ],
+        "min_height_cm": [
+          25.870033352251077,
+          25.870033352251077
+        ],
+        "max_com_delta_cm": 0.0
+      },
+      {
+        "source_bounds": [
+          81.36,
+          81.44
+        ],
+        "min_height_cm": [
+          21.247240978407834,
+          21.247240978407834
+        ],
+        "max_com_delta_cm": 0.0
+      },
+      {
+        "source_bounds": [
+          117.36,
+          117.72
+        ],
+        "min_height_cm": [
+          12.073966983647857,
+          12.073966983647857
+        ],
+        "max_com_delta_cm": 0.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "schema": "rinkspace.programme.motion_review.v1",
+  "status": "fails_joint_body_skate_motion_review",
+  "decision_zh": "既有候选在全片复核中出现人体、支撑和持握回退，四跳的起落及动力学暂无法从这版可靠测得。对照求解仅用于定位原因。",
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\Mei OKADA (JPN) ｜ Junior Women Short Program ｜ Ankara 2026.mp4",
+    "sha256": "e8b53966d56e72f3842d92c3ecbe6e9cc7e4670b7d0c9bd12f58fd2cff5ad57d"
+  },
+  "audited_candidate": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\blade_contours_1121\\candidate.npz",
+    "sha256": "d6ea81ecd1f0ea70891690bde786ede7a0cfae993631eb0d5a8bdf05304d9a6d"
+  },
+  "parent": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\jump_blades_1120\\candidate.npz",
+    "sha256": "3222ac6afeebe01c75f859f18980901f42ec5ea32d10fc8c681671037ec83691"
+  },
+  "time_base": [
+    1,
+    12800
+  ],
+  "first_pts": 283136,
+  "last_pts": 2415104,
+  "native_exposures": 8329,
+  "shots": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09"
+  ],
+  "indicators": {
+    "body": {
+      "head": {
+        "r16": {
+          "n": 41621,
+          "median": 3.48,
+          "p95": 13.22,
+          "max": 122.84
+        },
+        "candidate": {
+          "n": 41621,
+          "median": 4.53,
+          "p95": 15.71,
+          "max": 122.4
+        },
+        "worse10": 482
+      },
+      "upper": {
+        "r16": {
+          "n": 65989,
+          "median": 3.32,
+          "p95": 17.09,
+          "max": 373.1
+        },
+        "candidate": {
+          "n": 65989,
+          "median": 4.51,
+          "p95": 19.6,
+          "max": 374.52
+        },
+        "worse10": 819
+      },
+      "knees": {
+        "r16": {
+          "n": 16361,
+          "median": 2.62,
+          "p95": 11.27,
+          "max": 190.47
+        },
+        "candidate": {
+          "n": 16361,
+          "median": 3.13,
+          "p95": 14.03,
+          "max": 193.87
+        },
+        "worse10": 419
+      },
+      "ankles": {
+        "r16": {
+          "n": 16258,
+          "median": 5.5,
+          "p95": 17.77,
+          "max": 308.0
+        },
+        "candidate": {
+          "n": 16258,
+          "median": 8.46,
+          "p95": 20.55,
+          "max": 309.63
+        },
+        "worse10": 1103
+      }
+    },
+    "shoe": {
+      "foot_exposures": 16658,
+      "source_8_arcs": 11284,
+      "comparable": 11284,
+      "r16": {
+        "n": 11284,
+        "median": 3.0,
+        "p95": 7.02,
+        "max": 55.61
+      },
+      "candidate": {
+        "n": 11284,
+        "median": 2.19,
+        "p95": 5.09,
+        "max": 43.42
+      },
+      "worse5": 42,
+      "better5": 350,
+      "model_invisible_with_arcs": 0,
+      "prior_without_four_directions": 5384
+    },
+    "cuff": {
+      "r16": {
+        "n": 13408,
+        "median": 0.0,
+        "p95": 12.88,
+        "max": 129.06
+      },
+      "candidate": {
+        "n": 13408,
+        "median": 0.0,
+        "p95": 8.29,
+        "max": 128.27
+      }
+    },
+    "silhouette_outside_p95_px": [
+      {
+        "n": 7688,
+        "median": 2.2,
+        "p95": 77.01,
+        "max": 236.62
+      },
+      {
+        "n": 7688,
+        "median": 2.45,
+        "p95": 78.23,
+        "max": 234.62
+      }
+    ],
+    "glide": {
+      "n": 1916,
+      "height_abs_cm": [
+        {
+          "n": 1916,
+          "median": 0.17,
+          "p95": 0.35,
+          "max": 1.93
+        },
+        {
+          "n": 1916,
+          "median": 0.27,
+          "p95": 1.2,
+          "max": 5.45
+        }
+      ],
+      "side_mps": [
+        {
+          "n": 1914,
+          "median": 0.11,
+          "p95": 1.03,
+          "max": 5.62
+        },
+        {
+          "n": 1914,
+          "median": 0.35,
+          "p95": 1.53,
+          "max": 6.18
+        }
+      ]
+    },
+    "exposures": 8329,
+    "seconds": [
+      22.12,
+      188.68
+    ]
+  },
+  "controlled_replays": {
+    "original": {
+      "right_ankle_px": [
+        39.2,
+        37.9,
+        58.7,
+        41.7,
+        5.4
+      ],
+      "right_steel_z_cm": [
+        5.36,
+        2.13,
+        0.08,
+        0.1,
+        0.1
+      ],
+      "runner_abs_error_4878_px": [
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        5.0
+      ],
+      "ankles_median_p95": [
+        8.12,
+        20.28
+      ],
+      "upper_median_p95": [
+        3.92,
+        18.67
+      ],
+      "exposures": 8329
+    },
+    "release": {
+      "right_ankle_px": [
+        20.0,
+        5.1,
+        13.3,
+        10.1,
+        5.2
+      ],
+      "right_steel_z_cm": [
+        9.64,
+        9.95,
+        8.13,
+        7.12,
+        1.18
+      ],
+      "runner_abs_error_4878_px": [
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        5.0
+      ],
+      "ankles_median_p95": [
+        8.12,
+        20.2
+      ],
+      "upper_median_p95": [
+        3.92,
+        18.67
+      ],
+      "exposures": 8329
+    },
+    "release_uniform": {
+      "right_ankle_px": [
+        20.0,
+        5.1,
+        13.3,
+        10.1,
+        8.2
+      ],
+      "right_steel_z_cm": [
+        9.61,
+        9.93,
+        8.1,
+        7.1,
+        0.7
+      ],
+      "runner_abs_error_4878_px": [
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0
+      ],
+      "ankles_median_p95": [
+        8.12,
+        20.2
+      ],
+      "upper_median_p95": [
+        3.92,
+        18.67
+      ],
+      "exposures": 8329
+    }
+  },
+  "ablation_checkpoints": {
+    "original": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\original\\candidate.npz",
+      "sha256": "8592072569cd39e01468774d3f94e88a7f0337df71c8b6499ff8f21c195e2cfd"
+    },
+    "release": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\release\\candidate.npz",
+      "sha256": "b2da93841b5f30c83d43cf2413a68c21c4f3d1f2117abfbf6f301e054120c901"
+    },
+    "release_uniform": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\release_uniform\\candidate.npz",
+      "sha256": "e73bef6bd1e6a423aae8838ec59d5dc1002afcc39d3e37d83dcd45cf92f3dbb7"
+    }
+  },
+  "method": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\okada_mei_sp\\fit_v11\\whole_motion_review_1121_source.zip",
+    "sha256": "5f108fe8908c589617aca05efb805ae306e4017f7bdf9af96f2afc71276699c0"
+  },
+  "local_review": {
+    "programme_audit.html": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\programme_audit.html",
+      "sha256": "426bf436adc79bafcdc4c229e2387e1cfab0ec75f0aa6f586d5ec8bc359e94d0"
+    },
+    "audit.json": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\audit.json",
+      "sha256": "6da84ce4893e2ceb8bc62b53ee7f300eb6de78f72423460a3f4e0a16f10803f4"
+    },
+    "all_exposures.npz": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\all_exposures.npz",
+      "sha256": "03afc0156dc8a115b3f186f6f300d92e3bdbf00ab7f0df80ee8e50e753057959"
+    },
+    "movement_audit.json": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\movement_audit.json",
+      "sha256": "3b7da7110c4a1a7eb2260ce8cb6241bdb488227c7c8d29a105b616743d2b1d78"
+    },
+    "controlled_replays.json": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\controlled_replays.json",
+      "sha256": "bd5dd308b4bbb3b49a07d61cff20069b9b8840695ce40ebed976bb01ac9708bd"
+    },
+    "contact_provenance.npz": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\contact_provenance.npz",
+      "sha256": "a99b0b4b3af5a22d6b42bc1a0023c74dc548bd9d83e4a738c1039b6ef011eae6"
+    },
+    "fit.jsonl": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\fit.jsonl",
+      "sha256": "1d2085bf05ca9eb872b862d4ec84be96c8e048e43b9153f17e6d3b688919e8c8"
+    },
+    "nine_shots.jpg": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\nine_shots.jpg",
+      "sha256": "41ea914f650a88c809f654a4ea860b7538d828f5c0206988aedfcb86246b50f6"
+    },
+    "body_nine.jpg": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\body_nine.jpg",
+      "sha256": "bffd77e3375d1383852130a38babe583611b084b05d342e73a551914efc7f833"
+    },
+    "four_source.jpg": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\four_source.jpg",
+      "sha256": "7f9677f73672415b737de8e8e4a3ecdea18d99f5466cbf25e2fe3a9da8c13515"
+    },
+    "other_jumps.jpg": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\other_jumps.jpg",
+      "sha256": "10bea6f9fe218f284c738234dfb1e45b57159553cd71136be97e42ee15969c6f"
+    },
+    "contact_replay.jpg": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\contact_replay.jpg",
+      "sha256": "79640e190fdc8f236bdd023370667cc9d62adfde759362906eb724451ab80eb0"
+    },
+    "3F_release_ablation.mp4": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\flip_feet_1121\\3F_release_ablation.mp4",
+      "sha256": "a24cb02c0c62c4767f82b673066e0e940b1a4db763716785c0d80ba8d8761ebc"
+    }
+  },
+  "partial_observability": "原片自动关节点、源轮廓和支撑来源有缺测与不确定性。逐曝光机器审计覆盖全片，九镜头及跳跃争议处另读原片；未逐帧人工认证。"
+}

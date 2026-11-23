@@ -49,4 +49,4 @@ Python 的 `Review.read(原路径或逻辑路径)` 可读取字节。`resource_m
 
 ## 复现限制
 
-数值观测、模型身份与资格记录可用于技术审阅；原像素、颜色剖面和完整镜头视觉验收需要对应素材。场地图、分类掩膜与广播画面按各自来源登记。完整拟合、GPU 与人体能力还需[相应环境](../environments/README.md)；`models/rink_vision.pt` 使用 Git LFS，指针存在不等于 payload 已取得，技术审阅 ZIP 则是普通 Git 文件。
+数值观测、模型身份与资格记录可用于技术审阅；原像素、颜色剖面和完整镜头视觉验收需要对应素材。场地图、分类掩膜与广播画面按各自来源登记。完整拟合、GPU 与人体能力还需[相应环境](../environments/README.md)；`models/rink_vision.pt` 与冈田芽衣当前人体参数使用 Git LFS。冻结技术审阅 ZIP 使用普通 Git 文件。

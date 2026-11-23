@@ -55,23 +55,11 @@
 <a id="人体局部拟合执行层"></a>
 ## 人体与鞋刀拟合执行层
 
-全节目后端使用绝对位置和局部旋转样条，在原生曝光与帧间节点计算源关节、鞋刀轮廓、支撑和运动残差。局部修订按开放的控制列和时间范围更新同一连续状态。可见鞋刀可以按集合匹配，保留左右身份未知及遮挡状态。当前全片候选及其源时钟、人工确认和局限见[冈田芽衣节目](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)。
+全节目后端使用绝对位置和局部旋转样条，按原生曝光和帧间时间评价原片关节、鞋刀材料、支撑及连续运动。局部拟合开放指定时窗和参数列。当前冈田芽衣结果沿用节目相机、共同冰场和已有接触时序，以同一人体运动学状态展开双踝、固定安装的刚性鞋与刀线。遮住的材料位置由连续模型估计，首尾可见的材料及左右身份随源读点登记。[当前结果与验证边界](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)
 
-单窗口人体拟合支持紧凑 FK/LBS、局部导数并行与共享鞋参重放。`hybrid` 在单窗口、冻结共享鞋参时将 native55 FK、选中皮肤和足腔／鞋口精确扰动放在 GPU，身体解析导数、相机、CSR 装配和 SciPy TRF 仍在 CPU。
+[全节目轨迹后端](../calibration/program_tracking/body_tracking/trajectory_backend.py)支持 CPU 侧导数和装配、可选 `--gpu-linear` cuDSS 线性求解。单窗口 `hybrid` 将 native55 FK、选中的皮肤样本及冻结鞋参下的足腔／鞋口扰动放在 GPU。[环境与执行范围](../environments/README.md#人体求解执行优化)
 
-[全节目人体后端](../calibration/program_tracking/body_tracking/trajectory_backend.py)提供 `--gpu-linear`，用 cuDSS 求解连续状态的线性子问题。全节目路径仍含 CPU 侧导数与装配；环境、输入和性能核对见[环境说明](../environments/README.md#人体求解执行优化)。
-
-[scripts/repair_action_root.py](../scripts/repair_action_root.py)复用已保存姿态和固定鞋刀，先优化根平移，再在剩余预算内调整姿态。`continuous_root` 对实际根加速度求残差，`continuous_pose` 保持已修根曲线；源阶段和条件初值由节目 `root_trajectory_1103.json` 登记。预算监视可按测得的 Jacobian 耗时预留出口，真实运行的停止原因以对应结果绑定为准。
-
-`support_image.py` 将源支撑区域接入同一身体／鞋刀状态、五曝光节点 native Brown 投影和隐式行时间 Jacobian，runner 导数包含最低点沿 rocker 的移动。`support_refinement.py` 可在局部 C2 窗联合开放根 XYZ／SO(3)与指定支撑腿；`stage_quality.py`比较原 A、初值、最佳保留状态和交付状态。冰面有限软项与 legacy 硬冰面报告分别解释，源标签和未知状态随结果导出。
-
-GVHMR／ExMR 相机坐标对照复用同一固定鞋刀、native 投影和现有播放器。ExMR camera-only 入口保留足细化前后输出，关闭世界后处理、贴地、平滑和朝向归一化；其本机接入范围见[环境说明](../environments/README.md#exmr-相机坐标短段对照)。真实人体候选仍有根漂移、图像或接触失败，当前范围与精确绑定集中见[节目结果导航](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)。
-
-`ballistic_com_factors.py` 从同一身体／鞋刀状态计算分段体积质量近似质心，在有原片支持的腾空内部对质心加速度减去重力形成有限残差；不把骨盆或网络静止概率当质心／接冰真值。`spin_entry_motion.py` 保留整段连续状态、旧质量基线和失败候选；该次实际结果及剩余回投误差见[入旋记录](../events/ankara_2026/programmes/okada_mei_sp/spin_entry_1104_audit.json)。
-
-`sequence_skate_state.py`／`sequence_refit.py` 在一个 S05 旋转窗口的连续状态中联合调整人体和踝枢轴相对鞋 SO(3) 曲线，无独立小窗拼接或逐帧自由鞋位姿。`source_skate_structure_factors.py` 将实际钢刃、刀齿区域、刀尾及刀架的原生源轮廓接入同一投影链；`complete_runner_extent.py` 对明确完整可见的下缘补反向覆盖，并与正向项分摊原预算。`source_support_locations.py` 使用同源、相机／冰面条件化的有限支撑 XY 范围，范围内不吸引到中点，Z 仍由原有有限软项处理；未分左右的可见鞋刀保留集合匹配和身份未知。
-
-历史源结构候选覆盖原片 76.000–95.000 秒、951 个曝光。完整 S05 的处理范围为 74.140–101.640 秒、1,376 个曝光，见[节目范围](../events/ankara_2026/programmes/okada_mei_sp/rebuild_scope.json)。源轮廓、条件支撑及其余曝光的连续估计由[候选绑定](../events/ankara_2026/programmes/okada_mei_sp/spin_source_structure_1106_audit.json)说明。
+公共[人体成片入口](../calibration/program_tracking/body_tracking/review_delivery.py)按节目绑定接收分片或已编码的待校验整片。两条路径核对原片曝光序列和拟合参数，并在成功交付后按登记回收产生的审阅产物。使用 `python -m calibration.program_tracking.body_tracking.review_delivery --help` 查看参数。
 
 ## 工程检查
 

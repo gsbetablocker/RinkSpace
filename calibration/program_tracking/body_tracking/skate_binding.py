@@ -195,6 +195,8 @@ class SkateBinding(FootwearBinding):
         return RW,OW
 
     def deformation(self,joints,frames,x=None,*,skate_relative_R=None):
+        if getattr(self, 'rigid_upper_shape', None) is not None:
+            return np.broadcast_to(self.rigid_upper_shape, (len(joints),2,3))
         R,t,_=self.parameters(x);p=self.packet(x);out=[]
         dynamic=None
         if skate_relative_R is not None:
@@ -228,7 +230,7 @@ class SkateBinding(FootwearBinding):
     def evaluate(self,P,Q,joints,frames,x=None,deformation=None,*,skate_relative_R=None):
         packet=self.packet(x);R,O=self.transforms(P,Q,joints,frames,x,skate_relative_R=skate_relative_R)
         alpha=self.deformation(joints,frames,x,skate_relative_R=skate_relative_R)
-        if deformation is False:alpha*=0
+        if deformation is False:alpha=np.zeros_like(alpha)
         adapter=np.broadcast_to(packet['adapter'],(len(P),2,self.layout.per_foot,3)).copy()
         adapter[:,:,:self.layout.shell_count]=self.deform(packet['adapter'][:self.layout.shell_count],alpha,x)
         return dict(gear=transform(R,O,adapter),boot_R=R,boot_O=O,

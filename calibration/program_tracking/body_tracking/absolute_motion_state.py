@@ -14,7 +14,9 @@ from .fullbody_fit import right_jacobian
 
 SCHEMA='rinkspace.absolute_motion_v1'
 LIFTED_SCHEMA='rinkspace.absolute_motion_v2'
-CURVE_SCHEMAS=(SCHEMA,LIFTED_SCHEMA)
+AXIAL_SCHEMA='rinkspace.absolute_motion_v3'
+DETAIL_SCHEMA='rinkspace.absolute_motion_v4'
+CURVE_SCHEMAS=(SCHEMA,LIFTED_SCHEMA,AXIAL_SCHEMA,DETAIL_SCHEMA)
 
 
 def curve_metadata(curve):
@@ -23,6 +25,12 @@ def curve_metadata(curve):
     if lifted:
         result.update(absolute_rotation_log_chart=np.array('anchored_su2_v1'),
             absolute_rotation_edge_reference_quaternion=curve.edge_reference_quaternion.copy())
+    if curve.axial_rotation is not None:
+        if not lifted:raise ValueError('Axial limb rotation requires a lifted base curve')
+        result.update(state_schema_version=np.array(AXIAL_SCHEMA),**curve.axial_rotation.packet())
+    if curve.detail is not None:
+        if not lifted:raise ValueError('Joint detail requires a lifted base curve')
+        result.update(state_schema_version=np.array(DETAIL_SCHEMA),**curve.detail.packet())
     return result
 
 
@@ -30,14 +38,24 @@ def curve_from_packet(saved,seed=False):
     version=str(saved.get('state_schema_version',''))
     if version not in CURVE_SCHEMAS:raise ValueError('Unsupported absolute motion schema: '+version)
     key='absolute_rotation_edge_reference_quaternion';reference=None
-    if version==LIFTED_SCHEMA:
+    if version in (LIFTED_SCHEMA,AXIAL_SCHEMA,DETAIL_SCHEMA):
         if key not in saved or str(saved.get('absolute_rotation_log_chart',''))!='anchored_su2_v1':
             raise ValueError('Lifted state requires its exact archived SU(2) edge chart')
         reference=saved[key]
     elif key in saved:raise ValueError('V1 checkpoint cannot contain an unversioned lifted chart')
     prefix='absolute_seed_' if seed else 'absolute_'
+    axial=None
+    if version==AXIAL_SCHEMA or (version==DETAIL_SCHEMA and 'axial_bone_angle_controls' in saved):
+        from .bone_axial_rotation import BoneAxialRotation
+        axial=BoneAxialRotation(saved['axial_bone_chains'],saved['axial_bone_axes'],saved['axial_bone_angle_controls'])
+    elif 'axial_bone_angle_controls' in saved:raise ValueError('Undeclared axial limb rotation')
+    detail=None
+    if version==DETAIL_SCHEMA:
+        from .joint_rotation_detail import JointRotationDetail
+        detail=JointRotationDetail.from_packet(saved)
+    elif 'detail_vectors' in saved:raise ValueError('Undeclared joint rotation detail')
     return AbsoluteMotionCurve(saved['absolute_knots'],saved[prefix+'position_controls'],
-        saved[prefix+'rotation_controls'],reference)
+        saved[prefix+'rotation_controls'],reference,axial,detail)
 
 
 def with_warm_rotation_chart(seed_curve,saved,lift=False):
@@ -50,7 +68,7 @@ def with_warm_rotation_chart(seed_curve,saved,lift=False):
         reference=Rotation.from_matrix(relative.reshape(-1,3,3)).as_quat().reshape(*relative.shape[:-2],4)
         reference=np.where((reference[...,3]<0)[...,None],-reference,reference)
     return AbsoluteMotionCurve(seed_curve.knots,seed_curve.position_controls,
-        seed_curve.rotation_controls,reference)
+        seed_curve.rotation_controls,reference,seed_curve.axial_rotation,seed_curve.detail)
 
 
 def inverse_right_jacobian(v):
@@ -81,6 +99,10 @@ def evaluate_curve(curve,t,*,control_increments=None,with_blocks=False,basis=Non
         blocks=np.stack((first,C[0]-C[1]@D[:,1].swapaxes(-1,-2),C[1]-C[2]@D[:,2].swapaxes(-1,-2),C[2]),axis=1)
         if control_increments is not None:blocks=blocks@right_jacobian(control_increments[idx])
         result.update(control_indices=idx,position_weights=b,rotation_right_blocks=blocks)
+    if curve.detail is not None:
+        curve.detail.apply(rotation,t,result.get('rotation_right_blocks'))
+    if curve.axial_rotation is not None:
+        curve.axial_rotation.apply(rotation,B,result.get('rotation_right_blocks'))
     return result
 
 
@@ -269,6 +291,8 @@ def absolute_reference(shared,curve,*,root=None):
     class AbsoluteReference(ClipReference):
         def at(self,t):
             t=np.atleast_1d(t).astype(float);s=evaluate_curve(self.absolute_curve,t)
+            mount=getattr(self,'continuous_skate_mount',None)
+            if mount is not None:s=mount.apply(t,s,[1,2,4,5,7,8])
             result={k:s[k] for k in ('P','Q','local_R')}
             shoe=getattr(self,'relative_skate_curve',None)
             if shoe is not None:result['skate_relative_R']=evaluate_curve(shoe,t)['rotations']
@@ -276,7 +300,12 @@ def absolute_reference(shared,curve,*,root=None):
                 from .hand_state import evaluate_hands
                 result['hand_local_R']=evaluate_hands(self.hand_curves,t)
             return result
-        def root_derivative(self,t,order):return self.absolute_curve.position_derivative(t,order)
+        def root_derivative(self,t,order):
+            velocity=self.absolute_curve.position_derivative(t,order)
+            mount=getattr(self,'continuous_skate_mount',None)
+            if getattr(mount,'jump_curves',None):
+                velocity=velocity+mount.jump_position_derivative(t,order)
+            return velocity
     ref=object.__new__(AbsoluteReference);ref.__dict__.update(shared.__dict__)
     ref.absolute_curve=curve;ref.new_refinements=[];ref.refinements=[]
     if root is not None:ref.root=root

@@ -1,4 +1,4 @@
-# 冈田芽依短节目
+# 冈田芽衣短节目
 
 <a id="当前完整取点修复版"></a>
 当前 [s14_boards_1118](s14_boards_1118.json) 使用 [赛事共同几何](../../README.md#暂定最终版本)及本节目[相机参数](camera_lane4_side_1118.npz)。网格回放地址见登记的 `full_review.video`。用户整片视觉验收待完成。
@@ -19,11 +19,11 @@
 
 ## 人体与足鞋结果
 
-当前候选 [`body_spin_pair_1119`](fit_v11/body_spin_pair_1119.json) 覆盖 S01–S09 的 8,329 个曝光，沿用 `s14_boards_1118` 相机与 `lane4_side_1118` 冰场，拟合时将裸足身高固定为 153 cm。可旋转、逐帧查看的三维回放和同源带声回投见登记的 `launcher` 和 `reprojection`。数值状态见[连续参数](fit_v11/body_spin_pair_1119.npz)，操作见[播放器说明](../../../../docs/RESULTS_3D_PLAYER_ZH.md)。
+当前暂定最终状态为 [`source_checked_motion`](fit_v11/whole_pose_1122.json)，于 2026-11-23 指定。连续轨迹覆盖 S01–S09 的 8,329 个原生曝光，原片 00:22.120–03:08.680。人体与双鞋刀共用源时间、`s14_boards_1118` 相机和共同冰场。
 
-本版修订原片 159.080 秒附近的躬身转支撑脚和 175.720 秒附近的蹲转左刀尾。177.440–177.640 秒保留此前交付的人体与鞋刀结果。开场 22.120–23.960 秒双刀着冰为人工确认范围。躬身转深度仍依赖单机位估计，蹲转仍有局部鞋轮廓误差，整片人体位置和接冰待独立验证。
-
-对照结果见[世界轨迹基线](fit_v11/body_world_1119.json)、[人体与鞋刀联合拟合](fit_v11/body_joint_1119.json)、[身高对照](fit_v11/body_height_1119.json)及[用户目视较满意的 S01 对照](skate_s01_1103.json)。[人体拟合与复核源码](tools/body_review_1113/README.md)
+- [全节目 3D 播放](START_REFITTED_3D.cmd)与[连续轨迹查询](tools/identity_refit/query_single_motion.py)使用同一登记。查询接受原片秒数，返回 55 个人体节点、每鞋 6 个材料节点、双刀中心线，并可展开人体与鞋的表面。
+- [结果登记](fit_v11/whole_pose_1122.json)的 `video.path` 是带原声及源时间戳的 1080p 回投，供 PotPlayer 播放。`programme_review` 与 `blade_motion_review` 分别记录全身和双刀复核，`previous_registration` 指向前一版。[播放器说明](../../../../docs/RESULTS_3D_PLAYER_ZH.md)
+- 全片已完成工程回投检查。原片 01:42.580 与 03:05.740 仍有膝姿异常，3Lz 仍有局部腕部回投误差。单机位深度、条件尺度和真实接冰尚待独立验证。
 
 ## 有界结果与人工确认
 
@@ -56,6 +56,8 @@
 
 | 历史对照 | 结果绑定 |
 |---|---|
+| 近期全片与四跳对照 | [固定安装与支撑](fit_v11/mounted_skates_1121.json) · [联合重建](fit_v11/joint_named_1121.json) · [鞋刀轮廓失败复核](fit_v11/whole_motion_review_1121.json) · [四段刀轨](fit_v11/jump_blades_1120.json) |
+| 轨迹基线 | [身体姿态](fit_v11/body_pose_1120.json) · [换足与滑行](fit_v11/body_transfer_1119.json) · [跨曝光连续性](fit_v11/body_continuity_1119.json) · [动作时间轴](action_timeline_1119.json) |
 | 1106／1107 轨迹与动作 | [1106 轨迹](programme_trajectory_1106.json) · [1107 轨迹与尺度／深度](programme_trajectory_1107.json) · [动作修订](programme_action_finish_1107.json) |
 | 1108／1109 结构、鞋刀与全片复核 | [结构及相机](programme_structure_camera_1108.json) · [鞋刀证据](programme_skate_evidence_1109.json) · [九镜头复核](programme_full_review_1109.json) · [独立双鞋失败记录](independent_shoes_review_1109.json) |
 | 1112 整鞋与 1113 开场方向实验 | [1112 绑定](skate_video_1112/record.json) · [1113 开场及方向](skate_video_1112/audit_followup_1113.json) · [实验方法](../../../../experiments/skate_video_v1/README.md) |

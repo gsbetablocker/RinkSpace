@@ -136,6 +136,20 @@ def test_scene_identity_ignores_only_asset_location(local_scene,tmp_path):
     assert scene_content_identity(scene,source)!=original
 
 
+def test_frozen_scene_uses_relocated_bytes_and_checks_the_original_digest(local_scene):
+    source, scene, _ = local_scene
+    ref = scene['advertisement_assets'][0]
+    original = source.parent / ref['path']
+    before = scene_content_identity(scene, source)
+    target = source.parent / 'relocated.json'
+    original.rename(target)
+    write(source.with_suffix('.assets.json'), {ref['path']: target.name})
+    assert scene_content_identity(scene, source) == before
+    target.write_bytes(b'{}')
+    with pytest.raises(ValueError, match='SHA256 mismatch'):
+        read_scene_assets(scene, source)
+
+
 def test_snapshot_never_overwrites_existing_output(local_scene,tmp_path):
     source,_,_=local_scene
     out=tmp_path/'existing';out.mkdir()

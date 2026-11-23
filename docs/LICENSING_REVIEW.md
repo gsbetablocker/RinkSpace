@@ -33,7 +33,7 @@
 <a id="body-parameters"></a>
 ## 人体与鞋刀控制参数
 
-公开的控制档案保存位置和旋转样条、鞋刀参数、身体尺度与形状系数、原生曝光 PTS 和来源身份。全节目档案也可包含优化状态向量及外部检查点地址。逐文件 SHA-256、字段、dtype 和形状见[参数字段索引](../events/ankara_2026/programmes/okada_mei_sp/body_parameters_1103_fields.json)，当前全节目结果见[节目登记](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)。
+公开的控制档案保存位置和旋转样条、鞋刀参数、身体尺度与形状系数、原生曝光 PTS 和来源身份。全节目档案也可包含优化状态向量及外部检查点地址。逐文件 SHA-256、字段、dtype 和形状见[参数字段索引](../events/ankara_2026/programmes/okada_mei_sp/body_parameters_1103_fields.json)，冈田芽衣当前控制包使用 Git LFS，包含连续曲线、刚性鞋安装、拟合控制与材料对应数值。当前结果见[节目登记](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)。
 
 人体模型模板、形变基、蒙皮权重、面表、完整表面、网络原始输出和广播像素留在 Data。回放依赖单独取得的模型及节目素材。SMPL-X 模型和软件按所用发行版本的条款处理。研究使用、再分发和商业使用的范围见[官方模型条款](https://smpl-x.is.tue.mpg.de/modellicense.html)。字段核查说明文件构成。若使用第三方先验、模型或输出，还须核对相应权利与授权条件。[鞋与冰刀来源](THIRD_PARTY_ASSETS.md#skate-handoff)
 

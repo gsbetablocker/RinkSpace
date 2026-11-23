@@ -45,7 +45,13 @@ def _asset_records(scene, scene_path):
     refs = scene.get("advertisement_assets", [])
     if not isinstance(refs, list):
         raise ValueError("Scene advertisement_assets must be a list")
-    root = Path(scene_path).resolve().parent
+    source = Path(scene_path).resolve()
+    root = source.parent
+    # A frozen scene can relocate its declared assets without changing the
+    # scene hash stored in camera checkpoints. Asset digests still come from
+    # the original registration and are checked below.
+    locations_path = source.with_suffix(".assets.json")
+    locations = _decode(locations_path.read_bytes(), locations_path) if refs and locations_path.is_file() else {}
     records = []
     claimed_instances = set()
     for ref in refs:
@@ -54,7 +60,7 @@ def _asset_records(scene, scene_path):
         expected = ref.get("sha256")
         if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
             raise ValueError(f"Advertisement reference needs a SHA256: {ref['path']}")
-        path = Path(ref["path"])
+        path = Path(locations.get(ref["path"], ref["path"]))
         if not path.is_absolute():
             path = root/path
         path = path.resolve(strict=True)

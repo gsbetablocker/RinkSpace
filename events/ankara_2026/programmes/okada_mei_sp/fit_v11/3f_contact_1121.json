@@ -1,0 +1,30 @@
+{
+  "element": "3F+3T / 3F",
+  "source_sha256": "e8b53966d56e72f3842d92c3ecbe6e9cc7e4670b7d0c9bd12f58fd2cff5ad57d",
+  "reviewed_model_sha256": "3222ac6afeebe01c75f859f18980901f42ec5ea32d10fc8c681671037ec83691",
+  "time_base": [1, 12800],
+  "takeoff": {
+    "definition": "最后承担支撑的右脚刀齿离冰，双刀均进入腾空",
+    "working_pts": 616960,
+    "review_window_pts": [616704, 617216],
+    "interpretation": "48.060、48.080 秒左刀仍在滑行。右刀点冰和最后离冰是两个事件。右刀齿下沿在摇镜中拖影，点冰开始时刻未定。48.180 到 48.220 秒右刀尖从近冰位置抬起，48.200 秒作为工作值。"
+  },
+  "landing": {
+    "definition": "腾空后右刀首次触及冰面，随后由刀齿过渡至刀刃滑出",
+    "working_pts": 624128,
+    "review_window_pts": [623616, 624384],
+    "likely_transition_pts": [623872, 624128],
+    "interpretation": "48.720 秒右脚还在下降，48.740 至 48.760 秒下落转入滚刃，48.780 秒起可连续看到滑出。首次接触藏在刀齿拖影中。"
+  },
+  "uncertainty": "工作值取到 20 毫秒的原片曝光刻度。原片观察范围覆盖接触转换，范围端点的排列给出时长敏感性；均无统计覆盖率。",
+  "landing_image_measurement": {
+    "coordinate": "3F_read_down.jpg 各格内的 y，向下为正，单位为参考曝光像素；原片按同一局部冰面配准后只横向跟随冰鞋。读右刀可见下缘，含拖影。",
+    "times_s": [48.68, 48.70, 48.72, 48.74, 48.76, 48.78, 48.80, 48.82, 48.84],
+    "y_bounds_px": [[54,63],[75,83],[89,98],[109,122],[119,131],[121,131],[119,129],[115,128],[111,124]],
+    "descending_indices": [0,1,2,3],
+    "glide_indices": [5,6,7,8],
+    "method": "分别拟合连续下落与落冰滑出的图像运动直线，交点用来复核转换。48.760 秒的过渡曝光未参加直线拟合。端点扰动枚举每个读数上下界。取样点会随刀的姿态变化，转折与首次触冰允许有差异。"
+  },
+  "images": ["3F_source_up.jpg","3F_source_down.jpg","3F_ice_up.jpg","3F_ice_down.jpg","3F_fixed_pick.jpg","3F_read_down.jpg","3F_contact_pair.jpg"],
+  "user_accepted": false
+}

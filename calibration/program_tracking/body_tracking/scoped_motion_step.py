@@ -64,27 +64,21 @@ def metric_step(hessian, gradient, lower, upper, matrix, slack, balls, *, initia
         clarabel=None
     if clarabel is not None:
         return conic_step(clarabel,hessian,gradient,lower,upper,matrix,slack,balls)
-    q = np.zeros_like(gradient) if initial is None else np.clip(initial, lower, upper)
-    active = np.zeros(len(slack), bool)
-    norm_active = np.zeros(len(balls), bool)
+    q = np.clip(np.zeros_like(gradient) if initial is None else initial, lower, upper)
+
+    def violations(z):
+        return matrix@z - slack, np.array([np.linalg.norm(offset + j@z) - cap
+                                           for j, offset, cap, _ in balls])
+
+    def objective(z):
+        change = hessian@z
+        return float(z@(gradient+change/2)), gradient+change
+
+    excess, norm_excess = violations(q)
+    active = excess > 1.e-9
+    norm_active = norm_excess > 1.e-9
     count = 0
-    initial_fit = initial is not None
     while True:
-        excess = matrix@q - slack
-        norm_excess = np.array([np.linalg.norm(offset + j@q)-cap for j, offset, cap, _ in balls])
-        maximum = max(excess.max(initial=0.), norm_excess.max(initial=0.))
-        if initial_fit and maximum <= 1.e-8:
-            return q, dict(success=bool(fit.success) if count else True, working_solves=count,
-                           halfspaces=int(active.sum()), norms=int(norm_active.sum()),
-                           max_constraint_excess=float(maximum))
-        add = excess > 1.e-9
-        add_norms = norm_excess > 1.e-9
-        if initial_fit and not (np.any(add & ~active) or np.any(add_norms & ~norm_active)):
-            return q, dict(success=False, message=str(fit.message), working_solves=count,
-                           halfspaces=int(active.sum()), norms=int(norm_active.sum()),
-                           max_constraint_excess=float(maximum))
-        active |= add
-        norm_active |= add_norms
         a, b = matrix[active].toarray(), slack[active]
         chosen = [part for part, keep in zip(balls, norm_active, strict=True) if keep]
 
@@ -99,19 +93,29 @@ def metric_step(hessian, gradient, lower, upper, matrix, slack, balls, *, initia
                 rows.append(-(moved@j)[None]/max(np.linalg.norm(moved), 1.e-13))
             return np.concatenate(rows, axis=0)
 
-        def objective(z):
-            change = hessian@z
-            return float(z@(gradient+change/2)), gradient+change
-
         constraints = ([dict(type='ineq', fun=inequalities, jac=normal_jacobian)]
                        if active.any() or norm_active.any() else [])
         fit = minimize(objective, q, method='SLSQP', jac=True, bounds=Bounds(lower, upper),
                        constraints=constraints, options=dict(ftol=2.e-10, maxiter=600))
         q = fit.x
-        if not np.isfinite(q).all():
+        if not np.isfinite(q).all() or not np.isfinite(fit.fun):
             raise ArithmeticError('Nonfinite constrained motion proposal')
         count += 1
-        initial_fit = True
+        excess, norm_excess = violations(q)
+        maximum = float(np.max([excess.max(initial=0.), norm_excess.max(initial=0.),
+                                np.max(lower-q, initial=0.), np.max(q-upper, initial=0.)]))
+        if not np.isfinite(maximum):
+            raise ArithmeticError('Nonfinite constrained motion domain violation')
+        new_rows = (excess > 1.e-9) & ~active
+        new_norms = (norm_excess > 1.e-9) & ~norm_active
+        feasible = maximum <= 1.e-8
+        if not fit.success or feasible or not (new_rows.any() or new_norms.any()):
+            message = str(fit.message) if not fit.success or feasible else 'Violated proposal domains'
+            return q, dict(method='SLSQP', success=bool(fit.success and feasible), message=message,
+                           working_solves=count, halfspaces=int(active.sum()), norms=int(norm_active.sum()),
+                           max_constraint_excess=maximum)
+        active |= new_rows
+        norm_active |= new_norms
 
 
 def local_coordinates(problem, columns, relative=True):
@@ -552,7 +556,7 @@ def scoped_proposals(problem, first, x, guards, scoped_guard, mask, spec, output
             trial_A=vstack([A,*[m for m,_ in rows]],format='csr') if rows else A
             trial_B=np.r_[B,*[d for _,d in rows]] if rows else B
             q,status = metric_step(fit_h,fit_g,lower,upper,trial_A,trial_B,domains,initial=hints)
-            if status['max_constraint_excess']>1.e-7:
+            if not status['success']:
                 domain_names=names+[key for key,(matrix,_) in current_cuts.items() for j in range(matrix.shape[0])]
                 status['infeasible_halfspace_labels']=[domain_names[i] if i<len(domain_names) else 'retained_trial_tangent'
                                                         for i in status.get('infeasible_halfspace_indices',[])]
@@ -616,6 +620,7 @@ def scoped_proposals(problem, first, x, guards, scoped_guard, mask, spec, output
                                    dominant_columns=selected[j.indices[order]].tolist()))
             evidence.append(record)
         status['success']=False
+        status['message']='Nonlinear local refinement exhausted'
         status['nonlinear_local_refinement_exhausted']=True
         return q,status,evidence
 
@@ -631,7 +636,7 @@ def scoped_proposals(problem, first, x, guards, scoped_guard, mask, spec, output
 
     constrained, report, cuts = refine(balls)
     sample_replays=[]
-    if (sample_caps or phase is not None) and report['max_constraint_excess']<=1.e-7:
+    if (sample_caps or phase is not None) and report['success']:
         guard=problem.scoped_surface_trial
         for _ in range(4):
             trial=x.copy();trial[selected]+=constrained*scale
@@ -643,12 +648,14 @@ def scoped_proposals(problem, first, x, guards, scoped_guard, mask, spec, output
                 failures.extend(local_surface_regressions(scan,guard.surface.geometry,sample_caps))
             sample_replays.append(dict(failures=failures,**coverage))
             emit('scoped_proposal_surface_refresh',failures=failures,**coverage)
-            if not failures or report['max_constraint_excess']>1.e-7:
+            if not failures:
                 break
             candidates.append(trial)
             surface,a,b,names=refreshed_surface_domains(candidates)
             constrained,report,new_cuts=refine(balls)
             cuts.extend(new_cuts)
+            if not report['success']:
+                break
         write_json(output/('phase_surface_trials.json' if phase is not None else 'scoped_collar_trials.json'),sample_replays)
     directions = dict(normal_unconstrained=raw, source_unconstrained=hints, euclidean_projection=euclid,
                       incomplete_metric=global_only, constrained_metric=constrained)
@@ -669,8 +676,9 @@ def scoped_proposals(problem, first, x, guards, scoped_guard, mask, spec, output
                        hessian=h, gradient=g, target_hessian=fit_h, target_gradient=fit_g,
                        column_scale=scale, residual_row_numbers=np.flatnonzero(used))
     emit('scoped_metric_solved', **report)
-    if report['max_constraint_excess'] > 1.e-7 or (phase is not None and not report['success']):
-        raise ArithmeticError('Scoped metric solver could not satisfy the proposal domains')
+    if not report['success']:
+        raise ArithmeticError(f"Scoped metric proposal failed: {report.get('message', '')} "
+                              f"(maximum constraint excess {report['max_constraint_excess']})")
     return selected, directions, scale, measurements
 
 

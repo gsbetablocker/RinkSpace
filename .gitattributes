@@ -22,3 +22,27 @@ events/*/programmes/*/review/*.zip binary
 # Retain the exact upstream ExMR notice and unified-diff context.
 environments/third_party_licenses/EXMR_LICENSE.txt whitespace=-blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 environments/exmr_camera.patch whitespace=-blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Exact designated programme controls, retained by the replay registration.
+events/ankara_2026/programmes/okada_mei_sp/fit_v11/whole_pose_1122.npz filter=lfs diff=lfs merge=lfs -text
+
+# Keep source bytes named by frozen fit and observation records.
+calibration/program_tracking/body_tracking/blade_trajectory.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/action_glides.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/action_grasp.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/articulation_arm_motion.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/articulation_leg_motion.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/articulation_material_refit.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/articulation_refit.py whitespace=space-before-tab,cr-at-eol,-blank-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/articulation_shank_roll.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/body_rotation_refit.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/conditional_method_frozen.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/joint_identity.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/joint_named_refit.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/joint_programme.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/jump_exit_clearance.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/jump_pose_refit.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/review_articulation.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/review_body_rotation.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/review_jump_pose.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
+events/ankara_2026/programmes/okada_mei_sp/tools/identity_refit/transfer_refit.py whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof

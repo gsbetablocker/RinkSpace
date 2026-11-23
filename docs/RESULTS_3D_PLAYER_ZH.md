@@ -1,21 +1,18 @@
 # RinkSpace 三维结果播放器
 
-播放器使用对应的本机 Data、人体模型和显示环境。下表给出仓库启动脚本与 Data 中的已登记启动地址。人体空间位置与接冰的验收状态见[节目结果](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)。
+播放器读取本机 Data 中的匹配模型和配置。人体空间位置与接冰的验收状态见[节目结果](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)。
 
 ## 选择入口与结果
 
-| 用途 | 启动入口 | 版本和范围 |
-|---|---|---|
-| 冈田芽衣当前全节目人体与鞋刀 | [最新结果登记](../events/ankara_2026/programmes/okada_mei_sp/fit_v11/body_spin_pair_1119.json)的 `launcher.path` | 双击 `START_REFITTED_3D.cmd`，从同一 8,329 个曝光查看或逐帧比较两段旋转的修订 |
-| 人体与鞋刀联合拟合对照 | [上一版回放及参数](../events/ankara_2026/programmes/okada_mei_sp/fit_v11/body_joint_1119.json) | 供比较原片回投和三维质心、刀刃轨迹 |
-| 全节目首旋修订 | [首旋结果绑定](../events/ankara_2026/programmes/okada_mei_sp/fit_v11/body_first_spin_1113.json)的 `data_root_artifacts.viewer.path` | Data 内 `START_REFITTED_3D.cmd`，覆盖 22.120–188.680 秒。修订窗口为 81.140–93.320 秒 |
-| 全节目切镜对照 | [切镜结果绑定](../events/ankara_2026/programmes/okada_mei_sp/fit_v11/body_cut_continuity_1113.json)的 `data_root_artifacts.viewer.path` | Data 内 `START_REFITTED_3D.cmd`，在同一登记相机下检查八处切镜 |
-| S01 全身与鞋刀 | [START_3D_COMPARISON.cmd](../launchers/START_3D_COMPARISON.cmd) | `skate_s01_1103`，从原片 22.120 秒开始 |
-| S05 源结构窗口 | [START_3D_SEQUENCE_BLADE.cmd](../launchers/START_3D_SEQUENCE_BLADE.cmd) | 无参数选择 `sequence_source_structure`，起点 87.640 秒。窗口覆盖 76.000–95.000 秒 |
-| S05 软支撑对照 | [START_3D_SOURCE_FUSION_SUPPORT.cmd](../launchers/START_3D_SOURCE_FUSION_SUPPORT.cmd) | 无参数选择 `support_grounded`，窗口覆盖 76.000–95.000 秒。局部鞋刀与接冰偏差仍在 |
-| 历史 S01 自由查看 | [START_3D_RESULTS.cmd](../launchers/START_3D_RESULTS.cmd) | 配置初始为 `j1`、原片 36.020 秒。普通启动恢复此前保存的帧、版本和视角 |
+冈田芽衣当前全节目结果为 [`source_checked_motion`](../events/ankara_2026/programmes/okada_mei_sp/fit_v11/whole_pose_1122.json)。双击 [START_REFITTED_3D.cmd](../events/ankara_2026/programmes/okada_mei_sp/START_REFITTED_3D.cmd) 打开 22.120–188.680 秒的连续人体与双鞋刀回放。登记中的 `video.path` 提供同一模型的原片回投，供 PotPlayer 播放。
 
-上表的 11 月 13 日全节目候选共享登记的冈田相机与安卡拉冰场。完整 S05 为 74.140–101.640 秒、1,376 个曝光，表中两个 S05 入口是其中 951 个曝光的历史比较。版本切换保留源 PTS。通用播放器接受 `-Variant` 和 `-Fresh`，分别用于选择版本和从配置起点打开。
+| 局部对照 | 启动入口 | 原片范围 |
+|---|---|---|
+| S01 全身与鞋刀 | [START_3D_COMPARISON.cmd](../launchers/START_3D_COMPARISON.cmd) | 22.120–44.960 秒 |
+| S05 源结构窗口 | [START_3D_SEQUENCE_BLADE.cmd](../launchers/START_3D_SEQUENCE_BLADE.cmd) | 76.000–95.000 秒 |
+| S05 软支撑窗口 | [START_3D_SOURCE_FUSION_SUPPORT.cmd](../launchers/START_3D_SOURCE_FUSION_SUPPORT.cmd) | 76.000–95.000 秒 |
+
+通用播放器支持 `-Variant` 和 `-Fresh`，分别用于选择版本、从配置起点打开。版本切换保留源 PTS。
 
 <a id="historical-player-entries"></a>
 ### 历史入口
@@ -85,5 +82,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\launchers\START_3D_SPIN_MO
 
 | 回放 | 原片首末帧 | 地址字段 |
 |---|---|---|
-| 冈田芽衣当前人体与鞋刀回投 | 22.120–188.680 秒 | [人体结果登记](../events/ankara_2026/programmes/okada_mei_sp/fit_v11/body_spin_pair_1119.json)的 `reprojection.path` |
+| 冈田芽衣当前人体与鞋刀回投 | 22.120–188.680 秒 | [人体结果登记](../events/ankara_2026/programmes/okada_mei_sp/fit_v11/whole_pose_1122.json)的 `video.path` |
 | 安卡拉四节目当前冰场回放 | 见各节目原片首末帧 | [赛事入口](../events/ankara_2026/README.md#暂定最终版本)中各节目的 `full_review.video.path` |

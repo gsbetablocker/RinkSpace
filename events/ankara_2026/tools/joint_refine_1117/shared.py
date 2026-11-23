@@ -38,7 +38,19 @@ REGISTRATIONS = {k: EVENT / 'programmes' / v / (
 
 
 def read(path):
-    return json.loads(Path(path).read_bytes())
+    path = Path(path)
+    raw = path.read_bytes()
+    if path.name == 'setup.json':
+        location = path.with_name('setup_location.json')
+        if location.is_file():
+            binding = json.loads(location.read_bytes())
+            if hashlib.sha256(raw).hexdigest() != binding['original_sha256']:
+                raise ValueError(f'Relocated inputs do not match the frozen setup: {path}')
+            target = path.parent / binding['path']
+            raw = target.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != binding['sha256']:
+                raise ValueError(f'Relocated setup changed: {target}')
+    return json.loads(raw)
 
 
 def safe_path(path):

@@ -163,11 +163,18 @@ def programme_observation_path(prepared, source):
     revision = document.get('programme_body_observation_revision')
     if revision is None:
         return original
-    current = Path(revision['path'])
+    locations_file = original.with_name('observation_revisions.json')
+    locations = load_json(locations_file) if locations_file.is_file() else {}
+
+    def ledger_path(entry):
+        relocated = locations.get(entry['path'])
+        return original.parent / relocated if relocated is not None else Path(entry['path'])
+
+    current = ledger_path(revision)
     original_sha = digest(original)
     visited = set()
     while revision is not None:
-        path = Path(revision['path'])
+        path = ledger_path(revision)
         resolved = path.resolve()
         if resolved in visited or digest(path) != revision['sha256']:
             break

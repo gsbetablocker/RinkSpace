@@ -34,10 +34,45 @@ PROOF_SECONDS = (
 def bind(prepared, evidence, parameter):
     ref, camera, info, document, _ = load_reference(PROJECT, prepared, evidence)
     controls = load(parameter)
+    geometry = document.get("runner_contact_refit", {}).get("shared_geometry")
+    if geometry is not None:
+        from dataclasses import asdict, replace
+        if str(controls["source_evidence_sha256"]) != digest(evidence):
+            raise ValueError("Mounted blade evidence does not belong to this checkpoint")
+        revised = replace(ref.binding.base_parameters,
+                          runner_rear_extension_m=float(geometry["base"]["runner_rear_extension_m"]))
+        if asdict(revised) != geometry["base"] or not np.isfinite(revised.runner_rear_extension_m):
+            raise ValueError("Inconsistent mounted runner geometry")
+        ref.binding.base_parameters = revised
+        ref.binding._parameter_key = ref.binding._packet = None
+        ref.fixed_checkpoint_identity = dict(ref.fixed_checkpoint_identity,
+            base_skate_parameters_json=np.array(json.dumps(asdict(revised))))
     validate_checkpoint_identity(controls, ref.fixed_checkpoint_identity)
     ref = absolute_reference(ref, curve_from_packet(controls), root=prepared)
+    if 'csk_seconds' in controls:
+        from calibration.program_tracking.body_tracking.continuous_skate_mount import ContinuousSkateMount
+        ref.continuous_skate_mount=ContinuousSkateMount(controls)
     ref.relative_skate_curve = shoe_curve_from_packet(controls)
     ref.binding.x = controls["x"][:17].copy()
+    if "rigid_upper_shape" in controls:
+        fixed = np.asarray(controls["rigid_upper_shape"], dtype=float)
+        if fixed.shape != (2, 3) or not np.isfinite(fixed).all():
+            raise ValueError("Invalid shared rigid boot shape")
+        ref.binding.rigid_upper_shape = fixed.copy()
+    if "fitted_hand_pose_rotvec" in controls:
+        from scipy.spatial.transform import Rotation
+        from calibration.program_tracking.body_tracking.hand_state import hand_curves
+        samples=np.asarray(controls["fitted_hand_pose_rotvec"])
+        times=np.asarray(controls["fitted_hand_pose_seconds"])
+        if samples.shape!=(len(times),2,15,3) or not np.array_equal(times,ref.times):
+            raise ValueError("Fitted hand controls disagree with the source clock")
+        matrices=Rotation.from_rotvec(samples.reshape(-1,3)).as_matrix().reshape(len(times),2,15,3,3)
+        ref.hand_curves=hand_curves(times,matrices)
+    if "fitted_upper_height_log" in controls:
+        height = float(controls["fitted_upper_height_log"])
+        if not np.isfinite(height):
+            raise ValueError("Invalid fitted programme boot upper height")
+        ref.binding.fixed_upper_height_log = height
     ref.binding._parameter_key = ref.binding._packet = None
     ref.binding.reference = ref
     return ref, camera, info, document, controls
