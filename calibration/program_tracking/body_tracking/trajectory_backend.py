@@ -13,6 +13,7 @@ from scipy.interpolate import BSpline
 from scipy.spatial.transform import Rotation
 from scipy.sparse import csr_matrix,vstack,hstack,diags
 from scipy.sparse.linalg import lsmr
+from . import BODY_SKATE_FIT_HELP
 from .rebuild_prepare import load,digest
 from .fullbody_round import write_json
 from .body_clock import source_seconds,time_base
@@ -23,7 +24,7 @@ from .sequence_refit import SequenceJoint,SequenceActions
 from .sequence_dynamics import TemporalContactFactors
 from .skate_binding import SkateBinding
 from .skate_template import SkateParameters
-from .skate_checkpoint import checkpoint_identity
+from .skate_checkpoint import checkpoint_identity,validate_curve_only_checkpoint
 from .skate_run_policy import RunPolicy
 from .continuous_motion_factors import ActualMotionFactors
 from .continuous_physics import ContinuousMassGeometry,ConfirmedFlightFactors
@@ -196,6 +197,7 @@ def seed_reference(shared,initial,document,camera):
         from .absolute_motion_state import curve_from_packet
         from .sequence_skate_state import shoe_curve_from_packet
         packet=load(explicit)
+        validate_curve_only_checkpoint(packet)
         for key,name in(('prepared_input_sha256','input.npz'),('prepared_initial_sha256','initial.npz')):
             if str(packet[key])!=digest(shared.root/name):raise ValueError('Explicit prior seed identity changed: '+key)
         curve=curve_from_packet(packet,seed=True);shoe=shoe_curve_from_packet(packet,seed=True)
@@ -366,6 +368,10 @@ def configure_programme_weights(problem,base,document,x):
 def run(project,prepared,output,*,wall_seconds,max_accepted,resume=None,gpu_linear=False,device_batch=1024,quality_baseline=None,freeze_root=False,diagnostic_profile=False,protected_source_evidence=None,source_episode_choices=None,warm_start=None,save_linear_cache=False,source_conditioned_step=False,source_evidence=None,verify_action_direction=False,scoped_import=None,proposal=None,proposal_only=False,scoped_motion_targets=None):
     project,prepared,output=map(Path,(project,prepared,output))
     if output.exists():raise FileExistsError(output)
+    if resume is not None and warm_start is not None:raise ValueError('Choose resume or a revised-objective warm start')
+    start_parameter=Path(resume if resume is not None else warm_start) if resume is not None or warm_start is not None else None
+    preloaded_start=None if start_parameter is None else load(start_parameter)
+    if preloaded_start is not None:validate_curve_only_checkpoint(preloaded_start)
     output.mkdir(parents=True);log_path=output/'progress.jsonl';print(json.dumps(dict(main_log=str(log_path.resolve()),whole_prepared_state=True)),flush=True);started=time.perf_counter()
     source_evidence=Path(source_evidence)if source_evidence is not None else prepared/'source_evidence.json'
     ref,camera,info,document,seed=load_reference(project,prepared,source_evidence);write_json(output/'seed_report.json',seed)
@@ -414,13 +420,11 @@ def run(project,prepared,output,*,wall_seconds,max_accepted,resume=None,gpu_line
             or save_linear_cache or verify_action_direction or diagnostic_profile):
         raise ValueError('Residual-only replay requires one archived source-conditioned step and no requested Jacobian')
     saved=None;parent_steps=0;start_packet=None
-    if resume is not None and warm_start is not None:raise ValueError('Choose resume or a revised-objective warm start')
     if resume is not None or warm_start is not None:
         from .skate_checkpoint import validate_checkpoint_identity
         from .absolute_motion_state import curve_from_packet
         from .sequence_skate_state import shoe_curve_from_packet
-        start_parameter=Path(resume if resume is not None else warm_start)
-        start_packet=load(start_parameter)
+        start_packet=preloaded_start
         if resume is not None and motion_spec is not None and str(start_packet['source_evidence_sha256'])!=digest(source_evidence):
             raise ValueError('Exact scoped motion resume changed the source objective')
         camera_change=document.get('programme_camera_candidate',{})
@@ -1115,7 +1119,7 @@ def run(project,prepared,output,*,wall_seconds,max_accepted,resume=None,gpu_line
     execution.close();return summary
 
 def main():
-    ap=argparse.ArgumentParser()
+    ap=argparse.ArgumentParser(epilog=BODY_SKATE_FIT_HELP)
     for name in ('project','prepared','output'):ap.add_argument('--'+name,type=Path,required=True)
     ap.add_argument('--source-evidence',type=Path,help='Versioned objective document on the same immutable prepared inputs')
     ap.add_argument('--wall-seconds',type=float,help='Optional explicit wall budget; omitted means no wall budget')

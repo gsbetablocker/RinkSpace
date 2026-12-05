@@ -1,0 +1,317 @@
+{
+  "schema": "rinkspace.source-spin-support-edges.v1",
+  "source_sha256": "0ff79216ea2246f73c6893a29809bb08d5052f7745bacd0783fc11da98b0323d",
+  "time_base": [
+    1,
+    12800
+  ],
+  "method": "支撑侧沿用原片旋转读数。抽读当前候选最偏离冰面的曝光，复核承重白靴、钢刃朝向及能够看清的冰面侧下缘。正对镜头时只记录白靴中心。连续支撑据动作上下文推断，单机位不能量出毫米高度。 S10 的蹲转退出以逐曝光钢刃记录 body_transitions_1125 为准，左支撑到 93.96，至 94.04 右鞋承重。中间双靴重叠留作换足时窗。旧的左支撑延长假设及试算保存在运行目录。",
+  "spins": [
+    {
+      "name": "s10_01",
+      "shot": "s10",
+      "ground": [
+        {
+          "side": "left",
+          "range": [
+            85.38,
+            88.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s10_02",
+      "shot": "s10",
+      "ground": [
+        {
+          "side": "left",
+          "range": [
+            88.68,
+            89.38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s10_03",
+      "shot": "s10",
+      "ground": [
+        {
+          "side": "left",
+          "range": [
+            90.64,
+            93.96
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s10_04",
+      "shot": "s10",
+      "ground": [
+        {
+          "side": "right",
+          "range": [
+            95.94,
+            102.04
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s14_05",
+      "shot": "s14",
+      "ground": [
+        {
+          "side": "right",
+          "range": [
+            129.8,
+            133.58
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s14_06",
+      "shot": "s14",
+      "ground": [
+        {
+          "side": "right",
+          "range": [
+            133.76,
+            135.28
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s14_07",
+      "shot": "s14",
+      "ground": [
+        {
+          "side": "right",
+          "range": [
+            135.42,
+            137.38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s14_08",
+      "shot": "s14",
+      "ground": [
+        {
+          "side": "left",
+          "range": [
+            139.92,
+            143.62
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s14_09",
+      "shot": "s14",
+      "ground": [
+        {
+          "side": "left",
+          "range": [
+            144.82,
+            147.98
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s10_second_pass",
+      "shot": "s10",
+      "ground": [
+        {
+          "side": "left",
+          "range": [
+            89.5,
+            89.7
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s10_change_to_right",
+      "shot": "s10",
+      "ground": [
+        {
+          "side": "right",
+          "range": [
+            94.04,
+            95.9
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "pts": 1124096,
+      "shot": "s10",
+      "foot": "left",
+      "role": "check",
+      "centre": [
+        1029,
+        844
+      ]
+    },
+    {
+      "pts": 1137920,
+      "shot": "s10",
+      "foot": "left",
+      "role": "fit",
+      "centre": [
+        1054,
+        869
+      ]
+    },
+    {
+      "pts": 1194752,
+      "shot": "s10",
+      "foot": "left",
+      "role": "fit",
+      "centre": [
+        996,
+        834
+      ],
+      "steel": [
+        [
+          972,
+          880
+        ],
+        [
+          1016,
+          879
+        ]
+      ]
+    },
+    {
+      "pts": 1299456,
+      "shot": "s10",
+      "foot": "right",
+      "role": "fit",
+      "centre": [
+        875,
+        883
+      ],
+      "steel": [
+        [
+          828,
+          923
+        ],
+        [
+          907,
+          928
+        ]
+      ]
+    },
+    {
+      "pts": 1705728,
+      "shot": "s14",
+      "foot": "right",
+      "role": "check",
+      "centre": [
+        1035,
+        820
+      ],
+      "steel": [
+        [
+          1003,
+          868
+        ],
+        [
+          1068,
+          863
+        ]
+      ]
+    },
+    {
+      "pts": 1728768,
+      "shot": "s14",
+      "foot": "right",
+      "role": "fit",
+      "centre": [
+        921,
+        824
+      ],
+      "steel": [
+        [
+          867,
+          877
+        ],
+        [
+          969,
+          867
+        ]
+      ]
+    },
+    {
+      "pts": 1757184,
+      "shot": "s14",
+      "foot": "right",
+      "role": "fit",
+      "centre": [
+        738,
+        796
+      ],
+      "steel": [
+        [
+          687,
+          840
+        ],
+        [
+          800,
+          848
+        ]
+      ]
+    },
+    {
+      "pts": 1817088,
+      "shot": "s14",
+      "foot": "left",
+      "role": "fit",
+      "centre": [
+        911,
+        802
+      ],
+      "steel": [
+        [
+          858,
+          855
+        ],
+        [
+          964,
+          849
+        ]
+      ]
+    },
+    {
+      "pts": 1865728,
+      "shot": "s14",
+      "foot": "left",
+      "role": "check",
+      "centre": [
+        1000,
+        878
+      ],
+      "steel": [
+        [
+          948,
+          926
+        ],
+        [
+          1054,
+          921
+        ]
+      ]
+    }
+  ],
+  "superseded_trial_reads_sha256": "3707b7eab56e8aa7d0992d4d558c422c6b300d8718976e257fdf6ae43ee2663b"
+}

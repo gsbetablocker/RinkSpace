@@ -1,0 +1,722 @@
+{
+  "schema": "rinkspace.source-native-pose-sample.v1",
+  "source_sha256": "0ff79216ea2246f73c6893a29809bb08d5052f7745bacd0783fc11da98b0323d",
+  "time_base": [
+    1,
+    12800
+  ],
+  "method": "每镜头取 57% 处最近的原生曝光。在无模型叠加的原片上读取白靴中心、腕关节和可辨的膝中心。两侧按画面位置记录，比较时分别匹配。模糊部位保留读数不确定性，重叠时仅记录可见的一侧。S01 检查头顶，S20 检查举起的手腕。该抽样用于检验投影，无法由单片独立确认深度。",
+  "checks": [
+    {
+      "pts": 361472,
+      "shot": "s01",
+      "part": "crown",
+      "uv": [
+        876,
+        788
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "pts": 423424,
+      "shot": "s02",
+      "part": "boots",
+      "uv": [
+        [
+          520,
+          729
+        ],
+        [
+          588,
+          779
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 423424,
+      "shot": "s02",
+      "part": "wrists",
+      "uv": [
+        [
+          377,
+          520
+        ],
+        [
+          674,
+          268
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 479232,
+      "shot": "s03",
+      "part": "boots",
+      "uv": [
+        [
+          963,
+          814
+        ],
+        [
+          1013,
+          816
+        ]
+      ],
+      "reading_radius_px": 11
+    },
+    {
+      "pts": 479232,
+      "shot": "s03",
+      "part": "wrists",
+      "uv": [
+        [
+          1051,
+          388
+        ]
+      ],
+      "reading_radius_px": 11
+    },
+    {
+      "pts": 479232,
+      "shot": "s03",
+      "part": "knees",
+      "uv": [
+        [
+          974,
+          709
+        ],
+        [
+          1017,
+          713
+        ]
+      ],
+      "reading_radius_px": 16
+    },
+    {
+      "pts": 552960,
+      "shot": "s04",
+      "part": "boots",
+      "uv": [
+        [
+          792,
+          861
+        ],
+        [
+          1089,
+          861
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 552960,
+      "shot": "s04",
+      "part": "wrists",
+      "uv": [
+        [
+          810,
+          567
+        ],
+        [
+          1041,
+          564
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 552960,
+      "shot": "s04",
+      "part": "knees",
+      "uv": [
+        [
+          866,
+          721
+        ],
+        [
+          1046,
+          716
+        ]
+      ],
+      "reading_radius_px": 18
+    },
+    {
+      "pts": 620544,
+      "shot": "s05",
+      "part": "boots",
+      "uv": [
+        [
+          932,
+          812
+        ],
+        [
+          962,
+          790
+        ]
+      ],
+      "reading_radius_px": 11
+    },
+    {
+      "pts": 620544,
+      "shot": "s05",
+      "part": "wrists",
+      "uv": [
+        [
+          1135,
+          505
+        ]
+      ],
+      "reading_radius_px": 11
+    },
+    {
+      "pts": 620544,
+      "shot": "s05",
+      "part": "knees",
+      "uv": [
+        [
+          966,
+          691
+        ],
+        [
+          1010,
+          669
+        ]
+      ],
+      "reading_radius_px": 15
+    },
+    {
+      "pts": 708096,
+      "shot": "s06",
+      "part": "boots",
+      "uv": [
+        [
+          1013,
+          777
+        ]
+      ],
+      "reading_radius_px": 8
+    },
+    {
+      "pts": 708096,
+      "shot": "s06",
+      "part": "wrists",
+      "uv": [
+        [
+          1090,
+          506
+        ]
+      ],
+      "reading_radius_px": 8
+    },
+    {
+      "pts": 708096,
+      "shot": "s06",
+      "part": "knees",
+      "uv": [
+        [
+          1023,
+          674
+        ]
+      ],
+      "reading_radius_px": 11
+    },
+    {
+      "pts": 785408,
+      "shot": "s07",
+      "part": "boots",
+      "uv": [
+        [
+          1206,
+          789
+        ],
+        [
+          1315,
+          751
+        ]
+      ],
+      "reading_radius_px": 15
+    },
+    {
+      "pts": 785408,
+      "shot": "s07",
+      "part": "wrists",
+      "uv": [
+        [
+          948,
+          246
+        ],
+        [
+          1235,
+          261
+        ]
+      ],
+      "reading_radius_px": 15
+    },
+    {
+      "pts": 785408,
+      "shot": "s07",
+      "part": "knees",
+      "uv": [
+        [
+          1143,
+          665
+        ],
+        [
+          1247,
+          635
+        ]
+      ],
+      "reading_radius_px": 21
+    },
+    {
+      "pts": 897792,
+      "shot": "s08",
+      "part": "boots",
+      "uv": [
+        [
+          934,
+          856
+        ],
+        [
+          1065,
+          858
+        ]
+      ],
+      "reading_radius_px": 9
+    },
+    {
+      "pts": 897792,
+      "shot": "s08",
+      "part": "wrists",
+      "uv": [
+        [
+          1109,
+          690
+        ],
+        [
+          1126,
+          654
+        ]
+      ],
+      "reading_radius_px": 9
+    },
+    {
+      "pts": 897792,
+      "shot": "s08",
+      "part": "knees",
+      "uv": [
+        [
+          997,
+          731
+        ],
+        [
+          1065,
+          740
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 995584,
+      "shot": "s09",
+      "part": "boots",
+      "uv": [
+        [
+          1241,
+          832
+        ],
+        [
+          1317,
+          583
+        ]
+      ],
+      "reading_radius_px": 16
+    },
+    {
+      "pts": 995584,
+      "shot": "s09",
+      "part": "wrists",
+      "uv": [
+        [
+          928,
+          617
+        ],
+        [
+          1198,
+          440
+        ]
+      ],
+      "reading_radius_px": 16
+    },
+    {
+      "pts": 995584,
+      "shot": "s09",
+      "part": "knees",
+      "uv": [
+        [
+          1151,
+          727
+        ]
+      ],
+      "reading_radius_px": 16
+    },
+    {
+      "pts": 1192704,
+      "shot": "s10",
+      "part": "boots",
+      "uv": [
+        [
+          954,
+          836
+        ]
+      ],
+      "reading_radius_px": 11
+    },
+    {
+      "pts": 1192704,
+      "shot": "s10",
+      "part": "wrists",
+      "uv": [
+        [
+          1021,
+          727
+        ]
+      ],
+      "reading_radius_px": 11
+    },
+    {
+      "pts": 1351424,
+      "shot": "s11",
+      "part": "boots",
+      "uv": [
+        [
+          630,
+          851
+        ],
+        [
+          942,
+          646
+        ]
+      ],
+      "reading_radius_px": 17
+    },
+    {
+      "pts": 1351424,
+      "shot": "s11",
+      "part": "wrists",
+      "uv": [
+        [
+          446,
+          455
+        ],
+        [
+          616,
+          188
+        ]
+      ],
+      "reading_radius_px": 17
+    },
+    {
+      "pts": 1351424,
+      "shot": "s11",
+      "part": "knees",
+      "uv": [
+        [
+          592,
+          681
+        ],
+        [
+          783,
+          646
+        ]
+      ],
+      "reading_radius_px": 24
+    },
+    {
+      "pts": 1450240,
+      "shot": "s12",
+      "part": "boots",
+      "uv": [
+        [
+          1060,
+          787
+        ],
+        [
+          1156,
+          798
+        ]
+      ],
+      "reading_radius_px": 9
+    },
+    {
+      "pts": 1450240,
+      "shot": "s12",
+      "part": "wrists",
+      "uv": [
+        [
+          960,
+          543
+        ]
+      ],
+      "reading_radius_px": 9
+    },
+    {
+      "pts": 1450240,
+      "shot": "s12",
+      "part": "knees",
+      "uv": [
+        [
+          1053,
+          674
+        ],
+        [
+          1101,
+          686
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 1573632,
+      "shot": "s13",
+      "part": "boots",
+      "uv": [
+        [
+          862,
+          702
+        ],
+        [
+          962,
+          822
+        ]
+      ],
+      "reading_radius_px": 12
+    },
+    {
+      "pts": 1573632,
+      "shot": "s13",
+      "part": "wrists",
+      "uv": [
+        [
+          932,
+          563
+        ],
+        [
+          1042,
+          597
+        ]
+      ],
+      "reading_radius_px": 12
+    },
+    {
+      "pts": 1838592,
+      "shot": "s14",
+      "part": "boots",
+      "uv": [
+        [
+          942,
+          808
+        ]
+      ],
+      "reading_radius_px": 20
+    },
+    {
+      "pts": 2055424,
+      "shot": "s15",
+      "part": "boots",
+      "uv": [
+        [
+          913,
+          880
+        ],
+        [
+          973,
+          847
+        ]
+      ],
+      "reading_radius_px": 15
+    },
+    {
+      "pts": 2055424,
+      "shot": "s15",
+      "part": "wrists",
+      "uv": [
+        [
+          655,
+          404
+        ],
+        [
+          781,
+          299
+        ]
+      ],
+      "reading_radius_px": 15
+    },
+    {
+      "pts": 2055424,
+      "shot": "s15",
+      "part": "knees",
+      "uv": [
+        [
+          919,
+          700
+        ],
+        [
+          958,
+          724
+        ]
+      ],
+      "reading_radius_px": 21
+    },
+    {
+      "pts": 2125824,
+      "shot": "s16",
+      "part": "boots",
+      "uv": [
+        [
+          933,
+          889
+        ],
+        [
+          798,
+          679
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 2125824,
+      "shot": "s16",
+      "part": "wrists",
+      "uv": [
+        [
+          847,
+          483
+        ],
+        [
+          1230,
+          669
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 2125824,
+      "shot": "s16",
+      "part": "knees",
+      "uv": [
+        [
+          1013,
+          728
+        ]
+      ],
+      "reading_radius_px": 18
+    },
+    {
+      "pts": 2270720,
+      "shot": "s17",
+      "part": "boots",
+      "uv": [
+        [
+          838,
+          734
+        ],
+        [
+          867,
+          797
+        ]
+      ],
+      "reading_radius_px": 11
+    },
+    {
+      "pts": 2270720,
+      "shot": "s17",
+      "part": "wrists",
+      "uv": [
+        [
+          901,
+          418
+        ]
+      ],
+      "reading_radius_px": 11
+    },
+    {
+      "pts": 2409216,
+      "shot": "s18",
+      "part": "boots",
+      "uv": [
+        [
+          1028,
+          792
+        ],
+        [
+          1136,
+          787
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 2409216,
+      "shot": "s18",
+      "part": "wrists",
+      "uv": [
+        [
+          803,
+          432
+        ],
+        [
+          1093,
+          372
+        ]
+      ],
+      "reading_radius_px": 13
+    },
+    {
+      "pts": 2409216,
+      "shot": "s18",
+      "part": "knees",
+      "uv": [
+        [
+          956,
+          634
+        ],
+        [
+          1058,
+          642
+        ]
+      ],
+      "reading_radius_px": 18
+    },
+    {
+      "pts": 2488064,
+      "shot": "s19",
+      "part": "wrists",
+      "uv": [
+        [
+          949,
+          285
+        ],
+        [
+          1170,
+          511
+        ]
+      ],
+      "reading_radius_px": 18
+    },
+    {
+      "pts": 2529536,
+      "shot": "s20",
+      "part": "wrists",
+      "uv": [
+        [
+          1167,
+          220
+        ]
+      ],
+      "reading_radius_px": 21
+    }
+  ]
+}

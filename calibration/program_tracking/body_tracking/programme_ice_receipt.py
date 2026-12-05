@@ -15,7 +15,7 @@ import numpy as np
 from .absolute_motion_state import curve_from_packet
 from .body_clock import source_seconds, time_base
 from .sequence_skate_state import shoe_curve_from_packet
-from .skate_checkpoint import IDENTITY_FIELDS, validate_checkpoint_identity
+from .skate_checkpoint import IDENTITY_FIELDS, validate_checkpoint_identity, validate_curve_only_checkpoint
 from .skate_physics import ALLOWANCE, batch_features, fk_state
 
 
@@ -167,6 +167,7 @@ def generate(project, prepared, parameter, output, *, batch_samples=256):
         raise FileNotFoundError('Read-only receipt requires the prepared absolute_seed_state.npz')
     hashes[str(prepared / 'absolute_seed_state.npz')] = file_sha256(prepared / 'absolute_seed_state.npz')
     with np.load(parameter, allow_pickle=False) as saved:
+        validate_curve_only_checkpoint(saved)
         validate_checkpoint_identity(saved)
         for field, name in (('prepared_input_sha256', 'input.npz'),
                             ('prepared_observations_sha256', 'observations.npz')):

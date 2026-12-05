@@ -120,7 +120,8 @@ def test_numerical_row_kind_cannot_reclassify_a_current_feature(tmp_path, stage,
     for key in ('kind', 'local_index', 'support'):
         doc['arrays'][key] = write_array(output, key, arrays[key])
     write_json(path, doc)
-    with pytest.raises(DatasetError, match='numerical kind differs'):
+    reason = 'numerical kind differs' if stage == 'prepare' else 'Prepared manifest differs from its content revision'
+    with pytest.raises(DatasetError, match=reason):
         if stage == 'prepare':
             prepare(root/'input.json', root/'scope.json', 's01', prepared)
         else:

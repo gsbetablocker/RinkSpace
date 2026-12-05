@@ -128,7 +128,7 @@ def run(project,base,previous,parent_parameter,output,parameter,budget=600.,step
     from rinkspace.path_policy import guard_project_write
     guard_project_write(parameter,project_root=project)
     if output.exists() or parameter.exists():raise FileExistsError('Existing entry result is preserved')
-    native=base.parent/'body_perf_1103/native_cpu/rinkspace_core.dll'
+    native=base.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll'
     os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(native)
     output.mkdir(parents=True)
     print(json.dumps(dict(main_log=str(output/'progress.jsonl'),output=str(output),budget_seconds=budget,max_accepted=steps,source_context_seconds=[76,95])),flush=True)

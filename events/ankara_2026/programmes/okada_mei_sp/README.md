@@ -1,7 +1,7 @@
 # 冈田芽衣短节目
 
 <a id="当前完整取点修复版"></a>
-当前 [s14_boards_1118](s14_boards_1118.json) 使用 [赛事共同几何](../../README.md#暂定最终版本)及本节目[相机参数](camera_lane4_side_1118.npz)。网格回放地址见登记的 `full_review.video`。用户整片视觉验收待完成。
+当前 [s14_boards_1118](s14_boards_1118.json) 使用 [赛事共同几何](../../README.md#暂定最终版本)及本节目[相机参数](camera_lane4_side_1118.npz)。整片视觉验收待完成。
 
 ## 源与范围
 
@@ -19,11 +19,15 @@
 
 ## 人体与足鞋结果
 
-当前暂定最终状态为 [`source_checked_motion`](fit_v11/whole_pose_1122.json)，于 2026-11-23 指定。连续轨迹覆盖 S01–S09 的 8,329 个原生曝光，原片 00:22.120–03:08.680。人体与双鞋刀共用源时间、`s14_boards_1118` 相机和共同冰场。
+2026 年 12 月 3 日，用户将 `a2257c1c` 指定为冈田芽衣短节目人体轨迹的**暂定最终版**。覆盖 S01–S09，原片 00:22.120–03:08.680，共 8,329 帧。默认 3D 回放和连续轨迹查询均使用此版。[暂定最终版登记](fit_v11/local_review_a2257c1c.json) · [打开 3D 回放](START_LATEST_3D.cmd)
 
-- [全节目 3D 播放](START_REFITTED_3D.cmd)与[连续轨迹查询](tools/identity_refit/query_single_motion.py)使用同一登记。查询接受原片秒数，返回 55 个人体节点、每鞋 6 个材料节点、双刀中心线，并可展开人体与鞋的表面。
-- [结果登记](fit_v11/whole_pose_1122.json)的 `video.path` 是带原声及源时间戳的 1080p 回投，供 PotPlayer 播放。`programme_review` 与 `blade_motion_review` 分别记录全身和双刀复核，`previous_registration` 指向前一版。[播放器说明](../../../../docs/RESULTS_3D_PLAYER_ZH.md)
-- 全片已完成工程回投检查。原片 01:42.580 与 03:05.740 仍有膝姿异常，3Lz 仍有局部腕部回投误差。单机位深度、条件尺度和真实接冰尚待独立验证。
+本版在[前版 `d39ec1f8`](fit_v11/layback_hold_1203.json)上逐处修订了 12 段，涉及 185 个曝光。02:41.080–02:45.410 的躬身转至贝尔曼沿用前版。登记内附逐帧核查表、整片原片回投，以及穿模、支撑高度和落冰转换的剩余偏差记录。
+
+此前的暂定最终状态为 [`source_checked_motion`](fit_v11/whole_pose_1122.json)，于 2026-11-23 指定。连续轨迹覆盖 S01–S09 的 8,329 个原生曝光，原片 00:22.120–03:08.680。人体与双鞋刀共用源时间、`s14_boards_1118` 相机和共同冰场。
+
+- [全节目 3D 播放](START_REFITTED_3D.cmd)与[连续轨迹查询](../../../../calibration/program_tracking/body_tracking/registered_motion.py)使用同一登记。查询接受原片秒数，返回 55 个人体节点、每鞋 6 个材料节点、双刀中心线，并可展开人体与鞋的表面。
+- [11 月 23 日的历史登记](fit_v11/whole_pose_1122.json)注明带原声及源时间戳的 1080p 回投范围。`programme_review` 与 `blade_motion_review` 分别记录全身和双刀复核，`previous_registration` 指向前一版。[播放器说明](../../../../docs/RESULTS_3D_PLAYER_ZH.md)
+- 11 月 23 日版本的全片工程回投检查记录显示，原片 01:42.580 与 03:05.740 仍有膝姿异常，3Lz 仍有局部腕部回投误差。单机位深度、条件尺度和真实接冰尚待独立验证。
 
 ## 有界结果与人工确认
 
@@ -32,7 +36,7 @@
 | `joint_review_1113` | 2026-11-13 的历史暂定最终拟合。[登记](fit_v11/provisional_final_1113.json) |
 | 历史九镜头 `joint_mount_flex` | 2026-11-01 用户认为网格贴合基本满意，局部仍有偏差。反馈绑定[当时的完整状态](fit_v11/camera_review_mount_flex.json) |
 | 六镜头 Lane 基线 | 用户认为该冻结版本的网格贴合基本满意。该状态为 927,425 点、4,463 个曝光，冻结状态 SHA-256 为 `54234d25cbf3e8d03dc3d52fdef5d367aa87ce59889cccd904ad1303ac175473`。[参数](native_lane_source_parameters.npz) |
-| S01／S04 等轴焦距基线 | 用户认可这两镜头的网格贴合，冻结状态 SHA-256 为 `c7bf576dc92a635fb254633c8fb1da1ce02f309cc42e2dba2d11fd72bf7c00c4`。对应的居中主点实验在同一 Data 运行的 `camera_models/center_pp_square/result.json` |
+| S01／S04 等轴焦距基线 | 用户认可这两镜头的网格贴合，冻结状态 SHA-256 为 `c7bf576dc92a635fb254633c8fb1da1ce02f309cc42e2dba2d11fd72bf7c00c4`。同版另做了居中主点对照 |
 | 单曝光材料对照 | [Ad5 矩形](ad5_rectangle_review.json)限 S05 原片 99.520 秒，用户看不出新旧变化。[Ad2 O 边界](ad2_o_review.json)限原片 25.000 秒，保留原 UV，未纳入拟合 |
 
 各项人工意见按其对应的画面、源曝光和保存状态解释。
@@ -68,4 +72,4 @@
 <a id="原生工程对照"></a>
 [原生工程与来源源码](source_datasets/feature_refinement_1101/source_code.json) · [原片取点检查](source_reader_audit.json) · [历史六镜头试验](fit_joint6/status.json) · [历史九镜头失败快照](review/README.md)
 
-逐轮诊断、撤回记录、失败原件与人工意见可按各自的结果绑定追查。早期节目页与报告原文保存在本机已有文档归档 `Data/maintenance/agents_audit_20261025/documentation_sources.zip`。
+逐轮诊断、撤回记录、失败原件与人工意见可按各自的结果绑定追查。

@@ -9,7 +9,7 @@ from .absolute_motion_state import curve_from_packet, evaluate_curve
 from .body_clock import time_base
 from .rebuild_prepare import digest, load
 from .sequence_skate_state import SequenceState, shoe_curve_from_packet
-from .skate_checkpoint import validate_checkpoint_identity
+from .skate_checkpoint import validate_checkpoint_identity, validate_curve_only_checkpoint
 from .skate_physics import fk_state
 from .weighted_blocks import signature
 
@@ -17,6 +17,7 @@ from .weighted_blocks import signature
 def import_scoped_candidate(reference, camera, prepared, document, specification, parent_path):
     """Verify the old explicit geometry and its historical x before rebasing."""
     parent = load(parent_path)
+    validate_curve_only_checkpoint(parent)
     for key, path in (('parent_sha256', parent_path),
                       ('parent_evidence_sha256', specification['parent_evidence']),
                       ('model_sha256', specification['model_path'])):
@@ -187,6 +188,7 @@ def require_full_repair_rows(problem, value, *, jacobian=False):
 def proposal_vector(problem, path, parent_sha256, parent_vector=None):
     """Convert a proposal's explicit geometry into the main stage's chart."""
     packet = load(path)
+    validate_curve_only_checkpoint(packet)
     parent_key = ('scoped_import_parent_sha256' if parent_vector is not None
                   else 'scoped_repair_parent_sha256')
     if str(packet[parent_key]) != parent_sha256:
@@ -194,6 +196,12 @@ def proposal_vector(problem, path, parent_sha256, parent_vector=None):
     validate_checkpoint_identity(packet, problem.reference.fixed_checkpoint_identity)
     state = problem.body.state
     candidate = curve_from_packet(packet)
+    for name in ('axial_rotation', 'detail'):
+        before, after = getattr(state.curve, name), getattr(candidate, name)
+        if ((before is None) != (after is None) or
+                before is not None and any(not np.array_equal(value, after.packet()[key])
+                                           for key, value in before.packet().items())):
+            raise ValueError('Proposal changes fixed '+name+' outside the fitted parameter vector')
     np.testing.assert_array_equal(candidate.knots, state.knots)
     np.testing.assert_array_equal(packet['x'][:17], problem.binding.x)
     np.testing.assert_array_equal(shoe_curve_from_packet(packet).rotation_controls,

@@ -170,9 +170,45 @@ def compile_shape_local_chart(group_definition, coordinate_gauge):
 
 
 def validate_shape_local_chart(chart):
-    rebuilt = compile_shape_local_chart(chart['definition'], chart['coordinate_gauge'])
-    if rebuilt != chart:
+    # A checkpoint owns its exact basis and revision.  Recomputing a dot
+    # product/norm through another BLAS can change the last bits, so compare
+    # the discrete proof exactly and only its floating basis numerically.
+    # Never substitute the rebuilt basis: saved local coordinates use the
+    # original one.
+    original = dict(chart)
+    revision = original.pop('revision', None)
+    if revision != _hash(original):
         raise ValueError('Shape local chart content/revision differs from its proof')
+    rebuilt = compile_shape_local_chart(chart['definition'], chart['coordinate_gauge'])
+    if set(chart) != set(rebuilt):
+        raise ValueError('Shape local chart field inventory differs from its proof')
+    actual_proof, rebuilt_proof = deepcopy(chart), deepcopy(rebuilt)
+    for proof in (actual_proof, rebuilt_proof):
+        for key in ('revision', 'u_basis', 'v_basis', 'd_ambient_d_local'):
+            proof.pop(key)
+        for axis in proof['axes']:
+            if 'B' not in axis:
+                raise ValueError('Shape local chart lacks its saved basis')
+            axis.pop('B')
+    if actual_proof != rebuilt_proof:
+        raise ValueError('Shape local chart content/revision differs from its proof')
+    expansion = np.zeros((10, chart['tangent_size']))
+    for column, row in enumerate(chart['affine_indices']):
+        expansion[row, column] = 1.
+    offset = len(chart['affine_indices'])
+    for index, (key, start) in enumerate((('u_basis', 4), ('v_basis', 7))):
+        if chart[key] != chart['axes'][index]['B']:
+            raise ValueError('Shape local chart basis copies differ')
+        basis = np.asarray(chart[key], dtype=float).reshape(-1, 4)
+        expected = np.asarray(rebuilt[key], dtype=float).reshape(-1, 4)
+        tolerance = 64*np.finfo(float).eps
+        if (basis.shape != expected.shape or not np.isfinite(basis).all()
+                or not np.allclose(basis, expected, atol=tolerance, rtol=tolerance)):
+            raise ValueError('Shape local chart basis differs from its proof')
+        expansion[start:start+3, offset:offset+len(basis)] = (basis[:, :3]-basis[:, 3:]).T
+        offset += len(basis)
+    if expansion.tolist() != chart['d_ambient_d_local']:
+        raise ValueError('Shape local chart expansion differs from its saved basis')
 
 
 def expand_shape_state(chart, local_values):

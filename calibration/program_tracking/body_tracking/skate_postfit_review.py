@@ -219,7 +219,7 @@ def verify_control_replay(project, root, out, *, native_library=None, chunk_size
     programme = project/'events/ankara_2026/programmes/okada_mei_sp'
     saved, control_id = snapshot(programme/'skate_s01_1103.npz')
     fitted, fitted_id = snapshot(out/'fitted/result.npz')
-    library = str(native_library or root.parent/'body_perf_1103/native_cpu/rinkspace_core.dll')
+    library = str(native_library or root.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll')
     NativeCore(library)
     prior_library = os.environ.get('RINKSPACE_BODY_NATIVE_LIBRARY')
     try:

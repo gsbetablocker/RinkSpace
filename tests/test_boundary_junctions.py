@@ -194,6 +194,6 @@ def test_prepare_and_fit_reload_preserve_fixed_rows_and_require_native_validatio
     current = read_json(output/'scene.json')
     current['paths'][1]['parameters'] = [1.]
     write_json(output/'scene.json', current)
-    with pytest.raises(NativeError) as rejected:
+    from rinkspace.session.dataset import DatasetError
+    with pytest.raises(DatasetError, match="Prepared current (dependency|scene) differs from its revision"):
         load_prepared(output, core=core)
-    assert rejected.value.status == 7

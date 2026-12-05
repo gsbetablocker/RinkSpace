@@ -65,6 +65,6 @@ Ad26 文字排列平行于围挡的人工要求通过安装块 `installation/Ad2
 
 ## 来源与历史资产
 
-[archive.json](archive.json)保存参数化前参考模板、导入快照、旧安装回执与撤回版本的原路径、SHA、字节数及 Data 地址。reference_template_asset 和 installation_review_ref 描述对应历史原件，不是当前运行必须重新读取的资产，也不表示当前模板已经通过原回执的画面审核。source／sources／selected_sources 索引保留各实例来源、排除理由与源时间。
+[archive.json](archive.json)保存参数化前参考模板、导入快照、旧安装回执与撤回版本的原路径、SHA-256 及字节数。reference_template_asset 和 installation_review_ref 描述对应历史原件，不是当前运行必须重新读取的资产，也不表示当前模板已经通过原回执的画面审核。source／sources／selected_sources 索引保留各实例来源、排除理由与源时间。
 
-原安装预览在 `Data/runs/rebuild_ads_20261025/index.html`；图像、视频、原广告图稿和大型数值源保留于 Data。早期逐字形变与后续版式迁移、失败候选及原状态保留于 `Data/runs/native_joint_s01_20261026/print_component_layout/`、`print_artwork_layout/` 等既有目录，不作为当前默认参数布局。
+早期逐字形变、版式迁移和撤回候选仅适用于对应历史版本。当前参数布局见共同场景绑定。

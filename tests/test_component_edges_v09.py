@@ -1,12 +1,13 @@
 import importlib.util
+from archived_review_script import archived_script
 from pathlib import Path
 import pytest
 
 
 def load_module(monkeypatch):
-    scripts = Path(__file__).parents[1] / 'scripts'
-    monkeypatch.syspath_prepend(str(scripts))
-    spec = importlib.util.spec_from_file_location('component_test', scripts / 'extract_component_edges_v09.py')
+    script = archived_script('extract_component_edges_v09.py')
+    monkeypatch.syspath_prepend(str(script.parent))
+    spec = importlib.util.spec_from_file_location('component_test', script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

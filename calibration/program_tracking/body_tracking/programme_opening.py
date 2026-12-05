@@ -26,6 +26,22 @@ def standing_contact_rows(features,quiet,mode='anonymous_minimum'):
         height_by_foot=each,minimum_height=each.min(axis=1))
 
 
+def waist_palm_patches(surface, ratio, side):
+    """Three sliding palm pads and the corresponding side of this skater's waist."""
+    side_index = ('left', 'right').index(side)
+    wrist, first_finger = 20 + side_index, 25 + 15 * side_index
+    rest = (surface.shaped - surface.body.J[0]) * surface.body.scale * ratio
+    torso = surface.weights[:, [0, 1, 2, 3, 6, 9]].sum(1) > .8
+    lateral = rest[:, 0] if side == 'left' else -rest[:, 0]
+    waist = np.flatnonzero(torso & (lateral > .05) & (rest[:, 1] > -.12) & (rest[:, 1] < .28))
+    hand = np.flatnonzero(surface.weights[:, [wrist, *range(first_finger, first_finger + 15)]].sum(1) > .8)
+    centres = .45 * surface.body.J[wrist] + .55 * surface.body.J[first_finger + np.array([0, 3, 9])]
+    if not len(waist) or len(hand) < 8:
+        raise ValueError(f'No {side} waist or palm material patch')
+    _, near = cKDTree(surface.shaped[hand]).query(centres, k=8)
+    return waist, hand[near]
+
+
 class ProgrammeOpeningFactors:
     def __init__(self,problem,config):
         self.p=problem;self.ref=problem.reference;self.cfg=config
@@ -54,13 +70,7 @@ class ProgrammeOpeningFactors:
             u=np.clip((pts[self.indices]-config['quiet_end_pts'])/(release_end-config['quiet_end_pts']),0,1)
             weight=(1-u*u*(3-2*u))*np.sqrt(config['source_measure_s']*reference['weight'])/np.deg2rad(reference['scale_deg'])
             self.stance_row_scale=np.repeat(weight,3*len(self.stance_joints))
-        surface=self.ref.binding.surface;rest=(surface.shaped-surface.body.J[0])*surface.body.scale*self.ref.binding.ratio
-        torso=surface.weights[:,[0,1,2,3,6,9]].sum(axis=1)>.8
-        self.waist=np.flatnonzero(torso&(rest[:,0]<-.05)&(rest[:,1]>-.12)&(rest[:,1]<.28))
-        hand=np.flatnonzero(surface.weights[:,[21,*range(40,55)]].sum(axis=1)>.8)
-        centres=.45*surface.body.J[21]+.55*surface.body.J[[40,43,49]]
-        _,near=cKDTree(surface.shaped[hand]).query(centres,k=8);self.palms=hand[near]
-        if not len(self.waist):raise ValueError('No right waist material patch')
+        self.waist,self.palms=waist_palm_patches(self.ref.binding.surface,self.ref.binding.ratio,'right')
         rr=[];cc=[];vv=[];row=0;self.rows={};measure=float(config['source_measure_s'])
         scales=np.r_[np.full(3,config['quiet_position_scale_m']),np.full(self.width-12,np.deg2rad(config['quiet_angle_scale_deg']))]
         for i in self.quiet[1:]:

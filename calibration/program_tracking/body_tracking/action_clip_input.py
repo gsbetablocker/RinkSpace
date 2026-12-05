@@ -284,11 +284,9 @@ def prepare_action_clip(project, output, *, shot_id, source_seconds, shared_beta
     prepared_path, contract_path = clip_dir / 'prepared.npz', clip_dir / 'contract.json'
     if not overwrite and any(p.exists() for p in (native_path, prepared_path, contract_path)):
         raise FileExistsError('Clip inputs exist; choose a new clip_id or explicit overwrite')
-    base = store.data / 'runs/body_s01_20261029'
-    observations_path = Path(observations_path or base / 'source_cache/observations.npz')
-    mapping_path = Path(mapping_path or store.data / (
-        'events/ankara_2026/programmes/okada_mei_sp/history/tracking_runs/source_cadence_comparison/'
-        'O6j8L8TmfKo/full_programme_alignment/native60_to_official50.jsonl'))
+    okada_source = store.data / 'events/ankara_2026/programmes/okada_mei_sp/source_work'
+    observations_path = Path(observations_path or okada_source / 's01_source_cache_observations.npz')
+    mapping_path = Path(mapping_path or okada_source / 'native60_to_official50.jsonl')
     observations = _load(observations_path)
     if str(observations['source_time_base']) != '1/15360':
         raise ValueError('Cached observations must retain their original source time base')

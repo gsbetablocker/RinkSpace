@@ -17,7 +17,7 @@ from .trajectory_backend import load_reference,primary_policy
 from .absolute_motion_curve import AbsoluteMotionCurve,clamped_cubic_knots,greville_times
 from .absolute_motion_state import curve_from_packet,absolute_reference,curve_metadata
 from .sequence_skate_state import SequenceState,shoe_curve_from_packet
-from .skate_checkpoint import validate_checkpoint_identity,checkpoint_identity
+from .skate_checkpoint import validate_checkpoint_identity,checkpoint_identity,validate_curve_only_checkpoint
 from .skate_template import SkateParameters
 from .body_clock import source_seconds
 
@@ -119,6 +119,12 @@ def copy_prepared(source,destination,*,scale_factor=1.):
     return destination
 
 
+def _with_position_controls(curve,position):
+    """Change only translation; preserve the fitted angular component layers."""
+    return AbsoluteMotionCurve(curve.knots,position,curve.rotation_controls,
+                               curve.edge_reference_quaternion,curve.axial_rotation,curve.detail)
+
+
 def _depth_controls(curve,camera,times,amplitude_m,ratio):
     current=curve.basis_sparse(times)@curve.position_controls
     centres=camera.camera_centres(np.arange(len(times)))
@@ -144,7 +150,8 @@ def initialize(project,parent_prepared,parent_parameter,prepared,output,*,scale_
     project,parent_prepared,parent_parameter,prepared,output=map(Path,(project,parent_prepared,parent_parameter,prepared,output))
     if output.exists():raise FileExistsError(output)
     if scale_factor<=0 or not np.isfinite([scale_factor,depth_m]).all():raise ValueError('Finite positive shared scale and depth required')
-    parent=load(parent_parameter);old_ref,old_camera,old_info,old_document,_=load_reference(project,parent_prepared)
+    parent=load(parent_parameter);validate_curve_only_checkpoint(parent)
+    old_ref,old_camera,old_info,old_document,_=load_reference(project,parent_prepared)
     validate_checkpoint_identity(parent,old_ref.fixed_checkpoint_identity)
     for key,name in(('prepared_input_sha256','input.npz'),('prepared_observations_sha256','observations.npz')):
         if str(parent[key])!=digest(parent_prepared/name):raise ValueError('Parent is not bound to its supplied prepared input: '+key)
@@ -160,14 +167,14 @@ def initialize(project,parent_prepared,parent_parameter,prepared,output,*,scale_
     if scale_factor!=1.:
         gt=greville_times(seed.knots);nearest=np.clip(np.searchsorted(old_ref.times,gt),0,len(old_ref.times)-1)
         centres=old_camera.camera_centres(nearest)
-        seed=AbsoluteMotionCurve(seed.knots,centres+scale_factor*(seed.position_controls-centres),seed.rotation_controls,seed.edge_reference_quaternion)
-        current=AbsoluteMotionCurve(current.knots,centres+scale_factor*(current.position_controls-centres),current.rotation_controls,current.edge_reference_quaternion)
+        seed=_with_position_controls(seed,centres+scale_factor*(seed.position_controls-centres))
+        current=_with_position_controls(current,centres+scale_factor*(current.position_controls-centres))
         xP*=scale_factor
     depth_record=None
     if depth_m:
         dc,depth_record=_depth_controls(current,old_camera,old_ref.times,depth_m,old_ref.binding.ratio)
         xP+=dc
-        current=AbsoluteMotionCurve(current.knots,current.position_controls+dc,current.rotation_controls,current.edge_reference_quaternion)
+        current=_with_position_controls(current,current.position_controls+dc)
     # Save the original (possibly scale-transformed) prior, never the current
     # fitted pose as a new finite-network target.
     state=dict(parent);state.update(**curve_metadata(seed),absolute_knots=seed.knots,
@@ -181,12 +188,14 @@ def initialize(project,parent_prepared,parent_parameter,prepared,output,*,scale_
         prepared_initial_sha256=np.array(digest(prepared/'initial.npz')))
     explicit=prepared/'absolute_seed_state.npz'
     seed_fields={k:v for k,v in state.items()if k.startswith('absolute_')or k.startswith('relative_skate_')or k=='state_schema_version'}
+    from .absolute_motion_state import curve_checkpoint_fields
+    seed_fields.update(curve_checkpoint_fields(state))
     seed_fields.update(prepared_input_sha256=state['prepared_input_sha256'],prepared_initial_sha256=state['prepared_initial_sha256'])
     if explicit.exists():
         declared=load(explicit)
         keys=['state_schema_version','absolute_knots','absolute_seed_position_controls','absolute_seed_rotation_controls',
             'relative_skate_schema','relative_skate_knots','relative_skate_seed_rotation_controls','prepared_input_sha256','prepared_initial_sha256']
-        if 'absolute_rotation_edge_reference_quaternion'in seed_fields:keys.append('absolute_rotation_edge_reference_quaternion')
+        keys.extend(curve_metadata(seed))
         for key in keys:np.testing.assert_array_equal(declared[key],seed_fields[key],err_msg='Do not replace a different declared prior: '+key)
     else:np.savez_compressed(explicit,**seed_fields)
     ref,camera,info,document,seed_report=load_reference(project,prepared)

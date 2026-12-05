@@ -20,6 +20,38 @@ CAMERA_LOCATION_FIELDS = {
     'recorded_native_library', 'native_library_override', 'prepared',
 }
 
+# These locations were constants in the original three-post mesh. Historical
+# packets therefore encode these exact values by omission. Keep this mapping
+# independent of future template defaults and preserve every other field.
+LEGACY_HOLDER_GEOMETRY = {
+    'rear_post_upper_fraction': .14, 'rear_post_lower_fraction': .14,
+    'front_post_upper_fraction': .70, 'front_post_lower_fraction': .70,
+    'front_nose_post_upper_fraction': .92, 'front_nose_post_lower_fraction': .92,
+    'rear_brace_upper_fraction': .14, 'rear_brace_lower_fraction': .29,
+    'rear_brace_width_fraction': 0., 'fore_brace_upper_fraction': .65,
+    'fore_brace_lower_fraction': .55, 'fore_brace_width_fraction': 0.,
+    'heel_block_front_fraction': .28,
+}
+
+
+def validate_curve_only_checkpoint(saved):
+    """Reject fitted layers that the spline-only solve/export paths cannot replay.
+
+    The v3/v4 axial/detail state belongs to AbsoluteMotionCurve and is supported.
+    A complete programme can additionally contain a continuous skate mount,
+    fitted hand motion and geometry overrides. Loading only its base controls
+    would silently change the saved athlete even when seed + x agrees exactly.
+    Full programme readers apply those layers and do not use this validator.
+    """
+    fields = sorted(key for key in saved if key.startswith('csk_') or
+                    key in ('fitted_hand_pose_seconds', 'fitted_hand_pose_rotvec',
+                            'fitted_programme_body_scale', 'fitted_upper_height_log', 'rigid_upper_shape'))
+    if fields:
+        raise ValueError('Composite programme checkpoint is not supported by this curve-only solver/export; '
+                         'its fitted motion/geometry layers would be lost: ' + ', '.join(fields) +
+                         '. Use the complete programme replay; continuing the fit requires full-state '
+                         'replay, derivatives and checkpoint round-trip support.')
+
 
 def checkpoint_identity(binding, project, camera_info):
     programme = Path(project)/'events/ankara_2026/programmes/okada_mei_sp'
@@ -72,6 +104,9 @@ def validate_checkpoint_identity(saved, expected=None):
         try:
             if key.endswith('_json'):
                 left, right = _json(a), _json(b)
+                if key == 'base_skate_parameters_json':
+                    left = {**LEGACY_HOLDER_GEOMETRY, **left}
+                    right = {**LEGACY_HOLDER_GEOMETRY, **right}
                 if key == 'camera_binding_json':
                     def content(value):
                         if isinstance(value,dict):return {k:content(v) for k,v in value.items() if k not in CAMERA_LOCATION_FIELDS}

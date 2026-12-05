@@ -4,13 +4,13 @@
 
 ## 样本入口
 
-在项目根运行 `./launchers/START_FAST_SOLVER.ps1`，默认配置为 [okada_named66.json](../../configs/solver_runtime/okada_named66.json)。它描述对应历史样本，不是当前四镜头实验入口。源码与配置在项目，源包、完整状态及匹配 DLL 在 Data。
+在项目根运行 `./launchers/START_FAST_SOLVER.ps1`，默认配置为 [okada_named66.json](../../configs/solver_runtime/okada_named66.json)。它描述对应历史样本，不是当前四镜头实验入口。运行需要与配置匹配的源包、完整状态及原生库。
 
 | PowerShell 参数 | 用途 |
 |---|---|
 | `-InputConfig` | 与驱动、源身份及参数图相符的配置 |
 | `-Seed` | 完整续算检查点 |
-| `-Output` | 新的 Data 结果目录 |
+| `-Output` | 新结果目录 |
 | `-AcceptedSteps` | 可选阶段审阅，默认 0 使用数值停止条件 |
 | `-VerifyBackendsOnly` | 只核验已有原生后端 |
 
@@ -19,7 +19,7 @@
 $python = Get-RinkSpacePythonPath (Get-Location).Path
 & $python -B -m calibration.solver_runtime status
 & $python -B -m calibration.solver_runtime verify-backends
-& $python -B -m calibration.solver_runtime named66 --output <Data中的新目录> <明确的输入参数>
+& $python -B -m calibration.solver_runtime named66 --output <新输出目录> <明确的输入参数>
 ~~~
 
 named66 与 v12 各自转交原驱动，依赖对应完整输入、状态和 profile。命令可调用不等于历史候选已通过定位验收。

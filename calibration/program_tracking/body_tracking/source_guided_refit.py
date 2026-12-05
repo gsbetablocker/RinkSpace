@@ -14,6 +14,7 @@ from .blade_boot_refit import _link,_mass,_prior
 from .body_execution import BodyExecution,BodyExecutionConfig
 from .sequence_refit import SequenceJoint,SequenceActions
 from .skate_integration import source_evidence
+from .skate_checkpoint import validate_curve_only_checkpoint
 from .support_image import SupportImageFactors
 from .exmr_integration import PROGRAMME,CASE_FIELD,case_identity
 from .weighted_blocks import verify
@@ -285,12 +286,22 @@ def fit_phase(project,stage,parameter,output,document,phase,wall_seconds,max_acc
                 reevaluated=[]
                 try:
                     for candidate_path in list(compare_parameters)+[archive]:
-                        candidate=load(candidate_path);curve=curve_from_packet(candidate);shoe=shoe_curve_from_packet(candidate)
+                        candidate=load(candidate_path);validate_curve_only_checkpoint(candidate)
+                        curve=curve_from_packet(candidate);shoe=shoe_curve_from_packet(candidate)
+                        for name in ('axial_rotation','detail'):
+                            old_layer,new_layer=getattr(p.body.state.curve,name),getattr(curve,name)
+                            if (old_layer is None)!=(new_layer is None):
+                                raise ValueError('Comparison changes a frozen curve layer: '+name)
+                            if old_layer is not None:
+                                for key,value in old_layer.packet().items():
+                                    np.testing.assert_array_equal(value,new_layer.packet()[key],err_msg='Comparison changes frozen '+name)
                         np.testing.assert_array_equal(curve.knots,p.body.state.curve.knots);np.testing.assert_array_equal(shoe.knots,p.body.state.shoe_curve.knots)
                         np.testing.assert_array_equal(candidate['x'][:17],result[:17]);z=result.copy();controls=z[17:17+p.body.state.body_size].reshape(p.body.state.m,69)
                         controls[:,:3]=curve.position_controls-p.body.state.curve.position_controls
                         controls[:,3:]=_log(p.body.state.curve.rotation_controls.swapaxes(-1,-2)@curve.rotation_controls).reshape(p.body.state.m,66)
                         z[17+p.body.state.body_size:]=_log(p.body.state.shoe_curve.rotation_controls.swapaxes(-1,-2)@shoe.rotation_controls).ravel()
+                        np.testing.assert_allclose(p.body.state.current_curve(z[17:])._check_log_chart(),curve._check_log_chart(),rtol=0,atol=2e-11,
+                            err_msg='Comparison changes the actual rotation path')
                         other=p.evaluate(z,False)
                         reevaluated.append(dict(parameter=str(candidate_path),parameter_sha256=digest(candidate_path),weighted_cost=float(other['residual']@other['residual']/2),weighted_blocks={b.name:float(b.residual@b.residual/2)for b in other['weighted_blocks']},source_quality=source_quality(other),physical=other['gate']))
                 finally:p.evaluate(result,False)

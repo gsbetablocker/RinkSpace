@@ -1,5 +1,6 @@
 [CmdletBinding()]
-param([string]$Variant='', [switch]$Fresh, [switch]$Wait, [string]$Config='', [string]$Registration='')
+param([string]$Variant='', [switch]$Fresh, [switch]$Wait, [string]$Config='', [string]$Registration='', [switch]$Check,
+      [string]$Index='', [string]$Programme='')
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'LOCAL_PYTHON.ps1')
@@ -16,20 +17,61 @@ function Quote-PlayerArgument([string]$Value) {
     return '"'+$escaped+'"'
 }
 try {
-    if ($Registration) {
-        if ($Config) { throw 'Specify either a programme registration or a viewer configuration.' }
-        $record=Get-Content -LiteralPath $Registration -Raw -Encoding UTF8 | ConvertFrom-Json
-        $Config=Join-Path $record.runtime 'viewer3d.json'
-        $scene=Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
-        $selected=@($scene.variants | Where-Object { $_.id -eq $scene.default_variant })
-        if ($selected.Count -ne 1 -or $selected[0].parameter_sha256 -ne $record.sha256) {
-            throw 'The 3D configuration does not match the registered programme trajectory.'
-        }
-    }
     $basePython=Get-RinkSpacePythonPath $projectRoot
     if (-not (Test-Path -LiteralPath $basePython)) { throw 'Project Python is missing.' }
     $dataRoot=(& $basePython -B -c 'import sys; from rinkspace.storage import configured_data_root; print(configured_data_root(sys.argv[1]))' $projectRoot | Out-String).Trim()
     if ($LASTEXITCODE -ne 0 -or -not $dataRoot) { throw 'Cannot resolve the RinkSpace Data directory.' }
+    $boundParameter=''
+    $boundProgramme=''
+    if ($Index -or $Programme) {
+        if (-not $Index -or -not $Programme -or $Registration -or $Config) {
+            throw 'Supply an index and programme together to select a registered replay.'
+        }
+        $indexPath=(Get-Item -LiteralPath $Index).FullName
+        $bindings=Get-Content -LiteralPath $indexPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $entry=$bindings.programmes.PSObject.Properties[$Programme]
+        if (-not $entry) { throw ('Programme missing from replay index: ' + $Programme) }
+        if ($bindings.schema -eq 'rinkspace.body-fit-continuation.v1') {
+            $eventId=Split-Path -Leaf (Split-Path -Parent $indexPath)
+            $eventData=Join-Path (Join-Path $dataRoot 'events') $eventId
+            $parameter=Join-Path $eventData $entry.Value.parameter
+            $boundParameter=$entry.Value.sha256
+            $boundProgramme=$Programme
+            $parameterHash = & $basePython -B -c 'import sys; from pathlib import Path; from rinkspace.io import sha256; print(sha256(Path(sys.argv[1])))' $parameter
+            if ($LASTEXITCODE -ne 0 -or $parameterHash -ne $boundParameter) {
+                throw 'The working motion has changed since this replay was exported.'
+            }
+            if ($entry.Value.current -and $boundParameter -eq $entry.Value.registered_sha256) {
+                $Registration=Join-Path (Split-Path -Parent $indexPath) $entry.Value.current
+            } else {
+                $Config=Join-Path $eventData $entry.Value.replay_config
+            }
+        } else {
+            $Registration=Join-Path (Split-Path -Parent $indexPath) $entry.Value.current
+        }
+    }
+    if ($Registration) {
+        if ($Config) { throw 'Specify either a programme registration or a viewer configuration.' }
+        $record=Get-Content -LiteralPath $Registration -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($Index -and ($record.programme_id -ne $Programme -or $record.sha256 -ne $entry.Value.sha256)) {
+            throw 'Replay index and programme registration disagree.'
+        }
+        if ($record.withdrawn -eq $true) {
+            throw ('This replay was withdrawn. ' + $record.status)
+        }
+        $Config=Join-Path $record.runtime 'viewer3d.json'
+        $boundParameter=$record.sha256
+        $boundProgramme=$record.programme_id
+    }
+    if ($boundParameter) {
+        $scene=Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
+        $wanted=if ($Variant -and -not $Registration) { $Variant } else { $scene.default_variant }
+        $selected=@($scene.variants | Where-Object { $_.id -eq $wanted })
+        if ($selected.Count -ne 1 -or $selected[0].parameter_sha256 -ne $boundParameter -or
+            (-not $Registration -and $scene.programme -ne $boundProgramme)) {
+            throw 'The 3D configuration does not match the registered programme trajectory.'
+        }
+    }
     $python=Join-Path $dataRoot 'runtime_tools\results3d\Scripts\python.exe'
     if (-not (Test-Path -LiteralPath $python)) { throw 'Viewer environment is missing. Run environments\install_viewer3d.ps1 once.' }
     $work=Join-Path $dataRoot 'workbench\results3d'
@@ -38,7 +80,16 @@ try {
     if ($Config) { $values+=@('--config',$Config) }
     if ($Variant) { $values+=@('--variant',$Variant) }
     if ($Fresh) { $values+='--fresh' }
-    if ($Wait) {
+    if ($Registration -and $record.review.three_d_cache) {
+        $meshPath=[string]$record.review.three_d_cache
+        if (-not [IO.Path]::IsPathRooted($meshPath)) { $meshPath=Join-Path $record.runtime $meshPath }
+        $values+=@('--registered-mesh',$meshPath)
+    }
+    if ($boundParameter -and $boundProgramme -ne 'okada_mei_sp' -and $scene.programme -ne 'okada_mei_sp') {
+        $values+=@('--registered-parameter-sha256',$boundParameter)
+    }
+    if ($Check) { $values+='--check' }
+    if ($Wait -or $Check) {
         Push-Location $work
         try {
             & $python @values
@@ -68,6 +119,7 @@ try {
         }
     }
 } catch {
+    if ($Check) { Write-Error -ErrorAction Continue $_; exit 1 }
     Add-Type -AssemblyName System.Windows.Forms
     [void][System.Windows.Forms.MessageBox]::Show([string]$_,'RinkSpace 3D player - startup failed')
     exit 1

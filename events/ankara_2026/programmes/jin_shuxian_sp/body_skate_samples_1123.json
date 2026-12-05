@@ -1,0 +1,916 @@
+{
+  "source_sha256": "1c1742c3381369292570f98676ff99ee4ef9caff76f06399d847fc68966bcd27",
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "pixel_space": "1920x1080 native original, origin top left",
+  "provenance": "原片逐曝光鞋区目视选取。segment 是钢刃可见部分，单点表示端视或模糊时的局部位置。左右按身体身份和同帧踝部对应推定。soft_support 是初始化世界深度用的滑行支撑推断。check 的刀线不进入本轮目标，所在画面仍用于人体检测和姿态先验。",
+  "samples": [
+    {
+      "shot": "s02",
+      "pts": 458752,
+      "foot": "left",
+      "segment": [
+        [
+          985,
+          797
+        ],
+        [
+          1012,
+          787
+        ]
+      ]
+    },
+    {
+      "shot": "s02",
+      "pts": 458752,
+      "foot": "right",
+      "segment": [
+        [
+          910,
+          785
+        ],
+        [
+          947,
+          763
+        ]
+      ]
+    },
+    {
+      "shot": "s02",
+      "pts": 468992,
+      "foot": "left",
+      "segment": [
+        [
+          854,
+          741
+        ],
+        [
+          906,
+          742
+        ]
+      ],
+      "soft_support": true
+    },
+    {
+      "shot": "s02",
+      "pts": 468992,
+      "foot": "right",
+      "segment": [
+        [
+          717,
+          755
+        ]
+      ]
+    },
+    {
+      "shot": "s02",
+      "pts": 479232,
+      "foot": "left",
+      "segment": [
+        [
+          970,
+          790
+        ],
+        [
+          987,
+          781
+        ]
+      ]
+    },
+    {
+      "shot": "s02",
+      "pts": 479232,
+      "foot": "right",
+      "segment": [
+        [
+          858,
+          774
+        ],
+        [
+          880,
+          766
+        ]
+      ]
+    },
+    {
+      "shot": "s02",
+      "pts": 490240,
+      "foot": "left",
+      "segment": [
+        [
+          982,
+          824
+        ]
+      ],
+      "role": "check"
+    },
+    {
+      "shot": "s02",
+      "pts": 490240,
+      "foot": "right",
+      "segment": [
+        [
+          831,
+          829
+        ],
+        [
+          884,
+          808
+        ]
+      ],
+      "role": "check"
+    },
+    {
+      "shot": "s03",
+      "pts": 500736,
+      "foot": "right",
+      "segment": [
+        [
+          1017,
+          879
+        ],
+        [
+          1095,
+          873
+        ]
+      ]
+    },
+    {
+      "shot": "s03",
+      "pts": 500736,
+      "foot": "left",
+      "segment": [
+        [
+          1241,
+          894
+        ]
+      ]
+    },
+    {
+      "shot": "s03",
+      "pts": 510976,
+      "foot": "right",
+      "segment": [
+        [
+          545,
+          896
+        ],
+        [
+          635,
+          900
+        ]
+      ],
+      "soft_support": true
+    },
+    {
+      "shot": "s03",
+      "pts": 532224,
+      "foot": "right",
+      "segment": [
+        [
+          1065,
+          864
+        ],
+        [
+          1159,
+          853
+        ]
+      ],
+      "role": "check"
+    }
+  ],
+  "reviewed_source": {
+    "promote_to_fit": [
+      {
+        "shot": "s03",
+        "pts": 532224,
+        "foot": "right",
+        "reason": "上一轮复核发现鞋跟与鞋刃混淆，该帧转为开发观测。"
+      }
+    ],
+    "additional": [
+      {
+        "shot": "s03",
+        "pts": 498176,
+        "foot": "right",
+        "segment": [
+          [
+            1067,
+            859
+          ],
+          [
+            1155,
+            820
+          ]
+        ]
+      },
+      {
+        "shot": "s03",
+        "pts": 498176,
+        "foot": "left",
+        "segment": [
+          [
+            1248,
+            894
+          ]
+        ]
+      },
+      {
+        "shot": "s03",
+        "pts": 513536,
+        "foot": "right",
+        "segment": [
+          [
+            560,
+            904
+          ],
+          [
+            677,
+            904
+          ]
+        ]
+      },
+      {
+        "shot": "s03",
+        "pts": 537856,
+        "foot": "right",
+        "segment": [
+          [
+            1179,
+            809
+          ],
+          [
+            1270,
+            794
+          ]
+        ]
+      },
+      {
+        "shot": "s03",
+        "pts": 534016,
+        "foot": "right",
+        "segment": [
+          [
+            1138,
+            861
+          ],
+          [
+            1225,
+            853
+          ]
+        ],
+        "role": "check"
+      },
+      {
+        "shot": "s03",
+        "pts": 534016,
+        "foot": "left",
+        "segment": [
+          [
+            967,
+            848
+          ],
+          [
+            1000,
+            847
+          ]
+        ],
+        "role": "check"
+      }
+    ]
+  },
+  "skipped": [
+    {
+      "shot": "s03",
+      "pts": 521216,
+      "reason": "双脚刀身模糊，无法可靠辨认材料段"
+    }
+  ],
+  "full_fit": [
+    {
+      "shot": "s01",
+      "foot": "left",
+      "pts": 452608,
+      "segment": [
+        [
+          851,
+          1017
+        ],
+        [
+          962,
+          1062
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a0"
+    },
+    {
+      "shot": "s01",
+      "foot": "right",
+      "pts": 452608,
+      "segment": [
+        [
+          674,
+          1045
+        ],
+        [
+          792,
+          1055
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a1"
+    },
+    {
+      "shot": "s02",
+      "foot": "left",
+      "pts": 484864,
+      "segment": [
+        [
+          970,
+          798
+        ],
+        [
+          970,
+          798
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a2"
+    },
+    {
+      "shot": "s02",
+      "foot": "right",
+      "pts": 484864,
+      "segment": [
+        [
+          839,
+          796
+        ],
+        [
+          882,
+          783
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a3"
+    },
+    {
+      "shot": "s04",
+      "foot": "right",
+      "pts": 590592,
+      "segment": [
+        [
+          940,
+          898
+        ],
+        [
+          942,
+          898
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a7"
+    },
+    {
+      "shot": "s05",
+      "foot": "left",
+      "pts": 630528,
+      "segment": [
+        [
+          597,
+          805
+        ],
+        [
+          652,
+          804
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a8"
+    },
+    {
+      "shot": "s05",
+      "foot": "right",
+      "pts": 630528,
+      "segment": [
+        [
+          760,
+          816
+        ],
+        [
+          816,
+          809
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a9"
+    },
+    {
+      "shot": "s08",
+      "foot": "right",
+      "pts": 882688,
+      "segment": [
+        [
+          1040,
+          938
+        ],
+        [
+          1089,
+          934
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a17"
+    },
+    {
+      "shot": "s09",
+      "foot": "left",
+      "pts": 949760,
+      "segment": [
+        [
+          944,
+          867
+        ],
+        [
+          976,
+          858
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a18"
+    },
+    {
+      "shot": "s10",
+      "foot": "right",
+      "pts": 1109504,
+      "segment": [
+        [
+          876,
+          692
+        ],
+        [
+          877,
+          692
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a21"
+    },
+    {
+      "shot": "s11",
+      "foot": "right",
+      "pts": 1195008,
+      "segment": [
+        [
+          927,
+          939
+        ],
+        [
+          1003,
+          940
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "a23"
+    },
+    {
+      "shot": "s12",
+      "foot": "left",
+      "pts": 1335040,
+      "segment": [
+        [
+          1037,
+          777
+        ],
+        [
+          1093,
+          806
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b0"
+    },
+    {
+      "shot": "s12",
+      "foot": "right",
+      "pts": 1335040,
+      "segment": [
+        [
+          1157,
+          811
+        ],
+        [
+          1244,
+          804
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b1"
+    },
+    {
+      "shot": "s13",
+      "foot": "right",
+      "pts": 1386752,
+      "segment": [
+        [
+          1443,
+          872
+        ],
+        [
+          1466,
+          847
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b3"
+    },
+    {
+      "shot": "s14",
+      "foot": "left",
+      "pts": 1560832,
+      "segment": [
+        [
+          724,
+          804
+        ],
+        [
+          726,
+          798
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b4"
+    },
+    {
+      "shot": "s14",
+      "foot": "right",
+      "pts": 1560832,
+      "segment": [
+        [
+          794,
+          792
+        ],
+        [
+          878,
+          786
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b5"
+    },
+    {
+      "shot": "s16",
+      "foot": "left",
+      "pts": 1665280,
+      "segment": [
+        [
+          850,
+          714
+        ],
+        [
+          872,
+          705
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b8"
+    },
+    {
+      "shot": "s16",
+      "foot": "right",
+      "pts": 1665280,
+      "segment": [
+        [
+          954,
+          761
+        ],
+        [
+          971,
+          754
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b9"
+    },
+    {
+      "shot": "s18",
+      "foot": "left",
+      "pts": 1770496,
+      "segment": [
+        [
+          768,
+          808
+        ],
+        [
+          826,
+          811
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b12"
+    },
+    {
+      "shot": "s18",
+      "foot": "right",
+      "pts": 1770496,
+      "segment": [
+        [
+          972,
+          807
+        ],
+        [
+          1040,
+          775
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b13"
+    },
+    {
+      "shot": "s19",
+      "foot": "right",
+      "pts": 1816064,
+      "segment": [
+        [
+          502,
+          951
+        ],
+        [
+          598,
+          951
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b15"
+    },
+    {
+      "shot": "s21",
+      "foot": "left",
+      "pts": 1898752,
+      "segment": [
+        [
+          754,
+          776
+        ],
+        [
+          824,
+          778
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b18"
+    },
+    {
+      "shot": "s22",
+      "foot": "left",
+      "pts": 1951488,
+      "segment": [
+        [
+          728,
+          813
+        ],
+        [
+          809,
+          803
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b20"
+    },
+    {
+      "shot": "s22",
+      "foot": "right",
+      "pts": 1951488,
+      "segment": [
+        [
+          489,
+          811
+        ],
+        [
+          574,
+          811
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b21"
+    },
+    {
+      "shot": "s23",
+      "foot": "left",
+      "pts": 2055168,
+      "segment": [
+        [
+          985,
+          864
+        ],
+        [
+          1051,
+          869
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b22"
+    },
+    {
+      "shot": "s24",
+      "foot": "left",
+      "pts": 2228480,
+      "segment": [
+        [
+          1034,
+          887
+        ],
+        [
+          1130,
+          887
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b24"
+    },
+    {
+      "shot": "s24",
+      "foot": "right",
+      "pts": 2341376,
+      "segment": [
+        [
+          990,
+          918
+        ],
+        [
+          991,
+          917
+        ]
+      ],
+      "role": "check",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b27"
+    },
+    {
+      "shot": "s24",
+      "foot": "left",
+      "pts": 2454272,
+      "segment": [
+        [
+          854,
+          873
+        ],
+        [
+          933,
+          867
+        ]
+      ],
+      "role": "fit",
+      "source": "native original visible steel; foot identity by leg continuity",
+      "review_tile": "b28"
+    },
+    {
+      "shot": "s10",
+      "pts": 1112064,
+      "foot": "right",
+      "segment": [
+        [
+          809,
+          791
+        ],
+        [
+          864,
+          801
+        ]
+      ],
+      "role": "fit",
+      "source": "金书贤2A落冰连续原片，右刀承重并延续滑出，左刀在后方摆动"
+    },
+    {
+      "shot": "s10",
+      "pts": 1112064,
+      "foot": "left",
+      "segment": [
+        [
+          738,
+          716
+        ],
+        [
+          750,
+          652
+        ]
+      ],
+      "role": "fit",
+      "source": "金书贤2A落冰连续原片，右刀承重并延续滑出，左刀在后方摆动"
+    },
+    {
+      "shot": "s10",
+      "pts": 1112320,
+      "foot": "right",
+      "segment": [
+        [
+          801,
+          791
+        ],
+        [
+          864,
+          803
+        ]
+      ],
+      "role": "fit",
+      "source": "金书贤2A落冰连续原片，右刀承重并延续滑出，左刀在后方摆动"
+    },
+    {
+      "shot": "s10",
+      "pts": 1112320,
+      "foot": "left",
+      "segment": [
+        [
+          742,
+          710
+        ],
+        [
+          747,
+          655
+        ]
+      ],
+      "role": "fit",
+      "source": "金书贤2A落冰连续原片，右刀承重并延续滑出，左刀在后方摆动"
+    },
+    {
+      "shot": "s10",
+      "pts": 1112832,
+      "foot": "right",
+      "segment": [
+        [
+          794,
+          788
+        ],
+        [
+          858,
+          800
+        ]
+      ],
+      "role": "fit",
+      "source": "金书贤2A落冰连续原片，右刀承重并延续滑出，左刀在后方摆动"
+    },
+    {
+      "shot": "s10",
+      "pts": 1113344,
+      "foot": "right",
+      "segment": [
+        [
+          791,
+          787
+        ],
+        [
+          861,
+          798
+        ]
+      ],
+      "role": "fit",
+      "source": "金书贤2A落冰连续原片，右刀承重并延续滑出，左刀在后方摆动"
+    },
+    {
+      "shot": "s10",
+      "pts": 1114112,
+      "foot": "right",
+      "segment": [
+        [
+          794,
+          788
+        ],
+        [
+          869,
+          797
+        ]
+      ],
+      "role": "fit",
+      "source": "金书贤2A落冰连续原片，右刀承重并延续滑出，左刀在后方摆动"
+    }
+  ]
+}

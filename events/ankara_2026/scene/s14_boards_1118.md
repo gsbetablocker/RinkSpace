@@ -8,4 +8,4 @@
 
 ## 复核源码
 
-[四节目拟合和复核工具](../tools/joint_refine_1117/)读取所选 native 库和 Data 中的预处理源观测。[S14 运动复核](../tools/joint_refine_1117/evaluate_s14_motion.py)使用该版与前版的连续状态。[C0 漆线读数原始脚本](../tools/joint_refine_1117/s14_circle_source/)依赖 `RS_CIRCLE_AUDIT` 指定的原运行目录，其中包含源像素、读数与检查表。脚本用于相符输入的技术复核，部分会写入 Data 结果。
+[四节目拟合和复核工具](../tools/joint_refine_1117/)需要匹配的 native 库和预处理源观测。[S14 运动复核](../tools/joint_refine_1117/evaluate_s14_motion.py)使用该版与前版的连续状态。[C0 漆线读数原始脚本](../tools/joint_refine_1117/s14_circle_source/)依赖 `RS_CIRCLE_AUDIT` 指定的原运行目录，其中包含源像素、读数与检查表。相符输入是复现该版本指标的前提。

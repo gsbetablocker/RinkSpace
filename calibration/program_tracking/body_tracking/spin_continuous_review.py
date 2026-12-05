@@ -54,7 +54,7 @@ def region_measure(ref,camera,doc):
 
 
 def compare(project,base,root):
-    project,base,root=map(Path,(project,base,root));os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(base.parent/'body_perf_1103/native_cpu/rinkspace_core.dll');obs=load(root/'common/exmr_hand_nofoot/observations.npz');doc=json.loads((root/'source_evidence.json').read_text(encoding='utf-8'))
+    project,base,root=map(Path,(project,base,root));os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(base.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll');obs=load(root/'common/exmr_hand_nofoot/observations.npz');doc=json.loads((root/'source_evidence.json').read_text(encoding='utf-8'))
     variants={'gravity6':(base/'spin_entry_gravity_1104',project/PROGRAMME/'spin_entry_gravity_1104.npz'),'support8':(base/'spin_grasp_1104/support_joint_v2',project/PROGRAMME/'spin_support_foot_1104.npz')}
     result={};packets={}
     for label in ['gravity6','support8','continuous_source','continuous_flight']:
@@ -87,7 +87,7 @@ def compare(project,base,root):
 
 
 def native_stills(project,base,root,*,stages=('source_stage','flight_stage')):
-    project,base,root=map(Path,(project,base,root));os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(base.parent/'body_perf_1103/native_cpu/rinkspace_core.dll');target=root/('native_comparison' if len(stages)==2 else 'native_source_stage');target.mkdir(exist_ok=False)
+    project,base,root=map(Path,(project,base,root));os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(base.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll');target=root/('native_comparison' if len(stages)==2 else 'native_source_stage');target.mkdir(exist_ok=False)
     from .spin_support_review import project_mesh
     from .native_mesh_overlay import paint
     from rinkspace.viewer3d.source import SourceVideo

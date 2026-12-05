@@ -1,4 +1,5 @@
 """Finite ice objectives exercised with the actual contact kernel, without assets."""
+from types import SimpleNamespace
 from dataclasses import FrozenInstanceError, fields, replace
 import unittest
 
@@ -14,6 +15,7 @@ POLICY = IceSoftPolicy(penetration_deadzone_m=.004, penetration_scale_m=.03, pen
 
 
 class PointBinding:
+    reference = SimpleNamespace(p=dict(pts=np.array([0,256,512]),time_base=[1,12800]))
     ratio = 1.
 
     def packet(self):

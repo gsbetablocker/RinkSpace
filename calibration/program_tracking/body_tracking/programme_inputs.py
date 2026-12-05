@@ -63,7 +63,7 @@ def prepare(project,base,root):
     parent_stage=base/'support_correction_1106/joint_grounded';parent_param=project/PROGRAMME/'spin_support_grounded_1106.npz'
     shared,_,shared_info,saved=restore_current_reference(project,parent_stage,parent_param)
     observed=load(base/'source_cache/observations.npz')
-    ledger_path=Path('D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_sp/history/tracking_runs/source_cadence_comparison/O6j8L8TmfKo/full_programme_alignment/native60_to_official50.jsonl')
+    ledger_path=Path('D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_sp/source_work/native60_to_official50.jsonl')
     ledger=[json.loads(v)for v in ledger_path.read_text(encoding='utf-8').splitlines()]
     native={key:[]for key in ('body_uv','body_score','body_use','bbox','source_mapping_missing','source_legacy_pts','source_mapping_mae')}
     for shot in dict.fromkeys(shots.tolist()):

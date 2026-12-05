@@ -11,7 +11,7 @@ import pytest
 from calibration.program_tracking.body_tracking import skate_integration as integration
 from calibration.program_tracking.body_tracking import skate_delivery as delivery
 from calibration.program_tracking.body_tracking.skate_checkpoint import (
-    IDENTITY_FIELDS, checkpoint_identity, validate_checkpoint_identity,
+    IDENTITY_FIELDS, LEGACY_HOLDER_GEOMETRY, checkpoint_identity, validate_checkpoint_identity,
 )
 from calibration.program_tracking.body_tracking.skate_template import SkateParameters
 
@@ -188,6 +188,22 @@ def test_multishot_identity_ignores_nested_locations_but_rejects_state_change(tm
     moved_shots['s02']['state_sha256'] = 'c' * 64
     with pytest.raises(ValueError, match='identity mismatch: camera_binding_json'):
         validate_checkpoint_identity(saved, checkpoint_identity(c.binding, c.project, moved))
+
+
+def test_legacy_three_post_mesh_only_matches_its_exact_historical_dimensions(tmp_path):
+    c = case(tmp_path)
+    key = 'base_skate_parameters_json'
+    current = json.loads(str(c.identity[key]))
+    legacy = {name: value for name, value in current.items() if name not in LEGACY_HOLDER_GEOMETRY}
+    saved = dict(c.saved, **{key: np.array(json.dumps(legacy))})
+    validate_checkpoint_identity(saved, c.identity)
+    for change in ({'rear_brace_width_fraction': .015}, {'rear_post_lower_fraction': .28}):
+        different = dict(c.identity, **{key: np.array(json.dumps(dict(current, **change)))})
+        with pytest.raises(ValueError, match='base_skate_parameters_json'):
+            validate_checkpoint_identity(saved, different)
+    del legacy['sole_length_m']
+    with pytest.raises(ValueError, match='base_skate_parameters_json'):
+        validate_checkpoint_identity(dict(saved, **{key: np.array(json.dumps(legacy))}), c.identity)
 
 
 def test_shared_controls_cannot_change_before_delivery(tmp_path, monkeypatch):

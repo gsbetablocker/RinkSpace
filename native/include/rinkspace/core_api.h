@@ -451,6 +451,18 @@ RS_API int rs_gpu_configure_camera(void* handle,int q,const double* directions,s
  * pixel plane remains unbounded; roots outside this time interval fail rather
  * than losing motion columns. Must contain the full admissible readout. */
 RS_API int rs_gpu_set_projection_time_support(void* handle,double half_seconds);
+/* Additive ABI2 capabilities:
+ * 1) Periodic closed-circle manifold: wraps full 2*pi circles (kind==1) so
+ *    stations optimize and refine smoothly across the s=0/1 seam.
+ * 2) Retained-parameter priors: up to 8 linear stencil terms per prior over
+ *    kind 0 (spline controls [0..3*nc)), kind 1 (rig slots [0..nrig*nr)), or
+ *    kind 2 (scene state [0..nscene)). Residual r_m = weight*(val - target),
+ *    quadratic when huber_delta==0 or scalar Huber when huber_delta>0.
+ *    Configure before attaching G2 linearization. */
+RS_API int rs_gpu_enable_periodic_circles(void* handle,int enabled);
+RS_API int rs_gpu_attach_priors(void* handle,size_t count,const int* kinds,
+    const int* indices,const double* coeffs,const double* targets,
+    const double* weights,const double* huber_deltas);
 RS_API int rs_gpu_export_model(void* handle,int trial,double* board,size_t nb,double* layout,size_t nl,double* rig,size_t nr);
 RS_API int rs_camera_retract(const double* rig,size_t nr,const double* delta,size_t nd,double* out,size_t no);
 RS_API int rs_g3_export_state(void* handle,int trial,double* controls,size_t ncontrols,double* stations,size_t nstations);

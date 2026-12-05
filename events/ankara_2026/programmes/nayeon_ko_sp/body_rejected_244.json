@@ -1,0 +1,924 @@
+{
+  "schema": "rinkspace.source-time-body-skates.v1",
+  "status": "user_rejected_visual_fit",
+  "athlete": "Nayeon Ko",
+  "programme": "nayeon_ko_sp",
+  "sha256": "f284866a4519537e05cd034b84acadd09bdc13c296d33fdebcb08e48624ee43e",
+  "parameters": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244.npz",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\player",
+  "source": {
+    "id": "4orLyh1JO3M",
+    "url": "https://www.youtube.com/watch?v=4orLyh1JO3M",
+    "title": "Nayeon KO (KOR) | Junior Women Short Program | Ankara 2026",
+    "channel": "Skating ISU",
+    "channel_id": "UCVZpqbnDjHyScSYGFPMUtYA",
+    "registered_path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\4orLyh1JO3M.mp4",
+    "sha256": "5741215b9b77a79866d938309d5a8ef01e5e7b64c6f191c97c9b5a118d0dac1a",
+    "bytes": 118075260,
+    "format_id": "299",
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "clipped": false,
+    "crop": null,
+    "resize": null,
+    "original_time_offset_seconds": 0,
+    "official_event_result_url": "https://results.isu.org/results/season2627/jgptur2026/SEG003.htm",
+    "original_audio": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\4orLyh1JO3M.m4a",
+      "sha256": "eaedefb459f35c0cc1e23f97be23b9c776f56af95965c4047b5085e41a35e9e4",
+      "bytes": 5554067,
+      "format_id": "140",
+      "language": "en-US",
+      "codec": "aac",
+      "time_base": "1/44100",
+      "start_pts": 0,
+      "role": "official_original_audio_separate_track"
+    },
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\4orLyh1JO3M.mp4"
+  },
+  "camera": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\camera.npz",
+    "sha256": "4d3c2b141d4c297a89acc7cf4ae477cd9120f8d677b4557190ae3682b4dd543d"
+  },
+  "geometry": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\lane4_side_1118.npz",
+    "sha256": "66f2fde7102b5a663d100bcfb95eb8aff111562d87738d6a8e4b28ca29e56a9f"
+  },
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "source_pts": [
+    266240,
+    2411776
+  ],
+  "frames": 8382,
+  "cuts": 8,
+  "flights": 5,
+  "continuous_function": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
+  "trajectory_reference": "model_com",
+  "viewer_tracking_field": "com_world_mid",
+  "equipment": "两只鞋刀各为刚体，每只六个固定材料节点，随各自三轴踝关节运动",
+  "review": {
+    "video": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\source_reprojection.mp4",
+    "sha256": "801cfc71f0a2fb01405565dfea4d413919c9a055f9eff6e7ea0f7c52b600bd99",
+    "source_time_label": true,
+    "single_frame": true,
+    "audio": true,
+    "body_nodes": 55,
+    "skate_nodes_per_foot": 6,
+    "three_d_cache": "D:\\CodexData\\RinkSpace_Data\\cache\\results3d\\nayeon_sp_full\\nayeon_body_skates_abfedb805d94b71dde6b",
+    "audit": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\audit.json",
+    "silhouette_iou_p10_p50_p90": [
+      0.6136774805362896,
+      0.7059207497603148,
+      0.7772147593214501
+    ],
+    "source_silhouette": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\silhouette.npz",
+    "actual_mesh_review": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\surface_crossings_1.npz",
+    "signed_surface_witnesses": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\surface_witnesses.npz",
+    "sampled_frames_with_any_crossing": 2279,
+    "frames_with_directed_surface_gap_below_minus_3cm": 110,
+    "model_skin_interiors": {
+      "file": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\surface_interior.npz",
+      "frames": 864,
+      "frames_with_verified_depth_over_5mm": 864,
+      "frames_with_verified_depth_over_3cm": 0,
+      "maximum_tested_depth_m": 0.02822015807032585
+    },
+    "independent_steel_px": {
+      "n": 14,
+      "median": 3.47,
+      "p90": 7.98,
+      "p99": 9.1776,
+      "max": 9.24
+    },
+    "independent_free_boot_px": {
+      "n": 0
+    },
+    "knee_model_angles_deg": {
+      "min_flex": -11.862033199451494,
+      "max_flex": 151.8746858155109,
+      "exposures_flex_below_minus_10": 3,
+      "off_hinge_angle": {
+        "n": 16764,
+        "median": 7.9339,
+        "p90": 12.6434,
+        "p99": 18.907,
+        "max": 34.7008
+      },
+      "exposures_off_hinge_over_55": 0
+    },
+    "whole_programme_source_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\whole_source_checks.json",
+      "summary": {
+        "boot_centres": {
+          "n": 27,
+          "median": 11.7699,
+          "p90": 25.3472,
+          "p99": 31.7377,
+          "max": 31.7733
+        },
+        "wrists": {
+          "n": 23,
+          "median": 7.0814,
+          "p90": 17.6801,
+          "p99": 24.718,
+          "max": 25.7955
+        }
+      }
+    },
+    "spin_image_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\spin_source_checks.json",
+      "sha256": "d5bd81ba21432c1f86a0cf265554de51959b1cdf8be1b0b2cf5d45453a108d20"
+    },
+    "step_steel_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\step_steel_review.json",
+      "sha256": "063fc9f4c9a3f8d5d868197008614547626b8d59a576f9f92398628d2c7b52b6"
+    },
+    "native_motion_diagnostics": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\native_dynamics.json",
+      "sha256": "9bd27a97dc4c659fe9f3ade95996adb898ca50c26f20df531c43d81b9ba61d29"
+    },
+    "ice_brush": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\ice_brush_review.json",
+      "sha256": "4125052ed1fe12f53ad12aa474bda560fde7a4ef46bc1d47a1bbc0e64caa76ef"
+    },
+    "low_ice_brush": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\low_ice_brush_review.json",
+      "sha256": "5eba992e751328491857933e27f3ec512e2031fbf0d45e491351b71209392ed3"
+    },
+    "jump_contact": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\jump_contact_review.json",
+      "sha256": "fd2079ce108624a1e2b01386722d5f1d26414367124b0c7ee15aa3a6c8c9b9ad"
+    },
+    "crossed_boot_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\crossed_boot_review.json",
+      "sha256": "fccc032f6842749d4e903df2647cac1b061375386d903e4cd8483975c2005f7f"
+    },
+    "spin_reserved_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\spin_reserve_review.json",
+      "sha256": "68a68a9a3282c4fa82d478c56df77d98b374fa5bf155f518d2b5c8abf3dccc02"
+    },
+    "knee_contact_surface": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\knee_surface_review.json",
+      "sha256": "5dbc95b0f8398710eef4184f6e495b0f0f9ca13885607c042680dd505d6f30aa"
+    },
+    "filmed_jump_support": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\jump_plant_review.json",
+      "sha256": "373efe35b10a08c59258921ab2df53f0360c38e613265ea4680568db8039ec5e"
+    },
+    "camel_source_pixels": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\camel_source_review.json",
+      "sha256": "6fe5561123c36faf789873bf9d53dc86658c76131e5bf43c451c3462e291598b"
+    },
+    "rigid_boot_ground": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\boot_ground_review.json",
+      "sha256": "954e2355e7f1bdf6d91f12967cc8ce88eb099d8a4b539f9bd7fd5e6ea50c1df2"
+    },
+    "airborne_mass": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\airborne_mass_review.json",
+      "sha256": "7ca5c91db7aad767744f015f35657acfadbe381d4eaacd36c67f3e7bf92edb5e"
+    },
+    "local_boot_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\boot_window_review.json",
+      "sha256": "35d70a6f557677e3f90a29e45b182a8580b9ff7413feba18d4758e0553da2e13"
+    },
+    "catch_boot_pixels": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\catch_boot_review.json",
+      "sha256": "0493727166f95fd7ec7a0c75faaa01ad06cb1a1354508b9fb0cb6462fa77a978"
+    },
+    "layback_boot_pixels": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\layback_boot_review.json",
+      "sha256": "481e36e2b179089924429830bc0e268817ceea82e4e39e3a7f3ca4ef9bd08954"
+    },
+    "whole_system_vertical_acceleration": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\gravity_review.json",
+      "sha256": "bc53f05228d44e85d5a4f522fb940bda5d6c04078f189d31fdc776879ece06af"
+    },
+    "spin_endview_pixels": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\spin_endview_review.json",
+      "sha256": "d5f811542e48eab4a264d2b161ac7c476aad0d4d52f96d33d7c3489877e3a341"
+    },
+    "camel_free_shoe_pixels": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\camel_tip_review.json",
+      "sha256": "1f0e3cbf5503a52ba47b19b95b16b932c20c05c2a858a83581de3018a47c2183"
+    },
+    "frozen_source_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\frozen_source_review.json",
+      "sha256": "f82f7af5688a8515b955bfcf8512ab0b39c300c203aa6877ab03aeeaaa3bb6b9"
+    },
+    "spin_view_agreement": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\spin_view_review.json",
+      "sha256": "bd5d84ff9c7ac26eb925b35c7a1fdbe9ae4b169836b3b4eebd2e57378be91fad"
+    },
+    "filmed_glide_edges": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\glide_source_review.json",
+      "sha256": "892319e1b6dfa6de81b8cce6e2c1cabbea55fa7922ae4041bc029e3c2ef3023b"
+    },
+    "glide_velocity_comparison": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\glide_physics_review.json",
+      "sha256": "5fc2008e710a4325b5b5c0a74b0acfcdace8794135f9b9d54719628318c39c57"
+    },
+    "postfit_source_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\postfit_source_review.json",
+      "sha256": "6f59d7848d17635aac2fb9d059749b5cbabc8ff539b7b0107529136722f12952"
+    },
+    "source_visibility_review": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\source_visibility_review.json",
+      "sha256": "3b0452b1c67fa11695a0dbc2538c4954ab62c1d733a732da1429893cff062619"
+    },
+    "lunge_contact": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\lunge_contact_review.json",
+      "sha256": "496906f30443f65e16fcc2c7394ecbd78fc8a46f6415f1f23438e14862eaface"
+    },
+    "photographed_knee_paths": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\knee_path_review.json",
+      "sha256": "eb7a96ebe714581524e9928248b1688a4bcf43c9b8eba4cee1172b64964137fa"
+    },
+    "stationary_knee_contact": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\stationary_knee_review.json",
+      "sha256": "f1c83feb232e081854c9cb82f2902d853375bf484bdf4cd953e9701c18da39c7"
+    },
+    "opening_comparison": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\opening_motion_comparison.json",
+      "sha256": "58c025fee86edb621e82b8560662cec3e7924c680e8b9dcc3fab7adfe37b3d96"
+    },
+    "filmed_repair_comparison": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\filmed_repair_comparison.json",
+      "sha256": "32e2390528ed0af51d59ea3380a90c9af14cdeef49e6331c65cb9c78b11e808e"
+    },
+    "whole_programme_photo_motion": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\photographic_motion_review.json",
+      "sha256": "3581bd0939012f3167786eb4f4ad1cffd59008d05f78d3b6000e0e6198e59bfc"
+    },
+    "reserved_native_source_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\reserved_native_review.json",
+      "sha256": "ffd9d5c94a9005948f1a3f1b37366b7e527e3287675a8f7a5b30735fe0b20112"
+    },
+    "whole_skin_against_ice": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\whole_skin_ice_review.json",
+      "sha256": "298c57a85b549b1f9aa703d097e561fbe7d15819397934fd3e5b1c330a1d8419"
+    },
+    "anatomical_boot_fit": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\anatomical_boot_review.json",
+      "sha256": "aee8632afa413183f8eb03fec927ef56a6ea749f2705b091ce713b1b3273540b"
+    },
+    "horizontal_mass_dynamics": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\horizontal_mass_fit_review.json",
+      "sha256": "ee5d821859ae306cfc21263bb64e84aa4ae5d742eaa94cdef2e0b4fcfb9a96ef"
+    },
+    "free_shoe_surface": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\free_shoe_surface_review.json",
+      "sha256": "d6865d8a6de419726eefde4c8dc14347f41d133459263bc9636ba8fd9f063827"
+    },
+    "landing_free_boot": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\free_swing_review.json",
+      "sha256": "02141f380b43975e204fbdaeaf16a8ac74a47665ba3452707b3950483e0ecfa7"
+    },
+    "side_view_runners": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\sideview_source_review.json",
+      "sha256": "35c19c54e1cd47c274a6f35e139bc4ec29f8d00b48253af27b648c080dffce9a"
+    },
+    "film_ice_plane_placement": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\ice_plane_position_review.json",
+      "sha256": "d0ab4f91233910f8e0ae520824e7247a70feecd38b503af2520f998371e4002d"
+    },
+    "jaw_and_finger_motion": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\distal_motion_review.json",
+      "sha256": "b0a51d5a30b1f5d4bb9b72b9fe48b0c0beeda96e2efe55ca4962aed64365da71"
+    },
+    "extension_right_support": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\extension_support_review.json",
+      "sha256": "9305628f6a9da9a077339dbed681d942c05f4555fd2e6245aef05cd52aac41a0"
+    },
+    "subframe_leg_contact": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\contact_clock_review.json",
+      "sha256": "8d23954f94f9720665d5e047020dc53bde7f518c3e8b3953f7eee756bb03c701"
+    },
+    "leg_surface_comparison": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\crossing_material_review.json",
+      "sha256": "e83ee14de37770cd8337b4bc844175feed534133d8a6aca2c5b9be1e92faf288"
+    },
+    "residual_contact_source": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\residual_contact_source.json",
+      "sha256": "34bc139fabade631d50762c9db341a9f36befe7cfd61e988a52f72aad898d63d"
+    },
+    "source_arm_dynamics": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\sweep_dynamics.json",
+      "sha256": "12b963fe2b91f3adc5f5e9f934eb723aadb302bebb256083a8cfd4d12d931995"
+    },
+    "motion_spot_frames": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\motion_spot_frames.json",
+      "sha256": "10dcbc7ebf6ebf5152376baf004ae0f380d8dfebeb04bb86f1f1547e7cc77386"
+    },
+    "decoded_source_clock": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\decoded_source_clock.json",
+      "sha256": "137a46ba536d6275e134f2014e06fa94e66c2844428d9ec6b247ff05e386e113"
+    },
+    "source_arms": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\source_arm_review.json",
+      "sha256": "2ef2113fc79c96e5449a867b654346c5b21ea431af13b65d6d32b84ee3c68116",
+      "windows": [
+        {
+          "range_s": [
+            45.26,
+            45.94
+          ],
+          "shot": "s03",
+          "observations": [
+            {
+              "pts": 582656,
+              "joint": 18,
+              "uv": [
+                876,
+                493
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 2.9761129707352416,
+              "after_px": 3.034174319403967
+            },
+            {
+              "pts": 582656,
+              "joint": 20,
+              "uv": [
+                805,
+                538
+              ],
+              "role": "check",
+              "sigma_px": 4,
+              "before_px": 4.099758698409619,
+              "after_px": 3.87231638390772
+            },
+            {
+              "pts": 584704,
+              "joint": 18,
+              "uv": [
+                835,
+                518
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 2.5087318787830903,
+              "after_px": 2.2439779784636986
+            },
+            {
+              "pts": 584704,
+              "joint": 20,
+              "uv": [
+                757,
+                533
+              ],
+              "role": "check",
+              "sigma_px": 4,
+              "before_px": 18.63736787574809,
+              "after_px": 18.040494239291473
+            },
+            {
+              "pts": 584704,
+              "joint": 21,
+              "uv": [
+                762,
+                568
+              ],
+              "role": "check",
+              "sigma_px": 4,
+              "before_px": 15.327994921777384,
+              "after_px": 15.651789604955821
+            }
+          ],
+          "before": {
+            "n": 5,
+            "median_px": 4.099758698409619,
+            "max_px": 18.63736787574809
+          },
+          "after": {
+            "n": 5,
+            "median_px": 3.87231638390772,
+            "max_px": 18.040494239291473
+          }
+        },
+        {
+          "range_s": [
+            86.88,
+            87.56
+          ],
+          "shot": "s04",
+          "observations": [
+            {
+              "pts": 1115392,
+              "joint": 18,
+              "uv": [
+                841,
+                279
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 10.79202949827195,
+              "after_px": 10.293960241042019
+            },
+            {
+              "pts": 1115392,
+              "joint": 19,
+              "uv": [
+                1089,
+                328
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 15.688718261938691,
+              "after_px": 15.93126042727403
+            },
+            {
+              "pts": 1115392,
+              "joint": 20,
+              "uv": [
+                752,
+                231
+              ],
+              "role": "check",
+              "sigma_px": 4,
+              "before_px": 4.223728781846951,
+              "after_px": 3.8862035976253075
+            },
+            {
+              "pts": 1115392,
+              "joint": 21,
+              "uv": [
+                1172,
+                278
+              ],
+              "role": "check",
+              "sigma_px": 4,
+              "before_px": 2.6975037001688693,
+              "after_px": 2.402693159112054
+            },
+            {
+              "pts": 1117440,
+              "joint": 18,
+              "uv": [
+                875,
+                425
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 4.97459949852912,
+              "after_px": 4.919470520453497
+            },
+            {
+              "pts": 1117440,
+              "joint": 19,
+              "uv": [
+                1141,
+                429
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 3.576536883918952,
+              "after_px": 3.6961832693109633
+            },
+            {
+              "pts": 1117440,
+              "joint": 20,
+              "uv": [
+                816,
+                464
+              ],
+              "role": "check",
+              "sigma_px": 4,
+              "before_px": 7.956378739792055,
+              "after_px": 8.361354302854146
+            },
+            {
+              "pts": 1117440,
+              "joint": 21,
+              "uv": [
+                1193,
+                387
+              ],
+              "role": "check",
+              "sigma_px": 4,
+              "before_px": 7.720429596354256,
+              "after_px": 7.699497087732334
+            }
+          ],
+          "before": {
+            "n": 8,
+            "median_px": 6.347514547441688,
+            "max_px": 15.688718261938691
+          },
+          "after": {
+            "n": 8,
+            "median_px": 6.309483804092915,
+            "max_px": 15.93126042727403
+          }
+        },
+        {
+          "range_s": [
+            129.84,
+            130.52
+          ],
+          "shot": "s07",
+          "observations": [
+            {
+              "pts": 1665280,
+              "joint": 18,
+              "uv": [
+                1029,
+                498
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 11.272492874964177,
+              "after_px": 11.398859520080228
+            },
+            {
+              "pts": 1665280,
+              "joint": 19,
+              "uv": [
+                1020,
+                491
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 4.67505549859869,
+              "after_px": 4.357187906254009
+            },
+            {
+              "pts": 1665280,
+              "joint": 20,
+              "uv": [
+                1039,
+                540
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 18.780769867325162,
+              "after_px": 19.206037723770738
+            },
+            {
+              "pts": 1665280,
+              "joint": 21,
+              "uv": [
+                1078,
+                547
+              ],
+              "role": "check",
+              "sigma_px": 6,
+              "before_px": 10.245648684717597,
+              "after_px": 10.42484188381682
+            }
+          ],
+          "before": {
+            "n": 4,
+            "median_px": 10.759070779840886,
+            "max_px": 18.780769867325162
+          },
+          "after": {
+            "n": 4,
+            "median_px": 10.911850701948524,
+            "max_px": 19.206037723770738
+          }
+        },
+        {
+          "range_s": [
+            88.66,
+            89.53
+          ],
+          "shot": "s05",
+          "observations": [
+            {
+              "pts": 1138688,
+              "joint": 18,
+              "uv": [
+                1001,
+                441
+              ],
+              "sigma_px": 8,
+              "role": "check",
+              "before_px": 11.762629082079687,
+              "after_px": 11.291804350455225
+            },
+            {
+              "pts": 1138688,
+              "joint": 19,
+              "uv": [
+                802,
+                381
+              ],
+              "sigma_px": 8,
+              "role": "check",
+              "before_px": 15.376422015991297,
+              "after_px": 14.880131636023137
+            },
+            {
+              "pts": 1138688,
+              "joint": 20,
+              "uv": [
+                1048,
+                479
+              ],
+              "sigma_px": 5,
+              "role": "check",
+              "before_px": 2.699983768262997,
+              "after_px": 2.8936351190914325
+            },
+            {
+              "pts": 1138688,
+              "joint": 21,
+              "uv": [
+                759,
+                375
+              ],
+              "sigma_px": 5,
+              "role": "check",
+              "before_px": 3.904912666007442,
+              "after_px": 3.618454679327226
+            },
+            {
+              "pts": 1141504,
+              "joint": 18,
+              "uv": [
+                843,
+                404
+              ],
+              "sigma_px": 8,
+              "role": "check",
+              "before_px": 7.670942792267364,
+              "after_px": 7.432735149139007
+            },
+            {
+              "pts": 1141504,
+              "joint": 19,
+              "uv": [
+                985,
+                381
+              ],
+              "sigma_px": 8,
+              "role": "check",
+              "before_px": 7.5444375945489215,
+              "after_px": 7.338535677050347
+            },
+            {
+              "pts": 1141504,
+              "joint": 20,
+              "uv": [
+                792,
+                438
+              ],
+              "sigma_px": 5,
+              "role": "check",
+              "before_px": 6.199405764715014,
+              "after_px": 5.959508898917395
+            },
+            {
+              "pts": 1141504,
+              "joint": 21,
+              "uv": [
+                1054,
+                405
+              ],
+              "sigma_px": 5,
+              "role": "check",
+              "before_px": 1.2646988052997101,
+              "after_px": 1.0213812189565088
+            },
+            {
+              "pts": 1142272,
+              "joint": 18,
+              "uv": [
+                808,
+                396
+              ],
+              "sigma_px": 8,
+              "role": "check",
+              "before_px": 5.411447249025819,
+              "after_px": 3.95572503618848
+            },
+            {
+              "pts": 1142272,
+              "joint": 19,
+              "uv": [
+                980,
+                392
+              ],
+              "sigma_px": 8,
+              "role": "check",
+              "before_px": 14.998160346232337,
+              "after_px": 16.153604412305903
+            },
+            {
+              "pts": 1142272,
+              "joint": 20,
+              "uv": [
+                751,
+                428
+              ],
+              "sigma_px": 5,
+              "role": "check",
+              "before_px": 2.089873178241056,
+              "after_px": 1.7794137206041456
+            },
+            {
+              "pts": 1142272,
+              "joint": 21,
+              "uv": [
+                1019,
+                413
+              ],
+              "sigma_px": 5,
+              "role": "check",
+              "before_px": 1.8138043823134584,
+              "after_px": 2.2654211053136506
+            }
+          ],
+          "before": {
+            "n": 12,
+            "median_px": 5.8054265068704165,
+            "max_px": 15.376422015991297
+          },
+          "after": {
+            "n": 12,
+            "median_px": 4.957616967552937,
+            "max_px": 16.153604412305903
+          }
+        },
+        {
+          "range_s": [
+            141.84,
+            142.28
+          ],
+          "shot": "s08",
+          "observations": [
+            {
+              "pts": 1816320,
+              "joint": 20,
+              "uv": [
+                763.79,
+                396.51
+              ],
+              "sigma_px": 6.5,
+              "role": "check",
+              "before_px": 24.07342131838338,
+              "after_px": 27.60993174915086
+            },
+            {
+              "pts": 1816320,
+              "joint": 21,
+              "uv": [
+                509.53,
+                399.5
+              ],
+              "sigma_px": 6.5,
+              "role": "check",
+              "before_px": 10.47142760972217,
+              "after_px": 10.604845248709967
+            }
+          ],
+          "before": {
+            "n": 2,
+            "median_px": 17.272424464052776,
+            "max_px": 24.07342131838338
+          },
+          "after": {
+            "n": 2,
+            "median_px": 19.107388498930412,
+            "max_px": 27.60993174915086
+          }
+        },
+        {
+          "range_s": [
+            180.64,
+            181.28
+          ],
+          "shot": "s10",
+          "observations": [
+            {
+              "pts": 2315520,
+              "joint": 21,
+              "uv": [
+                1017.95,
+                635.66
+              ],
+              "sigma_px": 6.5,
+              "role": "check",
+              "before_px": 1.7653813476341966,
+              "after_px": 5.52346366881542
+            }
+          ],
+          "before": {
+            "n": 1,
+            "median_px": 1.7653813476341966,
+            "max_px": 1.7653813476341966
+          },
+          "after": {
+            "n": 1,
+            "median_px": 5.52346366881542,
+            "max_px": 5.52346366881542
+          }
+        },
+        {
+          "range_s": [
+            174.88,
+            175.38
+          ],
+          "shot": "s10",
+          "observations": [
+            {
+              "pts": 2241792,
+              "joint": 20,
+              "uv": [
+                884.97,
+                617.1
+              ],
+              "sigma_px": 6.5,
+              "role": "check",
+              "before_px": 4.810357690757843,
+              "after_px": 1.698991935387549
+            }
+          ],
+          "before": {
+            "n": 1,
+            "median_px": 4.810357690757843,
+            "max_px": 4.810357690757843
+          },
+          "after": {
+            "n": 1,
+            "median_px": 1.698991935387549,
+            "max_px": 1.698991935387549
+          }
+        }
+      ]
+    },
+    "spin_com_dynamics": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\spin_com_review.json",
+      "sha256": "fc7cf55fc76d29e543b4e0864fb5b0203318870ef1ca45ef32bbfb67e077aa59",
+      "holds": 6,
+      "minimum_analytic_vertical_m_s2": -9.800000334620389,
+      "analytic_samples": 26554
+    },
+    "native_runner_fragments": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion244\\native_runner_review.json",
+      "sha256": "128506dc86f7e87fa8cc7d8fac0a5662dcab38ca0bf4798662e5bcca33242686",
+      "heldout_px": {
+        "before_px": {
+          "n": 6,
+          "median": 5.087090451792731,
+          "maximum": 17.280647602979457
+        },
+        "after_px": {
+          "n": 6,
+          "median": 5.219997656944546,
+          "maximum": 17.241352006117495
+        }
+      },
+      "heldout_extent_excess_px": {
+        "before_px": {
+          "n": 1,
+          "median": 0.1175179614517674,
+          "maximum": 0.1175179614517674
+        },
+        "after_px": {
+          "n": 1,
+          "median": 3.332557044338273,
+          "maximum": 3.332557044338273
+        }
+      },
+      "heldout_sweep_band_excess_px": {
+        "before_px": {
+          "n": 1,
+          "median": 0.0,
+          "maximum": 0.0
+        },
+        "after_px": {
+          "n": 1,
+          "median": 0.0,
+          "maximum": 0.0
+        }
+      },
+      "heldout_endpoint_px": {
+        "before_px": {
+          "n": 17,
+          "median": 23.72378399417525,
+          "maximum": 46.004761156796505
+        },
+        "after_px": {
+          "n": 17,
+          "median": 9.882127108093089,
+          "maximum": 29.764255525936868
+        }
+      }
+    }
+  },
+  "limits": "单机位遮挡段按前后源帧及骨链连续性推断。人体尺度、质心及冰面接触均为给定场地和形体模型条件下的估计。",
+  "previous_registration": "body_rejected_145.json",
+  "previous_parameter_sha256": "0c580e3d7c1ffd636a8c59053ee1401352351e26900ee2a38d8d4967992d0cea",
+  "user_review": [
+    "跪冰起身前双鞋乱晃。",
+    "节目结尾定姿仍乱晃。",
+    "中段很多鞋刀与人体贴合不好且抖动。",
+    "跳跃的头颈缩起，与原片不符。"
+  ]
+}

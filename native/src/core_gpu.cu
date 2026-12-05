@@ -46,6 +46,14 @@ struct HostPhase {
 };
 thread_local std::string last_error;
 template<class T> struct ScenePrimitive {T parameters[8]{};int kind=-1;Status status=Status::invalid_argument;};
+struct PriorSpec {
+    int kind=0;
+    int indices[8]{-1,-1,-1,-1,-1,-1,-1,-1};
+    double coeffs[8]{};
+    double target=0.,weight=1.,huber_delta=0.;
+    int col_begin=0,col_count=0;
+    size_t jac_offset=0,scatter_offset=0;
+};
 struct View {
     const double *board,*layout,*rig,*controls,*stations,*times,*observed;
     const int* codes;
@@ -56,6 +64,7 @@ struct View {
     double projection_time_half=-1.;
     size_t nrig=1;const int* camera_ids=nullptr;
     const ScenePrimitive<double>* primitives=nullptr;
+    bool periodic_circles=false;
 };
 // Select only the physical camera. Geometry, source row and spline clock stay shared.
 RS_HD inline View camera_view(View v,size_t camera){v.rig+=camera*v.nr;v.nrig=1;v.camera_ids=nullptr;return v;}
@@ -71,15 +80,40 @@ RS_HD bool valid_installation(const View& v,int side){
     return (side!=2||r.pivot.y<=-b[1])&&(side!=3||r.pivot.y>=b[1])&&
            (side!=4||r.pivot.x<0)&&(side!=5||r.pivot.x>0);
 }
+RS_HD inline bool is_closed_circle_primitive(int kind,const double* p){
+    return kind==1&&p&&p[3]>0.&&std::abs((p[5]-p[4])-2.*pi)<=1e-9;
+}
+RS_HD inline double wrap_circle_station(const View& v,int kind,const double* p,double station){
+    return (v.periodic_circles&&finite_scalar(station)&&is_closed_circle_primitive(kind,p))?(station-std::floor(station)):station;
+}
+RS_HD inline bool row_is_periodic_circle(const View& v,size_t row){
+    if(!v.periodic_circles)return false;
+    int code=v.codes[row],kind=-1;double parameters[8]{};
+    if(v.scene_paths){
+        const auto& path=v.scene_paths[code];
+        if(path.type==1){
+            if(v.primitives){const auto& p=v.primitives[code];return p.status==Status::ok&&is_closed_circle_primitive(p.kind,p.parameters);}
+            return shared_entity_definition(v.board,6,v.layout,v.nl,path.code,kind,parameters,(v.nl>=35&&(path.code==410||path.code==411))?8:6,v.options,false)==Status::ok&&is_closed_circle_primitive(kind,parameters);
+        }
+        if(path.type==2)return false;
+    }
+    if(v.paths){
+        if(code<0||static_cast<size_t>(code)>=v.npaths)return false;
+        const int* path=v.paths+7*code;
+        return path[0]==1&&is_closed_circle_primitive(1,v.path_data+path[1]);
+    }
+    if(!((code>=100&&code<132)||(code>=200&&code<204)||(code>=300&&code<312)||(code>=400&&code<=415)))return false;
+    return shared_entity_definition(v.board,6,v.layout,v.nl,code,kind,parameters,(v.nl>=35&&(code==410||code==411))?8:6,v.options,false)==Status::ok&&is_closed_circle_primitive(kind,parameters);
+}
 RS_HD Status geometry_at(const View& v,size_t i,double station,Vec3& xyz,Vec3& tangent){
     int code=v.codes[i],kind=-1;double parameters[8];
     if(v.scene_paths){
         const auto& path=v.scene_paths[code];
         if(path.type==1){
             if(v.primitives){const auto& p=v.primitives[code];if(p.status!=Status::ok)return p.status;
-                return sample_entity_point(v.course,v.board[5],p.kind,p.parameters,nullptr,0,station,xyz,tangent);}
+                return sample_entity_point(v.course,v.board[5],p.kind,p.parameters,nullptr,0,wrap_circle_station(v,p.kind,p.parameters,station),xyz,tangent);}
             auto st=shared_entity_definition(v.board,6,v.layout,v.nl,path.code,kind,parameters,(v.nl>=35&&(path.code==410||path.code==411))?8:6,v.options,false);
-            if(st!=Status::ok)return st;return sample_entity_point(v.course,v.board[5],kind,parameters,nullptr,0,station,xyz,tangent);
+            if(st!=Status::ok)return st;return sample_entity_point(v.course,v.board[5],kind,parameters,nullptr,0,wrap_circle_station(v,kind,parameters,station),xyz,tangent);
         }
         if(path.type==2){
             Vec2Value<LocalJet> chart{};auto st=scene_print_chart(path,v.scene_data,v.scene_values,nullptr,0,0,{station,1.},chart);
@@ -92,14 +126,14 @@ RS_HD Status geometry_at(const View& v,size_t i,double station,Vec3& xyz,Vec3& t
         const int* path=v.paths+7*code;kind=path[0];
         const double* p=v.path_data+path[1];const double* vertices=v.path_data+path[3];
         if(kind==8)return sample_knot_board(*v.course,v.path_data+path[5],vertices,path[6],station,xyz,tangent);
-        return sample_entity_point(v.course,v.board[5],kind,p,vertices,path[4],station,xyz,tangent);
+        return sample_entity_point(v.course,v.board[5],kind,p,vertices,path[4],wrap_circle_station(v,kind,p,station),xyz,tangent);
     }
     if(!((code>=100&&code<132)||(code>=200&&code<204)||(code>=300&&code<312)||(code>=400&&code<=415)))
         return static_cast<Status>(11);
     const bool ellipse=v.nl>=35&&(code==410||code==411);
     auto st=shared_entity_definition(v.board,6,v.layout,v.nl,code,kind,parameters,ellipse?8:6,v.options,false);
     if(st!=Status::ok)return st;
-    return sample_entity_point(nullptr,v.board[5],kind,parameters,nullptr,0,station,xyz,tangent);
+    return sample_entity_point(nullptr,v.board[5],kind,parameters,nullptr,0,wrap_circle_station(v,kind,parameters,station),xyz,tangent);
 }
 RS_HD inline ScenePrimitive<double> scene_primitive_value(const View& v,size_t path){
     ScenePrimitive<double> result;const auto p=v.scene_paths[path];if(p.type!=1)return result;
@@ -112,7 +146,7 @@ __global__ void scene_primitive_value_kernel(View v,ScenePrimitive<double>* valu
 RS_HD Status scene_geometry_direction(const View& v,size_t row,const double* directions,int q,int column,
     const BoardCourseValue<LocalJet>* courses,Vec3& derivative,double station){
     derivative={0,0,0};int code=v.codes[row];const auto& path=v.scene_paths[code];
-    if(path.type==1){Vec3 xyz{};return shared_scene_point(v.board,v.layout,v.nl,v.options,path.code,station,directions,q,column,xyz,derivative);}
+    if(path.type==1){Vec3 xyz{};return shared_scene_point(v.board,v.layout,v.nl,v.options,path.code,station,directions,q,column,xyz,derivative,v.periodic_circles);}
     Vec2Value<LocalJet> chart{};Vec3 xyz{},along{};
     int kind=v.paths[7*code];const double* p=v.path_data+v.paths[7*code+1];
     if(path.type==2){auto st=scene_print_chart(path,v.scene_data,v.scene_values,directions,q,column,LocalJet(station),chart);if(st!=Status::ok)return st;
@@ -250,6 +284,7 @@ struct Problem {
     std::vector<int> profile_ids;std::vector<double> profiles;DeviceBuffer<int> d_profile_ids;DeviceBuffer<double> d_profiles;
     std::vector<int> path_meta;std::vector<double> geometry_data;
     std::vector<ScenePath> scene_paths;std::vector<double> scene_data,scene_directions,scene_lower,scene_upper;int scene_q=0;std::vector<int> scene_chart;
+    std::vector<PriorSpec> priors;
     DeviceBuffer<ScenePath> d_scene_paths;DeviceBuffer<double> d_scene_data;
     std::unique_ptr<BoardCourse> host_course;
     DeviceBuffer<int> d_path_meta;DeviceBuffer<double> d_geometry_data;DeviceBuffer<BoardCourse> d_course;
@@ -600,6 +635,42 @@ RS_API int rs_gpu_set_projection_time_support(void* handle,double half_seconds){
     for(size_t camera=0;camera<p->host.nrig;++camera)if(2*half_seconds<std::abs(p->host.rig[camera*p->host.nr+37])){last_error="projection support omits a camera readout";return 1;}
     p->host.projection_time_half=p->device.projection_time_half=half_seconds;return 0;
 }
+RS_API int rs_gpu_enable_periodic_circles(void* handle,int enabled){
+    auto* p=static_cast<Problem*>(handle);last_error.clear();
+    if(!p||p->linearization||(enabled!=0&&enabled!=1)){last_error="periodic circle mode must be 0 or 1 and precede linearization";return 1;}
+    p->host.periodic_circles=p->device.periodic_circles=enabled!=0;return 0;
+}
+RS_API int rs_gpu_attach_priors(void* handle,size_t count,const int* kinds,
+    const int* indices,const double* coeffs,const double* targets,
+    const double* weights,const double* huber_deltas){
+    auto* p=static_cast<Problem*>(handle);last_error.clear();
+    if(!p||p->linearization){last_error="priors must be attached to a valid problem before G2 linearization";return 1;}
+    if(count==0){p->priors.clear();return 0;}
+    if(!kinds||!indices||!coeffs||!targets||!weights||!huber_deltas){last_error="missing prior specification arrays";return 1;}
+    if(count>size_t(std::numeric_limits<int>::max())){last_error="prior count exceeds int32 support";return 1;}
+    try{
+        std::vector<PriorSpec> specs(count);
+        for(size_t m=0;m<count;++m){
+            PriorSpec s{};s.kind=kinds[m];s.target=targets[m];s.weight=weights[m];s.huber_delta=huber_deltas[m];
+            if((s.kind!=0&&s.kind!=1&&s.kind!=2)||!finite_scalar(s.target)||!finite_scalar(s.weight)||!(s.weight>0.)||
+               !finite_scalar(s.huber_delta)||s.huber_delta<0.)
+                throw std::invalid_argument("invalid prior kind/target/weight/huber_delta at "+std::to_string(m));
+            bool active=false;
+            for(int t=0;t<8;++t){
+                const int idx=indices[8*m+t];const double c=coeffs[8*m+t];
+                if(!finite_scalar(c))throw std::invalid_argument("nonfinite prior coefficient at "+std::to_string(m));
+                if(idx==-1||c==0.){s.indices[t]=-1;s.coeffs[t]=0.;continue;}
+                if(s.kind==0&&(idx<0||size_t(idx)>=3*p->host.nc))throw std::invalid_argument("spline prior index out of range");
+                if(s.kind==1&&(idx<0||size_t(idx)>=p->host.nrig*p->host.nr))throw std::invalid_argument("rig prior index out of range");
+                if(s.kind==2&&(!p->host.nscene||idx<0||size_t(idx)>=p->host.nscene))throw std::invalid_argument("scene prior index out of range");
+                s.indices[t]=idx;s.coeffs[t]=c;active=true;
+            }
+            if(!active)throw std::invalid_argument("prior has no nonzero terms at "+std::to_string(m));
+            specs[m]=s;
+        }
+        p->priors.swap(specs);return 0;
+    }catch(const std::exception& e){last_error=e.what();return 1;}
+}
 RS_API int rs_gpu_configure_camera(void* handle,int q,const double* directions,size_t n,
     const double* lower,const double* upper,size_t nb,double max_readout){
     auto* p=static_cast<Problem*>(handle);last_error.clear();
@@ -636,7 +707,7 @@ static int attach_linearization(void* handle,int q,const double* dirs,size_t ndi
     try{
         auto linear=std::make_unique<Linearization>();
         cuda_check(cudaEventRecord(p->start,p->stream));
-        linear->prepare(p->host,q,dirs,ndirs,row_local,nrows,local_scales,nlocal,offsets,ng,members,nmembers,ranks,weight_offsets,weights,nweights,huber_delta,p->stream,p->rig_directions.empty()?nullptr:p->rig_directions.data(),p->rig_q,p->rig_lower.data(),p->rig_upper.data(),p->max_readout,p->scene_directions.empty()?nullptr:p->scene_directions.data(),p->scene_q,p->scene_lower.data(),p->scene_upper.data(),p->scene_chart.empty()?nullptr:p->scene_chart.data(),p->mount_side,pixels,sparse_offsets,sparse_offset_count,sparse_columns,sparse_column_count);
+        linear->prepare(p->host,q,dirs,ndirs,row_local,nrows,local_scales,nlocal,offsets,ng,members,nmembers,ranks,weight_offsets,weights,nweights,huber_delta,p->stream,p->rig_directions.empty()?nullptr:p->rig_directions.data(),p->rig_q,p->rig_lower.data(),p->rig_upper.data(),p->max_readout,p->scene_directions.empty()?nullptr:p->scene_directions.data(),p->scene_q,p->scene_lower.data(),p->scene_upper.data(),p->scene_chart.empty()?nullptr:p->scene_chart.data(),p->mount_side,pixels,sparse_offsets,sparse_offset_count,sparse_columns,sparse_column_count,p->priors);
         linear->host.envelope=p->envelope;linear->device.envelope=p->envelope;
         if(!p->camera_envelopes.empty()){
             auto device_envelopes=p->camera_envelopes;
@@ -737,9 +808,13 @@ RS_API int rs_g2_linearize(void* handle,int backend,double* summary,size_t ns,do
             cuda_check(cudaMemsetAsync(l.d_shared.data,0,l.d_shared.bytes(),p->stream));
             if(l.device.ntiles)shared_tiled_kernel<<<l.device.ntiles,128,0,p->stream>>>(l.device,l.h_values(),l.d_g.data,l.d_shared.data);
             else shared_kernel<<<l.host.ncomponents,128,0,p->stream>>>(l.device,l.h_values(),l.d_g.data,l.d_shared.data);
+            if(l.host.npriors){
+                prior_linearize_kernel<<<unsigned((l.host.npriors+127)/128),128,0,p->stream>>>(current,l.device);
+                prior_shared_kernel<<<unsigned((l.host.npriors+127)/128),128,0,p->stream>>>(l.device,l.d_shared.data);
+            }
             cuda_check(cudaGetLastError());
             cuda_check(cudaMemsetAsync(l.d_summary.data,0,l.d_summary.bytes(),p->stream));
-            summary_kernel<<<unsigned((std::max(p->host.n,size_t(l.host.ng))+127)/128),128,0,p->stream>>>(p->host.n,p->device_status,l.host.ng,l.d_stats.data,l.d_summary.data);
+            summary_kernel<<<unsigned((std::max({p->host.n,size_t(l.host.ng),size_t(l.host.npriors)})+127)/128),128,0,p->stream>>>(p->host.n,p->device_status,l.host.ng,l.d_stats.data,l.host.npriors,l.d_prior_stats.data,l.d_summary.data);
             cuda_check(cudaGetLastError());cuda_check(cudaEventRecord(l.event[4],p->stream));
             cuda_check(cudaMemcpyAsync(summary,l.d_summary.data,4*sizeof(double),cudaMemcpyDeviceToHost,p->stream));
             cuda_check(cudaEventRecord(l.event[5],p->stream));cuda_check(cudaEventSynchronize(l.event[5]));

@@ -20,7 +20,7 @@ from .contact_feasibility import ContactAL,physical_feasibility
 from .ice_soft import IceSoftPolicy,ice_soft_rows
 from .fullbody_round import write_json
 from .footwear_layout import OBSERVATION_LAYOUT
-from .skate_checkpoint import checkpoint_identity,validate_checkpoint_identity
+from .skate_checkpoint import checkpoint_identity,validate_checkpoint_identity,validate_curve_only_checkpoint
 
 
 def _publish_checkpoint_copy(source, destination):
@@ -275,6 +275,7 @@ def state_from_packet(reference,saved,prefix=''):
     """Reconstruct the actual control basis, without fitting another spline."""
     kind=str(saved.get(prefix+'state_kind',np.array('halo_1103')))
     if kind in ('absolute_motion_v1','sequence_skates_v1'):
+        validate_curve_only_checkpoint(saved)
         from .absolute_motion_state import AbsoluteMotionState,curve_from_packet
         reference.absolute_curve=curve_from_packet(saved,seed=True)
         if 'relative_skate_schema' in saved:

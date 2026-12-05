@@ -9,6 +9,22 @@ from calibration.program_tracking.body_tracking.skate_template import SkateParam
 
 
 class SkateTemplateTests(unittest.TestCase):
+    def test_photographed_heel_block_and_sloping_struts_keep_physical_attachments(self):
+        p=replace(SkateParameters(),heel_block_front_fraction=.19,rear_post_upper_fraction=.06,
+                  rear_post_lower_fraction=.014,rear_brace_upper_fraction=.145,
+                  rear_brace_lower_fraction=.29,rear_brace_width_fraction=.035,
+                  fore_brace_upper_fraction=.66,fore_brace_lower_fraction=.54,fore_brace_width_fraction=.044)
+        measured=build_skate(p);v=measured['vertices']
+        rear=v[slice(*measured['part_ranges']['heel_block'])]
+        plate=v[slice(*measured['part_ranges']['rear_mount_plate'])]
+        self.assertAlmostEqual(rear[:,0].max(),p.heel_block_front_fraction*p.sole_length_m)
+        self.assertGreaterEqual(rear[:,0].max(),plate[:,0].max())
+        for name in ('rear_post','rear_brace','fore_brace'):
+            piece=v[slice(*measured['part_ranges'][name])]
+            self.assertAlmostEqual(piece[np.isclose(piece[:,2],piece[:,2].max()),0].mean(),getattr(p,name+'_upper_fraction')*p.sole_length_m)
+            self.assertAlmostEqual(piece[np.isclose(piece[:,2],piece[:,2].min()),0].mean(),getattr(p,name+'_lower_fraction')*p.sole_length_m)
+        with self.assertRaises(ValueError):build_skate(replace(p,rear_brace_upper_fraction=.28))
+
     def test_metric_default_has_closed_outward_solid_parts_and_open_upper_contract(self):
         t=build_skate();v,f=t['vertices'],t['faces']
         self.assertEqual(len(t['contact_arcs']),4)

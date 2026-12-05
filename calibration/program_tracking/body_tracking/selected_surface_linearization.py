@@ -62,7 +62,7 @@ class SelectedSurfaceLinearization:
     arrays are read-only, and each pair call owns all output/scratch arrays,
     so independent column workers can share this object safely.
     """
-    def __init__(self,surface,native,frames,vertex_ids,*,hand_local_R=None,chunk_size=128):
+    def __init__(self,surface,native,frames,vertex_ids,*,hand_local_R=None,face_local_R=None,chunk_size=128):
         if not isinstance(chunk_size,Integral) or isinstance(chunk_size,bool) or chunk_size<1:
             raise ValueError('Surface chunk_size must be a positive integer')
         body=surface.body
@@ -85,6 +85,7 @@ class SelectedSurfaceLinearization:
             raise ValueError('Invalid selected surface vertex ids')
         self.n=len(native);self.chunk_size=int(chunk_size)
         self.hand_local_R=None if hand_local_R is None else _readonly(validate_hand(hand_local_R,self.n))
+        dynamic_tail=self.hand_local_R is not None or face_local_R is not None
         self._parents=parents.copy();self._J=_readonly(body.J);self._default=_readonly(body.default)
         if self._J.shape!=(55,3) or self._default.shape!=(33,3,3):
             raise ValueError('Unexpected fixed model joint/default-rotation layout')
@@ -95,6 +96,9 @@ class SelectedSurfaceLinearization:
         for j in range(1,22):local[:,j-1]=frames[:,parents[j]].swapaxes(-1,-2)@frames[:,j]
         tail=np.broadcast_to(self._default,(self.n,33,3,3)).copy()
         if self.hand_local_R is not None:tail[:,3:]=self.hand_local_R.reshape(self.n,30,3,3)
+        if face_local_R is not None:
+            from .face_state import validate_face
+            tail[:,:3]=validate_face(face_local_R,self.n)
         for j in range(22,55):
             parent=int(parents[j]);rotation[:,j]=rotation[:,parent]@tail[:,j-22]
             position[:,j]=position[:,parent]+np.einsum('nij,j->ni',rotation[:,parent],self._J[j]-self._J[parent])
@@ -126,7 +130,7 @@ class SelectedSurfaceLinearization:
         # of both default rotations and this state's sampled actual hands.
         self._posedirs=all_posedirs;self._weights=weights_T
         body_posedirs=all_posedirs[:189]
-        if self.hand_local_R is None:
+        if not dynamic_tail:
             tail_feature=(self._default-np.eye(3)).reshape(297)
             shaped=shaped+(tail_feature@all_posedirs[189:]).reshape(-1,3)
         self.vertices=len(shaped)
@@ -147,7 +151,7 @@ class SelectedSurfaceLinearization:
         self.samples=np.empty((self.n,self.vertices,3))
         for start in range(0,self.n,self.chunk_size):
             stop=min(start+self.chunk_size,self.n);n=stop-start
-            if self.hand_local_R is None:
+            if not dynamic_tail:
                 feature=(local[start:stop]-np.eye(3)).reshape(n,189)
                 posed=shaped+(feature@body_posedirs).reshape(n,self.vertices,3)
             else:

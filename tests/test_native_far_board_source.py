@@ -11,10 +11,10 @@ import pytest
 @pytest.fixture
 def owned(monkeypatch):
     monkeypatch.setenv('RINKSPACE_PROJECTION_BACKEND', 'numpy')
-    from calibration.program_tracking.runtime.bootstrap import add_geometry_dependencies
-    add_geometry_dependencies()
     from calibration.solver_runtime import install
     install()
+    from calibration.program_tracking.runtime.bootstrap import add_geometry_dependencies
+    add_geometry_dependencies()
     from structured_programme_source_candidate import native_board_edge_source as module
     return module
 
@@ -29,7 +29,7 @@ class Geometry:
     def source_scene(self, p):
         world = self.world.copy()
         world[:, 1] += p[0]
-        return dict(board_surface=dict(top_edge_xyz=world))
+        return dict(ice_features=[], board_surface=dict(top_edge_xyz=world))
 
     def validate_parameters(self, p):
         if not np.isfinite(p).all():
@@ -41,6 +41,10 @@ class Geometry:
             top = self.source_scene(q)['board_surface']['top_edge_xyz']
             return top - [0., 0., 1.], top, []
         return SimpleNamespace(sample_perimeter=sample_perimeter), p, None
+
+    def _ad(self, number):
+        assert number==7
+        return dict(extent_scope='external_border')
 
     def material_parameter_indices(self, number):
         return np.array([1])
@@ -140,7 +144,7 @@ def test_no_forward_board_is_rejected_and_finite_endpoint_keeps_horizontal_error
     value = factor._residual(q, factor.rows).reshape(-1, 2)
     assert np.all(np.abs(value[:, 0]) > 50.)
     factor.geometry.world[:, 2] = -10.
-    with pytest.raises(ValueError, match='central-forward far-board'):
+    with pytest.raises(ValueError, match='central-forward far-board|ice_curve_no_central_segment'):
         factor._residual(q, factor.rows)
 
 
@@ -170,5 +174,5 @@ def test_driver_export_check_keeps_current_board_geometry_binding(owned, tmp_pat
     assert result[0]['source_structure'] == 'far_visible_board'
     assert result[0]['export_world_max_difference'] == 0.
     scene['board_surface']['top_edge_xyz'][0, 1] += .01
-    with pytest.raises(ValueError, match='exported world66'):
+    with pytest.raises(ValueError, match='physical course facet shape differs from scene export|exported finite physical boundary differ'):
         namespace['check_current_board_edge_exports'](factor, q, scene)

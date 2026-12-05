@@ -1,0 +1,992 @@
+{
+  "schema": "rinkspace.spin_entry_cut_review.v1",
+  "parameter_sha256": "6c17c28e9ebf7bde57a809682ec0d8d20cc70761ec7b172e8acf612ab4dfa25a",
+  "baseline_sha256": "b9d6f548db0c7cc5c08d072b7c68ba8d6d269fa811758fe886e69f1648082d9f",
+  "source_sha256": "1c1742c3381369292570f98676ff99ee4ef9caff76f06399d847fc68966bcd27",
+  "camera_sha256": "64443c58de4a60f57f6d7181d25376c210859cf48099a32ff38db15604016fbd",
+  "reads_sha256": "77441423d31a5491e100d5a8a15cc71e9a460be892f8700d5252552b8bc1a490",
+  "source_readings": "body_spin_cut_1125.json",
+  "source_window_s": [
+    170.52,
+    171.72
+  ],
+  "cut_source_pts": 2189824,
+  "time_base": [
+    1,
+    12800
+  ],
+  "source_shots": [
+    "s23",
+    "s24"
+  ],
+  "before": {
+    "image_px": {
+      "pelvis": {
+        "fit": {
+          "n": 10,
+          "median": 9.261601646144296,
+          "p90": 13.839363058261306,
+          "max": 29.84414969612665
+        },
+        "check": {
+          "n": 6,
+          "median": 12.279831215381687,
+          "p90": 23.410065029501432,
+          "max": 25.166846344405258
+        }
+      },
+      "left_knee": {
+        "fit": {
+          "n": 10,
+          "median": 6.790383490675721,
+          "p90": 18.261976752833842,
+          "max": 29.18085598628905
+        },
+        "check": {
+          "n": 6,
+          "median": 5.962826991970676,
+          "p90": 32.60556413395229,
+          "max": 56.500191187747674
+        }
+      },
+      "head": {
+        "fit": {
+          "n": 10,
+          "median": 13.904350741884354,
+          "p90": 19.994995212998866,
+          "max": 20.789776519159307
+        },
+        "check": {
+          "n": 6,
+          "median": 10.040877683290311,
+          "p90": 19.921405660355003,
+          "max": 25.8759781178573
+        }
+      },
+      "right_boot": {
+        "fit": {
+          "n": 7,
+          "median": 8.796438108652799,
+          "p90": 11.129979057750829,
+          "max": 12.333102895612152
+        },
+        "check": {
+          "n": 4,
+          "median": 10.069516215042512,
+          "p90": 16.513647892056934,
+          "max": 18.5634668401446
+        }
+      },
+      "loaded_steel": {
+        "fit": {
+          "n": 17,
+          "median": 10.740839158176543,
+          "p90": 18.276966721311208,
+          "max": 19.186076382183384
+        },
+        "check": {
+          "n": 11,
+          "median": 9.7481287570244,
+          "p90": 15.920497836709957,
+          "max": 19.351461080425647
+        }
+      }
+    },
+    "cut": {
+      "com": {
+        "horizontal_m": 0.08238354652432531,
+        "spatial_m": 0.08247892380923388,
+        "step_lengths_m": [
+          0.07627538794451924,
+          0.07600221233410652,
+          0.07512430932987674,
+          0.08247892380923388,
+          0.07136227171516492,
+          0.0659636539679284,
+          0.06306741245233469,
+          0.06516172720476754
+        ],
+        "cut_velocity_change_m_s": 0.8469590088880569
+      },
+      "pelvis": {
+        "horizontal_m": 0.0648104364750122,
+        "spatial_m": 0.06499018238058006,
+        "step_lengths_m": [
+          0.06870201799555554,
+          0.0676140084822179,
+          0.06638126348483205,
+          0.06499018238058006,
+          0.06400627068011856,
+          0.06341677548056934,
+          0.06370117734531819,
+          0.06489149877166511
+        ],
+        "cut_velocity_change_m_s": 0.22773206337079474
+      },
+      "left_knee": {
+        "horizontal_m": 0.16617996453734774,
+        "spatial_m": 0.16642286333823206,
+        "step_lengths_m": [
+          0.06944610122857243,
+          0.06703991240185067,
+          0.06551932339235104,
+          0.16642286333823206,
+          0.09586984272204567,
+          0.08336493348668135,
+          0.07130644370726735,
+          0.08490302855915187
+        ],
+        "cut_velocity_change_m_s": 5.709842389792588
+      },
+      "left_steel_mid": {
+        "horizontal_m": 0.09480143180333654,
+        "spatial_m": 0.09480173359324584,
+        "step_lengths_m": [
+          0.047559091172446236,
+          0.03058694208894183,
+          0.015308656016714713,
+          0.09480173359324584,
+          0.0732035174192302,
+          0.08204817677922933,
+          0.09222461575438026,
+          0.10905556915617001
+        ],
+        "cut_velocity_change_m_s": 4.857538699402906
+      },
+      "right_steel_mid": {
+        "horizontal_m": 0.10240788217895626,
+        "spatial_m": 0.10404149072595752,
+        "step_lengths_m": [
+          0.06649663566226731,
+          0.07597121171173339,
+          0.08366807229674918,
+          0.10404149072595752,
+          0.11363432899863504,
+          0.11563852546056709,
+          0.1283605325317473,
+          0.13988184276536858
+        ],
+        "cut_velocity_change_m_s": 1.566373197255341
+      },
+      "approach_com_horizontal_chord_m": 1.3965148311544326
+    },
+    "subframe": {
+      "com": {
+        "max_speed_m_s": 4.261711663501289,
+        "max_acceleration_m_s2": 90.44450115700425
+      },
+      "pelvis": {
+        "max_speed_m_s": 3.4580169632252917,
+        "max_acceleration_m_s2": 15.322730819789587
+      },
+      "left_knee": {
+        "max_speed_m_s": 9.495777273835754,
+        "max_acceleration_m_s2": 675.8057566868677
+      },
+      "left_steel_mid": {
+        "max_speed_m_s": 5.564172293668144,
+        "max_acceleration_m_s2": 611.4860256334784
+      }
+    },
+    "detail_px": {
+      "left_knee": {
+        "fit": {
+          "n": 12,
+          "median": 13.985747240979329,
+          "p90": 50.61477140176874,
+          "max": 54.23467252781523
+        },
+        "check": {
+          "n": 4,
+          "median": 26.348376652556166,
+          "p90": 43.58769230389036,
+          "max": 46.2949639583068
+        }
+      },
+      "head": {
+        "fit": {
+          "n": 12,
+          "median": 13.70238827267178,
+          "p90": 18.694772424832557,
+          "max": 21.012086310296226
+        },
+        "check": {
+          "n": 4,
+          "median": 16.955390696225614,
+          "p90": 18.262611563338467,
+          "max": 18.549275820081974
+        }
+      },
+      "right_boot": {
+        "fit": {
+          "n": 9,
+          "median": 7.927868677671777,
+          "p90": 14.600685175702209,
+          "max": 16.411353701722717
+        },
+        "check": {
+          "n": 2,
+          "median": 8.619093059807836,
+          "p90": 12.727350606686583,
+          "max": 13.75441499340627
+        }
+      }
+    },
+    "flow_checks_px": {
+      "0_near": {
+        "n": 1,
+        "median_px": 1.839695151228954,
+        "p90_px": 1.839695151228954
+      },
+      "0_local": {
+        "n": 11,
+        "median_px": 5.276089827438625,
+        "p90_px": 11.97561514525152
+      },
+      "2_near": {
+        "n": 3,
+        "median_px": 4.696248516080731,
+        "p90_px": 20.679182936380894
+      },
+      "2_local": {
+        "n": 11,
+        "median_px": 2.753921074111727,
+        "p90_px": 8.65124431811528
+      },
+      "3_near": {
+        "n": 4,
+        "median_px": 0.5922301640933295,
+        "p90_px": 1.298704320370559
+      },
+      "3_local": {
+        "n": 12,
+        "median_px": 0.753990483325544,
+        "p90_px": 4.611318385944738
+      },
+      "4_near": {
+        "n": 4,
+        "median_px": 1.3478315160067387,
+        "p90_px": 4.333895811970414
+      },
+      "4_local": {
+        "n": 13,
+        "median_px": 1.2723688083662705,
+        "p90_px": 5.289761925075692
+      }
+    },
+    "loaded_blade_step_xyz_m": [
+      -0.027721276676127005,
+      0.09065783083334988,
+      -0.0002392076965495593
+    ],
+    "com_step_xyz_m": [
+      0.03328074897939182,
+      0.0753620626396092,
+      -0.003965366919181368
+    ]
+  },
+  "after": {
+    "image_px": {
+      "pelvis": {
+        "fit": {
+          "n": 10,
+          "median": 7.853140107903132,
+          "p90": 13.227787239364512,
+          "max": 19.595072600196254
+        },
+        "check": {
+          "n": 6,
+          "median": 8.424899470758113,
+          "p90": 13.733056013961727,
+          "max": 14.751143155737681
+        }
+      },
+      "left_knee": {
+        "fit": {
+          "n": 10,
+          "median": 3.1561178817698337,
+          "p90": 8.827168816893632,
+          "max": 11.045430221678249
+        },
+        "check": {
+          "n": 6,
+          "median": 7.9365863649003705,
+          "p90": 20.298716406849497,
+          "max": 27.60286826834179
+        }
+      },
+      "head": {
+        "fit": {
+          "n": 10,
+          "median": 5.257657650183544,
+          "p90": 11.287814235536574,
+          "max": 11.294057453163864
+        },
+        "check": {
+          "n": 6,
+          "median": 11.374984789332597,
+          "p90": 15.16644716632166,
+          "max": 16.73116510100733
+        }
+      },
+      "right_boot": {
+        "fit": {
+          "n": 7,
+          "median": 3.332589241093629,
+          "p90": 4.661156877697827,
+          "max": 6.147457988168031
+        },
+        "check": {
+          "n": 4,
+          "median": 7.000308802951588,
+          "p90": 11.315397527626327,
+          "max": 12.012908044298165
+        }
+      },
+      "loaded_steel": {
+        "fit": {
+          "n": 17,
+          "median": 2.8393094561581655,
+          "p90": 5.611279611366685,
+          "max": 10.083034221096103
+        },
+        "check": {
+          "n": 11,
+          "median": 6.267881360895936,
+          "p90": 9.7481287570244,
+          "max": 13.480269328661981
+        }
+      }
+    },
+    "cut": {
+      "com": {
+        "horizontal_m": 0.09039412187005959,
+        "spatial_m": 0.09063774129540374,
+        "step_lengths_m": [
+          0.0912849533919608,
+          0.09119519656098504,
+          0.09090470049655844,
+          0.09063774129540374,
+          0.08986432814776947,
+          0.08894955943290388,
+          0.08823603710924537,
+          0.08712736181601492
+        ],
+        "cut_velocity_change_m_s": 0.08849510403141082
+      },
+      "pelvis": {
+        "horizontal_m": 0.08399396919945104,
+        "spatial_m": 0.08423502425134817,
+        "step_lengths_m": [
+          0.08389908037223857,
+          0.08331224241967866,
+          0.08359853347928801,
+          0.08423502425134817,
+          0.08592083638220721,
+          0.0876071192645075,
+          0.08857063082978602,
+          0.08861021295375535
+        ],
+        "cut_velocity_change_m_s": 0.05179902955358865
+      },
+      "left_knee": {
+        "horizontal_m": 0.11081762014773108,
+        "spatial_m": 0.11126413807422861,
+        "step_lengths_m": [
+          0.11198153679539846,
+          0.11341299237306691,
+          0.11357024780133701,
+          0.11126413807422861,
+          0.10758882131665597,
+          0.10567534722154594,
+          0.10489384926698875,
+          0.1009500918198678
+        ],
+        "cut_velocity_change_m_s": 0.25783751539168087
+      },
+      "left_steel_mid": {
+        "horizontal_m": 0.12136172612946064,
+        "spatial_m": 0.12136377067068221,
+        "step_lengths_m": [
+          0.10021062413836615,
+          0.10727766612588263,
+          0.11747324544107425,
+          0.12136377067068221,
+          0.12021235148696043,
+          0.11472377236297546,
+          0.11133839477622269,
+          0.10952485116785927
+        ],
+        "cut_velocity_change_m_s": 0.48012338032738383
+      },
+      "right_steel_mid": {
+        "horizontal_m": 0.09462660776252363,
+        "spatial_m": 0.09614638323384413,
+        "step_lengths_m": [
+          0.06350094925335288,
+          0.07505172698229047,
+          0.08593204058040706,
+          0.09614638323384413,
+          0.10581589635115422,
+          0.11568329891049983,
+          0.12476436413831662,
+          0.13792686089133874
+        ],
+        "cut_velocity_change_m_s": 0.5393047776225415
+      },
+      "approach_com_horizontal_chord_m": 1.688354914484903
+    },
+    "subframe": {
+      "com": {
+        "max_speed_m_s": 4.567486215347096,
+        "max_acceleration_m_s2": 8.693786585994973
+      },
+      "pelvis": {
+        "max_speed_m_s": 4.43664844915099,
+        "max_acceleration_m_s2": 8.044967644745446
+      },
+      "left_knee": {
+        "max_speed_m_s": 5.7015257850748515,
+        "max_acceleration_m_s2": 32.87451403604059
+      },
+      "left_steel_mid": {
+        "max_speed_m_s": 6.091852780207235,
+        "max_acceleration_m_s2": 51.92902999220672
+      }
+    },
+    "detail_px": {
+      "left_knee": {
+        "fit": {
+          "n": 12,
+          "median": 2.947625343582377,
+          "p90": 4.944888422797438,
+          "max": 5.102462866561874
+        },
+        "check": {
+          "n": 4,
+          "median": 5.842296360086774,
+          "p90": 34.39936968086565,
+          "max": 45.5608350242912
+        }
+      },
+      "head": {
+        "fit": {
+          "n": 12,
+          "median": 3.0096097958553227,
+          "p90": 7.3128196904294445,
+          "max": 9.710338814472358
+        },
+        "check": {
+          "n": 4,
+          "median": 1.8117594002005113,
+          "p90": 5.838251559043744,
+          "max": 7.429746398342163
+        }
+      },
+      "right_boot": {
+        "fit": {
+          "n": 9,
+          "median": 2.0148022838898014,
+          "p90": 4.38868770721712,
+          "max": 4.787089694784282
+        },
+        "check": {
+          "n": 2,
+          "median": 3.413495549274534,
+          "p90": 3.6131008977836747,
+          "max": 3.6630022349109597
+        }
+      }
+    },
+    "flow_checks_px": {
+      "0_near": {
+        "n": 1,
+        "median_px": 1.1122749072805234,
+        "p90_px": 1.1122749072805234
+      },
+      "0_local": {
+        "n": 11,
+        "median_px": 4.936129486443151,
+        "p90_px": 15.87112167123447
+      },
+      "2_near": {
+        "n": 3,
+        "median_px": 3.95212614262654,
+        "p90_px": 14.075475406864872
+      },
+      "2_local": {
+        "n": 11,
+        "median_px": 5.376748528781133,
+        "p90_px": 10.732996950816801
+      },
+      "3_near": {
+        "n": 4,
+        "median_px": 2.8173352225455046,
+        "p90_px": 3.785278318904939
+      },
+      "3_local": {
+        "n": 12,
+        "median_px": 2.8432670222028458,
+        "p90_px": 7.644354223386894
+      },
+      "4_near": {
+        "n": 4,
+        "median_px": 2.286021971663894,
+        "p90_px": 5.405399774863376
+      },
+      "4_local": {
+        "n": 13,
+        "median_px": 3.507860171668847,
+        "p90_px": 6.711293271276664
+      }
+    },
+    "loaded_blade_step_xyz_m": [
+      0.062097800567066486,
+      0.1042714329711405,
+      -0.0007044588587971912
+    ],
+    "com_step_xyz_m": [
+      0.05372306466746579,
+      0.07269752121905171,
+      -0.006640999809768955
+    ]
+  },
+  "source_local_estimate": {
+    "loaded_steel": {
+      "used_pts": [
+        2187520,
+        2188032,
+        2188544,
+        2188800,
+        2189056,
+        2189312,
+        2190080,
+        2190336,
+        2190592,
+        2190848,
+        2191360,
+        2191872
+      ],
+      "range_s": [
+        170.9,
+        171.24
+      ],
+      "window_origin_s": 171.07,
+      "estimated_20ms_travel_m": 0.1331991514350348,
+      "velocity_m_s": [
+        3.774587451598341,
+        5.484622733108444,
+        -0.16259736541448144
+      ],
+      "median_pixel_residual": 3.595859033488061,
+      "method": "Local quadratic world position from each shot’s separate image observations, with a weak acceleration penalty; immediate cut pair omitted. Stance blade receives a soft height band. This is a fitted estimate, not two simultaneous views."
+    },
+    "pelvis": {
+      "used_pts": [
+        2187520,
+        2188032,
+        2188544,
+        2189056,
+        2190080,
+        2190592,
+        2191104,
+        2191616
+      ],
+      "range_s": [
+        170.9,
+        171.22
+      ],
+      "window_origin_s": 171.07,
+      "estimated_20ms_travel_m": 0.12377546934390916,
+      "velocity_m_s": [
+        4.483406053569142,
+        4.2483840545526155,
+        -0.3888703024211865
+      ],
+      "median_pixel_residual": 2.579582444915937,
+      "method": "Local quadratic world position from each shot’s separate image observations, with a weak acceleration penalty; immediate cut pair omitted. Stance blade receives a soft height band. This is a fitted estimate, not two simultaneous views."
+    },
+    "left_knee": {
+      "used_pts": [
+        2187520,
+        2188032,
+        2188544,
+        2189056,
+        2190080,
+        2190592,
+        2191104,
+        2191616
+      ],
+      "range_s": [
+        170.9,
+        171.22
+      ],
+      "window_origin_s": 171.07,
+      "estimated_20ms_travel_m": 0.15701862836779165,
+      "velocity_m_s": [
+        4.8317384952659,
+        6.167816564891192,
+        -0.499465786091603
+      ],
+      "median_pixel_residual": 2.8941555178176257,
+      "method": "Local quadratic world position from each shot’s separate image observations, with a weak acceleration penalty; immediate cut pair omitted. Stance blade receives a soft height band. This is a fitted estimate, not two simultaneous views."
+    }
+  },
+  "detail_readings": "body_spin_cut_detail_1125.json",
+  "detail_sha256": "8ba646849ebb68b2cfa7b05cbeea228283602abaea15591f9733b10e12d4dbdb",
+  "stationary_scene_velocity_check": {
+    "s23": {
+      "transitions": 10,
+      "median_uv_error_px_per_frame": [
+        0.03978872668903932,
+        0.0017381431967606886
+      ]
+    },
+    "s24": {
+      "transitions": 11,
+      "median_uv_error_px_per_frame": [
+        -0.01951381725234569,
+        0.03225464990504179
+      ]
+    }
+  },
+  "source_steel_velocity": [
+    {
+      "kind": 0,
+      "role": "fit",
+      "velocity": [
+        5.189526284379699,
+        3.7894574354552355,
+        -0.3426836692946312
+      ],
+      "acceleration": [
+        8.987821373643584,
+        9.575876709737814,
+        3.0710107720322815
+      ],
+      "n": 10,
+      "half_window_s": 0.16
+    },
+    {
+      "kind": 1,
+      "role": "fit",
+      "velocity": [
+        -3.018526552373078,
+        -3.187420427986088,
+        -0.1574354049001665
+      ],
+      "acceleration": [
+        -1.3672546201063691,
+        47.28667326381467,
+        -0.30624939619468705
+      ],
+      "n": 6,
+      "half_window_s": 0.12
+    },
+    {
+      "kind": 1,
+      "role": "check",
+      "velocity": [
+        -1.0124820261276308,
+        -0.19663853623374097,
+        -0.228911165031218
+      ],
+      "acceleration": [
+        -16.1127352115704,
+        7.219517003606284,
+        1.952260280475896
+      ],
+      "n": 3,
+      "half_window_s": 0.12
+    },
+    {
+      "kind": 2,
+      "role": "fit",
+      "velocity": [
+        2.1370134636735827,
+        4.8004745724864915,
+        -0.1558840487206538
+      ],
+      "acceleration": [
+        -7.753489092330861,
+        -5.678322093513451,
+        0.6999224554834144
+      ],
+      "n": 8,
+      "half_window_s": 0.14
+    },
+    {
+      "kind": 2,
+      "role": "check",
+      "velocity": [
+        10.601579480779566,
+        11.785328047441523,
+        -0.3200354302350569
+      ],
+      "acceleration": [
+        36.38377530733179,
+        -9.764803762644055,
+        0.6034083748020882
+      ],
+      "n": 3,
+      "half_window_s": 0.14
+    },
+    {
+      "kind": 3,
+      "role": "fit",
+      "velocity": [
+        4.15977592409015,
+        -0.3477550217106723,
+        0.9291863687973375
+      ],
+      "acceleration": [
+        32.43522307593242,
+        13.599327292612077,
+        -9.961076017242862
+      ],
+      "n": 9,
+      "half_window_s": 0.13
+    },
+    {
+      "kind": 3,
+      "role": "check",
+      "velocity": [
+        4.414162093602204,
+        0.6520731949373697,
+        0.6488079528509744
+      ],
+      "acceleration": [
+        20.65021300748808,
+        -7.663614547664908,
+        0.40805415961923674
+      ],
+      "n": 3,
+      "half_window_s": 0.13
+    },
+    {
+      "kind": 4,
+      "role": "fit",
+      "velocity": [
+        3.8324233362691857,
+        5.54426862567463,
+        -0.17004714255408693
+      ],
+      "acceleration": [
+        -15.70608027470628,
+        6.157482639141888,
+        1.4794505010309726
+      ],
+      "n": 9,
+      "half_window_s": 0.12
+    },
+    {
+      "kind": 4,
+      "role": "check",
+      "velocity": [
+        3.75047881061951,
+        5.511530520610602,
+        -0.09642643618085658
+      ],
+      "acceleration": [
+        -13.43302828757132,
+        7.744138158906506,
+        1.349219150925378
+      ],
+      "n": 3,
+      "half_window_s": 0.12
+    }
+  ],
+  "camera_separated_source_mass_estimates_m_s": {
+    "proxy0.1": [
+      2.8929943547698467,
+      3.7921911713515692,
+      -0.15896031481809192
+    ],
+    "proxy0.16": [
+      2.496610580448204,
+      3.428953516196785,
+      -0.30348719011473524
+    ],
+    "proxy0.24": [
+      2.9429012489685764,
+      3.7327072353323296,
+      -0.4097639798321111
+    ],
+    "silhouette0.1": [
+      3.7173185721182485,
+      3.8475842500226536,
+      0.23027299336619636
+    ],
+    "silhouette0.16": [
+      3.7659863698258262,
+      4.093861618388187,
+      -0.5758500259563476
+    ],
+    "silhouette0.24": [
+      3.038976560520135,
+      3.3102277513805958,
+      -0.6192571998174806
+    ]
+  },
+  "scope_preservation": {
+    "native": {
+      "samples": 8361,
+      "maximum_abs": {
+        "joints": 0.0,
+        "skates": 0.0,
+        "rotations": 0.0,
+        "com": 0.0,
+        "com_velocity": 0.0,
+        "com_acceleration": 0.0
+      }
+    },
+    "quarter": {
+      "samples": 8361,
+      "maximum_abs": {
+        "joints": 0.0,
+        "skates": 0.0,
+        "rotations": 0.0,
+        "com": 0.0,
+        "com_velocity": 0.0,
+        "com_acceleration": 0.0
+      }
+    },
+    "half": {
+      "samples": 8361,
+      "maximum_abs": {
+        "joints": 0.0,
+        "skates": 0.0,
+        "rotations": 0.0,
+        "com": 0.0,
+        "com_velocity": 0.0,
+        "com_acceleration": 0.0
+      }
+    },
+    "three_quarter": {
+      "samples": 8361,
+      "maximum_abs": {
+        "joints": 0.0,
+        "skates": 0.0,
+        "rotations": 0.0,
+        "com": 0.0,
+        "com_velocity": 0.0,
+        "com_acceleration": 0.0
+      }
+    }
+  },
+  "decoded_entry_exposures": [
+    {
+      "source_pts": 2186752,
+      "source_s": 170.84,
+      "player_s": 138.54,
+      "burned_source_label_correlation": 0.9969358547869734
+    },
+    {
+      "source_pts": 2188800,
+      "source_s": 171.0,
+      "player_s": 138.7,
+      "burned_source_label_correlation": 0.9967523332946221
+    },
+    {
+      "source_pts": 2189312,
+      "source_s": 171.04,
+      "player_s": 138.74,
+      "burned_source_label_correlation": 0.9972448174570041
+    },
+    {
+      "source_pts": 2189568,
+      "source_s": 171.06,
+      "player_s": 138.76,
+      "burned_source_label_correlation": 0.9974462384215167
+    },
+    {
+      "source_pts": 2189824,
+      "source_s": 171.08,
+      "player_s": 138.78,
+      "burned_source_label_correlation": 0.9976551318057452
+    },
+    {
+      "source_pts": 2190080,
+      "source_s": 171.1,
+      "player_s": 138.8,
+      "burned_source_label_correlation": 0.9968928282063164
+    },
+    {
+      "source_pts": 2190848,
+      "source_s": 171.16,
+      "player_s": 138.86,
+      "burned_source_label_correlation": 0.9972822171781726
+    },
+    {
+      "source_pts": 2192896,
+      "source_s": 171.32,
+      "player_s": 139.02,
+      "burned_source_label_correlation": 0.9974463023178193
+    },
+    {
+      "source_pts": 2194688,
+      "source_s": 171.46,
+      "player_s": 139.16,
+      "burned_source_label_correlation": 0.9974498897534454
+    }
+  ],
+  "surface_check": [
+    {
+      "version": 459,
+      "phase": "penultimate_spin_cut",
+      "frames_between_exposures": 240,
+      "maximum_tested_depth_m": 0.007518263533711433,
+      "peak_source_s": 170.96,
+      "count_over_3cm": 0
+    },
+    {
+      "version": 463,
+      "phase": "penultimate_spin_cut",
+      "frames_between_exposures": 240,
+      "maximum_tested_depth_m": 0.007321114186197519,
+      "peak_source_s": 170.96,
+      "count_over_3cm": 0
+    }
+  ],
+  "original_footage": {
+    "method": "Separate native camera projections with within-shot tracked steel, manual marks and camera flow on stationary boards. Last-to-first world step inferred across consecutive exposures, not observed by synchronized cameras.",
+    "local_path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\SW1IewLFUyI.mp4",
+    "approximate_mass": "Segment-weighted source image positions constrain travel separately in the two views. The centre of mass in the table is produced by the 3D mass model."
+  },
+  "source_video": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\source_reprojection.mp4",
+    "sha256": "31479419e3bfb5821aaf86e5e042dda665986094095baba990a55d356cc463c1",
+    "frames": 8422,
+    "source_pts": [
+      413440,
+      2569216
+    ],
+    "time_base": [
+      1,
+      12800
+    ],
+    "audio": false,
+    "source_start_s": 32.3,
+    "cut_player_s": 138.78000000000003,
+    "body_nodes": 55,
+    "skate_nodes_per_foot": 6
+  },
+  "native_player": {
+    "checked": true,
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\native_player_check\\checks.json",
+    "exposures": 61,
+    "continuous": true
+  },
+  "source_role_note": "手读检查点未作为相应读点残差使用。同一小段影片反复诊断，属于局部修复复查，不作为独立外部真值。光流按单个机位跟踪，同镜头速度与绝对像素定位分别列出。",
+  "tradeoff": "左刀位置整体更贴近手读位置。13 个未用于光流拟合的同镜头过渡中，左刀位移的像素误差中位数由 1.27 增至 3.51；两组膝和头部位置读数也有差异。",
+  "reproducibility": {
+    "solver": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\refit_penultimate_spin_entry463.py",
+    "solver_sha256": "edf644a08d6dfc15af61ba6640c06c7fc561b42195dc68cd5fed14dc21162374",
+    "local_flow": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\penultimate_entry_1125\\same_camera_flow.json",
+    "local_flow_sha256": "6cc89714e3d4b357efe12f2c67f79b23ea1456f5471f0b63b8fe03ec920c6092",
+    "local_mass": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\penultimate_entry_1125\\source_mass_motion.json",
+    "local_mass_sha256": "f20aeaa7cb2f958991d1ca241d86a3cf48b40bfe299b8484ab501ac6d0ff5467",
+    "reference_trajectory": "b9d6f548db0c7cc5c08d072b7c68ba8d6d269fa811758fe886e69f1648082d9f",
+    "warm_start": "191db33642305b6319986e4005378b8a45e590569f68e6e2252d8e1921d890ce"
+  }
+}

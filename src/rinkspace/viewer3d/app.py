@@ -11,12 +11,36 @@ from aitviewer.renderables.meshes import Meshes
 from aitviewer.renderables.lines import Lines
 from aitviewer.renderables.skeletons import Skeletons
 from aitviewer.renderables.spheres import Spheres
-from .data import ResultCatalog, CachedSequence, shell_triangles, ribbon_triangles, simplify_curve
-from .framing import fit_comparison_camera, comparison_panel_sizes
+from .data import ExposureClock, ResultCatalog, CachedSequence, digest, shell_triangles, ribbon_triangles, simplify_curve, programme_body_presentation
+from .framing import body_view_near, fit_comparison_camera, comparison_panel_sizes
 from .imgui_buffers import install_dynamic_buffers
 from .source import (SourceVideo, SupportObservations, region_outline, source_value, observation_used,
                      load_world_regions, read_body_overlay, body_overlay_primitives)
 from .blade_review import BladeReview, overlay_primitives, diagnostic_lines, skate_axis_primitives
+
+
+def registered_programme_presentation(catalog, variant, parameter_sha256):
+    """Apply shared presentation defaults while keeping each result's source bindings."""
+    if variant.get('parameter_sha256') != parameter_sha256:
+        raise ValueError('Viewer variant does not match the registered programme trajectory')
+    result = catalog.result_path(variant)
+    with np.load(result, allow_pickle=False) as saved:
+        bound = [str(saved[key]) for key in ('parameter_sha256', 'transfer_parameter_sha256') if key in saved]
+        stature = saved.get('stature_barefoot_m')
+        body_scale_status = str(saved['body_scale_status']) if 'body_scale_status' in saved else None
+    result_sha256 = variant.get('result_sha256')
+    if ((bound and any(value != parameter_sha256 for value in bound))
+            or (result_sha256 and digest(result) != result_sha256)
+            or not (bound or result_sha256)):
+        raise ValueError('Saved viewer data cannot be matched to the registered programme trajectory')
+    config = catalog.config
+    if config.get('programme') == 'okada_mei_sp':
+        return
+    config.update(programme_body_presentation())
+    if stature is not None and stature.shape == () and stature.dtype.kind in 'fiu' and np.isfinite(stature) and stature > 0:
+        config['stature_barefoot_m'] = float(stature)
+    if body_scale_status == 'uncalibrated':
+        config['body_scale_status'] = body_scale_status
 
 
 class FrameObserver(Node):
@@ -27,13 +51,24 @@ class FrameObserver(Node):
         self.player.frame_changed(self.current_frame_id)
 
 
+def replay_caption(catalog, variant):
+    folder = catalog.config_path.parent
+    if folder.name == 'player':
+        folder = folder.parent
+    label = variant.get('version_label') or catalog.config.get('version_label') or folder.name
+    digest = variant.get('parameter_sha256')
+    return f'{label} · {digest[:12]}' if digest else label
+
+
 class ResultsPlayer(Viewer):
     def __init__(self, catalog, variant=None, restore=True, size=(1600, 900)):
         self.catalog = catalog
         self.trajectory_reference = catalog.config.get('trajectory_reference', 'pelvis')
         if self.trajectory_reference not in ('pelvis', 'com'):
             raise ValueError('Invalid trajectory_reference; expected pelvis or com')
-        C.update_conf(dict(window_type='pyglet', device='cpu', z_up=True, scene_fps=50, playback_fps=50,
+        self.exposure_clock = ExposureClock(catalog.pts, catalog.time_base)
+        nominal_rate = self.exposure_clock.nominal_rate
+        C.update_conf(dict(window_type='pyglet', device='cpu', z_up=True, scene_fps=nominal_rate, playback_fps=nominal_rate,
             run_animations=False, auto_set_floor=False, auto_set_camera_target=False,
             server_enabled=False, backface_culling=False, shadows_enabled=False,
             background_color=[.12, .15, .19, 1.], font_size=16,
@@ -47,7 +82,8 @@ class ResultsPlayer(Viewer):
             for name in dict.fromkeys(compared):
                 print('Loading 3D comparison: ' + name, flush=True)
                 self._display_sequence(catalog.variant(name))
-        super().__init__(title='RinkSpace 三维结果播放器 · '+catalog.config.get('shot',''), size=size)
+        initial = catalog.variant(variant or catalog.config['default_variant'])
+        super().__init__(title='RinkSpace 三维结果播放器 · '+catalog.config.get('shot','')+' · '+replay_caption(catalog,initial), size=size)
         install_dynamic_buffers(self.imgui)
         # pyimgui retains filename bytes on this IO wrapper.
         self._imgui_io = imgui.get_io()
@@ -71,7 +107,9 @@ class ResultsPlayer(Viewer):
         self.follow = True
         self.speed = 1.
         self.surface_alpha = .72
-        self.boot_alpha = .62
+        self.boot_alpha = float(catalog.config.get('initial_boot_opacity', .62))
+        if not 0. <= self.boot_alpha <= 1.:
+            raise ValueError('Initial boot opacity must be between zero and one')
         self.wear_inspection = False
         self.boot_section = 0
         self.ice_alpha = .48
@@ -187,14 +225,36 @@ class ResultsPlayer(Viewer):
         cached = getattr(self, '_comparison_sequences', {}).get(name)
         if cached is not None and cached.path == path:
             return cached
-        if not (path/'metadata.json').is_file():
-            from .prepare import prepare_variant
-            path = prepare_variant(self.catalog,definition)
-        sequence = CachedSequence(path)
+        sequence = CachedSequence.from_variant(self.catalog,definition)
         np.testing.assert_array_equal(sequence.state['pts'], self.catalog.pts)
         if name in self.catalog.config.get('comparison_variants', []):
             self._comparison_sequences[name] = sequence
         return sequence
+
+    @staticmethod
+    def _skate_face_colors(parts, side_color):
+        """Use one material palette for both saved skate topology formats."""
+        colors = np.tile((*side_color[:3], 1.), (len(parts), 1))
+        for part in np.unique(parts):
+            if 'pick' in part:
+                colors[parts == part] = (.95, .83, .38, 1.)
+            elif 'runner' in part or 'blade' in part:
+                colors[parts == part] = (.78, .84, .91, 1.)
+            elif any(word in part for word in ('plate', 'pillar', 'pedestal')):
+                colors[parts == part] = (.56, .63, .71, 1.)
+        return colors
+
+    @staticmethod
+    def _ankle_local_points(points, state, foot, *, basis=None):
+        local=np.asarray(points,dtype=np.float32)
+        rotation=state['skate_ankle_rotation'][:,foot].astype(np.float32,copy=False)
+        origin=state['skate_ankle_origin'][:,foot,None].astype(np.float32,copy=False)
+        flat=local.reshape(-1,3)
+        if basis is not None:
+            from calibration.program_tracking.body_tracking.programme_skate_assembly import deform_ankle_local
+            flat=deform_ankle_local(flat,basis,state['skate_upper_coefficients'][:,foot]).astype(np.float32,copy=False)
+        world=origin+flat@rotation.transpose(0,2,1)
+        return world.reshape(len(origin),*local.shape)
 
     def load_variant(self, name):
         definition = self.catalog.variant(name)
@@ -214,6 +274,7 @@ class ResultsPlayer(Viewer):
                         if use_com and tracking_points is not None else None)
         connections = np.asarray([(int(p),j) for j,p in enumerate(s['parents']) if j and p>=0],np.int32)
         versioned_skate='template_version' in s
+        assembled_skate='skate_mesh_local_m' in s
         dynamic=versioned_skate or 'boot_surface' in s
         topology=definition.get('shell_topology','saved' if dynamic else 'open_collar')
         if dynamic and topology!='saved':raise ValueError('A saved dynamic boot surface requires its fixed saved topology')
@@ -221,7 +282,7 @@ class ResultsPlayer(Viewer):
         boot_surface=s['skate_upper'] if versioned_skate else s.get('boot_surface',s['gear'][:,:,:14])
         shells={}
         for foot in range(2):
-            if s['gear'].shape[2]!=48:continue
+            if (assembled_skate and not versioned_skate) or s['gear'].shape[2]!=48:continue
             if versioned_skate:faces=s['skate_upper_faces']
             elif dynamic:faces=s['boot_faces'][foot] if s['boot_faces'].ndim==3 else s['boot_faces']
             elif topology=='closed_hull':faces=shell_triangles(boot_surface[0,foot],topology='closed_hull')
@@ -266,17 +327,42 @@ class ResultsPlayer(Viewer):
                     equipment.append(keep(Meshes(boot_surface[:,foot],shells[foot],color=(*color[:3],alpha),
                         name='Boot candidate '+str(foot+1),pickable=False,cast_shadow=False)))
                     parts=s['skate_lower_face_parts']
-                    face_colors=np.tile((*color[:3],1.),(len(parts),1))
-                    for part in np.unique(parts):
-                        if 'pick' in str(part):face_colors[parts==part]=(.95,.83,.38,1.)
-                        elif 'runner' in str(part) or 'blade' in str(part):face_colors[parts==part]=(.78,.84,.91,1.)
-                        elif 'plate' in str(part) or 'pillar' in str(part) or 'pedestal' in str(part):face_colors[parts==part]=(.56,.63,.71,1.)
-                    equipment.append(keep(Meshes(s['skate_lower'][:,foot],s['skate_lower_faces'],face_colors=face_colors,
+                    equipment.append(keep(Meshes(s['skate_lower'][:,foot],s['skate_lower_faces'],face_colors=self._skate_face_colors(parts,color),
                         flat_shading=True,name='Saved connected skate solids '+str(foot+1),pickable=False,cast_shadow=False)))
                     for edge in range(2):
                         equipment.append(keep(Lines(s['skate_edge'][:,foot,edge],r_base=.0012,
                             color=(1.,.95,.25,1.) if edge==0 else (.85,.65,1.,1.),
                             name='Exact blade edge local '+str(edge)+' foot '+str(foot+1),is_selectable=False)))
+                elif assembled_skate:
+                    parts=s['skate_mesh_parts'];faces=s['skate_mesh_faces'];regions=s['skate_mesh_regions']
+                    upper=parts=='upper'; keep_upper=upper.copy()
+                    section=getattr(self,'boot_section',0)
+                    if section:
+                        side=section-1
+                        if section==3:
+                            toward=np.asarray(self.scene.camera.position)-s['skate_ankle_origin'][frame,foot]
+                            side=int(s['skate_ankle_rotation'][frame,foot,:,0]@toward>=0)
+                        keep_upper &= regions!=side
+                    # Keep sole and hardware visible when the upper is transparent or sectioned.
+                    alpha=getattr(self,'boot_alpha',.40 if getattr(self,'wear_inspection',False) else .62)
+                    for is_upper,select in ((True,keep_upper),(False,~upper)):
+                        triangles=faces[select]
+                        ids,remapped=np.unique(triangles,return_inverse=True)
+                        basis=None
+                        if is_upper and 'skate_upper_basis_local_m' in s:
+                            upper_ids=np.unique(faces[upper])
+                            basis=s['skate_upper_basis_local_m'][foot][:,np.searchsorted(upper_ids,ids)]
+                        points=self._ankle_local_points(s['skate_mesh_local_m'][foot,ids],s,foot,basis=basis)
+                        name='Boot candidate ' if is_upper else 'Saved connected skate solids '
+                        material=(dict(color=(*color[:3],alpha)) if is_upper
+                                  else dict(face_colors=self._skate_face_colors(parts[select],color),flat_shading=True))
+                        equipment.append(keep(Meshes(points,remapped.reshape(triangles.shape),
+                            name=name+str(foot+1),pickable=False,cast_shadow=False,**material)))
+                    if 'skate_edge_local_m' in s:
+                        edges=self._ankle_local_points(s['skate_edge_local_m'][foot],s,foot)
+                        for edge,color in enumerate(((1.,.95,.25,1.),(.85,.65,1.,1.))):
+                            equipment.append(keep(Lines(edges[:,edge],r_base=.0012,color=color,
+                                name='Exact blade edge local '+str(edge)+' foot '+str(foot+1),is_selectable=False)))
                 elif gear.shape[1]==48:
                     alpha=getattr(self,'boot_alpha',.40 if getattr(self,'wear_inspection',False) else .62)
                     shell=keep(Meshes(boot_surface[:,foot],shells[foot],color=(*color[:3],alpha),
@@ -317,7 +403,7 @@ class ResultsPlayer(Viewer):
                         ids=s['skate_collar_boundary'];loop=np.r_[ids,ids[:1]]
                         collar_nodes.append(keep(Lines(boot_surface[:,foot,loop],r_base=.002,
                             color=(1.,.95,.2,1.),name='Saved open collar boundary '+str(foot+1),is_selectable=False)))
-            elif topology!='closed_hull' and s['gear'].shape[2]==48:
+            elif not assembled_skate and topology!='closed_hull' and s['gear'].shape[2]==48:
                 loop=np.array([4,5,12,11,4])
                 for foot in range(2):
                     collar_nodes.append(keep(Lines(boot_surface[:,foot,loop],r_base=.004,
@@ -328,12 +414,18 @@ class ResultsPlayer(Viewer):
                 for foot in range(2):
                     points=s[footbed_key][:,foot];loop=np.concatenate([points,points[:,:1]],axis=1)
                     footbed_nodes.append(keep(Lines(loop,r_base=.0025,color=(1.,.9,.25,1),name='Footbed proxy '+str(foot+1),is_selectable=False)))
-            cavity_key='skate_cavity' if versioned_skate else 'cavity'
+            local_cavity=assembled_skate and 'skate_cavity_local_m' in s and not versioned_skate
+            cavity_key='skate_cavity_local_m' if local_cavity else 'skate_cavity' if versioned_skate else 'cavity'
             if cavity_key in s:
+                cavity_faces=s['skate_cavity_faces'] if local_cavity or versioned_skate else s['cavity_faces']
                 for foot in range(2):
-                    faces=s['skate_cavity_faces'] if versioned_skate else (s['cavity_faces'][foot] if s['cavity_faces'].ndim==3 else s['cavity_faces'])
+                    faces=cavity_faces[foot] if cavity_faces.ndim==3 else cavity_faces
                     edges=np.unique(np.sort(np.concatenate([faces[:,[0,1]],faces[:,[1,2]],faces[:,[2,0]]]),axis=1),axis=0)
-                    points=s[cavity_key][:,foot][:,edges].reshape(len(self.catalog.pts),-1,3)
+                    if local_cavity:
+                        bases=s.get('skate_cavity_basis_local_m')
+                        world=self._ankle_local_points(s[cavity_key][foot],s,foot,basis=bases[foot] if bases is not None else None)
+                    else:world=s[cavity_key][:,foot]
+                    points=world[:,edges].reshape(len(self.catalog.pts),-1,3)
                     cavity_nodes.append(keep(Lines(points,mode='lines',r_base=.0015,color=(.75,.55,1.,.7),name='Cavity prior '+str(foot+1),is_selectable=False)))
             if 'anchors' in s:
                 for index,label in enumerate(s['anchor_labels']):
@@ -459,6 +551,8 @@ class ResultsPlayer(Viewer):
             cam=self.scene.camera
             cam.position=cam.position+displacement;cam.target=cam.target+displacement
         self.last_tracking_position = p.copy() if p is not None else None
+        if getattr(self,'_drawing_body_view',False):
+            self.update_body_view_depth(frame)
         for row,node in getattr(self,'world_region_nodes',[]):
             node.enabled=row['pts']==int(self.catalog.pts[frame])
 
@@ -568,6 +662,9 @@ class ResultsPlayer(Viewer):
                 right_inset=min(self.source_panel_width+20,max(0,self.window_size[0]-self.control_panel_width-29)) if getattr(self.catalog,'source_video',None) else 0.)
         if fit_comparison and view=='grasp':self.fit_grasp_view()
         self.view_mode=view
+        back=np.asarray(cam.position-cam.target,dtype=float)
+        norm=float(np.linalg.norm(back))
+        self._preset_axis=(back/norm) if (view!='free' and np.isfinite(norm) and norm>0) else None
         self.view_label={'top':'俯视','side':'侧视 XZ','end':'侧视 YZ','rink':'全冰场','free':'自由视角','feet':'足鞋近看','feet_oblique':'鞋口斜俯视','feet_side':'足鞋同侧剖切视角','feet_end':'足鞋正视','support_top':'支撑足俯视','support_side':'支撑足侧视','grasp':'抓握／自由鞋特写'}[view]
         self.save_session()
 
@@ -586,8 +683,58 @@ class ResultsPlayer(Viewer):
         temporary.write_text(json.dumps(state,ensure_ascii=False,indent=2),encoding='utf8');temporary.replace(path)
         self._last_saved=time.monotonic()
 
+    def toggle_animation(self, run):
+        super().toggle_animation(run)
+        self.exposure_clock.reset(self.frame,time.perf_counter())
+
+    def set_speed(self, speed):
+        self.speed = speed
+        self.playback_fps = self.exposure_clock.nominal_rate*speed
+        self.exposure_clock.reset(self.frame,time.perf_counter())
+
+    def update_body_view_depth(self,frame):
+        camera=self.scene.camera
+        camera.near=body_view_near(self.sequence,frame,camera.position,camera.target,self._ordinary_view_near)
+
     def on_render(self,render_time,frame_time,**kwargs):
-        super().on_render(render_time,frame_time,**kwargs)
+        if self.run_animations and not kwargs.get('export',False):
+            now = time.perf_counter()
+            if self.frame != self.exposure_clock.frame:
+                self.exposure_clock.reset(self.frame,now)
+            self.scene.current_frame_id = self.exposure_clock.index(now,self.speed)
+            # AITViewer's fixed-fps step in this same callback must see zero elapsed.
+            self._last_frame_rendered_at = render_time
+        camera=self.scene.camera
+        preset_axis=getattr(self,'_preset_axis',None)
+        if getattr(self,'view_mode','free')!='free' and preset_axis is not None:
+            back=np.asarray(camera.position-camera.target,dtype=float)
+            norm=float(np.linalg.norm(back))
+            if np.isfinite(norm) and norm>0 and np.linalg.norm(back/norm-preset_axis)>1.e-3:
+                was_whole_ortho=(self.view_mode in ('side','end','top') and camera.is_ortho
+                                 and not self.catalog.config.get('comparison_variants'))
+                self.view_mode='free'
+                self.view_label='自由视角'
+                self._preset_axis=None
+                if was_whole_ortho:
+                    fov_rad=np.deg2rad(float(getattr(camera,'fov',45.)))
+                    dist=max(.5,float(camera.ortho_size)/max(np.tan(fov_rad*.5),1.e-3))
+                    camera.is_ortho=False
+                    camera.position=np.asarray(camera.target,dtype=float)+(back/norm)*dist
+        self._drawing_body_view=(self.catalog.config.get('clip_foreground_in_body_views',False)
+                                 and getattr(self,'view_mode','') in ('side','end') and camera.is_ortho)
+        adjust_ortho_near=bool(camera.is_ortho and not self._drawing_body_view)
+        if self._drawing_body_view or adjust_ortho_near:
+            self._ordinary_view_near=camera.near
+            if self._drawing_body_view:
+                self.update_body_view_depth(self.frame)
+            else:
+                camera.near=min(float(self._ordinary_view_near),-120.)
+        try:
+            super().on_render(render_time,frame_time,**kwargs)
+        finally:
+            if self._drawing_body_view or adjust_ortho_near:
+                camera.near=self._ordinary_view_near
+            self._drawing_body_view=False
         if getattr(self, '_announce_first_frame', False):
             self._announce_first_frame = False
             print('RinkSpace 3D ready.', flush=True)
@@ -621,7 +768,7 @@ class ResultsPlayer(Viewer):
             if expanded:
                 pts=int(self.catalog.pts[self.frame]);state=self.sequence.state
                 imgui.text('原片 PTS %d  |  time_base %d/%d'%(pts,*self.catalog.time_base))
-                imgui.text('当前保存版本：'+self.variant['id'])
+                imgui.text_wrapped('当前保存版本：'+replay_caption(self.catalog,self.variant))
                 if self.body_overlay is not None:
                     _,self.show_body_observations=imgui.checkbox('实际入拟合的人体点（青左／橙右）',self.show_body_observations)
                     if self.blade_review is None:
@@ -801,6 +948,7 @@ class ResultsPlayer(Viewer):
         with imgui.font(self.zh_font):
             imgui.begin('RinkSpace 三维结果播放器')
             imgui.text('%s | 原片 %.3f–%.3f 秒'%(self.catalog.config['shot'],self.catalog.seconds[0],self.catalog.seconds[-1]))
+            imgui.text_wrapped('轨迹版本：'+replay_caption(self.catalog,self.variant))
             imgui.text_wrapped('冰场：'+self.catalog.config.get('scene_label','本轮人体实验配套的冻结场景'))
             imgui.text_colored('当前人体结果：候选，尚未验收',1.,.78,.32)
             imgui.separator()
@@ -907,7 +1055,7 @@ class ResultsPlayer(Viewer):
             if changed:self.seek(value-1)
             imgui.set_next_item_width(150)
             changed,index=imgui.combo('播放速度',[.25,.5,1.,2.].index(self.speed),['0.25 倍','0.5 倍','1 倍','2 倍'])
-            if changed:self.speed=[.25,.5,1.,2.][index];self.playback_fps=50*self.speed
+            if changed:self.set_speed([.25,.5,1.,2.][index])
             if self.trajectory_reference=='com' and self.view_mode in ('feet','feet_oblique','feet_side','feet_end'):
                 _, self.follow = imgui.checkbox('播放时跟随双鞋（保留观察角度）', self.follow)
             elif self.trajectory_reference == 'com' and self.view_mode not in ('grasp', 'support_top', 'support_side'):
@@ -979,9 +1127,13 @@ class ResultsPlayer(Viewer):
                 try:self.load_variant(self.variant['id'])
                 except Exception as error:self.boot_section=previous;self.error=str(error)
             topology=self.variant.get('shell_topology','saved' if 'template_version' in s or 'boot_surface' in s else 'open_collar')
-            imgui.text('鞋面拓扑：'+{'closed_hull':'历史封闭凸包','open_collar':'22 面开放鞋口','saved':'保存的固定拓扑 / 动态上帮'}.get(topology,topology))
+            if 'skate_mesh_local_m' in s and 'template_version' not in s:
+                topology='saved_assembly'
+            imgui.text('鞋面拓扑：'+{'closed_hull':'历史封闭凸包','open_collar':'22 面开放鞋口',
+                'saved':'保存的固定拓扑 / 动态上帮','saved_assembly':'保存的刚性上帮与完整鞋刀装配'}.get(topology,topology))
             if self.wear_inspection:
-                if 'cavity' not in s and 'skate_cavity' not in s:imgui.text_wrapped('本结果没有保存内腔、足床与锚点，开放鞋口本身不代表穿合完成。')
+                if not any(key in s for key in ('cavity','skate_cavity','skate_cavity_local_m')):
+                    imgui.text_wrapped('本结果缺少保存的内腔网格。')
                 if 'anchor_labels' in s:imgui.text_wrapped('锚点（红/绿/黄/青）：'+' / '.join(str(x) for x in s['anchor_labels']))
                 if 'axis_labels' in s:imgui.text_wrapped('小腿 / 下鞋 / 刀具轴：XYZ 依次为红 / 绿 / 蓝')
                 for key,label in [('cavity_penetration','内腔越界'),('heel_drift','足跟偏移'),('forefoot_error','前掌错位')]:
@@ -1029,33 +1181,87 @@ class ResultsPlayer(Viewer):
                 imgui.text_wrapped('刃线按局部 y 两侧显示，未推定内/外刃；真实入冰量和压力未知。')
             else:
                 imgui.text('接冰状态：未知（显示程序不强制贴冰）')
-                if gear.shape[1]==5:imgui.text_colored('此旧版只有刀刃代理，没有拟合鞋壳',1.,.7,.35)
+                if 'skate_mesh_local_m' in s:
+                    imgui.text('鞋刀：保存的鞋帮、鞋底、刀架、钢刃与刀齿')
+                    if 'skate_upper_motion_source' in s:
+                        imgui.text_wrapped('上帮和内腔来源：'+str(s['skate_upper_motion_source']))
+                    else:imgui.text_wrapped('上帮和内腔随保存的踝变换刚性运动。')
+                elif gear.shape[1]==5:imgui.text_colored('此旧版只有刀刃代理，没有拟合鞋壳',1.,.7,.35)
                 else:imgui.text('鞋刀：保存的刚性鞋壳与刀刃下缘')
             if bool(s['source_lower_body_inferred'][f]):imgui.text_colored('本帧下肢观测不足，含推断',1.,.45,.35)
             if bool(s['source_identity_suspect'][f]):imgui.text_colored('本帧存在左右身份疑点',1.,.45,.35)
             imgui.text('统一世界坐标：Z 向上；单位：米')
             imgui.text('显示尺度：%.9g 米 / 场景单位'%self.catalog.scale)
-            imgui.text_wrapped('体型沿用原实验的近似身高假设。三维显示用于查错，不代表鞋刀或接冰已准确。')
+            if self.catalog.config.get('programme') == 'okada_mei_sp' or 'template_version' in s:
+                imgui.text_wrapped('体型沿用原实验的近似身高假设。三维显示用于查错，不代表鞋刀或接冰已准确。')
+            else:
+                stature=self.catalog.config.get('stature_barefoot_m')
+                if stature is not None:imgui.text('保存的赤足网格身高：%.3f 米'%stature)
+                elif self.catalog.config.get('body_scale_status') == 'uncalibrated':imgui.text('人体尺度尚未校准。')
             imgui.end()
 
 
 
 
 def main():
-    parser=argparse.ArgumentParser(description='RinkSpace saved S01 result player')
+    parser=argparse.ArgumentParser(description='RinkSpace saved result player')
     parser.add_argument('--project');parser.add_argument('--data-root');parser.add_argument('--config')
     parser.add_argument('--variant');parser.add_argument('--fresh',action='store_true')
+    parser.add_argument('--registered-parameter-sha256', help='Open the checksum-bound programme replay with shared presentation defaults')
+    parser.add_argument('--registered-mesh', type=Path, help='Exact reviewed mesh named by the selected programme registration')
+    parser.add_argument('--check', action='store_true', help='Read and verify the saved replay and report its footwear route without opening a window')
     parser.add_argument('--self-check',action='store_true',help='Verify this application against its own rendered frames; exits after checks')
     args=parser.parse_args()
     catalog=ResultCatalog(args.project,args.data_root,args.config)
-    from .cache_use import cache_use
-    with cache_use(catalog.cache_root):
-        player=ResultsPlayer(catalog,args.variant,restore=not args.fresh)
-        player._announce_first_frame = True
-        if args.self_check:
-            from .verify import PlayerVerification
-            player.verification=PlayerVerification(catalog)
-        player.run()
+    catalog.registered_mesh = args.registered_mesh
+    variant = catalog.variant(args.variant or catalog.config['default_variant'])
+    if args.registered_parameter_sha256:
+        registered_programme_presentation(catalog, variant, args.registered_parameter_sha256)
+    if args.check:
+        check_replay(catalog, variant)
+        return
+    selected = variant['id'] if args.registered_parameter_sha256 else args.variant
+    player=ResultsPlayer(catalog,selected,restore=not args.fresh)
+    player._announce_first_frame = True
+    if args.self_check:
+        from .verify import PlayerVerification
+        player.verification=PlayerVerification(catalog)
+    player.run()
+
+
+def check_replay(catalog, variant):
+    sequence = CachedSequence.from_variant(catalog, variant)
+    state = sequence.state
+    np.testing.assert_array_equal(state['pts'], catalog.pts)
+    components = {}
+    if 'template_version' in state:
+        components = dict(upper_faces=len(state['skate_upper_faces']),
+                          lower_faces=len(state['skate_lower_faces']),
+                          lower_parts=np.unique(state['skate_lower_face_parts']).tolist(),
+                          cavity_faces=int(state['skate_cavity_faces'].shape[-2]),
+                          samples_per_edge=int(state['skate_edge'].shape[-2]))
+        route = 'saved_dynamic_upper'
+    elif 'skate_mesh_local_m' in state:
+        labels = state['skate_mesh_parts']
+        components = dict(upper_faces=int(np.count_nonzero(labels == 'upper')),
+                          lower_faces=int(np.count_nonzero(labels != 'upper')),
+                          lower_parts=np.unique(labels[labels != 'upper']).tolist(),
+                          cavity_faces=int(state.get('skate_cavity_faces', np.empty((0,3))).shape[-2]),
+                          samples_per_edge=int(state.get('skate_edge_local_m', np.empty((0,3))).shape[-2]),
+                          upper_binding=str(state.get('skate_upper_binding','rigid_registered_ankle')))
+        route = 'saved_rigid_assembly'
+    else:
+        route = 'proxy'
+    required = {'outsole', 'heel_block', 'front_mount_plate', 'rear_mount_plate',
+                'front_post', 'rear_post', 'steel_runner', 'toe_pick_head'}
+    missing = sorted(required.difference(components.get('lower_parts', ())))
+    complete = bool(components.get('upper_faces', 0)) and not missing
+    has_detail = components.get('cavity_faces', 0) > 0 and components.get('samples_per_edge', 0) > 1
+    print(json.dumps(dict(variant=variant['id'], parameter_sha256=variant.get('parameter_sha256'),
+        frames=len(catalog.pts), first_pts=int(catalog.pts[0]), last_pts=int(catalog.pts[-1]),
+        trajectory_reference=catalog.config.get('trajectory_reference','pelvis'),
+        footwear=route, complete_skates=complete, has_cavity_and_dual_edges=has_detail,
+        missing_lower_parts=missing, **components), ensure_ascii=False), flush=True)
 
 
 if __name__=='__main__':main()

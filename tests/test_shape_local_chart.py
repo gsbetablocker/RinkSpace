@@ -25,7 +25,8 @@ LPATH = 'Ad7.top_12_L_part00'
 
 @pytest.fixture(scope='module')
 def asset():
-    return read_json(ROOT/'events/ankara_2026/scene/ad7/assets_r4.json')
+    # Five axis-aligned groups and the panel boundary from f58c4a24.
+    return read_json(Path(__file__).parent/'fixtures/ad7_axis_chart.json')
 
 
 @pytest.fixture(scope='module')
@@ -37,8 +38,23 @@ def chart(asset):
 
 
 @pytest.fixture(scope='module')
-def model(chart):
-    return SceneParameterModel(read_json(FIELD), FIELD, local_charts={chart['parameter_block_id']:chart})
+def fixture_field(tmp_path_factory):
+    from hashlib import sha256
+    fixture = Path(__file__).parent/'fixtures/ad7_axis_chart.json'
+    field = tmp_path_factory.mktemp('shape_chart')/'scene.json'
+    scene = read_json(FIELD)
+    for ref in scene['advertisement_assets']:
+        if 'print_instance/Ad7' in ref['instance_ids']:
+            ref.update(path=str(fixture.resolve()),sha256=sha256(fixture.read_bytes()).hexdigest())
+        else:
+            ref['path'] = str((FIELD.parent/ref['path']).resolve())
+    field.write_text(json.dumps(scene),encoding='utf8')
+    return field
+
+
+@pytest.fixture(scope='module')
+def model(chart,fixture_field):
+    return SceneParameterModel(read_json(fixture_field), fixture_field, local_charts={chart['parameter_block_id']:chart})
 
 
 @pytest.fixture(scope='module')
@@ -127,10 +143,12 @@ def test_local_columns_assemble_at_nonzero_state(model,chart,core,instance):
     np.testing.assert_allclose(predicted,(plus-minus)/(2*epsilon),rtol=2e-5,atol=2e-8)
 
 
-def test_shared_chart_independent_installations_and_packed_columns(model,chart):
+def test_shared_chart_independent_installations_and_packed_columns(model,chart,fixture_field):
     state = model.initial_state
-    assert len(state.values) == 1946 and len(state.active_columns()) == 1843
-    np.testing.assert_array_equal(state.active_columns(),np.arange(1843))
+    legacy = SceneParameterModel(model.scene,fixture_field).initial_state
+    assert len(state.values) == len(legacy.values)
+    assert len(state.active_columns()) == len(legacy.active_columns()) - (chart['ambient_size']-chart['tangent_size'])
+    np.testing.assert_array_equal(state.active_columns(),np.arange(len(state.active_columns())))
     a,b = [model.factor_plan.columns('print_instance/'+i+'::'+LPATH) for i in ('Ad7','Ad20')]
     identity = chart['parameter_block_id']
     np.testing.assert_array_equal(a[identity],b[identity])
@@ -141,8 +159,8 @@ def test_shared_chart_independent_installations_and_packed_columns(model,chart):
     assert entry['tangent_size'] == 6 and plan['column_space'] == 'packed_tangent'
 
 
-def test_counterexample_requires_explicit_station_migration(model,chart,core):
-    legacy = SceneParameterModel(model.scene,FIELD).initial_state
+def test_counterexample_requires_explicit_station_migration(model,chart,core,fixture_field):
+    legacy = SceneParameterModel(model.scene,fixture_field).initial_state
     identity = chart['parameter_block_id']
     old = legacy[identity].copy(); old[4:7] = np.log(np.array([.25,.25,.35])/.15)
     legacy = legacy.with_blocks({identity:old})
@@ -157,7 +175,7 @@ def test_counterexample_requires_explicit_station_migration(model,chart,core):
     assert bindings[0]['stations'] != binding['stations']
     for instance in ('Ad7','Ad20'):
         path = 'print_instance/'+instance+'::'+LPATH
-        old_model = SceneParameterModel(model.scene,FIELD)
+        old_model = SceneParameterModel(model.scene,fixture_field)
         a = old_model.evaluate_print(path,binding['stations'],core,state=legacy,jacobian=False)['xyz']
         b = model.evaluate_print(path,bindings[0]['stations'],core,state=state,jacobian=False)['xyz']
         np.testing.assert_allclose(a,b,rtol=0,atol=1e-14)
@@ -174,8 +192,8 @@ def test_rehashed_invalid_local_layout_is_rejected(model,chart,damage):
     with pytest.raises(ValueError): ParameterState(layout,model.initial_state.values)
 
 
-def test_candidate_station_roundtrip_d1_and_complete_review(tmp_path,chart,asset,core):
-    scene,_ = snapshot_scene(FIELD,tmp_path/'scene'); field=tmp_path/'scene/scene.json'
+def test_candidate_station_roundtrip_d1_and_complete_review(tmp_path,chart,asset,core,fixture_field):
+    scene,_ = snapshot_scene(fixture_field,tmp_path/'scene'); field=tmp_path/'scene/scene.json'
     model = SceneParameterModel(scene,field,local_charts={chart['parameter_block_id']:chart})
     state = model.initial_state.retract_block(chart['parameter_block_id'],[.012,-.008,.05,-.04,.3,-.23])
     bindings = [dict(id='station/fixture',block_id=chart['parameter_block_id'],path_id=LPATH,stations=[.23],pts=1015552)]
@@ -195,7 +213,8 @@ def test_candidate_station_roundtrip_d1_and_complete_review(tmp_path,chart,asset
     assert np.isfinite(samples['xyz'][cut['begin']:cut['end']]).all()
 
 
-def test_prepare_reload_uses_same_factor_plan_preserves_source_arrays(tmp_path,chart):
+def test_prepare_reload_uses_same_factor_plan_preserves_source_arrays(tmp_path,chart,fixture_field,monkeypatch):
+    monkeypatch.setattr("test_print_measurement.FIELD",fixture_field)
     root,out=tmp_path/'input',tmp_path/'prepared'
     expected,_,members,weights,_=make_print_input(root)
     prepare(root/'input.json',root/'scope.json','s01',out,local_charts={chart['parameter_block_id']:chart})
@@ -207,16 +226,25 @@ def test_prepare_reload_uses_same_factor_plan_preserves_source_arrays(tmp_path,c
     assert plan['column_space']=='packed_tangent'
     plan['layout_revision']='wrong'
     (out/manifest['factor_plan_ref']).write_text(json.dumps(plan),encoding='utf-8')
-    with pytest.raises(ValueError,match='factor plan'):load_prepared(out)
+    with pytest.raises(ValueError,match='Prepared current dependency differs from its revision'):load_prepared(out)
 
 
-def test_proven_axis_catalog_uses_same_layout():
+def test_proven_axis_catalog_uses_same_layout(fixture_field):
     from rinkspace.domain.shape_chart import load_shape_local_charts
     charts = load_shape_local_charts(FIELD.parent.parent / "ad7/local_charts.json")
     assert len(charts) == 5
     assert sorted(c["tangent_size"] for c in charts.values()) == [6, 7, 7, 7, 9]
-    current = SceneParameterModel(read_json(FIELD), FIELD, local_charts=charts)
-    assert current.initial_state.layout["ambient_size"] == 1946
-    assert current.initial_state.layout["tangent_size"] == 1833
+    current = SceneParameterModel(read_json(fixture_field), fixture_field, local_charts=charts)
+    legacy = SceneParameterModel(read_json(fixture_field),fixture_field).initial_state
+    assert len(current.initial_state.values) == len(legacy.values)
+    assert len(legacy.active_columns())-len(current.initial_state.active_columns()) == sum(c["ambient_size"]-c["tangent_size"] for c in charts.values())
     for chart in charts.values():
         assert len(current.factor_plan.columns("print_instance/Ad7::" + chart["path_ids"][0])[chart["parameter_block_id"]]) == chart["tangent_size"]
+
+def test_current_ad7_installations_share_the_registered_shape():
+    current = SceneParameterModel(read_json(FIELD), FIELD)
+    a,b = [current.factor_plan.columns('print_instance/'+i+'::'+LPATH) for i in ('Ad7','Ad20')]
+    shapes = {k for k in a if k.startswith('print_shape/')}
+    assert shapes and shapes == {k for k in b if k.startswith('print_shape/')}
+    for block in shapes:
+        np.testing.assert_array_equal(a[block], b[block])

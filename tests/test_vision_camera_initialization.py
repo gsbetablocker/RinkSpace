@@ -61,8 +61,10 @@ def test_changed_typed_delta_and_bare_print_ink_cannot_enter_existing_camera_tar
     np.savez_compressed(path,parameter_indices=np.array([12,13,14,15]),original_values=parent[12:16],candidate_values=parent[12:16]+.1)
     with pytest.raises(ValueError,match='delta changed'):
         apply_absolute_camera_initializer(parent,packet)
-    with pytest.raises(ValueError,match='Printed ink'):
-        frozen_scene_curve(dict(ice_features=[]),dict(kind='advertisement_boundary',extent_scope='printed_pattern_external_contour'))
+    scene=dict(ice_features=[],advertisements=[dict(user_number=7,extent_scope='external_border')])
+    with pytest.raises(ValueError,match='scope must match'):
+        frozen_scene_curve(scene,dict(kind='advertisement_boundary',advertisement_number=7,
+                                      edge='top_edge',extent_scope='printed_pattern_external_contour'))
 
 
 def test_cyclic_forward_scope_preserves_actual_wrap_edges_and_never_bridges_missing_world():

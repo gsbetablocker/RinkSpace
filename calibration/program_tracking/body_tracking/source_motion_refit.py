@@ -27,6 +27,7 @@ from .scoped_motion_step import skate_projection
 from .sequence_refit import SequenceJoint, SequenceActions
 from .sequence_skate_state import shoe_curve_from_packet
 from .skate_delivery import export_candidate
+from .skate_checkpoint import validate_curve_only_checkpoint
 from .skate_physics import fk_state
 from .skate_run_policy import RunPolicy
 from .trajectory_backend import load_reference, PrimaryActions, configure_programme_weights
@@ -311,6 +312,8 @@ def metrics(problem, value):
 
 def run(args):
     project, prepared, output = args.project, args.prepared, args.output
+    parent = load(args.parameter)
+    validate_curve_only_checkpoint(parent)
     continuing=getattr(args,'continue_in_place',False)
     if continuing:
         candidate=output/'solve/candidate.npz'
@@ -330,7 +333,6 @@ def run(args):
     log_path = output/'progress.jsonl'
     print(json.dumps(dict(main_log=str(log_path))), flush=True)
     started = time.perf_counter()
-    parent = load(args.parameter)
     context_parameter=args.parameter
     if args.resume_objective:
         prior_objective=json.loads(str(parent['source_motion_objective_json']))

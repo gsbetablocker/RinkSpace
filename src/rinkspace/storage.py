@@ -30,8 +30,9 @@ def read_storage_mapping(project: str | Path) -> dict:
             schema = values.get("schema_version", "rinkspace.storage.v1" if name == "storage.json" else None)
             if schema != "rinkspace.storage.v1":
                 raise ValueError("Unsupported storage configuration")
-            if "legacy_paths" in values and "legacy_paths" in config:
-                values["legacy_paths"] = {**config["legacy_paths"], **values["legacy_paths"]}
+            for key in ("legacy_paths", "data_file_aliases"):
+                if key in values and key in config:
+                    values[key] = {**config[key], **values[key]}
             config.update(values)
     return config
 
@@ -71,6 +72,10 @@ class AssetStore:
         self.event = self._under(self.data, config.get("event_root", "."))
         self.legacy_root = Path(config.get("legacy_root", self.project)).resolve()
         self.path_aliases = load_project_path_aliases(self.project)
+        self.data_file_aliases = {
+            self._under(self.data, old): self._under(self.data, new)
+            for old, new in config.get("data_file_aliases", {}).items()
+        } if self.configured else {}
         self.project_paths = []
         for prefix, target in config.get("project_paths", {}).items():
             self.project_paths.append((self._relative(prefix), self._under(self.project, target)))
@@ -142,6 +147,7 @@ class AssetStore:
         # assets (such as .cache/bin) continue to work during staged migration.
         if mapped is not None and (mapped.exists() or not path.exists()):
             path = mapped
+        path = self.data_file_aliases.get(path, path)
         if not path.exists():
             for project in (self.project, self.legacy_root):
                 if not path.is_relative_to(project):

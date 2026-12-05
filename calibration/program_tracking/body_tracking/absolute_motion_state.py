@@ -58,6 +58,20 @@ def curve_from_packet(saved,seed=False):
         saved[prefix+'rotation_controls'],reference,axial,detail)
 
 
+def curve_checkpoint_fields(saved):
+    """Copy the complete, validated absolute-curve schema, including v3/v4 layers.
+
+    This is a component archive, not a full programme checkpoint: mount, hand,
+    geometry and unrelated provenance stay with their owning serializer.
+    """
+    result=curve_metadata(curve_from_packet(saved))
+    for key in ('absolute_knots','absolute_position_controls','absolute_rotation_controls',
+                'absolute_seed_position_controls','absolute_seed_rotation_controls',
+                'absolute_parameter_coordinates','state_kind','no_inherited_high_frequency_curve'):
+        if key in saved:result[key]=np.asarray(saved[key]).copy()
+    return result
+
+
 def with_warm_rotation_chart(seed_curve,saved,lift=False):
     warm=curve_from_packet(saved)
     reference=warm.edge_reference_quaternion
@@ -290,20 +304,28 @@ def absolute_reference(shared,curve,*,root=None):
     from .action_integration import ClipReference
     class AbsoluteReference(ClipReference):
         def at(self,t):
-            t=np.atleast_1d(t).astype(float);s=evaluate_curve(self.absolute_curve,t)
+            t=np.atleast_1d(t).astype(float)
             mount=getattr(self,'continuous_skate_mount',None)
-            if mount is not None:s=mount.apply(t,s,[1,2,4,5,7,8])
+            if getattr(mount,'absolute_position',None) is not None:
+                s=mount.solved_state(t)
+            else:
+                s=evaluate_curve(self.absolute_curve,t)
+                if mount is not None:s=mount.apply(t,s,[1,2,4,5,7,8])
             result={k:s[k] for k in ('P','Q','local_R')}
             shoe=getattr(self,'relative_skate_curve',None)
             if shoe is not None:result['skate_relative_R']=evaluate_curve(shoe,t)['rotations']
             if self.hand_curves is not None:
                 from .hand_state import evaluate_hands
                 result['hand_local_R']=evaluate_hands(self.hand_curves,t)
+            if getattr(self,'face_curves',None) is not None:
+                result['face_local_R']=np.stack([curve(t).as_matrix() for curve in self.face_curves],axis=1)
             return result
         def root_derivative(self,t,order):
-            velocity=self.absolute_curve.position_derivative(t,order)
             mount=getattr(self,'continuous_skate_mount',None)
-            if getattr(mount,'jump_curves',None):
+            if getattr(mount,'absolute_position',None) is not None:
+                return mount.solved_root_derivative(t,order)
+            velocity=self.absolute_curve.position_derivative(t,order)
+            if mount is not None:
                 velocity=velocity+mount.jump_position_derivative(t,order)
             return velocity
     ref=object.__new__(AbsoluteReference);ref.__dict__.update(shared.__dict__)

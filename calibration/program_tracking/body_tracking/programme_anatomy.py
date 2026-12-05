@@ -30,11 +30,16 @@ class SkateBox:
     triangles: np.ndarray
 
 
-def skin_assignment(surface):
+def native_skin_weights(surface):
     weights = surface.weights[:, :22].copy()
     weights[:, 15] += surface.weights[:, 22:25].sum(axis=1)
     weights[:, 20] += surface.weights[:, 25:40].sum(axis=1)
     weights[:, 21] += surface.weights[:, 40:55].sum(axis=1)
+    return weights
+
+
+def skin_assignment(surface):
+    weights = native_skin_weights(surface)
     return weights.argmax(axis=1)
 
 

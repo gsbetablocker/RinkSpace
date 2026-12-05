@@ -34,13 +34,13 @@ __global__ void station_frame_context_kernel(View v,const StationFrame* frames,s
 __global__ void station_geometry_kernel(View v,const StationSample* samples,size_t count,StationGeometry* geometry){
     size_t k=size_t(blockIdx.x)*blockDim.x+threadIdx.x;if(k>=count)return;
     const auto a=samples[k];const auto cv=row_camera_view(v,size_t(a.row));Vec3 tangent{};
-    const double s=a.s*(a.periodic?v.course->perimeter():1.);
+    const double s=a.s*(a.periodic==1?v.course->perimeter():1.);
     geometry[k].status=geometry_at(cv,a.row,s,geometry[k].xyz,tangent);
 }
 __global__ void station_sample_kernel(View v,const StationSample* samples,size_t count,Vec2* uv,const int* frame_ids,const MotionProjectionContext* contexts,
         const int* geometry_ids=nullptr,const StationGeometry* geometry=nullptr){
     size_t k=size_t(blockIdx.x)*blockDim.x+threadIdx.x;if(k>=count)return;
-    auto a=samples[k];double s=a.s*(a.periodic?v.course->perimeter():1.);Vec2 p{};
+    auto a=samples[k];double s=a.s*(a.periodic==1?v.course->perimeter():1.);Vec2 p{};
     Status status;
     if(geometry){const auto g=geometry[geometry_ids[k]];status=g.status;
         if(status==Status::ok){const auto cv=row_camera_view(v,size_t(a.row));MotionProjection projection{};
@@ -117,7 +117,7 @@ RS_HD inline void station_bounded_refine(const View& v,int row,const StationSpan
 }
 __global__ void station_refine_kernel(View v,const StationSpan* spans,const StationSample* samples,const Vec2* grid,const int* frame_ids,const MotionProjectionContext* contexts,double* stats,bool global_search=true,double* output=nullptr,int* statuses=nullptr){
     int row=blockIdx.x*blockDim.x+threadIdx.x;if(size_t(row)>=v.n)return;auto span=spans[row];if(!span.count)return;
-    const double unit=span.periodic?v.course->perimeter():1.,lo=span.lower,hi=span.upper;
+    const double unit=span.periodic==1?v.course->perimeter():1.,lo=span.lower,hi=span.upper;
     const auto context=contexts+frame_ids[row];
     Vec2 observed{v.observed[2*row],v.observed[2*row+1]};double original=v.stations[row];
     MotionProjection best_projection{},candidate_projection{};
@@ -164,7 +164,7 @@ struct StationRefinement {
         for(size_t row=0;row<v.n;++row){int id=l.row_local[row];if(id<0||uses[id]!=1||lo[id]==hi[id])continue;
             auto key=std::make_tuple(int(row_camera(v,row)),v.codes[row],v.times[row],lo[id],hi[id]);auto it=cache.find(key);
             if(it!=cache.end()){domains[row]=it->second;continue;}
-            int kind=v.paths?v.paths[7*v.codes[row]]:0;bool periodic=kind==7;
+            int kind=v.paths?v.paths[7*v.codes[row]]:0;int periodic=kind==7?1:(row_is_periodic_circle(v,row)?2:0);
             StationSpan span{};span.begin=Linearization::bounded(source.size());span.periodic=periodic;
             span.lower=lo[id];span.upper=hi[id];
             span.lo=periodic?0.:lo[id];span.hi=periodic?1.:hi[id];
@@ -174,7 +174,7 @@ struct StationRefinement {
                 for(int k=0;k<path[6];++k){double s=v.path_data[path[5]+k];if(s>span.lo&&s<span.hi)knots.push_back(s);}
                 if(kind==2||kind==4||kind==5){int count=path[4]/(kind==4?3:2);for(int k=1;k<count-1;++k){double s=double(k)/(count-1);if(s>span.lo&&s<span.hi)knots.push_back(s);}}}
             std::sort(knots.begin(),knots.end());knots.erase(std::unique(knots.begin(),knots.end()),knots.end());
-            for(double s:knots)source.push_back({int(row),int(periodic),s});span.count=Linearization::bounded(knots.size());
+            for(double s:knots)source.push_back({int(row),periodic,s});span.count=Linearization::bounded(knots.size());
             cache.emplace(key,span);domains[row]=span;
         }
         std::map<std::pair<int,double>,int> frame_cache;std::vector<StationFrame> frame_source;std::vector<int> frame_indices(v.n,-1);

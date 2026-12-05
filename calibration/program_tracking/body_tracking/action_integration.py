@@ -52,6 +52,11 @@ class ClipReference(SkateReference):
             ht=(initial['hand_prior_pts']-p['pts'][0])*tb[0]/tb[1] if 'hand_prior_pts' in initial else self.times
             self.hand_curves=hand_curves(ht,initial.get('hand_prior_local_R',initial['hand_local_R']))
         elif self.hand_metadata:raise ValueError('Hand schema present without archived hand state')
+        self.face_curves=None
+        if 'face_local_R' in initial:
+            from .face_state import validate_face
+            face=validate_face(initial['face_local_R'],len(self.times))
+            self.face_curves=[RotationSpline(self.times,Rotation.from_matrix(face[:,j])) for j in range(3)]
 
     def root_derivative(self,t,order):
         t=np.atleast_1d(t).astype(float);value=self.p_curve(t,order)
@@ -68,6 +73,8 @@ class ClipReference(SkateReference):
         if self.hand_curves is not None:
             from .hand_state import evaluate_hands
             result['hand_local_R']=evaluate_hands(self.hand_curves,t)
+        if self.face_curves is not None:
+            result['face_local_R']=np.stack([curve(t).as_matrix() for curve in self.face_curves],axis=1)
         for ws,x in self.new_refinements:
             d=ws.increments(x,t);result['P']+=d[:,:3]
             result['Q']=result['Q']@matrices(d[:,3:6])

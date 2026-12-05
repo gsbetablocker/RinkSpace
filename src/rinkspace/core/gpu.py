@@ -83,14 +83,74 @@ class ResidentResidualProblem:
         # Retain only the immutable row identities needed to bind scene support.
         self._codes=codes.copy()
         self._initial_stations=stations.copy()
+        self._periodic_circles=False
+
+    def enable_periodic_circles(self, enabled: bool = True):
+        """Wrap full 2*pi circle primitives (kind==1) across the s=0/1 seam."""
+        fn=getattr(self._lib, "rs_gpu_enable_periodic_circles", None)
+        if fn is None:
+            raise RuntimeError("Native library lacks periodic closed-circle support")
+        fn.argtypes=[c.c_void_p, c.c_int]
+        fn.restype=c.c_int
+        self._check(fn(self._handle, int(bool(enabled))))
+        self._periodic_circles=bool(enabled)
+
+    def configure_priors(self, *, kinds, indices, coeffs, targets, weights, huber_deltas=None):
+        """Attach quadratic/Huber linear-stencil priors before G2 linearization.
+
+        kinds[M]: 0 = spline controls [0..3*nc), 1 = rig storage [0..nrig*nr),
+                  2 = scene state [0..nscene).
+        indices[M, 8]: int32 slot indices (-1 for unused terms).
+        coeffs[M, 8]: float64 linear combination coefficients.
+        targets[M]: float64 target value of sum_t coeffs[m,t] * state[indices[m,t]].
+        weights[M]: positive float64 residual scale (1 / sigma).
+        huber_deltas[M]: nonnegative float64 Huber threshold in whitened units (0 = quadratic).
+        """
+        fn=getattr(self._lib, "rs_gpu_attach_priors", None)
+        if fn is None:
+            raise RuntimeError("Native library lacks retained-parameter prior support")
+        fn.argtypes=[c.c_void_p, N, I, I, D, D, D, D]
+        fn.restype=c.c_int
+        kinds_a=np.ascontiguousarray(kinds, dtype=np.int32)
+        m=int(kinds_a.size)
+        if m==0:
+            self._check(fn(self._handle, 0, I(), I(), D(), D(), D(), D()))
+            self.prior_count=0
+            return {"priors": 0}
+        indices_a=np.ascontiguousarray(indices, dtype=np.int32)
+        coeffs_a=np.ascontiguousarray(coeffs, dtype=np.float64)
+        targets_a=np.ascontiguousarray(targets, dtype=np.float64)
+        weights_a=np.ascontiguousarray(weights, dtype=np.float64)
+        deltas_a=(np.zeros(m, dtype=np.float64) if huber_deltas is None
+                  else np.ascontiguousarray(huber_deltas, dtype=np.float64))
+        if (kinds_a.shape!=(m,) or indices_a.shape!=(m, 8) or coeffs_a.shape!=(m, 8)
+                or targets_a.shape!=(m,) or weights_a.shape!=(m,) or deltas_a.shape!=(m,)):
+            raise ValueError("prior arrays must have shapes (M,), (M,8), (M,8), (M,), (M,), (M,)")
+        self._check(fn(
+            self._handle, m,
+            kinds_a.ctypes.data_as(I), indices_a.ctypes.data_as(I),
+            coeffs_a.ctypes.data_as(D), targets_a.ctypes.data_as(D),
+            weights_a.ctypes.data_as(D), deltas_a.ctypes.data_as(D),
+        ))
+        self.prior_count=m
+        return {"priors": m}
 
     def configure_geometry(self, paths):
         """Attach frozen CURRENT native path definitions before linearization."""
         meta=[];values=[];supports=[]
         for path in paths:
             kind=int(path["kind"]);parts=[]
-            if kind==7:
+            params_raw=np.asarray(path.get("parameters",[]),dtype=np.float64).ravel()
+            is_closed_circle=(
+                self._periodic_circles and kind==1 and params_raw.size==6
+                and abs((float(params_raw[5])-float(params_raw[4]))-2.0*np.pi)<=1e-9
+            )
+            if kind==7 or (is_closed_circle and "support" not in path and "finite_support" not in path):
                 support=(-np.inf,np.inf)
+            elif is_closed_circle:
+                support=np.asarray(path.get("support",path.get("finite_support",(-np.inf,np.inf))),np.float64)
+                if support.shape!=(2,) or np.isnan(support).any() or support[0]>support[1]:
+                    raise ValueError("invalid periodic circle path support")
             else:
                 support=np.asarray(path.get("support",path.get("finite_support",(0.,1.))),np.float64)
                 if (support.shape!=(2,) or not np.isfinite(support).all()
@@ -977,3 +1037,264 @@ class ResidentResidualProblem:
 
     def __exit__(self,*args):
         self.close()
+
+
+def uniform_bspline_basis(times, *, n_controls: int, first_control_time: float, control_dt: float):
+    """Exact uniform cubic B-spline cells and 4-tap weights matching MotionSpline::basis."""
+    t = np.asarray(times, dtype=np.float64)
+    x = (t - float(first_control_time)) / float(control_dt)
+    cell = np.floor(x).astype(np.int32)
+    cell = np.where((cell == 0) & (np.abs(x - 1.0) < 1e-10), 1, cell)
+    cell = np.where((cell == n_controls - 2) & (np.abs(x - cell) < 1e-10), cell - 1, cell)
+    if np.any(cell < 1) or np.any(cell + 2 >= n_controls):
+        raise ValueError("prior evaluation time lies outside native uniform B-spline support")
+    u = x - cell
+    v = 1.0 - u
+    u2 = u * u
+    u3 = u2 * u
+    weights = np.stack(
+        [
+            v * v * v / 6.0,
+            (3.0 * u3 - 6.0 * u2 + 4.0) / 6.0,
+            (-3.0 * u3 + 3.0 * u2 + 3.0 * u + 1.0) / 6.0,
+            u3 / 6.0,
+        ],
+        axis=-1,
+    )
+    return cell, weights
+
+
+def empty_priors():
+    return {
+        "kinds": np.zeros(0, dtype=np.int32),
+        "indices": np.zeros((0, 8), dtype=np.int32),
+        "coeffs": np.zeros((0, 8), dtype=np.float64),
+        "targets": np.zeros(0, dtype=np.float64),
+        "weights": np.zeros(0, dtype=np.float64),
+        "huber_deltas": np.zeros(0, dtype=np.float64),
+    }
+
+
+def concat_priors(*batches):
+    valid = [b for b in batches if b is not None and len(b["kinds"]) > 0]
+    if not valid:
+        return empty_priors()
+    return {
+        key: np.concatenate([b[key] for b in valid], axis=0)
+        for key in ("kinds", "indices", "coeffs", "targets", "weights", "huber_deltas")
+    }
+
+
+def build_spline_smoothness_priors(
+    *,
+    n_controls: int,
+    first_control_time: float,
+    control_dt: float,
+    shot_intervals,
+    readout_pad_seconds: float = 0.02,
+    accel_sigma=(2.5, 1.5, 1.2),
+    accel_huber_delta=(0.0, 0.0, 0.0),
+    jerk_sigma=(18.0, 12.0, 8.0),
+    jerk_huber_delta=(2.5, 2.5, 2.5),
+):
+    """Per-shot acceleration & jerk priors on uniform B-spline controls without coupling cuts."""
+    dt = float(control_dt)
+    inv_dt2 = 1.0 / (dt * dt)
+    inv_dt3 = 1.0 / (dt * dt * dt)
+    kinds, indices, coeffs, targets, weights, deltas = [], [], [], [], [], []
+    for t_lo, t_hi in shot_intervals:
+        lo = (float(t_lo) - float(readout_pad_seconds) - float(first_control_time)) / dt
+        hi = (float(t_hi) + float(readout_pad_seconds) - float(first_control_time)) / dt
+        c_first = max(1, int(np.floor(lo)))
+        c_last = min(n_controls - 3, int(np.floor(hi)))
+        if c_last < c_first:
+            continue
+        # Knot accelerations at u=0 on cells c_first .. c_last+1 (touches controls c-1, c, c+1)
+        for k in range(c_first, min(c_last + 1, n_controls - 2) + 1):
+            if k - 1 < 0 or k + 1 >= n_controls:
+                continue
+            for ch in range(3):
+                sigma = float(accel_sigma[ch])
+                if not np.isfinite(sigma) or sigma <= 0.0:
+                    continue
+                idx = [-1] * 8
+                cf = [0.0] * 8
+                idx[0], idx[1], idx[2] = 3 * (k - 1) + ch, 3 * k + ch, 3 * (k + 1) + ch
+                cf[0], cf[1], cf[2] = inv_dt2, -2.0 * inv_dt2, inv_dt2
+                kinds.append(0)
+                indices.append(idx)
+                coeffs.append(cf)
+                targets.append(0.0)
+                weights.append(np.sqrt(dt) / sigma)
+                deltas.append(float(accel_huber_delta[ch]))
+        # Cell jerks on cells c_first .. c_last (touches controls c-1, c, c+1, c+2)
+        for cell in range(c_first, c_last + 1):
+            if cell - 1 < 0 or cell + 2 >= n_controls:
+                continue
+            for ch in range(3):
+                sigma = float(jerk_sigma[ch])
+                if not np.isfinite(sigma) or sigma <= 0.0:
+                    continue
+                idx = [-1] * 8
+                cf = [0.0] * 8
+                for j, tap in enumerate((-1.0, 3.0, -3.0, 1.0)):
+                    idx[j] = 3 * (cell - 1 + j) + ch
+                    cf[j] = tap * inv_dt3
+                kinds.append(0)
+                indices.append(idx)
+                coeffs.append(cf)
+                targets.append(0.0)
+                weights.append(np.sqrt(dt) / sigma)
+                deltas.append(float(jerk_huber_delta[ch]))
+    if not kinds:
+        return empty_priors()
+    return {
+        "kinds": np.asarray(kinds, dtype=np.int32),
+        "indices": np.asarray(indices, dtype=np.int32),
+        "coeffs": np.asarray(coeffs, dtype=np.float64),
+        "targets": np.asarray(targets, dtype=np.float64),
+        "weights": np.asarray(weights, dtype=np.float64),
+        "huber_deltas": np.asarray(deltas, dtype=np.float64),
+    }
+
+
+def build_spline_value_priors(
+    *,
+    times,
+    channels,
+    values,
+    sigmas,
+    n_controls: int,
+    first_control_time: float,
+    control_dt: float,
+    huber_delta: float = 2.5,
+):
+    """Anchor spline channel values x_c(t) = value with exact uniform B-spline weights."""
+    times = np.asarray(times, dtype=np.float64)
+    if times.size == 0:
+        return empty_priors()
+    channels = np.asarray(channels, dtype=np.int32)
+    values = np.asarray(values, dtype=np.float64)
+    sigmas = np.asarray(sigmas, dtype=np.float64)
+    cells, w = uniform_bspline_basis(
+        times, n_controls=n_controls, first_control_time=first_control_time, control_dt=control_dt
+    )
+    m = times.size
+    idx = np.full((m, 8), -1, dtype=np.int32)
+    cf = np.zeros((m, 8), dtype=np.float64)
+    for j in range(4):
+        idx[:, j] = 3 * (cells - 1 + j) + channels
+        cf[:, j] = w[:, j]
+    deltas = (
+        np.full(m, float(huber_delta), dtype=np.float64)
+        if np.ndim(huber_delta) == 0
+        else np.asarray(huber_delta, dtype=np.float64)
+    )
+    return {
+        "kinds": np.zeros(m, dtype=np.int32),
+        "indices": idx,
+        "coeffs": cf,
+        "targets": values,
+        "weights": 1.0 / sigmas,
+        "huber_deltas": deltas,
+    }
+
+
+def build_spline_delta_priors(
+    *,
+    times_a,
+    times_b,
+    channels,
+    deltas,
+    sigmas,
+    n_controls: int,
+    first_control_time: float,
+    control_dt: float,
+    huber_delta: float = 2.5,
+):
+    """Motion-bridge priors x_c(t_b) - x_c(t_a) = delta across arbitrary exposure pairs."""
+    times_a = np.asarray(times_a, dtype=np.float64)
+    if times_a.size == 0:
+        return empty_priors()
+    times_b = np.asarray(times_b, dtype=np.float64)
+    channels = np.asarray(channels, dtype=np.int32)
+    deltas = np.asarray(deltas, dtype=np.float64)
+    sigmas = np.asarray(sigmas, dtype=np.float64)
+    cells_a, wa = uniform_bspline_basis(
+        times_a, n_controls=n_controls, first_control_time=first_control_time, control_dt=control_dt
+    )
+    cells_b, wb = uniform_bspline_basis(
+        times_b, n_controls=n_controls, first_control_time=first_control_time, control_dt=control_dt
+    )
+    m = times_a.size
+    idx = np.full((m, 8), -1, dtype=np.int32)
+    cf = np.zeros((m, 8), dtype=np.float64)
+    # Merge overlapping control indices per row so duplicate indices never waste slots
+    for row in range(m):
+        accum = {}
+        ch = int(channels[row])
+        ca, cb = int(cells_a[row]), int(cells_b[row])
+        for j in range(4):
+            ia = 3 * (ca - 1 + j) + ch
+            accum[ia] = accum.get(ia, 0.0) - float(wa[row, j])
+            ib = 3 * (cb - 1 + j) + ch
+            accum[ib] = accum.get(ib, 0.0) + float(wb[row, j])
+        slot = 0
+        for control_idx, coeff_val in sorted(accum.items()):
+            if abs(coeff_val) > 1e-15:
+                idx[row, slot] = control_idx
+                cf[row, slot] = coeff_val
+                slot += 1
+    hd = (
+        np.full(m, float(huber_delta), dtype=np.float64)
+        if np.ndim(huber_delta) == 0
+        else np.asarray(huber_delta, dtype=np.float64)
+    )
+    return {
+        "kinds": np.zeros(m, dtype=np.int32),
+        "indices": idx,
+        "coeffs": cf,
+        "targets": deltas,
+        "weights": 1.0 / sigmas,
+        "huber_deltas": hd,
+    }
+
+
+def build_parameter_priors(*, kind: int, slots, targets, sigmas, coeffs=None, huber_delta: float = 0.0):
+    """Build rig (kind=1) or scene (kind=2) Gaussian/Huber priors (scalar or up to 8-term stencils)."""
+    if kind not in (1, 2):
+        raise ValueError("parameter prior kind must be 1 (rig) or 2 (scene)")
+    slots_arr = np.asarray(slots, dtype=np.int32)
+    if slots_arr.size == 0:
+        return empty_priors()
+    if slots_arr.ndim == 1:
+        m = slots_arr.size
+        idx = np.full((m, 8), -1, dtype=np.int32)
+        cf = np.zeros((m, 8), dtype=np.float64)
+        idx[:, 0] = slots_arr
+        cf[:, 0] = 1.0 if coeffs is None else np.asarray(coeffs, dtype=np.float64)
+    elif slots_arr.ndim == 2 and slots_arr.shape[1] <= 8:
+        m, k = slots_arr.shape
+        idx = np.full((m, 8), -1, dtype=np.int32)
+        cf = np.zeros((m, 8), dtype=np.float64)
+        idx[:, :k] = slots_arr
+        if coeffs is None:
+            raise ValueError("coeffs required for 2D stencil slots")
+        cf[:, :k] = np.asarray(coeffs, dtype=np.float64)
+    else:
+        raise ValueError("slots must be (M,) or (M, <=8)")
+    targets_arr = np.asarray(targets, dtype=np.float64)
+    sigmas_arr = np.asarray(sigmas, dtype=np.float64)
+    hd = (
+        np.full(m, float(huber_delta), dtype=np.float64)
+        if np.ndim(huber_delta) == 0
+        else np.asarray(huber_delta, dtype=np.float64)
+    )
+    return {
+        "kinds": np.full(m, int(kind), dtype=np.int32),
+        "indices": idx,
+        "coeffs": cf,
+        "targets": targets_arr,
+        "weights": 1.0 / sigmas_arr,
+        "huber_deltas": hd,
+    }

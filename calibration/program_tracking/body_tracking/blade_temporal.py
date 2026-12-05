@@ -115,8 +115,10 @@ def possible_states(pool):
     return states,np.asarray(unary)
 
 
-def associate_candidates(root,output,review_path=None):
-    root,output=Path(root),Path(output);idx=json.loads((output/'source_index.json').read_text(encoding='utf8'));candidate=json.loads((output/'candidates.json').read_text(encoding='utf8'));wb=load(root/'next_round_20261029/wholebody/wholebody_coco23.npz');pools=[pool_pair(r['candidates']) for r in candidate['records']];state_list=[];backpointers=[];links=[];start=time.perf_counter();cv2.setNumThreads(2)
+def associate_candidates(root,output,review_path=None,*,wholebody_path=None):
+    root,output=Path(root),Path(output);idx=json.loads((output/'source_index.json').read_text(encoding='utf8'));candidate=json.loads((output/'candidates.json').read_text(encoding='utf8'));wb=load(wholebody_path or root/'next_round_20261029/wholebody/wholebody_coco23.npz');pools=[pool_pair(r['candidates']) for r in candidate['records']];state_list=[];backpointers=[];links=[];start=time.perf_counter();cv2.setNumThreads(2)
+    if wholebody_path is not None:
+        np.testing.assert_array_equal(wb['pts'],[r['pts'] for r in idx['rows']])
     seed_rows={} if review_path is None else {}
     if review_path is not None:
         for seed in json.loads(Path(review_path).read_text(encoding='utf8'))['blade_curves']:seed_rows.setdefault(seed['pts'],[]).append(seed)

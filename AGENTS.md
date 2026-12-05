@@ -1,24 +1,29 @@
 # RinkSpace 工作约定
 
-项目介绍与技术导航见 [README.md](README.md)，要求的归属见[工作入口](MAINTENANCE.md#work-entry)。
+项目概览见 [README.md](README.md)，本机环境、存储配置与常用入口见 [MAINTENANCE.md](MAINTENANCE.md)。
 
-- 按用户本次要求确定交付物：要求审计或方案时交付审计或方案；要求实施时，在授权范围内自行完成必要实现、修复和检查。由主会话统一交付；历史文档不授权开工、暂停或扩大范围。
-- 本文件只保留用户明确的项目长期要求；未经要求不追加规则或另建任务书，不把具体任务升为长期规则，不自设容量、次数、时限或审批。
-- 简单任务可以交由 `gpt-6.2-sol`（推理强度 `xhigh`）子代理处理。
-- 复用公共代码、环境和接口。赛事模型与事实归 `events/<event_id>/`，节目绑定归其 `programmes/<programme_id>/`；不同赛事的场地、广告和相机数值分别核实。
-- 核心源码、环境依赖清单与安装脚本、最终参数和赛事模型留 OneDrive；GPU 运行环境、通用预训练权重、素材和大型运行产物留 `D:\CodexData\RinkSpace_Data`，具体分工见[维护说明](MAINTENANCE.md)。复用已有目录，不堆重复产物。
-- OneDrive 内创建、复制或改名前核对最终完整路径：按 Windows UTF-16 计，含文件名的绝对路径少于 260，单个名称不超过 255。
-- Git 数据库在 `D:\CodexData\RinkSpace_Data\.git`，项目根只留 `.git` 指针；不当缓存清理，不移回 OneDrive，不自动重写历史、提交或推送。
-- 保留原片、源时间、人工确认和历史失败，说明缺失与推断；准确性结论按[验证说明](docs/VALIDATION.md)用真实证据判定。
-- 用中文交代结果与限制；视频只给本地地址和源时间，供 PotPlayer 播放，不嵌入对话或打开内置播放器。
-- 已看图片保留结论和路径，不在后续请求中反复携带上传；必要时只重看当前问题所需图片。不继续复用已积攒大量图片上下文的子代理。
+## 协作与控制原则
+- **严格服从当次指令**：要求分析/方案时只输出分析/方案；要求实施时在授权范围内直接完成实现、修复与验证。不自设时间/步数预算，不把单次任务升为长期规则。
+- **拒绝防御性废话**：用中文简明直接汇报结论、改动与真实残差。禁止堆砌“X 不等于 Y / 不构成认证”式的免责套话。
+- **主干优先，禁止脚本泛滥**：复用并维护公共模块、环境与统一入口，禁止为绕开问题在 `events/.../tools/` 下无限新建一次性补丁脚本。
 
-开展对应工作前读取以下入口的相关部分，按需展开引用：
+## 代码、数据与存储红线
+- **职责隔离**：公共数学与求解代码（`native/`、`src/rinkspace/`、`calibration/`）不得硬编码赛事或选手名称。赛事模型与事实归 `events/<event_id>/`，节目绑定归 `programmes/<programme_id>/`，不同赛事的场地、广告与相机参数分别核实。
+- **双盘分工**：OneDrive 仓库仅放核心源码、环境清单、赛事定义与最终登记参数；GPU Python 环境、预训练权重、比赛原片及大型运行产物一律放 `D:\CodexData\RinkSpace_Data`（经 `configs/storage.json` / `AssetStore` 解析，复用既有目录）。
+- **路径长度限制**：在 OneDrive 内创建、复制或重命名文件前，核对完整绝对路径长度必须 `< 260`（UTF-16 代码单元），单文件名 `<= 255`。
+- **Git 保护**：真实 Git 库位于 `D:\CodexData\RinkSpace_Data\.git`，仓库根 `.git` 仅为指针文件；严禁清理该目录、移回 OneDrive，未经明确要求严禁重写历史、`git commit` 或 `git push`。
 
-| 工作 | 入口 |
+## 建模、验证与交付约定
+- **同源时钟与零留出还原**：严格使用原片整数 `PTS` 与原生时基。还原具体节目时，全片所有原始观测全部进入拟合（零留出），并在同一批原片上逐曝光及帧间时刻验收。
+- **诚实证据**：保留原始读点、人工确认与失败记录，明确区分实测、传播与推断；模型软组织表面毫米级重叠留工程余量，刚体骨架与实体鞋刀严格核查三维几何与遮挡。
+- **媒体与上下文卫生**：视频交付仅提供本地绝对路径与原片时间（供 PotPlayer 播放），不在对话中嵌入视频或自动拉起播放器；已审阅图片只保留结论与路径，不在后续轮次重复挂载大量历史图片。
+
+## 模块参考索引（仅在修改对应子系统时按需查阅，勿无差别预读）
+
+| 子系统领域 | 参考文档 |
 |---|---|
-| 节目原片、机位、场地、广告与取点 | [建模与接入](docs/rink_model/BUILD_SPEC.md)，再读所属赛事／节目入口 |
-| 启动、重启、续算或修改求解流程 | [求解运行要求](docs/SOLVER.md#run-contract)；可调用能力见[实现状态](docs/REBUILD.md) |
-| 图像审阅、准确性与人体／接触结论 | [验证说明](docs/VALIDATION.md) |
-| 文件整理、本机工具与开发检查 | [维护说明](MAINTENANCE.md) |
-| 提交、推送与公开资产整理 | [公开前整理与数据边界](docs/GITHUB_REVIEW.md#public-cleanup) |
+| 场地、围挡、广告建模与观测准入 | [BUILD_SPEC.md](docs/rink_model/BUILD_SPEC.md) |
+| 物理相机、滚动快门与 GPU 稀疏 LM 求解器 | [SOLVER.md](docs/SOLVER.md) · [INTERFACES.md](docs/INTERFACES.md) · [REBUILD.md](docs/REBUILD.md) |
+| 连续人体与刚性鞋刀联合拟合 | [人体与鞋刀模块说明](calibration/program_tracking/body_tracking/README.md) |
+| 画面审阅、物理接触与误差判定标准 | [VALIDATION.md](docs/VALIDATION.md) |
+| 本机工具链、运行环境与存储路径 | [MAINTENANCE.md](MAINTENANCE.md) · [环境说明](environments/README.md) |

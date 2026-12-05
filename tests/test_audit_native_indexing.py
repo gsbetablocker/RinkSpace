@@ -23,13 +23,18 @@ def test_large_offsets_in_native_whitening_and_spline(tmp_path):
     source = (root / "native/src/gpu_linearization.cuh").read_text()
     # Isolate the actual shared arithmetic from CUDA-only resource wrappers.
     structs = source[source.index("struct GroupPlan"):source.index("inline void cuda_check")]
-    view = source[source.index("struct LinearView"):source.index("RS_HD inline void linearize_row")]
+    direction_map = source[source.index("struct DirectionRowMap"):
+                           source.index("RS_HD inline double direction_value")]
+    view = source[source.index("struct LinearView"):source.index("RS_HD inline LinearView camera_linear_view")]
+    columns = source[source.index("RS_HD inline int column_position"):
+                     source.index("RS_HD inline size_t upper_index")]
     whiten = source[source.index("RS_HD inline double whiten_element"):
                     source.index("RS_HD inline void group_loss")]
     header = ('#include "rinkspace/camera_envelope.hpp"\n'
               '#include "rinkspace/scene_derivatives.hpp"\n#include <sys/mman.h>\n'
               '#ifndef MAP_NORESERVE\n#define MAP_NORESERVE 0\n#endif\n'
-              'using namespace rinkspace;\n')
+              'using namespace rinkspace;\n'
+              'template<class T> struct ScenePrimitive;\n')
     main = r"""
 int main(){
     constexpr int row=1072670,q=1000;
@@ -61,7 +66,7 @@ int main(){
 """
     cpp = tmp_path / "indexing.cpp"
     executable = tmp_path / "indexing"
-    cpp.write_text(header + structs + view + whiten + main)
+    cpp.write_text(header + structs + direction_map + view + columns + whiten + main)
     subprocess.run([compiler, "-std=c++17", "-O1", "-fsanitize=undefined",
                     "-fno-sanitize-recover=undefined", "-I" + str(root / "native/include"),
                     str(cpp), "-o", str(executable)], check=True, capture_output=True)

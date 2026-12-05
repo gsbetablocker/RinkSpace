@@ -9,24 +9,24 @@ C++17 CPU 库及可选 CUDA 评估、线性化和连续 LM 求解，当前 ABI 2
 在项目根使用已有 Python、CMake 与编译工具链，输出放源码树外：
 
 ~~~powershell
-python scripts/build_core.py --out D:\CodexData\RinkSpace_Data\build\core
+python scripts/build_core.py --out ../rinkspace-build/core
 ~~~
 
 `--cmake <现有cmake.exe>` 可指定工具。脚本输出 `build.log` 和登记实际库路径、构建能力的 `build.json`，不安装工具链。直接 CMake 构建：
 
 ~~~powershell
-cmake -S native -B D:\CodexData\RinkSpace_Data\build\core -A x64
-cmake --build D:\CodexData\RinkSpace_Data\build\core --config Release
-ctest --test-dir D:\CodexData\RinkSpace_Data\build\core -C Release --output-on-failure
+cmake -S native -B ../rinkspace-build/core -A x64
+cmake --build ../rinkspace-build/core --config Release
+ctest --test-dir ../rinkspace-build/core -C Release --output-on-failure
 ~~~
 
 CUDA 构建复用已有 MSVC／CUDA。脚本在 Windows 上先检查原生子进程能否进入项目、输出和临时目录，以及读取源码、写入输出；再按需用 `vswhere` 找到现有 `vcvars64.bat` 并载入 MSVC 环境。也可用 `--vcvars <现有vcvars64.bat>` 指定安装。CMake、Ninja 可从该开发环境发现：
 
 ~~~powershell
-D:\CodexData\RinkSpace_Data\runtime_tools\vision_cuda\Scripts\python.exe scripts/build_core.py --out D:\CodexData\RinkSpace_Data\build\core_cuda --cuda --generator Ninja
+python scripts/build_core.py --out ../rinkspace-build/core-cuda --cuda --generator Ninja
 ~~~
 
-连续 GPU LM 另需 cuDSS：在脚本命令追加 `--cudss <外部Data绝对路径>/runtime_tools/cudss/0.8-cu13`。直接 CMake 使用 `-DRINKSPACE_CUDSS_ROOT=<cuDSS目录>`。依赖版本与本机配置见[环境说明](../environments/README.md)。
+连续 GPU LM 另需 cuDSS：在脚本命令追加 `--cudss <cuDSS 安装目录>`。直接 CMake 使用 `-DRINKSPACE_CUDSS_ROOT=<cuDSS目录>`。依赖版本与准备方式见[环境说明](../environments/README.md)。
 
 追加 `--check-toolchain` 仅检查环境，不配置或编译；完整构建使用同一命令去掉该选项。`toolchain.json` 记录实际工具路径与版本，`build.json` 记录构建命令；重试时 `build.log` 追加保留失败日志。Windows 的编译器探测使用与产物一致的 Release 配置，仍执行真实编译和链接。
 
@@ -98,4 +98,4 @@ station 的数值缩放只改变坐标。固定点无 station，共享材料点�
 
 `scripts/evaluate_g1.py`、`evaluate_g2.py` 和 `evaluate_g3.py` 保留窗口级评估入口；历史结果按相应输入和库身份解释。
 
-`scripts/benchmark_gpu_sparse.py --library <CUDA/cuDSS库> --scene <field/model.json> --out <Data中的新运行目录> --rows 2000000 --controls 800 --group-size 16` 使用同一驻留／连续 LM 入口检查合成稀疏容量。规模与限制见 [REBUILD](../docs/REBUILD.md#工程检查)，不作为真实节目性能或准确性保证。
+`scripts/benchmark_gpu_sparse.py --library <CUDA/cuDSS库> --scene <field/model.json> --out <新输出目录> --rows 2000000 --controls 800 --group-size 16` 使用同一驻留／连续 LM 入口检查合成稀疏容量。规模与限制见 [REBUILD](../docs/REBUILD.md#工程检查)，不作为真实节目性能或准确性保证。

@@ -2,7 +2,9 @@
 from __future__ import annotations
 from pathlib import Path
 import hashlib,json
+import mmap
 import numpy as np
+from .cache_use import cache_use, published_mesh_identity
 from scipy.interpolate import BSpline
 from rinkspace.storage import AssetStore
 from rinkspace.metric_scale import estimate_uniform_scale
@@ -12,6 +14,14 @@ from .open_boot_topology import shell_triangles as open_shell_triangles
 MESH_CACHE_SCHEMA='rinkspace.viewer-mesh-cache.v5'
 HAND_POSE_SCHEMA='rinkspace.hand-local-R.v1'
 HAND_MEAN_CONVENTION='flat_hand_mean=True; actual local rotations; no additive mean'
+
+
+def programme_body_presentation():
+    """Body and separate footwear materials, opening in 3D perspective free view."""
+    return dict(trajectory_reference='com',initial_view='free',initial_wear_inspection=False,
+                initial_boot_opacity=.62,initial_visible=dict(surface=True,skeleton=False,shoes=True,
+                trajectory=False,pelvis=False,com=False,blade_material=True,contact=False,com_projection=False,
+                pelvis_trajectory=False,boards=True,rink_lines=True))
 
 
 def load_npz(path):
@@ -161,6 +171,35 @@ def footwear_state(saved,n,ratio):
     No shoe surface or diagnostics are invented for historical results.
     """
     out={}
+    if 'skate_mesh_local_m' in saved:
+        mesh=np.asarray(saved['skate_mesh_local_m'])
+        if mesh.ndim!=3 or mesh.shape[0]!=2 or mesh.shape[-1]!=3 or not np.isfinite(mesh).all():
+            raise ValueError('Invalid ankle-local skate surface')
+        faces=_faces(saved['skate_mesh_faces'],mesh.shape[1],'skate_mesh_faces')
+        parts=np.asarray(saved['skate_mesh_parts']);regions=np.asarray(saved['skate_mesh_regions'])
+        if parts.dtype.kind!='U' or faces.ndim!=2 or parts.shape!=regions.shape or len(parts)!=len(faces):
+            raise ValueError('Invalid skate assembly topology')
+        out.update(skate_mesh_local_m=mesh*ratio,skate_mesh_faces=faces,skate_mesh_parts=parts,skate_mesh_regions=regions,
+                   skate_ankle_origin=_array(saved['skate_ankle_origin'],(n,2,3),'skate_ankle_origin')*ratio,
+                   skate_ankle_rotation=_rotations(saved['skate_ankle_rotation'],(n,2,3,3),'skate_ankle_rotation'))
+        cavity_fields=('skate_cavity_local_m','skate_cavity_faces')
+        if any(key in saved for key in cavity_fields):
+            if not all(key in saved for key in cavity_fields):
+                raise ValueError('Ankle-local skate cavity requires vertices and faces')
+            cavity=np.asarray(saved['skate_cavity_local_m'])
+            if cavity.ndim!=3 or cavity.shape[0]!=2 or cavity.shape[1]<3 or cavity.shape[2]!=3 or not np.isfinite(cavity).all():
+                raise ValueError('Invalid ankle-local skate cavity vertices')
+            out.update(skate_cavity_local_m=cavity*ratio,
+                       skate_cavity_faces=_faces(saved['skate_cavity_faces'],cavity.shape[1],'skate_cavity_faces'))
+        if 'skate_edge_local_m' in saved:
+            edges=np.asarray(saved['skate_edge_local_m'])
+            if edges.ndim!=4 or edges.shape[:2]!=(2,2) or edges.shape[2]<2 or edges.shape[3]!=3 or not np.isfinite(edges).all():
+                raise ValueError('Invalid ankle-local skate running edges')
+            out['skate_edge_local_m']=edges*ratio
+        from calibration.program_tracking.body_tracking.programme_skate_assembly import upper_motion_fields
+        upper_motion=upper_motion_fields(saved,n,length_ratio=ratio)
+        out.update(upper_motion,skate_upper_binding=_text_scalar(saved.get('skate_upper_binding',
+            'saved_coefficients' if upper_motion else 'rigid_registered_ankle'),'skate upper binding'))
     for key in ('footwear_binding_applied_mask','body_refinement_window_mask'):
         if key in saved:
             mask=np.asarray(saved[key])
@@ -207,6 +246,31 @@ def footwear_state(saved,n,ratio):
     for key in ('cavity_penetration_mid','heel_drift_mid','forefoot_error_mid','blade_tilt_rad_mid'):
         if key in saved:out[key.removesuffix('_mid')]=_array(saved[key],(n,2),key)*(1. if key=='blade_tilt_rad_mid' else ratio)
     return out
+
+
+class ExposureClock:
+    """Map elapsed monotonic time to the original exposure index, including loops."""
+
+    def __init__(self, pts, time_base):
+        from fractions import Fraction
+        tick = Fraction(*map(int, time_base))
+        intervals = [int(b)-int(a) for a,b in zip(pts, pts[1:])]
+        self.seconds = np.array([float((int(p)-int(pts[0]))*tick) for p in pts])
+        # The last exposure has no following PTS. Hold it for the preceding interval.
+        self.duration = self.seconds[-1] + float(intervals[-1]*tick)
+        self.nominal_rate = float(1/(tick*intervals[0]) if len(set(intervals))==1 else
+                                  Fraction(len(intervals),sum(intervals))/tick)
+        self.reset(0,0.)
+
+    def reset(self, frame, now):
+        self.anchor = float(now)
+        self.start = self.seconds[frame]
+        self.frame = frame
+
+    def index(self, now, speed):
+        source = (self.start + (now-self.anchor)*speed) % self.duration
+        self.frame = int(np.searchsorted(self.seconds, np.nextafter(source,np.inf), side='right')-1)
+        return self.frame
 
 
 class ResultCatalog:
@@ -343,12 +407,19 @@ class ResultCatalog:
         # viewer never evaluates an external template or binding dependency.
         with np.load(self.result_path(v),allow_pickle=False) as saved:
             _,identity['hand_pose']=hand_state(saved,len(self.pts),v)
+            from calibration.program_tracking.body_tracking.face_state import saved_face, SCHEMA
+            if saved_face(saved,len(self.pts)) is not None:identity['face_pose']=SCHEMA
             motion_diagnostics_state(saved,len(self.pts),1.,v.get('required_saved_diagnostics',()))
             if 'template_version' in saved:
                 identity['skate_versions']={key:str(_text_scalar(saved[key],key)) for key in ('template_version','binding_version')}
         if 'metres_per_scene_unit' in v:identity['candidate_metres_per_scene_unit']=v['metres_per_scene_unit']
         if 'shell_topology' in v:identity['shell_topology']=v['shell_topology']
         if 'base' in v:identity['base']=digest(self.root/v['base'])
+        registered = getattr(self, 'registered_mesh', None)
+        if registered is not None and v['id'] == self.config['default_variant']:
+            saved = published_mesh_identity(registered, self, v, identity, Path(__file__))
+            if saved is not None:
+                return registered, saved
         key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()[:20]
         return self.cache_root/(v['id']+'_'+key),identity
 
@@ -367,6 +438,8 @@ class ResultCatalog:
         common=dict(P=p,Q=q,saved=z,variant=v,metres_per_scene_unit=candidate_scale,unit_ratio=self.scale/candidate_scale,length_ratio=1.,hand_local_R=hands,hand_pose_identity=hand_identity)
         common['motion_diagnostics']=motion_diagnostics_state(z,n,common['unit_ratio'],v.get('required_saved_diagnostics',()))
         if v['kind']=='fullbody':
+            from calibration.program_tracking.body_tracking.face_state import saved_face
+            common['face_local_R']=saved_face(z,n)
             local=_rotations(z['local_R_mid'],(n,21,3,3),'effective local rotations')
             solver_scale=_positive_scalar(z['solver_metres_per_scene_unit'],'solver scale')
             length_ratio=_positive_scalar(z['body_length_ratio'],'body length ratio')
@@ -402,13 +475,55 @@ class ResultCatalog:
         return dict(xyz=xyz,cuts=info['cuts'],bottom=xyz[bottom['begin']:bottom['end']],top=xyz[top['begin']:top['end']])
 
 
+class _MeshMapping(mmap.mmap):
+    """The last NumPy view owns the mapping. Windows can unlink it after close()."""
+    lease = None
+
+    def __del__(self):
+        self.close()
+        if self.lease is not None:
+            self.lease.__exit__(None, None, None)
+            self.retry_release(self.cache_path)
+
+
+def _mapped_vertices(path):
+    # Read .npy metadata with NumPy's own version/format validation. The payload
+    # stays on disk. All slices, including plain ndarray views, share the owner.
+    layout = np.load(path, mmap_mode='r', allow_pickle=False)
+    with path.open('rb') as stream:
+        mapping = _MeshMapping(stream.fileno(), 0, access=mmap.ACCESS_READ)
+    vertices = np.ndarray.__new__(np.memmap, layout.shape, layout.dtype, buffer=mapping,
+                                  offset=layout.offset, order='F' if layout.flags.f_contiguous else 'C')
+    vertices._mmap = mapping
+    vertices.offset, vertices.filename, vertices.mode = layout.offset, layout.filename, layout.mode
+    return vertices, mapping
+
+
 class CachedSequence:
+    @classmethod
+    def from_variant(cls, catalog, variant):
+        """Rebuild a retired preview from its saved result and pin it before reading."""
+        from .prepare import prepared_variant
+        with prepared_variant(catalog,variant) as path:
+            return cls(path)
+
     def __init__(self,path):
-        self.path=Path(path);self.meta=json.loads((self.path/'metadata.json').read_text(encoding='utf8'))
-        self.vertices=np.load(self.path/'vertices.npy',mmap_mode='r')
-        self.faces=np.load(self.path/'faces.npy')
-        self.state=load_npz(self.path/'state.npz')
-        if len(self.vertices)!=len(self.state['pts']):raise ValueError('Mesh/source clock mismatch')
+        from rinkspace.review.body_storage import retry_released_mesh
+        self.path=Path(path)
+        lease=cache_use(self.path.parent,entry=self.path.name)
+        lease.__enter__()
+        try:
+            self.meta=json.loads((self.path/'metadata.json').read_text(encoding='utf8'))
+            self.vertices,mapping=_mapped_vertices(self.path/'vertices.npy')
+            self.faces=np.load(self.path/'faces.npy')
+            self.state=load_npz(self.path/'state.npz')
+            if len(self.vertices)!=len(self.state['pts']):raise ValueError('Mesh/source clock mismatch')
+        except BaseException:
+            lease.__exit__(None,None,None)
+            raise
+        mapping.cache_path = self.path
+        mapping.retry_release = retry_released_mesh
+        mapping.lease = lease
 
 
 def shell_triangles(points,topology='open_collar'):

@@ -51,7 +51,8 @@ def fk_state(reference,ref,delta):
     relative=relative_rotation(reference,ref,delta)
     R,O=reference.binding.transforms(P,Q,native,rot,**({} if relative is None else dict(skate_relative_R=relative)))
     nativeW=P[:,None]+np.einsum('nij,nkj->nki',Q,native)
-    return dict(skate_relative_R=relative,P=P,Q=Q,local_R=local,frames=rot,native=native,native_world=nativeW,R=R,O=O,**({} if 'hand_local_R' not in ref else {'hand_local_R':ref['hand_local_R']}))
+    detail = {key: ref[key] for key in ('hand_local_R', 'face_local_R') if key in ref}
+    return dict(skate_relative_R=relative,P=P,Q=Q,local_R=local,frames=rot,native=native,native_world=nativeW,R=R,O=O,**detail)
 
 
 def batch_features(binding,R,O,state=None):

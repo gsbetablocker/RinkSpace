@@ -14,8 +14,12 @@ import cv2
 import numpy as np
 
 
-def verified_bytes(reference):
+def verified_bytes(reference, relocation=None):
     path = Path(reference.get('file', reference.get('path')))
+    if relocation is not None:
+        original, current = relocation
+        if path.is_relative_to(original):
+            path = current / path.relative_to(original)
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != reference['sha256']:
         raise ValueError('Changed source-qualified near-board evidence: '+str(path))
@@ -23,18 +27,18 @@ def verified_bytes(reference):
 
 
 @lru_cache(maxsize=4)
-def qualified_index(path, sha256):
+def qualified_index(path, sha256, relocation=None):
     manifest = json.loads(verified_bytes(dict(path=path, sha256=sha256)))
     if not manifest.get('accepted_for_final_source_qualification'):
         raise ValueError('Near-board generation is not source-qualified')
-    rows = [json.loads(s) for s in gzip.decompress(verified_bytes(manifest['index'])).splitlines()]
+    rows = [json.loads(s) for s in gzip.decompress(verified_bytes(manifest['index'], relocation)).splitlines()]
     if len(rows) != manifest['frames'] or len({r['native_pts'] for r in rows}) != len(rows):
         raise ValueError('Near-board native exposure inventory differs')
     return manifest, {r['native_pts']:r for r in rows}
 
 
-def mask_image(reference, hw):
-    mask = cv2.imdecode(np.frombuffer(verified_bytes(reference), np.uint8), cv2.IMREAD_GRAYSCALE)
+def mask_image(reference, hw, relocation=None):
+    mask = cv2.imdecode(np.frombuffer(verified_bytes(reference, relocation), np.uint8), cv2.IMREAD_GRAYSCALE)
     if mask is None or mask.shape != hw:
         raise ValueError('Near-board native mask shape differs')
     return mask > 0
@@ -148,7 +152,10 @@ def profiles(b,m,bb,guard):
 def reread_qualified_near_board(bgr, binding, reference, *, person_mask=None):
     if reference is None:
         return None
-    manifest, index = qualified_index(reference['path'], reference['sha256'])
+    relocation = None
+    if reference.get('recorded_directory'):
+        relocation = (Path(reference['recorded_directory']), Path(reference['path']).parent)
+    manifest, index = qualified_index(reference['path'], reference['sha256'], relocation)
     source = manifest['source']
     if (binding['source_sha256'] != source['sha256'] or binding['time_base'] != source['time_base']
             or binding['source_pts'] not in index):
@@ -157,14 +164,14 @@ def reread_qualified_near_board(bgr, binding, reference, *, person_mask=None):
             or bgr.dtype != np.uint8):
         raise ValueError('Exact native near-board RGB/PTS required')
     entry=index[binding['source_pts']]
-    row=json.loads(verified_bytes(dict(file=entry['frame_file'],sha256=entry['frame_sha256'])))
+    row=json.loads(verified_bytes(dict(file=entry['frame_file'],sha256=entry['frame_sha256']), relocation))
     if (row['native_pts']!=binding['source_pts'] or row['time_base']!=binding['time_base']
             or str(binding.get('shot_id',row['shot_id'])).lower()!=row['shot_id'].lower()
             or hashlib.sha256(bgr.tobytes()).hexdigest()!=row['source_BGR_sha256']
             or hashlib.sha256(np.ascontiguousarray(bgr[...,::-1]).tobytes()).hexdigest()!=row['source_RGB_sha256']):
         raise ValueError('Qualified near-board evidence belongs to different native source pixels')
     hw=bgr.shape[:2]
-    person=mask_image(row['current_person_mask_ref'],hw)
+    person=mask_image(row['current_person_mask_ref'],hw,relocation)
     if person_mask is not None:
         extra=np.asarray(person_mask,dtype=bool)
         if extra.shape!=hw:raise ValueError('Current person mask is not native-sized')
@@ -172,7 +179,7 @@ def reread_qualified_near_board(bgr, binding, reference, *, person_mask=None):
     guard=cv2.dilate(person.astype('uint8'),np.ones((17,17),np.uint8))>0
     unknown_ref=row.get('current_source_unknown_exclusion_mask_ref')
     if unknown_ref:
-        guard |= cv2.dilate(mask_image(unknown_ref,hw).astype('uint8'),np.ones((17,17),np.uint8))>0
+        guard |= cv2.dilate(mask_image(unknown_ref,hw,relocation).astype('uint8'),np.ones((17,17),np.uint8))>0
     graphics,graphics_receipt=current_graphics(bgr)
     guard |= graphics
     nav=row['source_navigation'];m,bb=nav['m'],nav['b']
@@ -190,9 +197,9 @@ def reread_qualified_near_board(bgr, binding, reference, *, person_mask=None):
         res=v[:,0]-np.polyval(fit,v[:,1]);mad=float(np.median(np.abs(res-np.median(res))))
         keep=np.abs(res-np.median(res))<max(5,3*mad)
         pts=[q for q,k in zip(pts,keep) if k]
-    near=mask_image(row['near_outside_exclusion_mask_ref'],hw)
-    face=mask_image(row['board_body_visible_mask_ref'],hw) & ~guard & ~near
-    ice=mask_image(row['ice_visible_mask_ref'],hw) & ~guard & ~near
+    near=mask_image(row['near_outside_exclusion_mask_ref'],hw,relocation)
+    face=mask_image(row['board_body_visible_mask_ref'],hw,relocation) & ~guard & ~near
+    ice=mask_image(row['ice_visible_mask_ref'],hw,relocation) & ~guard & ~near
     # Exact source evidence already exists for these same decoded bytes. Preserve
     # its UV and original row identity; a different OpenCV build must not replace it.
     fresh_pts=pts

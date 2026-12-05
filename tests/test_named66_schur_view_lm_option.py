@@ -70,7 +70,7 @@ def numerical_manifest(ratio):
                 and t.value.id == "damping_continuation"
                 and isinstance(t.slice, ast.Constant) and t.slice.value == "numerical_runtime_options"
                 for t in node.targets))
-    namespace = dict(opt=SimpleNamespace(schur_view_lm_ratio=ratio),
+    namespace = dict(opt=SimpleNamespace(schur_view_lm_ratio=ratio, bounded_motion_nuisance=False),
                      damping_continuation=dict(inherited=True, value=.001))
     exec(compile(ast.Module(body=[assignment], type_ignores=[]), str(DRIVER), "exec"), namespace)
     return namespace["damping_continuation"]
@@ -95,7 +95,8 @@ def test_numeric_option_changes_checkpoint_provenance_but_not_source_math_identi
     changed = deepcopy(after)
     changed["highest_direct_human_hard_truth"]["cap"] = 1.
     assert semantic(changed) != semantic(before)
-    registered = json.loads((ROOT / "calibration/solver_runtime/source_manifest.json").read_text(encoding="utf8"))
+    from calibration.solver_runtime.runtime import MANIFEST_PATH
+    registered = json.loads(MANIFEST_PATH.read_text(encoding="utf8"))
     assert registered["modules"]["run_current_named66_full_programme"]["sha256"] == hashlib.sha256(DRIVER.read_bytes()).hexdigest()
 
 

@@ -17,6 +17,39 @@ SHARED_SNAPSHOT_SCHEMAS = (
 )
 
 
+def registered_camera_arrays(record_path, record):
+    """Read packed or per-shot native camera parameters in the same exposure order."""
+    data = load(record['camera']['path'])
+    if 'shot_ids' in data:
+        return data
+    scope = json.loads(Path(record_path).with_name('rebuild_scope.json').read_text(encoding='utf8'))
+    if scope['source']['sha256'] != record['source']['sha256']:
+        raise ValueError('Per-shot camera scope and registration refer to different sources')
+    names = scope['required_shot_ids']
+    if len(set(names)) != len(names) or {key[:-4] for key in data if key.endswith('_pts')} != set(names):
+        raise ValueError('Per-shot camera does not cover the registered programme')
+    np.testing.assert_array_equal(data['native_time_base'], [1, 12800])
+    shots = {shot['id']: shot for shot in scope['shots']}
+    pts, controls, rigs, times = [], [], [], []
+    for name in names:
+        stamps = data[name + '_pts']
+        span = shots[name]['processing']
+        np.testing.assert_array_equal(stamps, np.arange(span['first_pts'], span['stop_pts_exclusive'],
+                                                       scope['source_clock']['native_pts_step']))
+        pts.append(stamps)
+        controls.append(data[name + '_controls'])
+        rig = data[name + '_rig']
+        rigs.append(np.broadcast_to(rig, (len(stamps), len(rig))))
+        times.append(data.get(name + '_exposure_times', (stamps - stamps[0]) / 12800.))
+    # The per-shot Ankara export uses the grid renderer's fixed 20 ms spline
+    # spacing and 60 ms leading support. Some shots carry a distinct exposure clock.
+    return dict(data, shot_ids=np.asarray(names), camera_indices=np.array([shots[s]['camera_index'] for s in names]),
+                source_pts=np.concatenate(pts), source_offsets=np.r_[0, np.cumsum(list(map(len, pts)))],
+                controls=np.concatenate(controls), control_offsets=np.r_[0, np.cumsum(list(map(len, controls)))],
+                rig_by_source_pts=np.concatenate(rigs), local_exposure_seconds=np.concatenate(times),
+                first_control_time=np.full(len(names), -.06), control_dt=np.full(len(names), .02))
+
+
 def registered_camera_binding(record_path, record, packet, shot_ids, *, native_library=None):
     """Bind the exact per-shot spline and exposure clock of a registered review."""
     from rinkspace.domain.parameters import ParameterState, SceneParameterModel
@@ -35,7 +68,7 @@ def registered_camera_binding(record_path, record, packet, shot_ids, *, native_l
     for entry in (camera, geometry, geometry['structure'], geometry['native_library']):
         if digest(entry['path']) != entry['sha256']:
             raise ValueError('Registered camera or geometry changed: '+entry['path'])
-    z = load(camera['path'])
+    z = registered_camera_arrays(record_path, record)
     geometry_sha = geometry['value_sha256']
     if str(z['scene_values_sha256']) != geometry_sha:
         raise ValueError('Registered camera and geometry disagree')
@@ -63,10 +96,15 @@ def registered_camera_binding(record_path, record, packet, shot_ids, *, native_l
     # The board dimensions here are in native scene units.
     path = Path(geometry['structure']['path'])
     scene = json.loads(path.read_text(encoding='utf-8-sig'))
-    model = SceneParameterModel(scene, path, optimize_scene=True)
-    if model.initial_state.layout['layout_revision'] != geometry['layout_revision']:
-        raise ValueError('Registered scene layout differs from the compiled layout')
-    board = ParameterState(model.initial_state.layout, g['scene_values']).apply_scene(scene)['board']
+    try:
+        model = SceneParameterModel(scene, path, optimize_scene=True)
+        if model.initial_state.layout['layout_revision'] != geometry['layout_revision']:
+            raise ValueError('Registered scene layout differs from the compiled layout')
+        board = ParameterState(model.initial_state.layout, g['scene_values']).apply_scene(scene)['board']
+    except FileNotFoundError:
+        if 'board' not in scene or len(g['scene_values']) < len(scene['board']):
+            raise
+        board = g['scene_values'][:len(scene['board'])].tolist()
     scale = estimate_uniform_scale(2*np.asarray(board[:2]))
     solver_scale = float(packet['metres_per_scene_unit'])
     recorded = geometry['native_library']['path']

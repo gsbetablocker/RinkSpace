@@ -15,6 +15,7 @@ from calibration.program_tracking.body_tracking.skate_run_policy import RunPolic
 
 def run_problem(output, *, early, budget, initial=(0., 0.), nonlinear=False,bounded=False):
     problem=object.__new__(JointContactProblem)
+    problem.bounded_memory=False
     problem.output=output;problem.log=io.StringIO();problem.start=time.perf_counter()
     problem.outer=problem.accepted=0;problem.size=19;problem.state_kind='test'
     problem.optimize_shared=False;problem.record_acceptance_before_jacobian=early

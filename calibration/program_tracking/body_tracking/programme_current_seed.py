@@ -18,6 +18,7 @@ from scipy.spatial.transform import Rotation
 from .rebuild_prepare import load, digest
 from .absolute_motion_state import curve_from_packet, evaluate_curve
 from .sequence_skate_state import shoe_curve_from_packet
+from .skate_checkpoint import validate_curve_only_checkpoint
 
 PROGRAMME = Path('events/ankara_2026/programmes/okada_mei_sp')
 
@@ -66,9 +67,11 @@ def prepare(project, data_root, *, source=None, output=None, warm=None, write_bu
         raise ValueError('Output must be a distinct new bundle under the Data root')
     if write_bundle and output.exists():
         raise FileExistsError('Preserve the existing new bundle: ' + str(output))
-    old_hashes = file_bindings(source)
     warm_sha = digest(warm)
-    packet, initial, checkpoint = load(source / 'input.npz'), load(source / 'initial.npz'), load(warm)
+    checkpoint = load(warm)
+    validate_curve_only_checkpoint(checkpoint)
+    old_hashes = file_bindings(source)
+    packet, initial = load(source / 'input.npz'), load(source / 'initial.npz')
     expected, shots, tb = required_clock(json.loads((project / PROGRAMME / 'rebuild_scope.json').read_text(encoding='utf8')))
     pts = packet['pts']
     np.testing.assert_array_equal(pts, expected)

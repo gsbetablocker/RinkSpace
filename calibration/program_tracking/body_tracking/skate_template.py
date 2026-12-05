@@ -41,6 +41,19 @@ class SkateParameters:
     runner_front_inset_m: float = .005
     toe_head_length_m: float = .024
     render_step_m: float = .004
+    heel_block_front_fraction: float = .28
+    rear_post_upper_fraction: float = .14
+    rear_post_lower_fraction: float = .14
+    front_post_upper_fraction: float = .70
+    front_post_lower_fraction: float = .70
+    front_nose_post_upper_fraction: float = .92
+    front_nose_post_lower_fraction: float = .92
+    rear_brace_upper_fraction: float = .14
+    rear_brace_lower_fraction: float = .29
+    rear_brace_width_fraction: float = 0.
+    fore_brace_upper_fraction: float = .65
+    fore_brace_lower_fraction: float = .55
+    fore_brace_width_fraction: float = 0.
 
     def validate(self):
         a = asdict(self)
@@ -75,6 +88,10 @@ class SkateParameters:
             raise ValueError("Invalid front runner/head extent")
         if self.render_step_m > .05*self.sole_length_m:
             raise ValueError("Rendering step is too coarse for this template")
+        if not 0. <= self.rear_brace_width_fraction < .15 or not 0. <= self.fore_brace_width_fraction < .15:
+            raise ValueError('Invalid holder brace width')
+        if not .12<self.heel_block_front_fraction<=.30:
+            raise ValueError('Heel block does not fit the flat rear outsole')
         return self
 
 
@@ -253,10 +270,10 @@ def build_skate(parameters=SkateParameters()):
     sole_x=L*np.array([0.,.12,.28,.30,.32,.62,.68,.85,.97,1.])
     bottom=_sole_bottom(sole_x,p)
     meshes.append(_rect_tube(sole_x,_sole_half_width(sole_x,p),bottom,bottom+p.sole_thickness_m,"outsole"))
-    heel_x=L*np.array([0.,.12,.28]);heel_w=.92*_sole_half_width(heel_x,p)
+    heel_x=L*np.array([0.,.12,p.heel_block_front_fraction]);heel_w=.92*_sole_half_width(heel_x,p)
     meshes.append(_rect_tube(heel_x,heel_w,np.full(3,p.rear_mount_height_m),_sole_bottom(heel_x,p),"heel_block"))
     mount_records=[]
-    plate_definitions=[("rear",L*np.array([.04,.12,.24]),p.rear_mount_height_m),
+    plate_definitions=[("rear",L*np.array([.04,.12,min(.24,.97*p.heel_block_front_fraction)]),p.rear_mount_height_m),
                        ("front",L*np.array([.63,.68,.85,.97]),p.front_mount_height_m)]
     for name,xx,height in plate_definitions:
         supporting_width=.92*_sole_half_width(xx,p) if name=="rear" else _sole_half_width(xx,p)
@@ -267,10 +284,20 @@ def build_skate(parameters=SkateParameters()):
                                   attachment_part="heel_block" if name=="rear" else "outsole",
                                   top_gap_m=0.,minimum_lateral_inset_m=.003))
     post_records=[]
-    for name,xf,height in (("rear_post",.14,p.rear_mount_height_m),
-                           ("front_post",.70,p.front_mount_height_m),
-                           ("front_nose_post",.92,p.front_mount_height_m)):
-        xb=L*np.array([xf-.035,xf+.035]);xt=L*np.array([xf-.018,xf+.018])
+    sections=[('rear_post',p.rear_post_upper_fraction,p.rear_post_lower_fraction,.018,.035),
+              ('front_post',p.front_post_upper_fraction,p.front_post_lower_fraction,.018,.035),
+              ('front_nose_post',p.front_nose_post_upper_fraction,p.front_nose_post_lower_fraction,.018,.035)]
+    for name in ('rear_brace','fore_brace'):
+        width=getattr(p,name+'_width_fraction')
+        if width>0:
+            sections.append((name,getattr(p,name+'_upper_fraction'),getattr(p,name+'_lower_fraction'),width/2,width/2))
+    for name,upper,lower,top_half,bottom_half in sections:
+        rear=name.startswith('rear');plate=mount_records[0 if rear else 1]
+        height=plate['plane_z_m']
+        xb=L*np.array([lower-bottom_half,lower+bottom_half]);xt=L*np.array([upper-top_half,upper+top_half])
+        if (xt[0]<plate['plate_x_interval_m'][0]-1.e-10 or xt[1]>plate['plate_x_interval_m'][1]+1.e-10
+                or xb[0]<stations[0]-1.e-10 or xb[1]>stations[-1]+1.e-10):
+            raise ValueError('Holder connection extends beyond the mounted plate or running steel: '+name)
         samples=np.r_[xb,np.linspace(*xb,9)]
         tops=profile_height(samples,p)+p.blade_web_height_m
         base=float(tops.min()-.001)

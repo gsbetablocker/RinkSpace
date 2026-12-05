@@ -1,0 +1,55 @@
+{
+  "source_sha256": "e8b53966d56e72f3842d92c3ecbe6e9cc7e4670b7d0c9bd12f58fd2cff5ad57d",
+  "time_base": [1, 12800],
+  "camera_depth_order": [],
+  "superseded_reading": "较早输入曾把 1313792、1315584 画面左侧登记为左脚，把运动员的前方解释为靠近相机，并把 1314816、1315584 的左右钢刃片段标反。12 月 2 日逐帧复核推翻了这些解释。1130 的两鞋在画面上交叉的顺序与用户指出的脚序相符。102.720–102.820 秒两个髋心位置偏移且髋的左右接反。八帧髋、膝、踝的手绘位置保存在 body_crossing_source_1202.json 的 user_marked_joints。",
+  "filmed_passages": [{
+    "source_window_s": [102.32, 102.42, 102.92, 103.02],
+    "reported_s": [102.42, 102.92],
+    "action": "右腿从左腿前方交叉",
+    "observation": "后滑。01:42.420 本人右脚在画面右侧，.540 开始交叉，右脚在前。.560 本人右脚已到画面左侧，.580、.620 继续向左。.720 头回转，躯干仍基本保持后滑朝向。.820 附近再度交叉，.860 右脚已回到画面右侧且仍在前。.920 左右归属正确，两鞋仍需贴合。详细来源见 body_crossing_source_1202.json。",
+    "capture": "C:/Users/aser/AppData/Local/Temp/codex-clipboard-c52aa5dc-a948-4005-9442-c8d3507131ef.png",
+    "named_order": [{"pts":1310976,"image_left":"left"},{"pts":1312768,"image_left":"right","front":"right"},{"pts":1313024,"image_left":"right","front":"right"},{"pts":1313536,"image_left":"right","front":"right"},{"pts":1314816,"image_left":"right","front":"right"},{"pts":1315584,"image_left":"right","front":"right"},{"pts":1316608,"image_left":"left","front":"right"},{"pts":1317376,"image_left":"left"}],
+    "screen_order_intervals": [{"first_pts":1310976,"last_pts":1310976,"image_left":"left"},{"first_pts":1312768,"last_pts":1315840,"image_left":"right"},{"first_pts":1316608,"last_pts":1317376,"image_left":"left"}],
+    "front_interval_pts": [1312512, 1316608],
+    "continuous_glide": {"side": "right", "pts": 1312000, "observation": "右刀延续进入交叉前的滑行，原片没有在这里突然横向转刀。", "capture": "C:/Users/aser/AppData/Local/Temp/codex-clipboard-2542f58e-893f-4a6e-92b4-97724845eec9.png"},
+    "interference": {"pts": 1313024, "observation": "当前模型两条腿实体穿插。", "capture": "C:/Users/aser/AppData/Local/Temp/codex-clipboard-4d073701-8bc4-4fa9-aebe-36316e8c30dc.png"},
+    "adjacent_exposures": {"pts": [1314560, 1314816], "observation": "原片保持交叉滑行；相隔 20 毫秒，回放里两脚突然跳位。", "captures": ["C:/Users/aser/AppData/Local/Temp/codex-clipboard-5790df75-63b5-4879-9a62-473b65912d30.png", "C:/Users/aser/AppData/Local/Temp/codex-clipboard-a76d7c94-012a-4f16-a9d0-4700348451b6.png"]},
+    "skate_interference": {"pts": 1315840, "observation": "出交叉时左右鞋体穿插。", "capture": "C:/Users/aser/AppData/Local/Temp/codex-clipboard-45fe2ff3-4f6b-4aee-93af-6738dbeccb70.png"},
+    "crossing_capture": "C:/Users/aser/AppData/Local/Temp/codex-clipboard-f37b9a2d-442e-4c6e-95f8-07bbfe2182f1.png",
+    "reading_radius_px": 5,
+    "fragments": [
+      {"pts":1313792,"role":"fit","left":[[1028,976],[1034,983]],"right":[[899,968],[914,965]]},
+      {"pts":1314304,"role":"fit","left":[[1028,975],[1038,981]],"right":[[894,972],[908,968]]},
+      {"pts":1314816,"role":"fit","left":[[1015,969],[1028,974]],"right":[[893,967],[908,965]]},
+      {"pts":1315328,"role":"fit","left":[[997,968],[1024,969]],"right":[[914,974],[931,971]]},
+      {"pts":1315584,"role":"check","left":[[990,963],[1017,967]],"right":[[912,970],[934,964]]},
+      {"pts":1316096,"role":"check","left":null,"right":[[929,975],[947,972]]}
+    ]
+  }, {
+    "source_window_s": [141.24, 141.42, 141.98, 142.14],
+    "reported_s": [141.50, 141.88],
+    "accepted_motion": "fit_v11/body_motion_pass_1130.json",
+    "accepted_motion_sha256": "9e7dfcd7a3989dc6364c7bee8c3dfcf2877b33f9b8520c631041a2be66e225d5",
+    "action": "交叉换足",
+    "observation": "用户指出回投在重叠时错误互换左右脚。沿原片前后追踪，左鞋横过右鞋，到画面右边后抬起，再从右鞋前方摆回画面左侧。右鞋留在较低处承重。左右均为运动员本人左右。",
+    "leg_observations": "按原片逐曝光的膝和踝定位连续跟踪这两条解剖链。刀线取清楚露出的钢刃片段，段端不代表实际刀尖或刀尾；钢刃遮挡时用连续动作推断。",
+    "reading_radius_px": 4,
+    "fragments": [
+      {"pts":1811200,"role":"fit","left":null,"right":[[668,829],[716,838]]},
+      {"pts":1811712,"role":"fit","left":[[770,856],[849,849]],"right":[[665,830],[718,842]]},
+      {"pts":1812224,"role":"check","left":[[790,855],[861,843]],"right":[[666,832],[718,844]]},
+      {"pts":1812736,"role":"fit","left":[[804,865],[872,849]],"right":[[672,837],[715,847]]},
+      {"pts":1813248,"role":"fit","left":[[817,870],[891,847]],"right":[[674,838],[709,849]]},
+      {"pts":1813760,"role":"fit","left":[[849,848],[895,836]],"right":[[668,837],[697,846]]},
+      {"pts":1814272,"role":"check","left":[[807,822],[871,814]],"right":[[670,838],[687,846]]},
+      {"pts":1814784,"role":"fit","left":[[778,802],[853,789]],"right":[[673,838],[684,842]]},
+      {"pts":1815296,"role":"fit","left":[[743,787],[822,781]],"right":[[681,837],[684,843]]},
+      {"pts":1815808,"role":"check","left":[[710,783],[795,779]],"right":[[696,831],[700,838]]},
+      {"pts":1816320,"role":"fit","left":[[678,782],[764,778]],"right":[[705,840],[718,834]]},
+      {"pts":1816832,"role":"fit","left":[[652,782],[731,771]],"right":[[726,841],[743,837]]},
+      {"pts":1817344,"role":"check","left":[[634,783],[689,771]],"right":[[747,840],[770,834]]},
+      {"pts":1817856,"role":"fit","left":[[629,778],[654,767]],"right":[[779,841],[803,835]]}
+    ]
+  }]
+}

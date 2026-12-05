@@ -340,10 +340,23 @@ def hand_features(data, output, batch_size=8):
     log('complete',peak_cuda_bytes=int(torch.cuda.max_memory_allocated()))
 
 
+def camera_sequence(model, torch, rotation, common, points):
+    """Infer a single continuous camera-space sequence, including only its own angular velocities."""
+    from exmr.geometry.rotation_conversions import matrix_to_rotation_6d
+
+    if len(rotation) < 2:
+        raise ValueError("Camera angular velocity requires at least two exposures")
+    angular = matrix_to_rotation_6d(rotation[1:] @ rotation[:-1].mT)
+    angular = torch.cat([angular, angular[-1:]], dim=0)[None].cuda()
+    with torch.inference_mode():
+        return model(**common, cam_angvel=angular, kp2d=torch.from_numpy(points).float()[None].cuda(),
+            postprocess=False, snap_to_ground=False, smooth_incam=False, smooth_global=False,
+            camera_only=True, fps=25)
+
+
 def infer(data, output, *, include_shared=True):
     torch=runtime(data)
     from exmr.model.exmr import ExMR
-    from exmr.geometry.rotation_conversions import matrix_to_rotation_6d
     output=Path(output);d=load(output/'prepared.npz');k=load(output/'keypoints.npz')
     body=load(output/'body_features.npz');hand=load(output/'hand_features.npz');pts=d['source_pts']
     for other in (k,body,hand):np.testing.assert_array_equal(pts,other['source_pts'])
@@ -372,14 +385,7 @@ def infer(data, output, *, include_shared=True):
         sequences=[]; static=[]
         keys=('smplx_incam_prefoot','smplx_incam_postfoot','smplx_incam')
         for group in groups:
-            rotation=R[group]
-            ang=matrix_to_rotation_6d(rotation[1:]@rotation[:-1].mT)
-            ang=torch.cat([ang,ang[-1:]],dim=0)[None].cuda()
-            with torch.inference_mode():
-                out=model(**{name:value[:,group] for name,value in common.items()},cam_angvel=ang,
-                    kp2d=torch.from_numpy(points[group]).float()[None].cuda(),
-                    postprocess=False,snap_to_ground=False,smooth_incam=False,smooth_global=False,
-                    camera_only=True,fps=25)
+            out=camera_sequence(model,torch,R[group],{name:value[:,group] for name,value in common.items()},points[group])
             sequences.append({key:{k:v[0].cpu().numpy() for k,v in out[key].items()} for key in keys})
             static.append(out['static_conf_logits'][0].cpu().numpy())
             log('shot_inferred',first_pts=int(pts[group.start]),last_pts=int(pts[group.stop-1]),

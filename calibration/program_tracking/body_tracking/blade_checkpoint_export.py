@@ -15,6 +15,7 @@ import numpy as np
 
 from rinkspace.path_policy import guard_project_write
 from .blade_current_reference import restore_current_reference
+from .absolute_motion_state import curve_checkpoint_fields
 from .blade_projection import SavedBladeProjection
 from .blade_boot_refit import _mass, _source_quality_groups
 from .body_execution import BodyExecution, BodyExecutionConfig
@@ -116,6 +117,7 @@ def export(project, stage, checkpoint, output, parameter_path):
             state_metadata = {key:np.asarray(value).copy() for key, value in saved.items()
                               if key.startswith('absolute_') or key in
                               ('state_schema_version', 'state_kind', 'no_inherited_high_frequency_curve')}
+            state_metadata.update(curve_checkpoint_fields(saved))
             packet.update(state_metadata)
             provenance = dict(source_stage=str(stage), source_checkpoint=_identity(checkpoint),
                               parameter_archive=_identity(parameter_path), original_case_identity_preserved=True,

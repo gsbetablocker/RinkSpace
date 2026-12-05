@@ -21,6 +21,7 @@ from .hand_state import META, hand_curves
 from .rebuild_body_geometry import CompactBody
 from .rebuild_exposure_body import moving_projection
 from .skate_binding import SkateBinding
+from .skate_checkpoint import validate_curve_only_checkpoint
 from .skate_physics import fk_state
 from .skate_template import SkateParameters
 
@@ -43,9 +44,10 @@ class SavedBladeProjection:
         self.project = Path(project).resolve()
         self.stage = Path(stage).resolve()
         case = self.stage / 'common/exmr_hand_nofoot'
+        saved = _load(parameter) if isinstance(parameter, (str, os.PathLike)) else parameter
+        validate_curve_only_checkpoint(saved)
         inputs = _load(case / 'input.npz')
         initial = _load(case / 'initial.npz')
-        saved = _load(parameter) if isinstance(parameter, (str, os.PathLike)) else parameter
         self.parameter = saved
         self.curve = curve_from_packet(saved)
         self.pts = np.asarray(inputs['pts']).copy()
