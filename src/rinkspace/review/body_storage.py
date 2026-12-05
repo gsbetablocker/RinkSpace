@@ -9,16 +9,34 @@ import os
 import re
 from fractions import Fraction
 
-from rinkspace.viewer3d.cache_use import cache_use
+from rinkspace.viewer3d.cache_use import MESH_ARRAYS, cache_use, file_lock, retire_orphan_locks
 from rinkspace.viewer3d.data import ResultCatalog
-from rinkspace.viewer3d.prepare import _cache_writer_lock as file_lock
 
 
-CACHE_FILES = {"metadata.json", "vertices.npy", "faces.npy", "state.npz", "progress.jsonl"}
+PENDING_MESH = "retire-on-release.json"
+CACHE_FILES = {"metadata.json", "vertices.npy", "faces.npy", "state.npz", "progress.jsonl", PENDING_MESH}
+STAGING_FILES = CACHE_FILES | {"preview-owner.json", *(".link-" + name for name in MESH_ARRAYS)}
 
 
 def read(path):
     return json.loads(path.read_text(encoding="utf8"))
+
+
+def remember_whole_fit(root, output):
+    """Keep the official whole-programme runs in launch order for progress films."""
+    root, output = Path(root).resolve(), Path(output).resolve()
+    if output.parent != root:
+        return
+    root.mkdir(exist_ok=True, parents=True)
+    index = root / 'whole_programme_runs.json'
+    with file_lock(root / '.whole-programme-runs.lock'):
+        previous = read(index) if index.is_file() else []
+        if previous[:1] == [output.name]:
+            return
+        runs = [output.name, *(name for name in previous if name != output.name)]
+        pending = index.with_suffix('.pending')
+        pending.write_text(json.dumps(runs, ensure_ascii=False), encoding='utf8')
+        pending.replace(index)
 
 
 def digest(path):
@@ -32,9 +50,17 @@ def inside(path, root):
 
 
 @dataclass(frozen=True)
-class Programme:
+class MeshStore:
     project: Path
     data: Path
+
+    def commit_lock(self, *, blocking=True):
+        # A publication can pin a mesh from any programme.
+        return file_lock(self.data / ".body-review-publication.lock", blocking=blocking)
+
+
+@dataclass(frozen=True)
+class Programme(MeshStore):
     event: str
     programme: str
 
@@ -77,11 +103,6 @@ class Programme:
                 raise ValueError(f"Output does not belong to {self.event}/{self.programme}: {path}")
         return False
 
-    def commit_lock(self):
-        # Registrations can name a comparison in a different programme. Serialize
-        # final publication and reference collection, while renders run in parallel.
-        return file_lock(self.data / ".body-review-publication.lock")
-
 
 @dataclass(frozen=True)
 class BodyReview:
@@ -93,21 +114,22 @@ class BodyReview:
     source: Path
     clock: tuple
     excerpts: tuple = ()
+    source_sha256: str | None = None
 
     def record(self):
         return dict(family=self.family, movie=str(self.movie), sha256=self.sha256,
                     parameter=str(self.parameter), parameter_sha256=self.parameter_sha256,
-                    source=str(self.source), clock=list(self.clock),
+                    source=str(self.source), source_sha256=self.source_sha256, clock=list(self.clock),
                     excerpts=[[str(path), sha] for path, sha in self.excerpts])
 
     @classmethod
     def load(cls, row):
         return cls(row["family"], Path(row["movie"]), row["sha256"], Path(row["parameter"]),
                    row["parameter_sha256"], Path(row["source"]), tuple(row["clock"]),
-                   tuple((Path(path), sha) for path, sha in row["excerpts"]))
+                   tuple((Path(path), sha) for path, sha in row["excerpts"]), row.get("source_sha256"))
 
     def series(self):
-        return self.family, self.source, self.clock
+        return self.family, self.source, self.clock, self.source_sha256 or (self.movie, self.sha256)
 
 
 def source_clock(pts, time_base):
@@ -157,7 +179,7 @@ class _Pins:
 
     def viewer(self, path, scope, foreign=False):
         scene = read(path)
-        foreign = foreign or (scene.get("event", scope.event), scene.get("programme", scope.programme)) != (
+        foreign = foreign or not isinstance(scope, Programme) or (scene.get("event", scope.event), scene.get("programme", scope.programme)) != (
             scope.event, scope.programme)
         self.movies(scene, (path.parent, scope.data, scope.data / scene["source_run"]))
         results = set()
@@ -174,7 +196,10 @@ class _Pins:
     def registration(self, path, scope, *, comparison=True, foreign=False):
         record = read(path)
         runtime = (path.parent / record.get("runtime", ".")).resolve()
-        foreign = foreign or not (inside(path, scope.public) or scope.owns(path))
+        named_cache = record.get("review", {}).get("three_d_cache") if isinstance(record.get("review"), dict) else None
+        if named_cache:
+            self.caches.add((runtime / named_cache).resolve())
+        foreign = foreign or not isinstance(scope, Programme) or not (inside(path, scope.public) or scope.owns(path))
         if "runtime" in record:
             self.folders.add(runtime)
         self.movies(record, (path.parent, runtime, scope.data))
@@ -189,39 +214,58 @@ class _Pins:
             self.registration(previous, scope, comparison=False, foreign=foreign)
 
 
-def live_references(scope, active=(), registrations=()):
+def live_references(scope, active=(), registrations=(), *, previews=False):
     pins = _Pins()
     pins.folders.update(active)
     records = set(registrations)
-    for viewer in scope.runtime.glob("viewer3d*.json"):
-        pins.viewer(viewer, scope)
+    bound = isinstance(scope, Programme)
+    if bound:
+        for viewer in scope.runtime.glob("viewer3d*.json"):
+            pins.viewer(viewer, scope)
     for public in (scope.project / "events").glob("*/programmes/*"):
         if not public.is_dir() or not inside(public, scope.project):
             continue
         for config in public.glob("viewer3d*.json"):
-            pins.viewer(config, scope, foreign=public != scope.public)
+            pins.viewer(config, scope, foreign=not bound or public != scope.public)
         for name in ("registration.json", "body_review_registration.json"):
             if (public / name).is_file():
                 records.add(public / name)
         for launcher in public.glob("START_*.cmd"):
-            for role, value in re.findall(r'-(Registration|Config)\s+"([^"]+)"', launcher.read_text(encoding="utf8"), re.I):
+            command = launcher.read_text(encoding="utf8")
+            for role, value in re.findall(r'-(Registration|Config|Index)\s+"([^"]+)"', command, re.I):
                 path = public / re.sub(r"^%~dp0", "", value, flags=re.I).replace("\\", "/")
                 if role.lower() == "config":
-                    pins.viewer(path, scope, foreign=public != scope.public)
+                    pins.viewer(path, scope, foreign=not bound or public != scope.public)
+                elif role.lower() == "index":
+                    selected = re.search(r'-Programme\s+"([^"]+)"', command, re.I)
+                    if selected:
+                        row = read(path)["programmes"][selected[1]]
+                        if "current" in row:
+                            records.add((path.parent / row["current"]).resolve())
+                        if "replay_config" in row and "source_reprojection" in row:
+                            # Working-trajectory launchers store the scene and film
+                            # relative to the event's Data directory.
+                            event_data = scope.data / public.parents[1].relative_to(scope.project)
+                            viewer = (event_data / row["replay_config"]).resolve()
+                            pins.viewer(viewer, scope, foreign=not bound or public != scope.public)
+                            pins.media.add((event_data / row["source_reprojection"]).resolve())
                 else:
                     records.add(path)
-    for name in ("registration.json", "body_review_registration.json"):
-        if (scope.runtime / name).is_file():
-            records.add(scope.runtime / name)
+        runtime = scope.data / public.relative_to(scope.project)
+        for name in ("registration.json", "body_review_registration.json"):
+            if inside(runtime / name, scope.data) and (runtime / name).is_file():
+                records.add(runtime / name)
     for record in records:
         pins.registration(record, scope)
     # An unpublished foreign replay can already be used as a comparison.
     # Inspect only viewer metadata. Foreign files are never retirement candidates.
-    for other in (scope.data / "events").glob("*/programmes/*"):
+    # Preview collection only touches the current programme and unbound scratch
+    # meshes. Published launchers and their explicit comparisons are pinned above.
+    for other in (() if previews else (scope.data / "events").glob("*/programmes/*")):
         history = other / "body_review_history.json"
         if inside(history, scope.data) and history.is_file():
             pins.media.update(Path(row["source"]).resolve() for row in read(history))
-        if other == scope.runtime or not other.is_dir() or not inside(other, scope.data):
+        if (bound and other == scope.runtime) or not other.is_dir() or not inside(other, scope.data):
             continue
         for config in _files_named(other, lambda name: name.startswith("viewer3d") and name.endswith(".json")
                                     or name in ("player_mesh_check.json", "registration.json", "body_review_registration.json")):
@@ -237,7 +281,7 @@ def live_references(scope, active=(), registrations=()):
     for folder in list(pins.folders):
         config = folder / "viewer3d.json"
         if config.is_file():
-            pins.viewer(config, scope, foreign=not scope.owns(folder))
+            pins.viewer(config, scope, foreign=not bound or not scope.owns(folder))
         mesh = folder / "player_mesh_check.json"
         if mesh.is_file():
             pins.caches.add((folder / read(mesh)["cache"]).resolve())
@@ -255,7 +299,7 @@ def segment_files(scope, folder, paths, sidecars, indexes):
     paths = list(map(Path, paths))
     directory = paths[0].parent
     if (directory.parent != folder or not inside(directory, folder.resolve()) or
-            not re.fullmatch(r"segments|[\w-]+_[0-9a-f]{12}_[0-9a-f]{8}", directory.name)):
+            not re.fullmatch(r"segments|native_nodes_[0-9a-f]{64}|[\w-]+_[0-9a-f]{12}_[0-9a-f]{8}", directory.name)):
         raise ValueError(f"Unexpected segment directory {directory}")
     files = [directory / name for name in indexes]
     for path in paths:
@@ -304,7 +348,51 @@ def _complete_replacement(path, result, variant_id):
         return False
 
 
-def _obsolete_cache(scope, owners, pins, hashes, *, apply):
+def _preview_binding(project, data, locations, scene):
+    for location in locations:
+        for base in (data / "events", project / "events"):
+            if inside(location, base):
+                parts = location.relative_to(base).parts
+                if len(parts) >= 3 and parts[1] == "programmes":
+                    return Programme(project, data, parts[0], parts[2])
+    event, programme = scene.get("event"), scene.get("programme")
+    if isinstance(event, str) and isinstance(programme, str):
+        binding = Programme(project, data, event, programme)
+        if binding.public.is_dir():
+            return binding
+    return MeshStore(project, data)
+
+
+def _preview_entry(scope, meta, result, slot):
+    """Read the baker's ownership without granting ownership of its external inputs."""
+    saved_config = meta.get("source_config", str(result.parent / "viewer3d.json"))
+    if not isinstance(saved_config, str):
+        return None
+    config = Path(saved_config)
+    if not config.is_absolute() or not result.is_absolute():
+        return None
+    disposable = meta.get("cache_role") == "derived_viewer_mesh"
+    try:
+        if disposable:
+            # These inputs may since have been overwritten, moved or deleted.
+            binding = meta.get("programme_binding")
+            if binding is not None:
+                owner = Programme(scope.project, scope.data, binding["event"], binding["programme"])
+                if owner != scope and (owner.public.is_dir() or owner.runtime.is_dir()):
+                    return None
+            return {}
+        scene = read(config)
+        if slot not in _slots(scene, scope.data):
+            return None
+        owner = _preview_binding(scope.project, scope.data, (config, result, scope.data / scene["source_run"]), scene)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    if isinstance(owner, Programme) and owner != scope:
+        return None
+    return scene
+
+
+def _obsolete_cache(scope, owners, pins, hashes, *, apply, previews=False, active=(), only=None, requested_config=None):
     data = scope.data
     cache_root = data / "cache/results3d"
     if not inside(cache_root, data) or not cache_root.is_dir():
@@ -318,20 +406,22 @@ def _obsolete_cache(scope, owners, pins, hashes, *, apply):
                 for slot in _slots(scene, data):
                     if scope.owns(slot[2]):
                         managed.add(slot)
-    live = pins.slots
-    pinned = pins.caches
-
     @lru_cache(None)
     def current_path(config, variant_id):
+        if requested_config is not None and config.resolve() == requested_config.resolve():
+            for path in active:
+                if path.name.rpartition("_")[0] == variant_id:
+                    return path
         catalog = ResultCatalog(scope.project, data, config)
         return catalog.cache_path(variant_id)[0]
 
-    shots = [cache_root / shot for shot in {slot[0] for slot in managed}]
-    metadata_files = (meta for shot in shots if shot.parent == cache_root and inside(shot, cache_root)
-                      for meta in shot.glob("*/metadata.json"))
+    shots = cache_root.iterdir() if previews else [cache_root / shot for shot in {slot[0] for slot in managed}]
+    metadata_files = ((only / "metadata.json",) if only is not None else
+                      (meta for shot in shots if shot.parent == cache_root and inside(shot, cache_root) and shot.is_dir()
+                       for meta in shot.glob("*/metadata.json")))
     for metadata in metadata_files:
         path = metadata.parent
-        if path in pinned or not inside(metadata, cache_root) or not re.fullmatch(
+        if path in active or path.parent.parent != cache_root or not inside(metadata, cache_root) or not re.fullmatch(
                 r"(?:\.retired_)?[\w-]+_[0-9a-f]{20}", path.name):
             continue
         try:
@@ -345,31 +435,59 @@ def _obsolete_cache(scope, owners, pins, hashes, *, apply):
         result = Path(meta["source_result"])
         variant_id = meta["variant"].get("id")
         slot = (path.parent.name, variant_id, result)
-        if (not isinstance(variant_id, str) or not re.fullmatch(r"[\w-]+", variant_id)
-                or slot not in managed or not scope.owns(result)):
+        if not isinstance(variant_id, str) or not re.fullmatch(r"[\w-]+", variant_id):
             continue
-        if slot in live:
-            if not any(p.parent != path for p in path.parent.glob(variant_id + "_*/metadata.json")):
+        if previews:
+            scene = _preview_entry(scope, meta, result, slot)
+            if scene is None:
                 continue
+        elif slot not in managed or not scope.owns(result):
+            continue
+        references = pins() if callable(pins) else pins
+        if path in references.caches:
+            continue
+        if previews and isinstance(scope, Programme) and scope.owns(result):
+            # An unpublished viewer in a different programme can explicitly compare
+            # this programme's result. Preserve the original cross-programme pins.
+            references = pins(True)
+            if path in references.caches:
+                continue
+        live = references.slots
+        if slot in live and not any(p.parent != path for p in path.parent.glob(variant_id + "_*/metadata.json")):
+            continue
         identity = meta.get("identity", {})
         if not isinstance(identity, dict) or not isinstance(identity.get("common"), dict):
             continue
         dependencies = identity["common"].get("files", {})
-        if not isinstance(dependencies, dict) or not dependencies or not all(Path(file).is_file() for file in dependencies):
+        disposable = previews and meta.get("cache_role") == "derived_viewer_mesh"
+        if not isinstance(dependencies, dict) or not dependencies:
             continue
+        if not disposable and not all(Path(file).is_file() for file in dependencies):
+            continue
+        if previews and not disposable and "base" in identity:
+            base=meta["variant"].get("base")
+            if not base or not (data / scene["source_run"] / base).is_file() or hashes(data / scene["source_run"] / base)!=identity["base"]:
+                continue
         key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:20]
         name = variant_id + "_" + key
-        if (path.name.removeprefix(".retired_") != name
-                or not result.is_file()
-                or identity.get("result") != hashes(result)):
+        if path.name.removeprefix(".retired_") != name:
             continue
-        if any(not peer.is_file() or peer == result or hashes(peer) == identity["result"]
-               for peer in pins.shared_slots.get(slot[:2], ())):
+        if not disposable and (not result.is_file() or identity.get("result") != hashes(result)) and not (
+                previews and any(p.parent == path.parent and _complete_replacement(p, result, variant_id) for p in active)):
+            continue
+        if not previews and any(not peer.is_file() or peer == result or hashes(peer) == identity["result"]
+                                for peer in references.shared_slots.get(slot[:2], ())):
+            continue
+        if previews and any(peer != result and peer.is_file() and hashes(peer) == identity.get("result")
+                            for peer in references.shared_slots.get(slot[:2], ())):
             continue
         if slot in live:
             # A cache baked with an older renderer may still be the only
             # available replay. Retire it only after the live replacement exists.
-            replacement = [current_path(config, variant_id) for config in live[slot]]
+            try:
+                replacement = [current_path(config, variant_id) for config in live[slot]]
+            except (OSError,ValueError,KeyError,AssertionError):
+                continue
             if path in replacement or not all(_complete_replacement(p, result, variant_id) for p in replacement):
                 continue
         # Only the baker's known files are disposable. Rename the whole entry
@@ -377,31 +495,133 @@ def _obsolete_cache(scope, owners, pins, hashes, *, apply):
         writer = path.parent / f".{name}.lock"
         with cache_use(path.parent, reclaim=True) if apply else nullcontext(True) as available:
             if not available:
+                if previews:
+                    _defer_mesh(path, scope)
                 continue
-            with file_lock(writer) if apply else nullcontext():
-                if not path.is_dir():
+            with cache_use(path.parent, entry=name, reclaim=True) if apply else nullcontext(True) as unused:
+                if not unused:
+                    if previews:
+                        _defer_mesh(path, scope)
                     continue
-                files = list(path.iterdir())
-                if any(f.name not in CACHE_FILES or not f.is_file() or not inside(f, path) for f in files):
+                with file_lock(writer) if apply else nullcontext():
+                    removed = _release_mesh_entry(path, name, apply)
+                if removed:
+                    yield path
+
+
+def _defer_mesh(path, scope):
+    marker = path / PENDING_MESH
+    if inside(marker, path) and not marker.exists():
+        owner = dict(project=str(scope.project))
+        if isinstance(scope, Programme):
+            owner.update(event=scope.event, programme=scope.programme)
+        marker.write_text(json.dumps(owner), encoding="utf8")
+
+
+def retry_released_mesh(path):
+    marker = path / PENDING_MESH
+    if not marker.is_file() or not inside(marker, path):
+        return
+    if path.parent.parent.name != "results3d" or path.parent.parent.parent.name != "cache":
+        return
+    data = path.parents[3]
+    try:
+        owner = read(marker)
+        project = Path(owner["project"])
+        scope = (Programme(project, data, owner["event"], owner["programme"]) if "programme" in owner
+                 else MeshStore(project, data))
+        with scope.commit_lock(blocking=False) as idle:
+            if idle and marker.is_file():
+                list(_obsolete_cache(scope, (), lambda include_foreign=False: live_references(scope, previews=not include_foreign),
+                                     lru_cache(None)(digest), apply=True, previews=True, only=path))
+    except (OSError, ValueError, KeyError):
+        # Another reader or publisher may already have retired or reselected it.
+        return
+
+
+def _release_mesh_entry(path, name, apply):
+    if not path.is_dir():
+        return False
+    files = list(path.iterdir())
+    if any(f.name not in CACHE_FILES or not f.is_file() or not inside(f, path) for f in files):
+        return False
+    if apply:
+        retired = path.with_name(".retired_" + name)
+        try:
+            if retired != path:
+                if retired.exists():
+                    return False
+                path.rename(retired)
+            for file in sorted(files, key=lambda p: p.name == "metadata.json"):
+                (retired / file.name).unlink()
+            retired.rmdir()
+        except PermissionError:
+            print("Mesh cache in use; retry on the next preview:", path, flush=True)
+            return False
+    return True
+
+
+def preview_scope(catalog):
+    """Every standard viewer cache has a lifecycle, including unbound scratch previews."""
+    root = catalog.data_root / "cache/results3d"
+    if catalog.cache_root.parent != root or not inside(catalog.cache_root, catalog.data_root):
+        raise ValueError(f"Unexpected viewer cache root: {catalog.cache_root}")
+    return _preview_binding(catalog.project, catalog.data_root,
+                            (catalog.config_path.absolute(), catalog.root.absolute()), catalog.config)
+
+
+def retire_interrupted_previews(scope):
+    """Finish abandoned writes and removals inside the shared viewer cache."""
+    cache_root=scope.data/"cache/results3d"
+    if not inside(cache_root, scope.data):
+        return
+    for stage in cache_root.glob("*/.*_*"):
+        match = re.fullmatch(r"\.(preparing|retired)_([\w-]+_[0-9a-f]{20})", stage.name)
+        if not match or not inside(stage,cache_root) or not stage.is_dir():
+            continue
+        name = match[2]
+        try:
+            with file_lock(stage.parent/f".{name}.lock",blocking=False) as idle:
+                if not idle or not stage.is_dir():
                     continue
-                if apply:
-                    retired = path.with_name(".retired_" + name)
-                    try:
-                        if retired != path:
-                            if retired.exists():
-                                continue
-                            path.rename(retired)
-                        for file in sorted(files, key=lambda p: p.name == "metadata.json"):
-                            (retired / file.name).unlink()
-                        retired.rmdir()
-                    except PermissionError:
-                        print("Mesh cache in use; retry after the next verified render:", path, flush=True)
-                        continue
-                yield path
+                # These reserved staging directories were never published. A killed
+                # scratch writer may have produced vertices before any metadata.
+                files=list(stage.iterdir())
+                allowed = STAGING_FILES if match[1] == "preparing" else CACHE_FILES
+                if all(f.name in allowed and inside(f,stage) and f.is_file() for f in files):
+                    for f in files:
+                        f.unlink()
+                    stage.rmdir()
+        except OSError:
+            continue
+
+
+def retire_preview_meshes(scope, *, config=None, active=(), registrations=(), apply=True):
+    """Collect recoverable programme meshes after a bake, including versions with no movie."""
+    with scope.commit_lock() if apply else nullcontext():
+        @lru_cache(None)
+        def pins(include_foreign=False):
+            result = live_references(scope, registrations=registrations, previews=not include_foreign)
+            if config is not None:
+                result.viewer(config, scope)
+            return result
+
+        for path in active:
+            marker = path / PENDING_MESH
+            if apply and inside(marker, scope.data / "cache/results3d"):
+                marker.unlink(missing_ok=True)
+        retired = list(_obsolete_cache(scope, (), pins, lru_cache(None)(digest), apply=apply, previews=True,
+                                       active=active, requested_config=config))
+        cache_root = scope.data / "cache/results3d"
+        if apply and inside(cache_root, scope.data) and cache_root.is_dir():
+            for shot in cache_root.iterdir():
+                if inside(shot, cache_root) and shot.is_dir():
+                    retire_orphan_locks(shot)
+        return retired
 
 
 def rotate(scope, current, *, older=(), active=(), registrations=(), apply=True,
-           segments=(), sidecars=(), indexes=()):
+           segments=(), sidecars=(), indexes=(), _on_commit=None):
     """Publish under commit_lock after the renderer has verified the complete movie.
 
     The history is local to the programme. Keep receipts even after an unlink so a
@@ -416,7 +636,7 @@ def rotate(scope, current, *, older=(), active=(), registrations=(), apply=True,
 
     if not owned(current) or not current.clock or not current.family:
         raise ValueError(f"Unexpected programme review {current.movie}")
-    if (not current.source.is_file() or hashes(current.movie) != current.sha256 or
+    if (not current.source.is_file() or (current.source_sha256 and hashes(current.source) != current.source_sha256) or hashes(current.movie) != current.sha256 or
             hashes(current.parameter) != current.parameter_sha256):
         raise ValueError(f"Verified film, source or fitted parameter changed in {current.movie.parent}")
     index = scope.runtime / "body_review_history.json"
@@ -454,11 +674,13 @@ def rotate(scope, current, *, older=(), active=(), registrations=(), apply=True,
             raise ValueError(f"Redirected review history {pending}")
         pending.write_text(json.dumps([r.record() for r in records], indent=2), encoding="utf8")
         pending.replace(index)
+        if _on_commit is not None:
+            _on_commit()
 
     owners = set()
     retired = []
     for review in candidates.values():
-        if review.series() not in latest:
+        if not review.source_sha256 or review.series() not in latest:
             continue
         folder = review.movie.parent
         owners.add(folder)

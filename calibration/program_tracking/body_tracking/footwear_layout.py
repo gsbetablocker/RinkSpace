@@ -8,6 +8,10 @@ from dataclasses import dataclass
 import numpy as np
 
 
+# Physical nodes in each anatomical ankle frame. The collar is the boot's own opening.
+SKATE_NODE_NAMES = ("collar", "toe", "heel", "tail", "mid", "pick")
+
+
 @dataclass(frozen=True)
 class FootwearLayout:
     shell_count: int = 14

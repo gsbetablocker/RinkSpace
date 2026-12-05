@@ -128,7 +128,7 @@ def _guide():
 
 本包保存当前公开 Git 候选文件（含必要公开数据），不是实片验收结果。
 项目介绍、安装、合成 demo、基础测试及高级依赖统一见 [README.md](README.md)；
-许可见 [LICENSE.md](LICENSE.md)，本机资源准备见 [MAINTENANCE.md](MAINTENANCE.md)。
+许可见 [LICENSE.md](LICENSE.md)，外部资源配置见 [开发与维护](MAINTENANCE.md)。
 
 无需安装项目或第三方包，可在解压目录运行：
 ~~~console
@@ -137,7 +137,7 @@ python scripts/export_source_review.py --verify .
 此命令只用 Python 标准库，核对路径、清单和文件 SHA，不要求 Git。
 创建新快照需要 Git；导出采用工作区候选字节，可能包含未提交修改。
 SOURCE_MANIFEST.json 记录来源和身份，SHA256SUMS 同时覆盖清单。
-完整性校验不是签名、许可或科学验收；原始比赛视频、截图和本机安装不随包提供。
+完整性校验不是签名、许可或科学验收；原始比赛视频、截图和已安装的运行环境不随快照分发。
 """.encode("utf-8")
 
 

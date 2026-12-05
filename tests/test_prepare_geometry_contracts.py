@@ -63,7 +63,17 @@ def test_all_current_ring_layers_and_ellipse_exceptions_remain_admissible():
     f,a,rows=fixture()
     result=validate_current_feature_contracts({},scene,f,a,rows,
         scene_path=root/'events/ankara_2026/scene/field/model.json')
-    assert result['scene_measurement']['features']==66
+    # All 66 original features (abe3862e6) remain covered when the scene adds paths.
+    original_codes={*range(100,132), *range(200,204), *range(300,312),
+                    *range(400,412), *range(420,424)}
+    measured=scene['paths']
+    original=[p for p in measured if p.get('generated_code') in original_codes
+              or p['id'] in ('board/continuous/bottom','board/continuous/top')]
+    assert len(original)==66
+    assert {p['generated_code'] for p in original if 'generated_code' in p}==original_codes
+    assert {p['id'] for p in original if 'generated_code' not in p}=={
+        'board/continuous/bottom','board/continuous/top'}
+    assert result['scene_measurement']['features']==len(measured)
     assert sum(100<=p.get('generated_code',-1)<132 for p in scene['paths'])==32
     assert [p['measurement'] for p in scene['paths'] if p.get('generated_code') in (410,411)]==['contour']*2
 

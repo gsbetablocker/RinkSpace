@@ -15,7 +15,8 @@ def load(p):
 
 
 def digest(p):
-    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    with Path(p).open("rb") as source:
+        return hashlib.file_digest(source,"sha256").hexdigest()
 
 
 def native_metric_binding(scene_path, snapshot, state=None):

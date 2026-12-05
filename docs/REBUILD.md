@@ -1,78 +1,59 @@
 # 实现状态
 
-本页描述 `rebuild` 工作区中的可调用能力与已知缺口。算法与运行要求见 [SOLVER](SOLVER.md)，精确接口见 [INTERFACES](INTERFACES.md)，构建见[原生核心](../native/README.md)。研究结果按 [VALIDATION](VALIDATION.md) 判定；工程检查、优化器收敛和人工验收分别成立。
+本页汇总 `rebuild` 分支中已实现的公共能力与待补齐的工程缺口。数值算法见 [SOLVER.md](SOLVER.md)，调用签名与数据格式见 [INTERFACES.md](INTERFACES.md)，原生库构建见 [native/README.md](../native/README.md)，画面与物理验收标准见 [VALIDATION.md](VALIDATION.md)。
 
+<a id="能力概览"></a>
 ## 能力概览
 
-| 模块 | 已实现 | 限制 |
+| 模块 | 已实现能力 | 当前边界与待完成项 |
 |---|---|---|
-| 几何与参数 | Python 领域模型、共同 native CPU／GPU 几何；冰面、连续围挡、固定点、广告模板与安装；共同 ParameterState | 场景结构和初值不等于拟合完成或已验证米制 |
-| 完整相机 | 安装姿态、两转轴、杆臂、轴间距、随变焦入瞳／光学、读出时间；连续 pan／tilt／log(f) 样条及隐式滚动快门 | 型号规格不能代替本机位标定；物理参数仍需独立证据 |
-| 多镜头与多机位 | 按行指定相机，独立镜头运动、同安装共享 rig、共同场景；显式固定成像倍率模式和跨机位共享径向曲线 | 切镜不强加运动连续；实际机位归属由节目数据给出 |
-| GPU 线性化 | 相机、共享场景与 station 的稀疏导数；逐点像素目标；显式可选的相关 W／Huber 目标与查询约束 | 两种目标分别配置，逐点模式不隐含白化或降权 |
-| GPU 连续 LM | 连通局部块消元、cuDSS 保留系统、联合可行步、真实目标接受／拒绝；安全停止和同 handle 继续 | 完整优化器磁盘 checkpoint／跨进程恢复尚未实现 |
-| 输入准备与回放 | 源身份、整数 PTS、观测关联、prepare／review、同模型原生时间回放 | 统一数据集 `solve/resume` CLI 与增量准备缓存尚未实现 |
-| 来源读取 | 原片 RGB 回读、既有源库导航、材料身份与拓扑关联、候选准入接口 | 完整真实节目自动取点尚未通过验证；候选默认不准入 |
+| 几何与参数 | Python 领域模型、CPU／GPU 共享几何；冰面、连续超椭圆围挡、固定交点、广告模板与展开面安装；共同 `ParameterState` | 默认场景冻结，需显式开启共享场景优化方向 |
+| 物理相机 | 安装参考姿态、双转轴、杆臂、轴间距、随变焦入瞳与光学畸变、滚动快门读出时间；连续 `pan / tilt / log(f)` 三次样条及隐式行曝光求根 | 各赛事机位的物理安装与内参需按本场证据标定 |
+| 多镜头与多机位 | 逐行指定相机 ID，分镜头独立运动块、同安装共享 rig、跨机位显式光学/读出耦合 | 切镜处运动独立，不跨切镜平滑连接 |
+| GPU 线性化 | 相机、共享场景与曲线 station 的稀疏导数；支持原始逐点像素目标 `0.5 * sum(du² + dv²)`、显式相关组 `W`／Huber 目标及有理曲线精确查询 | 逐点模式与相关模式通过不同 API 显式选择 |
+| GPU 连续 LM | 局部连通块消元、cuDSS 稀疏分解、物理边界联合可行步、真实目标接受／拒绝；支持安全停止与同 handle 继续求解 | 跨进程完整优化器磁盘 checkpoint 恢复尚未实现 |
+| 输入准备与回放 | 源身份、整数 `PTS`、观测关联校验、`prepare`／`review` CLI 及同模型原生时间回放 | 统一数据集 `rinkspace solve/resume` CLI 与增量准备缓存尚未实现 |
+| 来源读取 | 原片 RGB 边界/材料/拓扑读取、既有源库导航及显式候选准入开关（`enable_candidate_admission`） | 默认关闭自动候选准入；全节目全自动取点仍待验证 |
+| 人体与鞋刀拟合 | 连续 SMPL-X 人体 + 选手独立 `SkateBinding` 刚性双鞋刀联合求解、动作精修、同源 3D 播放器与原片回投交付 | 详见 [人体与鞋刀模块说明](../calibration/program_tracking/body_tracking/README.md) |
 
-## 当前真实样本
+## 当前赛事样本
 
-安卡拉四套短节目共用冰场几何。当前相机、源时钟及回放见[赛事登记](../events/ankara_2026/README.md#暂定最终版本)。用户确认范围分别记录在各节目，独立物理标定和整片视觉验收待完成。[冻结离线样本](GITHUB_REVIEW.md#冻结九镜头失败快照)可用于无素材的技术审阅。
+[安卡拉 2026 赛事](../events/ankara_2026/README.md) 使用四套短节目（62 个镜头、33,688 个原生曝光）联合建场并冻结共同冰场 `lane4_side_1118`，另在同一冰场上完成 Stefania GLADKI 与 Inga GURGENIDZE 短节目的相机定位，以及四套短节目的连续人体与鞋刀轨迹重建。无原片环境下的离线技术审阅样本见 [GITHUB_REVIEW.md](GITHUB_REVIEW.md#冻结九镜头失败快照)。
 
-## 原生几何与相机
+## 原生几何与相机实现要点
 
-可显式选择冰面容差场景：启用选项 64 后，选项合计为 127、布局为 layout146，增加 107 个相对共同名义量的有界偏差。图元与接线保持，原选项兼容。该模式保留历史计算合同。
-
-自由冰面模式由 `ice_metric_freedom.schema` 声明。选项 255、511、1023 对应 `free_ice_metric.v1`／`v2`／`v3`，数值布局为 146、147、155。该模式移除名义百分比盒及选定的等距、对齐等度量关系，保留正尺寸、圆环嵌套和连接拓扑。当前安卡拉场地使用 [v3 结构](../events/ankara_2026/scene/field/crease_offset_1118.json)及其同版数值快照。
-
-`NativeSceneGPU` 编译显式选择的场景，只将本次输入引用的路径装入问题；完整场景库存仍由场景模型维护。冰面、围挡、固定连接点和广告共享同一 native 几何定义。未定位广告保留未定位状态，不能补造安装。
-
-`project_motion` 通过隐式滚动快门方程求行曝光时刻，并在已认证根上微分。有限、在有效深度与光学域内且具有唯一曝光根的画外投影仍可参与求解。图像边缘不约束相机或 station，渲染时才裁切显示。时间有效域覆盖完整读出 halo。
-
-相机基础局部 chart 每机位为 27 维；选择广角 Brown 扩展时为 31 维。方向列数由实际保留参数决定。连续运动使用独立镜头时间块，曝光 halo 通过端点三次多项式延拓；初值和每一方向使用一致基。时间平移不改变秒尺度，不跨切镜延拓同一运动。
-
-静态与动态物理边界由调用者明确配置。连续样条的速度、加速度、jerk 使用各三次区间解析极值检查，覆盖帧间和曝光 halo；配置能力本身不表示某次运行采用了有依据的限值。
+- **冰面参数化模式**：
+  - 严格名义模式（选项 `63`、`layout39`）：共享对称与共线关系在构造时精确成立。
+  - 冰面容差模式（启用选项 `64`，合计 `127`、`layout146`）：在 39 项名义参数后增加 107 个 `[-0.01, +0.01]` 归一化有界偏差，保留图元接线与嵌套拓扑。
+  - 自由冰面模式（`ice_metric_freedom.schema`）：选项 `255`、`511`、`1023` 对应 `free_ice_metric.v1`／`v2`／`v3`（布局 `146`、`147`、`155`），移除百分比盒及选定的等距/对齐限制，保留正尺寸、圆环嵌套与连接拓扑。安卡拉当前场地使用 [crease_offset_1118.json](../events/ankara_2026/scene/field/crease_offset_1118.json)（`v3`）。
+- **场景按需编译**：`NativeSceneGPU` 仅将当前输入引用的路径装入 GPU 问题，完整库存由场景模型维护；冰面、围挡、固定交点和已定位广告共用同一套 C++／CUDA 几何定义。
+- **隐式滚动快门与画外投影**：`project_motion` 求解隐式行曝光方程并在认证唯一根上微分，时间有效域覆盖完整读出 halo（端点三次多项式延拓）。在有效深度与光学域内的有限画外投影正常参与残差与求导，图像矩形仅在渲染显示时裁切。
+- **相机局部流形与运动包络**：基础相机局部 chart 为每机位 27 维（启用广角 Brown 扩展时为 31 维）。三次样条的速度、加速度与 jerk 边界通过各区间解析极值检查，覆盖帧间与完整曝光 halo。
 
 ## 目标、约束与求解生命周期
 
-当前原始点入口 `configure_pixel_linearization` 直接累计：
-
-`0.5 * sum((u - u_obs)^2 + (v - v_obs)^2)`
-
-它不读取统计 W、sigma 或 Huber 阈值；station 数值缩放只改变坐标，不改变像素残差。显式相关入口 `configure_linearization` 保留完整 W 和组级 Huber，用于相应合同及历史回归。原始图像查询使用 `configure_profiles(mode="exact")`，不能另设自由查询 station。
-
-求解器在 native 内连续执行线性化、阻尼系统、可行步、真实目标评估和接受／拒绝。接受后重线性化，拒绝保留 accepted state。独立曲线点可调用全域或局部 station 细化；共享材料点身份不被拆开。可选 `profile_trial_stations` 仅适用于独立原始像素模式，在候选判定前完成对应搜索。
-
-曲线端点、局部支持及相机／场景物理边界属于实际约束；图像矩形不属于可行域。约束投影、KKT／投影梯度、相对步长和真实代价共同决定数值停止。浮点停滞、缺乏代价进展、安全停止和数值收敛分别报告，不以拒绝步或阻尼增大冒充收敛。
-
-进度回调返回 `False` 或 `request_stop()` 可安全停止，再次调用同一 handle 的 `solve()` 保留接受状态与阻尼继续。`export_state()` 导出 rig、运动控制点、station 和共享场景数值，但不包含跨进程恢复所需的全部优化器内部状态。
-
-## 来源读取与输入准备
-
-现有 prepare／review 接口检查显式模型、源身份、整数 PTS、路径关联与参数状态。原始字段及修订来源保留，输入准入不由模型投影自证。
-
-来源读取模块可结合既有源库和视觉模块，从原片 RGB 读取边界、材料与拓扑并生成候选。配置 `enable_candidate_admission: true` 才允许候选进入相应准入流程，默认关闭；候选生成、原片回读、身份确认和完整节目验证是不同状态。已有局部真实检查和合成闭环不能证明全节目自动读取已交付。
+- **线性化入口**：`configure_pixel_linearization` 直接累计原始像素平方残差；`configure_linearization` 启用相关组白化算子 `W` 与按有效秩归一的组级 Huber；原始图像剖面查询使用 `configure_profiles(mode="exact")`。
+- **可行步与曲线精修**：C++ 连续控制器循环执行线性化、局部消元前加阻尼、cuDSS 求解、物理边界可行步回缩及真实目标评估。独立曲线点支持 `refine_curve_stations(mode="global"|"local")` 及候选判定前的 `profile_trial_stations`，共享材料点保持共同局部身份。
+- **停止判据与状态导出**：控制器基于约束切锥投影梯度、KKT 残差、相对步长与真实代价下降判定停止，区分梯度收敛、步长与代价收敛、浮点停滞、代价进展停滞及调用者安全停止（`request_stop()` 或回调返回 `False`）。同一 handle 再次调用 `solve()` 可保留接受状态与阻尼继续；`export_state()` 导出 rig、控制点、station 与场景参数。
 
 <a id="人体局部拟合执行层"></a>
 ## 人体与鞋刀拟合执行层
 
-全节目后端使用绝对位置和局部旋转样条，按原生曝光和帧间时间评价原片关节、鞋刀材料、支撑及连续运动。局部拟合开放指定时窗和参数列。当前冈田芽衣结果沿用节目相机、共同冰场和已有接触时序，以同一人体运动学状态展开双踝、固定安装的刚性鞋与刀线。遮住的材料位置由连续模型估计，首尾可见的材料及左右身份随源读点登记。[当前结果与验证边界](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)
+<a id="body-skate-fit"></a>
+### 公共人体与鞋刀拟合架构
 
-[全节目轨迹后端](../calibration/program_tracking/body_tracking/trajectory_backend.py)支持 CPU 侧导数和装配、可选 `--gpu-linear` cuDSS 线性求解。单窗口 `hybrid` 将 native55 FK、选中的皮肤样本及冻结鞋参下的足腔／鞋口扰动放在 GPU。[环境与执行范围](../environments/README.md#人体求解执行优化)
+各节目采用连续运动状态（`AbsoluteMotionState` / `ProgrammeMotion`）与随同侧三轴踝关节运动的刚性鞋刀绑定（`SkateBinding`），由 `MountedProgrammeMotion` 与 `ProgrammeMotion`（统一查询接口 [`registered_motion.py`](../calibration/program_tracking/body_tracking/registered_motion.py)）向拟合求解、本地 3D 播放器与全片原片回投提供同一时刻的三维人体蒙皮、双鞋刀实体与系统质心。
 
-公共[人体成片入口](../calibration/program_tracking/body_tracking/review_delivery.py)按节目绑定接收分片或已编码的待校验整片。两条路径核对原片曝光序列和拟合参数，并在成功交付后按登记回收产生的审阅产物。使用 `python -m calibration.program_tracking.body_tracking.review_delivery --help` 查看参数。
+回放导出与原片同源时钟核验通过 [mounted_replay.py](../calibration/program_tracking/body_tracking/mounted_replay.py)、[programme_world_player.py](../calibration/program_tracking/body_tracking/programme_world_player.py)、[deliver_native_body_review.py](../events/ankara_2026/tools/deliver_native_body_review.py) 与 [review_delivery.py](../calibration/program_tracking/body_tracking/review_delivery.py) 完成。模块分工说明见 **[连续人体与鞋刀拟合模块说明](../calibration/program_tracking/body_tracking/README.md)**。
 
+<a id="工程检查"></a>
 ## 工程检查
 
-基础 Python 检查见 [README](../README.md)，CPU／CUDA 构建与原生检查见 [native](../native/README.md)，运行依赖见[环境说明](../environments/README.md)。测试按所用接口选择，不要求基础安装具备全部本机历史后端。
+- 基础合成测试与环境检查见 [README.md](../README.md) 与 [MAINTENANCE.md](../MAINTENANCE.md)；原生 C++／CUDA 编译与单元测试见 [native/README.md](../native/README.md)。
+- 稀疏求解容量基准可使用 `scripts/benchmark_gpu_sparse.py` 在驻留连续 LM 接口上构造合成问题，记录矩阵规模、显存占用与迭代耗时；单窗口评估脚本见 `scripts/evaluate_g1.py`、`evaluate_g2.py`、`evaluate_g3.py`、`evaluate_g4.py`。
 
-`scripts/benchmark_gpu_sparse.py` 使用同一 resident／连续 LM 接口构造合成稀疏问题，记录规模、内存、库身份和迭代结果。已有百万级容量实验用于检查工程容量；合成近真值输入的耗时不能作为真实节目的性能或准确性保证。历史窗口检查见节目中的 `g1.json`、`g2.json`、`g3.json`，具体结果仍按各自输入和库身份解释。
+## 待补齐的工程缺口
 
-## 尚未完成
-
-- 完整优化器磁盘检查点与跨进程严格恢复，统一数据集 `rinkspace solve/resume` 命令。
-- 四套节目仍有缺少独立证据的区间和局部定位残差；已有逐曝光工程复核不等于用户整片视觉验收，范围见[赛事复核记录](../events/ankara_2026/README.md#暂定最终版本)。
-- 当前相机物理参数和场地尺度的独立验证。
-- 全节目自动取点、同赛事独立节目与跨赛事验证。
-- 真实人体位置、垂直投影及冰刀接触的独立验证。
-
-这些缺口不阻止使用已经实现的 prepare、review、原生几何和连续 LM 接口；调用范围由上述接口与实际运行绑定确定。
+- 完整优化器内部状态的磁盘 checkpoint 落盘与跨进程严格恢复，以及统一数据集 CLI `rinkspace solve` / `rinkspace resume`。
+- `prepare` 阶段的增量依赖缓存。
+- 全节目全自动特征取点准入闭环，以及相机物理参数、绝对米制尺度和跨赛事转播的独立标定验证。

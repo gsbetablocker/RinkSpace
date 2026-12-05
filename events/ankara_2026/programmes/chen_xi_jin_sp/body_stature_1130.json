@@ -1,0 +1,87 @@
+{
+  "schema": "rinkspace.body-working-replay.v1",
+  "programme_id": "chen_xi_jin_sp",
+  "status": "working_candidate",
+  "official": false,
+  "accuracy_accepted": false,
+  "withdrawn": false,
+  "previous_registration": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_review_542.json",
+  "previous_parameter_sha256": "dd45ba30f7de94595de0c2e103ff7c74a4bb45a85075efb7d3789a7d89de5cb4",
+  "parameters": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_stature_1130.npz",
+  "parameter": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_stature_1130.npz",
+  "runtime_parameters": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\chen_stature_kneel_1130.npz",
+  "sha256": "cfc1113d8d534b3e636a9aa0e012f4f2943dc37a1a9034d750acd9f39f23a0da",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\chen_stature_kneel_1130\\player",
+  "query": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\f0K6hM9vj7Y.mp4",
+    "sha256": "0ff79216ea2246f73c6893a29809bb08d5052f7745bacd0783fc11da98b0323d"
+  },
+  "camera_sha256": "d2f2f00328a3057682cbfd540bebe475d499115b9e12da5da1cfcce7d0e4b7df",
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "source_pts": [
+    346112,
+    2535936
+  ],
+  "frames": 8555,
+  "source_range_seconds": [
+    27.04,
+    198.12
+  ],
+  "trajectory_reference": "com",
+  "model": {
+    "body": "SMPL-X neutral",
+    "asset_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+    "rest_vertices": 10475,
+    "body_nodes": 55,
+    "shape_coefficients": [
+      -2.125619313038194,
+      -0.9794145205368436,
+      -1.0745561177600822,
+      -0.5854100592849809,
+      -0.5592055070849212,
+      0.18070705072735727,
+      -0.04626942665524175,
+      0.8192924120581535,
+      -0.5774011418989043,
+      -1.2665968917627888
+    ],
+    "barefoot_rest_height_m": 1.524313230335352,
+    "isu_height_m": 1.52,
+    "scale_evidence": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\diagnostics\\body_stature_1130\\chen_final.json",
+    "skate_parts": [
+      "front_mount_plate",
+      "front_nose_post",
+      "front_post",
+      "heel_block",
+      "outsole",
+      "rear_mount_plate",
+      "rear_post",
+      "steel_runner",
+      "toe_pick_head",
+      "upper"
+    ],
+    "material_nodes_per_foot": 6,
+    "boot_attachment": "rigid_registered_ankle",
+    "geometry": "individual foot binding and dimensions",
+    "reference": "okada_mei_sp/fit_v11/body_refit_1130.json"
+  },
+  "review": {
+    "video": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\chen_stature_kneel_1130\\review\\full_source.mp4",
+    "sha256": "d97e5506a8eb148ac0b4c8093fe877bddd0862f82577330130bfb10e48a382bb",
+    "decoded_source_clock": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\chen_stature_kneel_1130\\review\\video_verification.json",
+    "source_pixel_comparison": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\diagnostics\\body_stature_1130\\pixels_kneel\\chen_xi_jin_sp_height_pixels.json",
+    "whole_programme": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\diagnostics\\body_stature_1130\\motion_kneel\\chen_motion_regression.json",
+    "pose_mesh_parity": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\diagnostics\\body_stature_1130\\chen_replay.json",
+    "three_d_cache": "D:\\CodexData\\RinkSpace_Data\\cache\\results3d\\chen_sp_full\\chen_body_skates_2ad4935178df78ad44a2",
+    "four_programme_model_audit": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\diagnostics\\body_stature_1130\\four_model_modes.json",
+    "picture_samples": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\chen_stature_kneel_1130\\review\\pictures",
+    "kneeling_source_check": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\diagnostics\\body_stature_1130\\chen_kneel_right_refit2.json"
+  },
+  "source_reprojection": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\chen_stature_kneel_1130\\review\\full_source.mp4",
+  "source_reprojection_sha256": "d97e5506a8eb148ac0b4c8093fe877bddd0862f82577330130bfb10e48a382bb",
+  "limits": "03:16.380 右膝仍有约 29 px 的开发检查残差。"
+}

@@ -21,7 +21,15 @@ def _json(path, value):
 
 
 @pytest.fixture
-def checkpoint(tmp_path):
+def checkpoint(tmp_path, monkeypatch):
+    # Synthetic subjects have no completed native review. A workstation's private
+    # reader registry is outside the checkpoint consumer's input for this fixture.
+    from rinkfit_joint import packet_bound_feedback_review
+    def local_review_dependencies(source, packet, arrays, index, *, review_config=None):
+        assert packet['source_dataset_ids'][index] == 'actual'
+        assert packet['source_row_ids'][index] in ('a', 'b', 'c')
+        return None
+    monkeypatch.setattr(packet_bound_feedback_review, 'cached_dependencies', local_review_dependencies)
     generation = tmp_path / 'run/generation_0'
     generation.mkdir(parents=True)
     source = tmp_path / 'source'
@@ -31,6 +39,7 @@ def checkpoint(tmp_path):
                   shot_index=np.zeros(3, '<u2'), material_index=np.zeros(3, '<u4'),
                   admission=np.ones(3, 'u1'), fit_role=np.ones(3, 'u1'),
                   E=np.ones(3, '<f8'), uv=np.zeros((3, 2), '<f8'),
+                  kind=np.array([1, 0, 0], 'u1'),
                   profile_normal=np.tile([0., 1.], (3, 1)))
     for key, value in values.items():
         path = source / (key + '.bin')

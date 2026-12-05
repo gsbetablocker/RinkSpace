@@ -113,13 +113,18 @@ def open_boot_shell(points):
             pairs - widths[:, None] * width_axis, axis=1)) > 1e-5 * span:
         raise ValueError("Paired boot sides do not share a rigid extrusion direction")
     c = centers - centers.mean(axis=0)
-    if np.max(np.abs(c @ width_axis)) > 1e-5 * span:
-        raise ValueError("Boot center profile is not perpendicular to its width")
+    # An anatomical last can narrow asymmetrically from forefoot to cuff.
+    # Its two side rings are graphs over the same simple lateral projection.
+    if np.max(p[:7] @ width_axis) >= np.min(p[7:] @ width_axis):
+        raise ValueError("Boot sides lack a common interior section")
+    c = c - np.outer(c @ width_axis, width_axis)
     normal = np.cross(c, np.roll(c, -1, axis=0)).sum(axis=0)
     if np.linalg.norm(normal) <= 1e-12 * span ** 2:
         raise ValueError("Boot center profile is degenerate")
     normal /= np.linalg.norm(normal)
-    u = centers[1] - centers[0]
+    u = c[1] - c[0]
+    if np.linalg.norm(u) <= 1e-10 * span:
+        raise ValueError("Boot side profile has a degenerate sole")
     u /= np.linalg.norm(u)
     v = np.cross(normal, u)
     v /= np.linalg.norm(v)

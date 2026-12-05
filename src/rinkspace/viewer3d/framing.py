@@ -61,6 +61,30 @@ def comparison_points(sequence,frame,*,include_surface=False,support_foot=None,g
     return points
 
 
+def body_view_near(sequence,frame,position,target,ordinary_near):
+    """Clip foreground boards just ahead of the full posed skin and both rigid skates."""
+    axis=np.asarray(position)-np.asarray(target)
+    distance=np.linalg.norm(axis)
+    if distance==0:
+        return ordinary_near
+    axis=axis/distance
+    # Only clip vertical perimeter boards when viewing horizontally along pure side/end axes;
+    # any oblique tilt intersects the Z=0 ice sheet and clips the foreground rink.
+    if abs(axis[2])>.01 or max(abs(axis[0]),abs(axis[1]))<.999:
+        return ordinary_near
+    body=sequence.vertices[frame]
+    front=float(np.max(body@axis))
+    state=sequence.state
+    if 'skate_mesh_local_m' in state:
+        local_axis=state['skate_ankle_rotation'][frame].swapaxes(-1,-2)@axis
+        shoe_front=np.einsum('fvi,fi->fv',state['skate_mesh_local_m'],local_axis).max(1)
+        front=max(front,float(np.max(shoe_front+state['skate_ankle_origin'][frame]@axis)))
+    else:
+        front=max(front,float(np.max(state['gear'][frame]@axis)))
+    padding=.03*max(.1,float(np.ptp(body,axis=0).max()))
+    return max(ordinary_near,float(position@axis)-front-padding)
+
+
 def fit_comparison_camera(player,sequences,frame,padding=1.12,*,left_inset=0.,right_inset=0.,support_foot=None,grasp_hand=None,free_foot=0):
     """Fit the observing camera only; retain its selected viewing direction."""
     camera=player.scene.camera

@@ -24,16 +24,6 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--library", required=True); m.add_argument("--out", required=True)
     m.add_argument("--source-binding"); m.add_argument("--shot")
     m.add_argument("--unverified-replay", action="store_true", help="Explicit replay only; never a fit input")
-    p = sub.add_parser("observe", help="Continuous trained source reader with current native geometry")
-    observe_sub = p.add_subparsers(dest="observe_command", required=True)
-    o = observe_sub.add_parser("read", help="Read consecutive original frames with trained vision, tracking and feedback")
-    o.add_argument("--request", required=True); o.add_argument("--out", required=True)
-    o = observe_sub.add_parser("check-source", help="Compare actual source readings and generate machine repair work")
-    o.add_argument("--request", required=True); o.add_argument("--out", required=True)
-    o = observe_sub.add_parser("programme", help="Read all native exposures in an explicit programme job and update camera navigation")
-    o.add_argument("--job", required=True); o.add_argument("--out", required=True)
-    o.add_argument("--resume", action="store_true")
-    o.add_argument("--previous-job", help="Authenticate existing source records when execution instructions changed")
     p = sub.add_parser("prepare", help="Compile current immutable observations and scope")
     p.add_argument("--input", required=True); p.add_argument("--scope", required=True)
     p.add_argument("--shots", required=True); p.add_argument("--out", required=True)
@@ -117,18 +107,6 @@ def main(argv: list[str] | None = None) -> int:
                 result = preview(args.scene, args.library, args.out)
             print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
             return 0
-        if args.command == "observe":
-            if args.observe_command == "read":
-                from .session.source_read import run_source_read
-                result = run_source_read(args.request, args.out)
-            elif args.observe_command == "check-source":
-                from .session.source_check import run_source_check
-                result = run_source_check(args.request, args.out)
-            else:
-                from .session.source_programme import run_programme
-                result = run_programme(args.job, args.out, resume=args.resume, previous_job=args.previous_job)
-            print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-            return result.get("exit_code", 0)
         if args.command == "prepare":
             from dataclasses import asdict
             from .session.prepare import prepare

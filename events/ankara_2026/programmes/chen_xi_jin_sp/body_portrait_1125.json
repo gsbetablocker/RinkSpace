@@ -1,0 +1,114 @@
+{
+  "schema": "rinkspace.native-upper-body.v1",
+  "source_sha256": "0ff79216ea2246f73c6893a29809bb08d5052f7745bacd0783fc11da98b0323d",
+  "time_base": [
+    1,
+    12800
+  ],
+  "regions": [
+    {
+      "range": [
+        27.04,
+        29.22
+      ],
+      "opening_hold_until": 27.8,
+      "head_highest_until": 28.30
+    },
+    {
+      "range": [
+        196.22,
+        198.12
+      ],
+      "left_palm_on_ice_from": 196.6,
+      "slide_template_s": 196.76,
+      "hidden_points": {"s20": [9]},
+      "raised_arm": {"range": [196.54,198.12], "side": "right"},
+      "runner_trace": "source_motion/finishing_steel_trace.npz",
+      "runner_reads": "body_finish_1125.json"
+    }
+  ],
+  "notes": "根据原片辨认鼻尖、头发顶部和手腕在手掌近端的中心。像素读数为1920×1080原始图像的近似位置，发顶含头发。各留出曝光在本次上身调整中排除自动关键点和人物遮罩损失。",
+  "checks": [
+    {
+      "pts": 351232,
+      "shot": "s01",
+      "part": "nose",
+      "uv": [
+        951,
+        275
+      ]
+    },
+    {
+      "pts": 361984,
+      "shot": "s01",
+      "part": "crown",
+      "uv": [
+        852,
+        811
+      ]
+    },
+    {
+      "pts": 2518528,
+      "shot": "s19",
+      "part": "nose",
+      "uv": [
+        983,
+        597
+      ]
+    },
+    {
+      "pts": 2518528,
+      "shot": "s19",
+      "part": "left_wrist",
+      "uv": [
+        1087,
+        827
+      ]
+    },
+    {
+      "pts": 2521088,
+      "shot": "s19",
+      "part": "nose",
+      "uv": [
+        1018,
+        581
+      ]
+    },
+    {
+      "pts": 2521088,
+      "shot": "s19",
+      "part": "left_wrist",
+      "uv": [
+        1120,
+        798
+      ]
+    },
+    {
+      "pts": 2521088,
+      "shot": "s19",
+      "part": "right_wrist",
+      "uv": [
+        961,
+        452
+      ]
+    },
+    {
+      "pts": 2524672,
+      "shot": "s20",
+      "part": "nose",
+      "uv": [
+        985,
+        588
+      ]
+    },
+    {
+      "pts": 2529792,
+      "shot": "s20",
+      "part": "nose",
+      "uv": [
+        975,
+        545
+      ]
+    }
+  ]
+}

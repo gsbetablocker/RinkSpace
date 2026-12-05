@@ -4,8 +4,8 @@ param(
     [Parameter(Mandatory=$true)][string]$ScaleSource,
     [Parameter(Mandatory=$true)][string]$Output,
     [string]$V8Directory='D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_sp/results/body_v8',
-    [string]$ClockEvidence='D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_sp/results/same_exposure_direct_pose_cache_overlay_20261005/portable_body_fit_clock_source_evidence_overlay.json',
-    [string]$DirectPoseCache='D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_sp/results/same_exposure_direct_pose_cache_overlay_20261005/same_exposure_direct_pose_cache.json',
+    [string]$ClockEvidence='D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_sp/source_work/same_exposure_direct_pose_cache_overlay_20261005/portable_body_fit_clock_source_evidence_overlay.json',
+    [string]$DirectPoseCache='D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_sp/source_work/same_exposure_direct_pose_cache_overlay_20261005/same_exposure_direct_pose_cache.json',
     [string]$Python='',
     [string]$DataRoot='D:/CodexData/RinkSpace_Data',
     [int]$MaxNfev=100

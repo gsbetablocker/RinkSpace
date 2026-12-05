@@ -21,7 +21,7 @@ if str(ROOT / "src") not in sys.path:
 from rinkspace.packed_assets import iter_project_assets, materialize_project_asset, read_project_json
 DEFAULT_DATASET = ROOT / "events/ankara_2026/programmes/okada_mei_sp/source_datasets/frame_by_frame_review_20261013/opening_100_50fps"
 DEFAULT_MODEL = ROOT / "events/ankara_2026/models/framewise_8a28_20261013"
-DEFAULT_OUTPUT = Path("D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_sp/results/frame_by_frame_review_20261013/opening_100_50fps/model_entry_validation.json")
+DEFAULT_OUTPUT = Path("D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_sp/source_work/opening_100_model_entry_validation.json")
 APPROVED_SHA256 = "a00f829190cc531f13f1d09a91882b7a4f6dc09d99c203b2958b029e4b5db28a"
 FIRST_PTS, STEP, COUNT = 256256, 256, 100
 CORNER_ALIASES = {"top_left": "left_top", "bottom_left": "left_bottom", "top_right": "right_top", "bottom_right": "right_bottom"}

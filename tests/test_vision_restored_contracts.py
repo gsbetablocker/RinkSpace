@@ -116,3 +116,29 @@ def test_source_json_keeps_numpy_material_flags_boolean():
     from rinkspace.vision import _source_json
     packet={'direct':np.bool_(True),'pending':np.bool_(False),'pts':np.int64(1342208)}
     assert json.loads(json.dumps(_source_json(packet),allow_nan=False))=={'direct':True,'pending':False,'pts':1342208}
+
+
+def test_qualified_generation_reads_relocated_files_with_original_hashes(tmp_path):
+    import gzip
+    import hashlib
+    import json
+    from rinkspace.vision_near_board_qualified import qualified_index, verified_bytes
+
+    old, current = tmp_path / "trial", tmp_path / "evidence"
+    current.mkdir()
+    frame = b'{"native_pts":256}'
+    (current / "frame.json").write_bytes(frame)
+    row = {"native_pts": 256, "frame_file": str(old / "frame.json"),
+           "frame_sha256": hashlib.sha256(frame).hexdigest()}
+    packed = gzip.compress(json.dumps(row).encode())
+    (current / "index.gz").write_bytes(packed)
+    manifest = {"frames": 1, "accepted_for_final_source_qualification": True,
+                "index": {"file": str(old / "index.gz"), "sha256": hashlib.sha256(packed).hexdigest()}}
+    path = current / "manifest.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    _, rows = qualified_index(str(path), hashlib.sha256(path.read_bytes()).hexdigest(), (old, current))
+    reference = {"file": rows[256]["frame_file"], "sha256": rows[256]["frame_sha256"]}
+    assert verified_bytes(reference, (old, current)) == frame
+    (current / "frame.json").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Changed source-qualified"):
+        verified_bytes(reference, (old, current))

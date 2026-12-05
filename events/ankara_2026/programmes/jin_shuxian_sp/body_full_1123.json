@@ -1,0 +1,3653 @@
+{
+  "schema": "rinkspace.source-time-body-skates.v1",
+  "status": "provisional_final",
+  "athlete": "金书贤",
+  "programme": "jin_shuxian_sp",
+  "sha256": "6c17c28e9ebf7bde57a809682ec0d8d20cc70761ec7b172e8acf612ab4dfa25a",
+  "parameters": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_full_1123.npz",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\player",
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\SW1IewLFUyI.mp4",
+    "sha256": "1c1742c3381369292570f98676ff99ee4ef9caff76f06399d847fc68966bcd27"
+  },
+  "camera": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\camera_s14_boards_1118.npz",
+    "sha256": "64443c58de4a60f57f6d7181d25376c210859cf48099a32ff38db15604016fbd"
+  },
+  "geometry": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\lane4_side_1118.npz",
+    "sha256": "66f2fde7102b5a663d100bcfb95eb8aff111562d87738d6a8e4b28ca29e56a9f"
+  },
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "source_pts": [
+    413440,
+    2569216
+  ],
+  "frames": 8422,
+  "cuts": 23,
+  "flights": 5,
+  "continuous_function": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
+  "trajectory_reference": "model_com",
+  "viewer_tracking_field": "com_world_mid",
+  "equipment": "两只鞋刀各为刚体，每只六个固定材料节点，随各自三轴踝关节运动",
+  "review": {
+    "video": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\source_reprojection.mp4",
+    "sha256": "31479419e3bfb5821aaf86e5e042dda665986094095baba990a55d356cc463c1",
+    "source_time_label": true,
+    "single_frame": true,
+    "audio": false,
+    "body_nodes": 55,
+    "skate_nodes_per_foot": 6,
+    "three_d_cache": "D:\\CodexData\\RinkSpace_Data\\cache\\results3d\\jin_sp_full\\jin_body_skates_517349c8ede5b8d30872",
+    "audit": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\audit.json",
+    "silhouette_iou_p10_p50_p90": [
+      0.6209929594209532,
+      0.7755692415872619,
+      0.8325356555758616
+    ],
+    "source_silhouette": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\silhouette.npz",
+    "actual_mesh_review": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\surface_crossings_1.npz",
+    "signed_surface_witnesses": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\surface_witnesses.npz",
+    "sampled_frames_with_any_crossing": 1847,
+    "frames_with_directed_surface_gap_below_minus_3cm": 97,
+    "model_skin_interiors": {
+      "file": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\surface_interior.npz",
+      "frames": 420,
+      "frames_with_verified_depth_over_5mm": 420,
+      "frames_with_verified_depth_over_3cm": 0,
+      "maximum_tested_depth_m": 0.02778230793774128
+    },
+    "independent_steel_px": {
+      "n": 29,
+      "median": 2.36,
+      "p90": 5.128,
+      "p99": 7.618,
+      "max": 8.29
+    },
+    "independent_free_boot_px": {
+      "n": 5,
+      "median": 8.04,
+      "p90": 11.59,
+      "p99": 12.634,
+      "max": 12.75
+    },
+    "knee_model_angles_deg": {
+      "min_flex": -2.6344996634958937,
+      "max_flex": 162.1915419247532,
+      "exposures_flex_below_minus_10": 0,
+      "off_hinge_angle": {
+        "n": 16844,
+        "median": 7.4245,
+        "p90": 16.1865,
+        "p99": 21.7488,
+        "max": 38.8332
+      },
+      "exposures_off_hinge_over_55": 0
+    },
+    "whole_programme_source_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\whole_source_checks.json",
+      "summary": {
+        "boot_centres": {
+          "n": 43,
+          "median": 12.9999,
+          "p90": 27.2201,
+          "p99": 37.2206,
+          "max": 41.2758
+        },
+        "wrists": {
+          "n": 39,
+          "median": 13.8821,
+          "p90": 30.8266,
+          "p99": 46.3606,
+          "max": 51.6339
+        }
+      }
+    },
+    "named_leg_sections": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\named_leg_sections.json",
+      "sha256": "337ce230aef80deb6c294965b910ff2c59ae71509118088fa7f2e66fa88a7728"
+    },
+    "turn_kinematics": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\turn_kinematics.json",
+      "sha256": "c5c5ea6e89e875d2d0f2f55e377e80543313647db6de2c0c1765e30d73586633"
+    },
+    "opening_steel_points": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\opening_steel_points.json",
+      "sha256": "e79cee2946207c5747c7dc2534408db7d10fcaaccb86ba922a8d41ae768a74b9"
+    },
+    "camel_return_points": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\camel_return_points.json",
+      "sha256": "603eabb225fa9cc9d12a82a61b0deec1b60f9654ba74b3ab5b86d592b79c7d3e"
+    },
+    "camel_wrist_points": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\camel_wrist_points.json",
+      "sha256": "cfa08cbe379cf82dd6203824870e99680551b6f8af047a6be47c3cde8df957a2"
+    },
+    "camel_sweep_points": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\camel_sweep_points.json",
+      "sha256": "48e299c0db23cac8678e1eca63c1b7aa6fcccfbf2c63ed0aa67cba4a1ac4a32d"
+    },
+    "camel_stance_points": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\camel_stance_points.json",
+      "sha256": "9d25cf906648b94df2209a08e78aa4de7cfb524b2712e4e9855600c5958c33e1"
+    },
+    "camel_blade_pass": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\camel_blade_pass.json",
+      "sha256": "e101bd8280cde288f0f43c2389dcad6bef67d6758e299c71aab8a02cf0a2fc36"
+    },
+    "camel_profile_points": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\camel_profile_points.json",
+      "sha256": "a2e3bcef9c57dff64506922e35e96a2b4de9eeca8add3ee62c24d0be0ac8668b"
+    },
+    "axel_exit_points": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\axel_exit_points.json",
+      "sha256": "b747cace894a6f8f160a37ccb152f3d14fbc6c6e743fd8d749b6e5500889f03d"
+    },
+    "axel_exit_steel": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\axel_exit_steel.json",
+      "sha256": "a7474bad25867cc6c83a281ea3466def1ee461b30e3a9197c2da1157a8a88ef7"
+    },
+    "near_ice_boot_returns": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\near_ice_returns.json",
+      "sha256": "4546715544a34cb47396c86ace327d184ad9d6d2933df9087e39dba130ace39d"
+    },
+    "measured_jump_dynamics": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\four_jump_dynamics.json",
+      "sha256": "7b2522cd23bf64d1a5268cd8592c8e6787a142197f3891ce64177ba6dea38ecd"
+    },
+    "layback_entry": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\layback_entry_review.json",
+      "sha256": "e299db5bd7c2501c4f43400d6406d2a828fdf4f719ba1b45688b4f86b6c59f45"
+    },
+    "penultimate_spin_entry": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\spin_entry_cut_review.json",
+      "sha256": "dd4d50bedd76bc7953baf5f53c56e623004a00bbd29ce474735badab84a24102"
+    },
+    "whole_skin_against_ice": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\whole_skin_ice_review.json",
+      "sha256": "4cce184d9b328207a3e58c7644fb7d17828a1ecfc07c860e452d80dca0009b99"
+    },
+    "anatomical_boot_fit": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\anatomical_boot_review.json",
+      "sha256": "edb539e4b5ff5789a16419e15774cc0c40e197adccbc97dafa3537f736aeb3ee"
+    },
+    "subframe_shoe_containment": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\subframe_shoe_containment.json",
+      "sha256": "638945b5a4498998afa1d773a91017c7b0a260fbc05fc193bbc049b44e896000"
+    },
+    "decoded_source_clock": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\decoded_source_clock.json",
+      "sha256": "4a67463f2f37b3bee3c7860c226ab1791badeaaca15b8ac42bd22ea3c967d78f"
+    },
+    "action_source_checks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\action_source_checks.json",
+      "frames": 36,
+      "summary": {
+        "left_boot": {
+          "n": 33,
+          "median": 9.4616,
+          "p90": 15.1216,
+          "p99": 18.1376,
+          "max": 18.7663
+        },
+        "left_wrist": {
+          "n": 7,
+          "median": 19.2933,
+          "p90": 23.1519,
+          "p99": 23.2922,
+          "max": 23.3077
+        },
+        "right_boot": {
+          "n": 35,
+          "median": 7.5561,
+          "p90": 14.6178,
+          "p99": 23.8078,
+          "max": 26.2796
+        }
+      }
+    },
+    "source_motion_review": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\source_motion_review.json",
+      "sha256": "cbd46635afa8ef25bc5f7de95701d7b59fb244ecc45065842ac4687c6c2e6648",
+      "opening_pelvis": {
+        "diameter_m": 0.6947386737136702,
+        "endpoint_m": 0.5313344120261073,
+        "length_m": 1.031906405627664
+      },
+      "spins": [
+        {
+          "source_s": [
+            171.6,
+            185.1
+          ],
+          "support_motion": {
+            "diameter_m": 1.5221369547951358,
+            "endpoint_m": 1.1542291501543203,
+            "length_m": 18.40365305374383
+          },
+          "centre_motion": {
+            "diameter_m": 1.3756648073101565,
+            "endpoint_m": 1.1348838245397037,
+            "length_m": 3.2506163435617057
+          },
+          "native_read_travel": {
+            "samples": 34,
+            "pts": [
+              2196480,
+              2201344,
+              2206208,
+              2211072,
+              2215936,
+              2220800,
+              2225664,
+              2230528,
+              2235392,
+              2240256,
+              2245120,
+              2249984,
+              2254848,
+              2259712,
+              2264576,
+              2269440,
+              2274304,
+              2288896,
+              2293760,
+              2298624,
+              2303488,
+              2308352,
+              2313216,
+              2318080,
+              2322944,
+              2327808,
+              2332672,
+              2337536,
+              2342400,
+              2347264,
+              2352128,
+              2356992,
+              2361856,
+              2366720
+            ],
+            "model_diameter_at_same_pts_m": 1.4649583778486464,
+            "projected_ice_planes": [
+              {
+                "plane_height_m": -0.03,
+                "diameter_m": 1.5408960381624006
+              },
+              {
+                "plane_height_m": 0.0,
+                "diameter_m": 1.512288519575255
+              },
+              {
+                "plane_height_m": 0.03,
+                "diameter_m": 1.483681002569094
+              }
+            ]
+          }
+        },
+        {
+          "source_s": [
+            188.72,
+            197.27
+          ],
+          "support_motion": {
+            "diameter_m": 1.0439267425543879,
+            "endpoint_m": 0.21740359193431016,
+            "length_m": 13.714058164538441
+          },
+          "centre_motion": {
+            "diameter_m": 0.8849918886111654,
+            "endpoint_m": 0.1068593795163521,
+            "length_m": 1.9866149199228569
+          },
+          "native_read_travel": {
+            "samples": 22,
+            "pts": [
+              2415616,
+              2420736,
+              2425856,
+              2430976,
+              2436096,
+              2441216,
+              2446336,
+              2451456,
+              2456576,
+              2461696,
+              2466816,
+              2471936,
+              2477056,
+              2482176,
+              2487296,
+              2492416,
+              2497536,
+              2502656,
+              2507776,
+              2512896,
+              2518016,
+              2523136
+            ],
+            "model_diameter_at_same_pts_m": 0.8944968947620333,
+            "projected_ice_planes": [
+              {
+                "plane_height_m": -0.03,
+                "diameter_m": 0.9539123840053201
+              },
+              {
+                "plane_height_m": 0.0,
+                "diameter_m": 0.9361853020565957
+              },
+              {
+                "plane_height_m": 0.03,
+                "diameter_m": 0.9184582201253917
+              }
+            ]
+          }
+        }
+      ],
+      "heldout_pivot_px": {
+        "n": 11,
+        "median": 8.153,
+        "p90": 15.2941,
+        "p99": 17.7896,
+        "max": 18.0669
+      },
+      "opening_standing_pelvis": {
+        "source_s": [
+          32.3,
+          33.08
+        ],
+        "diameter_m": 0.06808295204662553,
+        "endpoint_m": 0.0670561207483607,
+        "length_m": 0.07798021331192667
+      },
+      "opening_standing_blades": {
+        "source_s": [
+          32.3,
+          33.08
+        ],
+        "observability": "推断；双刀位于原片下缘之外",
+        "left": {
+          "diameter_m": 0.004139631557058157,
+          "endpoint_m": 0.004139631557058157,
+          "length_m": 0.006679782613067932,
+          "midpoint_z_m": {
+            "n": 40,
+            "median": 0.022,
+            "p90": 0.0248,
+            "p99": 0.0362,
+            "max": 0.0376
+          }
+        },
+        "right": {
+          "diameter_m": 0.002300105247892178,
+          "endpoint_m": 0.00119350780609819,
+          "length_m": 0.004992437936952103,
+          "midpoint_z_m": {
+            "n": 40,
+            "median": 0.0196,
+            "p90": 0.023,
+            "p99": 0.0371,
+            "max": 0.0389
+          }
+        }
+      },
+      "outside_rotation_third_difference_cm": {
+        "steel": {
+          "n": 38658,
+          "median": 0.6664,
+          "p90": 2.3679,
+          "p99": 9.8484,
+          "max": 40.5745
+        },
+        "body": {
+          "n": 64430,
+          "median": 0.4672,
+          "p90": 1.4415,
+          "p99": 4.9208,
+          "max": 38.9498
+        }
+      },
+      "rotating_frame_third_difference_cm": [
+        {
+          "name": "3F",
+          "source_s": [
+            59.3,
+            60.1
+          ],
+          "steel": {
+            "n": 228,
+            "median": 2.4637,
+            "p90": 8.121,
+            "p99": 22.2049,
+            "max": 22.7802
+          },
+          "body": {
+            "n": 380,
+            "median": 3.18,
+            "p90": 7.5392,
+            "p99": 16.2268,
+            "max": 21.3571
+          }
+        },
+        {
+          "name": "3T",
+          "source_s": [
+            60.7,
+            61.52
+          ],
+          "steel": {
+            "n": 234,
+            "median": 1.9021,
+            "p90": 3.2875,
+            "p99": 4.9077,
+            "max": 5.6093
+          },
+          "body": {
+            "n": 390,
+            "median": 2.5803,
+            "p90": 6.9183,
+            "p99": 12.7719,
+            "max": 20.3815
+          }
+        },
+        {
+          "name": "2A",
+          "source_s": [
+            86.28,
+            86.94
+          ],
+          "steel": {
+            "n": 186,
+            "median": 2.5758,
+            "p90": 15.4969,
+            "p99": 28.1294,
+            "max": 29.7684
+          },
+          "body": {
+            "n": 310,
+            "median": 3.6505,
+            "p90": 9.1223,
+            "p99": 20.2443,
+            "max": 27.5454
+          }
+        },
+        {
+          "name": "飞燕式旋转",
+          "source_s": [
+            90.3,
+            100.86
+          ],
+          "steel": {
+            "n": 3156,
+            "median": 1.5648,
+            "p90": 5.8959,
+            "p99": 15.0481,
+            "max": 37.1268
+          },
+          "body": {
+            "n": 5260,
+            "median": 1.2708,
+            "p90": 4.4349,
+            "p99": 11.5137,
+            "max": 39.0102
+          }
+        },
+        {
+          "name": "3Lz",
+          "source_s": [
+            121.58,
+            122.34
+          ],
+          "steel": {
+            "n": 216,
+            "median": 2.1495,
+            "p90": 4.6312,
+            "p99": 6.8067,
+            "max": 7.302
+          },
+          "body": {
+            "n": 360,
+            "median": 2.5209,
+            "p90": 6.412,
+            "p99": 15.4564,
+            "max": 22.5421
+          }
+        },
+        {
+          "name": "节目后段第一组旋转",
+          "source_s": [
+            171.36,
+            185.1
+          ],
+          "steel": {
+            "n": 4110,
+            "median": 2.2348,
+            "p90": 6.6764,
+            "p99": 21.0037,
+            "max": 59.381
+          },
+          "body": {
+            "n": 6850,
+            "median": 1.2719,
+            "p90": 4.2951,
+            "p99": 11.6257,
+            "max": 59.9748
+          }
+        },
+        {
+          "name": "节目后段第二组旋转",
+          "source_s": [
+            188.6,
+            197.28
+          ],
+          "steel": {
+            "n": 2592,
+            "median": 1.2984,
+            "p90": 5.7065,
+            "p99": 15.8374,
+            "max": 41.0661
+          },
+          "body": {
+            "n": 4320,
+            "median": 0.9799,
+            "p90": 3.4439,
+            "p99": 9.3376,
+            "max": 24.9376
+          }
+        }
+      ],
+      "independent_two_exposures_px": {
+        "body_all": {
+          "n": 22923,
+          "median": 2.2187,
+          "p90": 7.1068,
+          "p99": 21.5181,
+          "max": 156.9525,
+          "above_6px": 3110
+        },
+        "body_stable_in_image": {
+          "n": 2257,
+          "median": 1.6266,
+          "p90": 5.2216,
+          "p99": 16.214,
+          "max": 71.6325,
+          "above_6px": 167
+        },
+        "left_shoe_all": {
+          "n": 9266,
+          "median": 1.1979,
+          "p90": 5.1342,
+          "p99": 16.8874,
+          "max": 56.0959,
+          "above_6px": 725
+        },
+        "left_shoe_stable_in_image": {
+          "n": 959,
+          "median": 0.6746,
+          "p90": 1.8012,
+          "p99": 7.3497,
+          "max": 29.9052,
+          "above_6px": 15
+        },
+        "right_shoe_all": {
+          "n": 10017,
+          "median": 1.1565,
+          "p90": 5.0775,
+          "p99": 17.1504,
+          "max": 192.1412,
+          "above_6px": 788
+        },
+        "right_shoe_stable_in_image": {
+          "n": 991,
+          "median": 0.6579,
+          "p90": 1.9081,
+          "p99": 7.1665,
+          "max": 18.3251,
+          "above_6px": 13
+        }
+      },
+      "support_rotations": [
+        {
+          "side": 0,
+          "range": [
+            171.6,
+            178.06
+          ],
+          "model_turns": 11.1322122283245,
+          "reference_turns": 11.050815623173236,
+          "opposite_steps": 0,
+          "end_height_difference_m": {
+            "n": 324,
+            "median": 0.0386,
+            "p90": 0.0571,
+            "p99": 0.0678,
+            "max": 0.0732
+          }
+        },
+        {
+          "side": 1,
+          "range": [
+            178.44,
+            185.1
+          ],
+          "model_turns": 12.116120342779983,
+          "reference_turns": 13.7003002707356,
+          "opposite_steps": 14,
+          "end_height_difference_m": {
+            "n": 334,
+            "median": 0.0238,
+            "p90": 0.0578,
+            "p99": 0.0692,
+            "max": 0.074
+          }
+        },
+        {
+          "side": 0,
+          "range": [
+            188.72,
+            197.27
+          ],
+          "model_turns": 21.149708393566158,
+          "reference_turns": 21.362889243433816,
+          "opposite_steps": 0,
+          "end_height_difference_m": {
+            "n": 428,
+            "median": 0.0259,
+            "p90": 0.0406,
+            "p99": 0.0508,
+            "max": 0.0536
+          }
+        }
+      ]
+    },
+    "jump_legs": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\jump_legs_review.json",
+      "sha256": "e096c6390ef1ba2fd7e02a99ed0a731dcd82275a042ce88625175f5f8f96e0d4",
+      "metrics": {
+        "before": {
+          "feet_px": {
+            "n": 16,
+            "median": 9.295117684976098,
+            "maximum": 24.69945270989437
+          },
+          "knees_px": {
+            "n": 16,
+            "median": 22.282959282463146,
+            "maximum": 52.98267995699109
+          },
+          "steel_px": {
+            "n": 9,
+            "median": 4.2863318770220875,
+            "maximum": 23.844959287517497
+          },
+          "lower_region_excess_px": {
+            "n": 3,
+            "median": 1.2704475067022187,
+            "maximum": 5.302346225182985
+          },
+          "ankle_max_deg": [
+            71.33112327522005,
+            76.94056310803813
+          ]
+        },
+        "after": {
+          "feet_px": {
+            "n": 16,
+            "median": 8.558925313817905,
+            "maximum": 26.58993067205623
+          },
+          "knees_px": {
+            "n": 16,
+            "median": 19.72239615990911,
+            "maximum": 45.8933293905009
+          },
+          "steel_px": {
+            "n": 9,
+            "median": 5.558625897296796,
+            "maximum": 26.66130068204876
+          },
+          "lower_region_excess_px": {
+            "n": 3,
+            "median": 6.7254113995449,
+            "maximum": 7.654149792778297
+          },
+          "ankle_max_deg": [
+            49.806033637774505,
+            69.43940897906327
+          ]
+        }
+      }
+    },
+    "jump_leg_series": [
+      {
+        "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\jump_legs_5fff7fe838afc776.json",
+        "sha256": "79e6614763a7feb472ef6aa0656d13d0c2be8bd617ba81f43b0cddb6f12f6034",
+        "metrics": {
+          "before": {
+            "feet_px": {
+              "n": 16,
+              "median": 8.60246669407556,
+              "maximum": 19.16352426447256
+            },
+            "feet_union_px": {
+              "n": 1,
+              "median": 22.86960279779177,
+              "maximum": 22.86960279779177
+            },
+            "knees_px": {
+              "n": 18,
+              "median": 13.67431146160903,
+              "maximum": 67.81191043049516
+            },
+            "steel_px": {
+              "n": 12,
+              "median": 5.758779443099291,
+              "maximum": 14.957441865927715
+            },
+            "lower_region_excess_px": {
+              "n": 9,
+              "median": 14.188159298997231,
+              "maximum": 33.096979369505725
+            },
+            "ankle_max_deg": [
+              97.61240260255732,
+              70.07911147382478
+            ]
+          },
+          "after": {
+            "feet_px": {
+              "n": 16,
+              "median": 7.7095245189027,
+              "maximum": 24.908041080198963
+            },
+            "feet_union_px": {
+              "n": 1,
+              "median": 17.18424475270188,
+              "maximum": 17.18424475270188
+            },
+            "knees_px": {
+              "n": 18,
+              "median": 13.191692405648155,
+              "maximum": 38.30633951035218
+            },
+            "steel_px": {
+              "n": 12,
+              "median": 8.67867340534881,
+              "maximum": 16.85773151617525
+            },
+            "lower_region_excess_px": {
+              "n": 9,
+              "median": 14.93913856400722,
+              "maximum": 27.39781495426326
+            },
+            "ankle_max_deg": [
+              106.62705009268917,
+              73.40159509563847
+            ]
+          }
+        },
+        "source_observations": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_air_2a_feet_1124.json"
+      },
+      {
+        "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\jump_legs_ee63c8d9a74e7c13.json",
+        "sha256": "e096c6390ef1ba2fd7e02a99ed0a731dcd82275a042ce88625175f5f8f96e0d4",
+        "metrics": {
+          "before": {
+            "feet_px": {
+              "n": 16,
+              "median": 9.295117684976098,
+              "maximum": 24.69945270989437
+            },
+            "knees_px": {
+              "n": 16,
+              "median": 22.282959282463146,
+              "maximum": 52.98267995699109
+            },
+            "steel_px": {
+              "n": 9,
+              "median": 4.2863318770220875,
+              "maximum": 23.844959287517497
+            },
+            "lower_region_excess_px": {
+              "n": 3,
+              "median": 1.2704475067022187,
+              "maximum": 5.302346225182985
+            },
+            "ankle_max_deg": [
+              71.33112327522005,
+              76.94056310803813
+            ]
+          },
+          "after": {
+            "feet_px": {
+              "n": 16,
+              "median": 8.558925313817905,
+              "maximum": 26.58993067205623
+            },
+            "knees_px": {
+              "n": 16,
+              "median": 19.72239615990911,
+              "maximum": 45.8933293905009
+            },
+            "steel_px": {
+              "n": 9,
+              "median": 5.558625897296796,
+              "maximum": 26.66130068204876
+            },
+            "lower_region_excess_px": {
+              "n": 3,
+              "median": 6.7254113995449,
+              "maximum": 7.654149792778297
+            },
+            "ankle_max_deg": [
+              49.806033637774505,
+              69.43940897906327
+            ]
+          }
+        },
+        "source_observations": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_air_3t_feet_1124.json"
+      }
+    ],
+    "air_rockers": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\air_rocker_review.json",
+      "sha256": "9d940dd28360da8287da8544c79d1fa078160dc2f1d4df3ca9e346b097a04133",
+      "windows": [
+        {
+          "range_s": [
+            60.74,
+            61.12
+          ],
+          "shot": "s07",
+          "direct_pts": [
+            779264,
+            779776
+          ],
+          "before": {
+            "max_step_deg": [
+              28.56230504379013,
+              28.313872989390013
+            ],
+            "max_step_change_deg": [
+              43.22960590393124,
+              41.61885847259221
+            ],
+            "held_exposures": 1,
+            "held_median_px": 5.302346225182985,
+            "held_max_px": 5.302346225182985,
+            "samples": [
+              {
+                "pts": 778240,
+                "held_out": false,
+                "excess_px": 6.015663102756094,
+                "horizontal_span_px": [
+                  27.951447746155964,
+                  77.61498016191467
+                ]
+              },
+              {
+                "pts": 778752,
+                "held_out": false,
+                "excess_px": 2.1569619457859033,
+                "horizontal_span_px": [
+                  45.60298389865261,
+                  7.087580053897568
+                ]
+              },
+              {
+                "pts": 779008,
+                "held_out": false,
+                "excess_px": 17.894811034389303,
+                "horizontal_span_px": [
+                  80.26336834135486,
+                  25.380745466901658
+                ]
+              },
+              {
+                "pts": 779264,
+                "held_out": false,
+                "excess_px": 17.919442732403578,
+                "horizontal_span_px": [
+                  81.1952247280384,
+                  55.091124742335865
+                ]
+              },
+              {
+                "pts": 779520,
+                "held_out": false,
+                "excess_px": 17.79326271078292,
+                "horizontal_span_px": [
+                  58.03361833674353,
+                  93.159248163131
+                ]
+              },
+              {
+                "pts": 779776,
+                "held_out": false,
+                "excess_px": 9.204070673007097,
+                "horizontal_span_px": [
+                  15.677183094318252,
+                  53.92759821789571
+                ]
+              },
+              {
+                "pts": 780032,
+                "held_out": false,
+                "excess_px": 0.0,
+                "horizontal_span_px": [
+                  21.03441020822663,
+                  14.189003930588797
+                ]
+              },
+              {
+                "pts": 780288,
+                "held_out": false,
+                "excess_px": 5.049524075292845,
+                "horizontal_span_px": [
+                  50.17829229415713,
+                  13.503114782735338
+                ]
+              },
+              {
+                "pts": 780544,
+                "held_out": false,
+                "excess_px": 5.389497582221305,
+                "horizontal_span_px": [
+                  65.06688838415027,
+                  41.453911573030496
+                ]
+              },
+              {
+                "pts": 780800,
+                "held_out": false,
+                "excess_px": 7.320255808051884,
+                "horizontal_span_px": [
+                  50.61541252480595,
+                  75.34517219149575
+                ]
+              },
+              {
+                "pts": 781312,
+                "held_out": false,
+                "excess_px": 3.4922139269844115,
+                "horizontal_span_px": [
+                  8.144602899626193,
+                  94.72071459761548
+                ]
+              },
+              {
+                "pts": 781824,
+                "held_out": true,
+                "excess_px": 5.302346225182985,
+                "horizontal_span_px": [
+                  79.78023148651084,
+                  29.609022755675937
+                ]
+              },
+              {
+                "pts": 782336,
+                "held_out": false,
+                "excess_px": 4.240323772513541,
+                "horizontal_span_px": [
+                  91.54881125483519,
+                  60.52586219932937
+                ]
+              }
+            ]
+          },
+          "after": {
+            "max_step_deg": [
+              21.133616181364864,
+              22.449677076910575
+            ],
+            "max_step_change_deg": [
+              10.444531604379451,
+              13.71025688091666
+            ],
+            "held_exposures": 1,
+            "held_median_px": 6.7254113995449,
+            "held_max_px": 6.7254113995449,
+            "samples": [
+              {
+                "pts": 778240,
+                "held_out": false,
+                "excess_px": 10.563588158342174,
+                "horizontal_span_px": [
+                  24.445037025220813,
+                  78.27946262477917
+                ]
+              },
+              {
+                "pts": 778752,
+                "held_out": false,
+                "excess_px": 14.797668183715633,
+                "horizontal_span_px": [
+                  63.27666985852886,
+                  6.084986339156217
+                ]
+              },
+              {
+                "pts": 779008,
+                "held_out": false,
+                "excess_px": 27.981201843811206,
+                "horizontal_span_px": [
+                  89.23000764567689,
+                  34.62204030985026
+                ]
+              },
+              {
+                "pts": 779264,
+                "held_out": false,
+                "excess_px": 34.41083971867739,
+                "horizontal_span_px": [
+                  88.07645258860771,
+                  75.6471552715908
+                ]
+              },
+              {
+                "pts": 779520,
+                "held_out": false,
+                "excess_px": 42.026898195002474,
+                "horizontal_span_px": [
+                  56.51792041658382,
+                  95.9943925482944
+                ]
+              },
+              {
+                "pts": 779776,
+                "held_out": false,
+                "excess_px": 22.860741729997162,
+                "horizontal_span_px": [
+                  11.517762562147595,
+                  79.07539842171047
+                ]
+              },
+              {
+                "pts": 780032,
+                "held_out": false,
+                "excess_px": 9.454813837959856,
+                "horizontal_span_px": [
+                  25.979807440658078,
+                  36.49134575180574
+                ]
+              },
+              {
+                "pts": 780288,
+                "held_out": false,
+                "excess_px": 15.46561562153498,
+                "horizontal_span_px": [
+                  51.47968110211025,
+                  9.091387142378267
+                ]
+              },
+              {
+                "pts": 780544,
+                "held_out": false,
+                "excess_px": 18.71793346045785,
+                "horizontal_span_px": [
+                  59.91978625256661,
+                  48.26088709401415
+                ]
+              },
+              {
+                "pts": 780800,
+                "held_out": false,
+                "excess_px": 13.44200240730165,
+                "horizontal_span_px": [
+                  55.163676531984265,
+                  79.95637761423836
+                ]
+              },
+              {
+                "pts": 781312,
+                "held_out": false,
+                "excess_px": 12.328644439616735,
+                "horizontal_span_px": [
+                  3.008968530064408,
+                  96.37520444348377
+                ]
+              },
+              {
+                "pts": 781824,
+                "held_out": true,
+                "excess_px": 6.7254113995449,
+                "horizontal_span_px": [
+                  84.67050071522965,
+                  28.033689697902105
+                ]
+              },
+              {
+                "pts": 782336,
+                "held_out": false,
+                "excess_px": 8.522385502357933,
+                "horizontal_span_px": [
+                  91.28530387799776,
+                  84.48209227469681
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "range_s": [
+            86.46,
+            86.86
+          ],
+          "shot": "s10",
+          "direct_pts": [],
+          "before": {
+            "max_step_deg": [
+              27.478714124955538,
+              20.675842661148483
+            ],
+            "max_step_change_deg": [
+              37.30158693012212,
+              20.69925337602812
+            ],
+            "held_exposures": 7,
+            "held_median_px": 14.188159298997231,
+            "held_max_px": 33.096979369505725,
+            "samples": [
+              {
+                "pts": 1106688,
+                "held_out": false,
+                "excess_px": 3.5246753495471754,
+                "horizontal_span_px": [
+                  73.95375287214142,
+                  22.71267930979343
+                ]
+              },
+              {
+                "pts": 1106944,
+                "held_out": true,
+                "excess_px": 8.071434197685665,
+                "horizontal_span_px": [
+                  70.87580341909677,
+                  47.2563810609397
+                ]
+              },
+              {
+                "pts": 1107200,
+                "held_out": false,
+                "excess_px": 4.947906500976046,
+                "horizontal_span_px": [
+                  64.15543431010508,
+                  68.37098737045994
+                ]
+              },
+              {
+                "pts": 1107456,
+                "held_out": false,
+                "excess_px": 7.7221814041981816,
+                "horizontal_span_px": [
+                  57.38936117287301,
+                  79.16703327951143
+                ]
+              },
+              {
+                "pts": 1107712,
+                "held_out": true,
+                "excess_px": 17.800102351361375,
+                "horizontal_span_px": [
+                  49.05732225523764,
+                  68.03088875783408
+                ]
+              },
+              {
+                "pts": 1107968,
+                "held_out": false,
+                "excess_px": 2.565762256225735,
+                "horizontal_span_px": [
+                  26.116056847384584,
+                  39.22121123462523
+                ]
+              },
+              {
+                "pts": 1108224,
+                "held_out": true,
+                "excess_px": 11.497440867072221,
+                "horizontal_span_px": [
+                  18.112129538350473,
+                  4.244989623545166
+                ]
+              },
+              {
+                "pts": 1108480,
+                "held_out": false,
+                "excess_px": 7.76950173545376,
+                "horizontal_span_px": [
+                  68.29967276991692,
+                  44.41016345051014
+                ]
+              },
+              {
+                "pts": 1108736,
+                "held_out": true,
+                "excess_px": 33.096979369505725,
+                "horizontal_span_px": [
+                  70.6455287197673,
+                  81.81980153548818
+                ]
+              },
+              {
+                "pts": 1108992,
+                "held_out": false,
+                "excess_px": 5.236080172770841,
+                "horizontal_span_px": [
+                  10.318870449484507,
+                  63.88135888101306
+                ]
+              },
+              {
+                "pts": 1109248,
+                "held_out": false,
+                "excess_px": 6.847718987583745,
+                "horizontal_span_px": [
+                  50.489438929845846,
+                  14.043112065122273
+                ]
+              },
+              {
+                "pts": 1109504,
+                "held_out": true,
+                "excess_px": 21.849066065596286,
+                "horizontal_span_px": [
+                  61.29447149803468,
+                  37.75081392762911
+                ]
+              },
+              {
+                "pts": 1109760,
+                "held_out": false,
+                "excess_px": 13.295620095042679,
+                "horizontal_span_px": [
+                  31.994701162725733,
+                  61.75898535682779
+                ]
+              },
+              {
+                "pts": 1110016,
+                "held_out": false,
+                "excess_px": 9.514284405594298,
+                "horizontal_span_px": [
+                  17.87142801462221,
+                  43.998665804562506
+                ]
+              },
+              {
+                "pts": 1110272,
+                "held_out": false,
+                "excess_px": 2.494849033786741,
+                "horizontal_span_px": [
+                  2.2397062399476226,
+                  8.426437800436474
+                ]
+              },
+              {
+                "pts": 1110528,
+                "held_out": true,
+                "excess_px": 9.511024555025049,
+                "horizontal_span_px": [
+                  28.390544397613212,
+                  31.63603768122016
+                ]
+              },
+              {
+                "pts": 1110784,
+                "held_out": false,
+                "excess_px": 15.909149325018527,
+                "horizontal_span_px": [
+                  55.374909423698455,
+                  70.00895034609721
+                ]
+              },
+              {
+                "pts": 1111040,
+                "held_out": false,
+                "excess_px": 15.931172594976719,
+                "horizontal_span_px": [
+                  62.42266357646554,
+                  83.14236796420505
+                ]
+              },
+              {
+                "pts": 1111296,
+                "held_out": false,
+                "excess_px": 4.585827402283622,
+                "horizontal_span_px": [
+                  29.139818751076177,
+                  55.8560513303446
+                ]
+              },
+              {
+                "pts": 1111552,
+                "held_out": false,
+                "excess_px": 2.176510616630434,
+                "horizontal_span_px": [
+                  3.8232269116206226,
+                  11.843930997032885
+                ]
+              },
+              {
+                "pts": 1111808,
+                "held_out": true,
+                "excess_px": 14.188159298997231,
+                "horizontal_span_px": [
+                  9.035851397107649,
+                  27.826945321430003
+                ]
+              }
+            ]
+          },
+          "after": {
+            "max_step_deg": [
+              37.49775212815905,
+              17.224169886784118
+            ],
+            "max_step_change_deg": [
+              30.619523997088965,
+              23.197604366929212
+            ],
+            "held_exposures": 7,
+            "held_median_px": 14.93913856400722,
+            "held_max_px": 27.392538163009046,
+            "samples": [
+              {
+                "pts": 1106688,
+                "held_out": false,
+                "excess_px": 5.03030473051056,
+                "horizontal_span_px": [
+                  72.9781237757029,
+                  36.306702322657316
+                ]
+              },
+              {
+                "pts": 1106944,
+                "held_out": true,
+                "excess_px": 14.93913856400722,
+                "horizontal_span_px": [
+                  76.3911534702869,
+                  59.66796095934126
+                ]
+              },
+              {
+                "pts": 1107200,
+                "held_out": false,
+                "excess_px": 15.06821312846888,
+                "horizontal_span_px": [
+                  69.00235821928652,
+                  77.5530881393405
+                ]
+              },
+              {
+                "pts": 1107456,
+                "held_out": false,
+                "excess_px": 13.128362812440699,
+                "horizontal_span_px": [
+                  56.140510345732196,
+                  77.98284266718053
+                ]
+              },
+              {
+                "pts": 1107712,
+                "held_out": true,
+                "excess_px": 9.880057654783139,
+                "horizontal_span_px": [
+                  37.06884305538608,
+                  56.609477050314695
+                ]
+              },
+              {
+                "pts": 1107968,
+                "held_out": false,
+                "excess_px": 6.72854593828884,
+                "horizontal_span_px": [
+                  4.27221426901167,
+                  18.063072713243855
+                ]
+              },
+              {
+                "pts": 1108224,
+                "held_out": true,
+                "excess_px": 3.519428766855814,
+                "horizontal_span_px": [
+                  39.77372563260849,
+                  26.007939027243765
+                ]
+              },
+              {
+                "pts": 1108480,
+                "held_out": false,
+                "excess_px": 21.335191542051927,
+                "horizontal_span_px": [
+                  77.69326001632533,
+                  68.17351532979217
+                ]
+              },
+              {
+                "pts": 1108736,
+                "held_out": true,
+                "excess_px": 27.392538163009046,
+                "horizontal_span_px": [
+                  73.68854016228386,
+                  82.1308817773396
+                ]
+              },
+              {
+                "pts": 1108992,
+                "held_out": false,
+                "excess_px": 15.014147767696095,
+                "horizontal_span_px": [
+                  28.858864103927203,
+                  60.024843305045465
+                ]
+              },
+              {
+                "pts": 1109248,
+                "held_out": false,
+                "excess_px": 7.716358309435771,
+                "horizontal_span_px": [
+                  26.645252134913335,
+                  18.762191416959695
+                ]
+              },
+              {
+                "pts": 1109504,
+                "held_out": true,
+                "excess_px": 24.468360976309416,
+                "horizontal_span_px": [
+                  61.84937116945548,
+                  25.592064642508035
+                ]
+              },
+              {
+                "pts": 1109760,
+                "held_out": false,
+                "excess_px": 45.483278016211216,
+                "horizontal_span_px": [
+                  68.5953531561812,
+                  58.33597591727835
+                ]
+              },
+              {
+                "pts": 1110016,
+                "held_out": false,
+                "excess_px": 27.357126786920468,
+                "horizontal_span_px": [
+                  40.741846285306224,
+                  69.70198759843788
+                ]
+              },
+              {
+                "pts": 1110272,
+                "held_out": false,
+                "excess_px": 14.898212753697834,
+                "horizontal_span_px": [
+                  16.271690187667673,
+                  51.63297219871424
+                ]
+              },
+              {
+                "pts": 1110528,
+                "held_out": true,
+                "excess_px": 0.0,
+                "horizontal_span_px": [
+                  20.572494439036063,
+                  10.146317082737482
+                ]
+              },
+              {
+                "pts": 1110784,
+                "held_out": false,
+                "excess_px": 7.722287574084373,
+                "horizontal_span_px": [
+                  51.388992207929846,
+                  39.568993513320265
+                ]
+              },
+              {
+                "pts": 1111040,
+                "held_out": false,
+                "excess_px": 18.14336492376868,
+                "horizontal_span_px": [
+                  79.05138081377584,
+                  78.14051693633337
+                ]
+              },
+              {
+                "pts": 1111296,
+                "held_out": false,
+                "excess_px": 29.632207107810952,
+                "horizontal_span_px": [
+                  69.15608388130624,
+                  78.44335375921662
+                ]
+              },
+              {
+                "pts": 1111552,
+                "held_out": false,
+                "excess_px": 23.832963901080397,
+                "horizontal_span_px": [
+                  22.33844666929417,
+                  31.518994457686063
+                ]
+              },
+              {
+                "pts": 1111808,
+                "held_out": true,
+                "excess_px": 21.578555458715424,
+                "horizontal_span_px": [
+                  3.8799666258721572,
+                  20.881486725958325
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "support_shafts": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\support_shaft_review.json",
+      "sha256": "2a5bb2780ab759b3aa2d9e8578e9180f614ec5ee77eeb62be67618ffbb5b4d91",
+      "holds": [
+        {
+          "side": "right",
+          "range": [
+            97.25,
+            98.0
+          ],
+          "before": {
+            "section_count": 10,
+            "median_px": 7.380804988011846,
+            "max_px": 38.9765694233447,
+            "max_ankle_deg": 87.37715953892985,
+            "over_135": 0
+          },
+          "after": {
+            "section_count": 10,
+            "median_px": 9.542142213814316,
+            "max_px": 15.718342435626141,
+            "max_ankle_deg": 92.62266597521173,
+            "over_135": 0
+          }
+        },
+        {
+          "side": "left",
+          "range": [
+            194.36,
+            195.18
+          ],
+          "before": {
+            "section_count": 10,
+            "median_px": 7.023764248562145,
+            "max_px": 13.009650874131125,
+            "max_ankle_deg": 65.08063120646405,
+            "over_135": 0
+          },
+          "after": {
+            "section_count": 10,
+            "median_px": 6.20041861092426,
+            "max_px": 17.070809646123053,
+            "max_ankle_deg": 69.25888575727207,
+            "over_135": 0
+          }
+        },
+        {
+          "side": "right",
+          "range": [
+            91.9,
+            92.6
+          ],
+          "before": {
+            "section_count": 10,
+            "median_px": 4.79140927328325,
+            "max_px": 24.334884881591506,
+            "max_ankle_deg": 92.03885087529926,
+            "over_135": 0
+          },
+          "after": {
+            "section_count": 10,
+            "median_px": 8.557015106383858,
+            "max_px": 32.462629291289886,
+            "max_ankle_deg": 109.21261028719111,
+            "over_135": 0
+          }
+        }
+      ]
+    },
+    "source_arms": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\source_arm_review.json",
+      "sha256": "404c96163af9405f1e6f657a128c1a0c5e4029b45c5e1f8b0c689042e505639d",
+      "windows": [
+        {
+          "range_s": [
+            98.23,
+            98.86
+          ],
+          "shot": "s11",
+          "observations": [
+            {
+              "pts": 1261056,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1012,
+                436
+              ],
+              "sigma_px": 8,
+              "before_px": 7.233415908281317,
+              "after_px": 4.874993634213243
+            },
+            {
+              "pts": 1261056,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1022,
+                375
+              ],
+              "sigma_px": 8,
+              "before_px": 2.457286007000717,
+              "after_px": 5.344686283733009
+            },
+            {
+              "pts": 1262080,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                968,
+                443
+              ],
+              "sigma_px": 8,
+              "before_px": 5.145566785666207,
+              "after_px": 2.3547485182710726
+            },
+            {
+              "pts": 1262080,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1033,
+                373
+              ],
+              "sigma_px": 8,
+              "before_px": 5.036743099690719,
+              "after_px": 10.16406103472072
+            },
+            {
+              "pts": 1263616,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                949,
+                438
+              ],
+              "sigma_px": 8,
+              "before_px": 7.26030612018796,
+              "after_px": 6.3495054002603215
+            },
+            {
+              "pts": 1263616,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1008,
+                376
+              ],
+              "sigma_px": 8,
+              "before_px": 4.657616619902965,
+              "after_px": 5.167913406030767
+            },
+            {
+              "pts": 1263616,
+              "joint": 19,
+              "role": "check",
+              "uv": [
+                847,
+                645
+              ],
+              "sigma_px": 8,
+              "before_px": 3.5026295579348647,
+              "after_px": 8.084189469355998
+            }
+          ],
+          "before": {
+            "n": 7,
+            "median_px": 5.036743099690719,
+            "max_px": 7.26030612018796
+          },
+          "after": {
+            "n": 7,
+            "median_px": 5.344686283733009,
+            "max_px": 10.16406103472072
+          }
+        },
+        {
+          "range_s": [
+            32.3,
+            32.82
+          ],
+          "shot": "s01",
+          "observations": [
+            {
+              "pts": 415488,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1336,
+                789
+              ],
+              "sigma_px": 8,
+              "before_px": 15.960674519373056,
+              "after_px": 15.960674519373772
+            },
+            {
+              "pts": 415488,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1198,
+                906
+              ],
+              "sigma_px": 8,
+              "before_px": 14.3835028331217,
+              "after_px": 14.383502833121838
+            },
+            {
+              "pts": 416512,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1328,
+                789
+              ],
+              "sigma_px": 8,
+              "before_px": 4.7924185635820775,
+              "after_px": 4.7924185635820775
+            },
+            {
+              "pts": 416512,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1187,
+                911
+              ],
+              "sigma_px": 8,
+              "before_px": 5.752341604022334,
+              "after_px": 5.752341604022334
+            },
+            {
+              "pts": 418048,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1330,
+                816
+              ],
+              "sigma_px": 8,
+              "before_px": 2.1695048021926215,
+              "after_px": 2.1695048021925087
+            },
+            {
+              "pts": 418048,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1190,
+                936
+              ],
+              "sigma_px": 8,
+              "before_px": 6.413119830705267,
+              "after_px": 6.413119830706176
+            }
+          ],
+          "before": {
+            "n": 6,
+            "median_px": 6.0827307173638,
+            "max_px": 15.960674519373056
+          },
+          "after": {
+            "n": 6,
+            "median_px": 6.082730717364255,
+            "max_px": 15.960674519373772
+          }
+        },
+        {
+          "range_s": [
+            176.46,
+            177.04
+          ],
+          "shot": "s24",
+          "observations": [
+            {
+              "pts": 2261504,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1020,
+                424
+              ],
+              "sigma_px": 8,
+              "before_px": 16.537977323808274,
+              "after_px": 16.55194177854603
+            },
+            {
+              "pts": 2261504,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                993,
+                342
+              ],
+              "sigma_px": 8,
+              "before_px": 2.29818655396709,
+              "after_px": 3.6144441714157787
+            },
+            {
+              "pts": 2262528,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1024,
+                432
+              ],
+              "sigma_px": 8,
+              "before_px": 14.02300364915277,
+              "after_px": 12.513778836434838
+            },
+            {
+              "pts": 2262528,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                963,
+                346
+              ],
+              "sigma_px": 8,
+              "before_px": 5.989231140195392,
+              "after_px": 8.516657722225174
+            },
+            {
+              "pts": 2264064,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1020,
+                461
+              ],
+              "sigma_px": 8,
+              "before_px": 3.3240107411682493,
+              "after_px": 2.98128063339413
+            },
+            {
+              "pts": 2264064,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1037,
+                364
+              ],
+              "sigma_px": 8,
+              "before_px": 11.51179623435367,
+              "after_px": 12.106831749890892
+            }
+          ],
+          "before": {
+            "n": 6,
+            "median_px": 8.75051368727453,
+            "max_px": 16.537977323808274
+          },
+          "after": {
+            "n": 6,
+            "median_px": 10.311744736058033,
+            "max_px": 16.55194177854603
+          }
+        },
+        {
+          "range_s": [
+            92.92,
+            93.98
+          ],
+          "shot": "s11",
+          "observations": [
+            {
+              "pts": 1192192,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1021,
+                441
+              ],
+              "sigma_px": 8,
+              "before_px": 6.034617519029867,
+              "after_px": 6.256586156541292
+            },
+            {
+              "pts": 1192192,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                957,
+                391
+              ],
+              "sigma_px": 8,
+              "before_px": 7.269534891031607,
+              "after_px": 8.669359338507657
+            },
+            {
+              "pts": 1192192,
+              "joint": 19,
+              "role": "check",
+              "uv": [
+                1107,
+                677
+              ],
+              "sigma_px": 8,
+              "before_px": 19.854516354125877,
+              "after_px": 19.73365923508121
+            },
+            {
+              "pts": 1193216,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1037,
+                450
+              ],
+              "sigma_px": 8,
+              "before_px": 7.531717717594379,
+              "after_px": 4.312470504225721
+            },
+            {
+              "pts": 1193216,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1042,
+                403
+              ],
+              "sigma_px": 8,
+              "before_px": 7.293017440341803,
+              "after_px": 1.5744312823020294
+            },
+            {
+              "pts": 1194752,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1006,
+                454
+              ],
+              "sigma_px": 8,
+              "before_px": 13.665766787303538,
+              "after_px": 22.715350736106668
+            },
+            {
+              "pts": 1194752,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1074,
+                392
+              ],
+              "sigma_px": 8,
+              "before_px": 10.791949752404113,
+              "after_px": 19.21982991929587
+            },
+            {
+              "pts": 1194752,
+              "joint": 19,
+              "role": "check",
+              "uv": [
+                807,
+                639
+              ],
+              "sigma_px": 8,
+              "before_px": 10.208845874698207,
+              "after_px": 10.644474390577818
+            },
+            {
+              "pts": 1194752,
+              "joint": 21,
+              "role": "check",
+              "uv": [
+                820,
+                566
+              ],
+              "sigma_px": 8,
+              "before_px": 17.408757752746304,
+              "after_px": 14.501035019344092
+            },
+            {
+              "pts": 1196288,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                888,
+                459
+              ],
+              "sigma_px": 8,
+              "before_px": 1.8004311728644153,
+              "after_px": 1.4868411688669747
+            },
+            {
+              "pts": 1196288,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                914,
+                393
+              ],
+              "sigma_px": 8,
+              "before_px": 6.159971565545809,
+              "after_px": 4.348833843789168
+            },
+            {
+              "pts": 1197312,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                845,
+                484
+              ],
+              "sigma_px": 8,
+              "before_px": 17.65244723287383,
+              "after_px": 15.591727669827744
+            },
+            {
+              "pts": 1197312,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                804,
+                436
+              ],
+              "sigma_px": 8,
+              "before_px": 11.31386598269855,
+              "after_px": 17.236860496410902
+            },
+            {
+              "pts": 1198848,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                911,
+                488
+              ],
+              "sigma_px": 8,
+              "before_px": 6.387930328608345,
+              "after_px": 4.094579769599454
+            },
+            {
+              "pts": 1198848,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                838,
+                451
+              ],
+              "sigma_px": 8,
+              "before_px": 10.052902145798639,
+              "after_px": 6.614056161602309
+            },
+            {
+              "pts": 1200384,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1098,
+                523
+              ],
+              "sigma_px": 8,
+              "before_px": 23.297004185750446,
+              "after_px": 27.629703625942227
+            },
+            {
+              "pts": 1200384,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1057,
+                472
+              ],
+              "sigma_px": 8,
+              "before_px": 14.727473309276885,
+              "after_px": 16.48742813988637
+            }
+          ],
+          "before": {
+            "n": 17,
+            "median_px": 10.208845874698207,
+            "max_px": 23.297004185750446
+          },
+          "after": {
+            "n": 17,
+            "median_px": 10.644474390577818,
+            "max_px": 27.629703625942227
+          }
+        },
+        {
+          "range_s": [
+            191.96,
+            192.48
+          ],
+          "shot": "s24",
+          "observations": [
+            {
+              "pts": 2460416,
+              "joint": 19,
+              "role": "check",
+              "uv": [
+                771,
+                489
+              ],
+              "sigma_px": 8,
+              "before_px": 24.823111205402494,
+              "after_px": 25.82277461964498
+            },
+            {
+              "pts": 2460416,
+              "joint": 21,
+              "role": "check",
+              "uv": [
+                728,
+                465
+              ],
+              "sigma_px": 8,
+              "before_px": 1.9155841957584765,
+              "after_px": 3.3984991523973225
+            }
+          ],
+          "before": {
+            "n": 2,
+            "median_px": 13.369347700580485,
+            "max_px": 24.823111205402494
+          },
+          "after": {
+            "n": 2,
+            "median_px": 14.610636886021151,
+            "max_px": 25.82277461964498
+          }
+        },
+        {
+          "range_s": [
+            176.33,
+            176.75
+          ],
+          "shot": "s24",
+          "observations": [
+            {
+              "pts": 2258688,
+              "uv": [
+                1024,
+                411
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 12.702452627728945,
+              "after_px": 12.897406635180623
+            },
+            {
+              "pts": 2258688,
+              "uv": [
+                1066,
+                340
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 2.6418617108564004,
+              "after_px": 2.5203853831579135
+            },
+            {
+              "pts": 2259456,
+              "uv": [
+                1031,
+                413
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 16.44551849815618,
+              "after_px": 16.546462741894285
+            },
+            {
+              "pts": 2259456,
+              "uv": [
+                1081,
+                332
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 9.479587982408757,
+              "after_px": 9.527514814461233
+            },
+            {
+              "pts": 2260224,
+              "uv": [
+                1033,
+                419
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 20.138185320990967,
+              "after_px": 20.040255409793193
+            },
+            {
+              "pts": 2260224,
+              "uv": [
+                1054,
+                334
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 9.897898342381223,
+              "after_px": 9.459984125771749
+            }
+          ],
+          "before": {
+            "n": 6,
+            "median_px": 11.300175485055085,
+            "max_px": 20.138185320990967
+          },
+          "after": {
+            "n": 6,
+            "median_px": 11.212460724820929,
+            "max_px": 20.040255409793193
+          }
+        },
+        {
+          "range_s": [
+            98.03,
+            98.53
+          ],
+          "shot": "s11",
+          "observations": [
+            {
+              "pts": 1256960,
+              "uv": [
+                942,
+                451
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 1.911952227755742,
+              "after_px": 32.091939618835745
+            },
+            {
+              "pts": 1256960,
+              "uv": [
+                954,
+                376
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 3.8359102681947546,
+              "after_px": 2.9707898563029347
+            },
+            {
+              "pts": 1257728,
+              "uv": [
+                969,
+                438
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 6.976740158023011,
+              "after_px": 5.030095257459961
+            },
+            {
+              "pts": 1257728,
+              "uv": [
+                934,
+                377
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 3.7861541509638577,
+              "after_px": 9.429273636410993
+            },
+            {
+              "pts": 1258496,
+              "uv": [
+                999,
+                436
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 3.9703429457086417,
+              "after_px": 5.796522369544414
+            },
+            {
+              "pts": 1258496,
+              "uv": [
+                943,
+                371
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 6.57808016607027,
+              "after_px": 8.354783160448383
+            },
+            {
+              "pts": 1259264,
+              "uv": [
+                1031,
+                438
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 1.0178321968232587,
+              "after_px": 13.52993121588597
+            },
+            {
+              "pts": 1259264,
+              "uv": [
+                960,
+                376
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 5.021053696161521,
+              "after_px": 15.587160395205473
+            }
+          ],
+          "before": {
+            "n": 8,
+            "median_px": 3.903126606951698,
+            "max_px": 6.976740158023011
+          },
+          "after": {
+            "n": 8,
+            "median_px": 8.892028398429687,
+            "max_px": 32.091939618835745
+          }
+        },
+        {
+          "range_s": [
+            176.34,
+            177.12
+          ],
+          "shot": "s24",
+          "observations": [
+            {
+              "pts": 2258688,
+              "uv": [
+                1024,
+                411
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 12.702452627728945,
+              "after_px": 12.897406635180623
+            },
+            {
+              "pts": 2258688,
+              "uv": [
+                1066,
+                340
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 2.6418617108564004,
+              "after_px": 2.5203853831579135
+            },
+            {
+              "pts": 2259456,
+              "uv": [
+                1031,
+                413
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 16.44551849815618,
+              "after_px": 16.546462741894285
+            },
+            {
+              "pts": 2259456,
+              "uv": [
+                1081,
+                332
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 9.479587982408757,
+              "after_px": 9.527514814461233
+            },
+            {
+              "pts": 2260224,
+              "uv": [
+                1033,
+                419
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 20.138185320990967,
+              "after_px": 20.040255409793193
+            },
+            {
+              "pts": 2260224,
+              "uv": [
+                1054,
+                334
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 9.897898342381223,
+              "after_px": 9.459984125771749
+            },
+            {
+              "pts": 2261504,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1020,
+                424
+              ],
+              "sigma_px": 8,
+              "before_px": 16.537977323808274,
+              "after_px": 16.55194177854603
+            },
+            {
+              "pts": 2261504,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                993,
+                342
+              ],
+              "sigma_px": 8,
+              "before_px": 2.29818655396709,
+              "after_px": 3.6144441714157787
+            },
+            {
+              "pts": 2262528,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1024,
+                432
+              ],
+              "sigma_px": 8,
+              "before_px": 14.02300364915277,
+              "after_px": 12.513778836434838
+            },
+            {
+              "pts": 2262528,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                963,
+                346
+              ],
+              "sigma_px": 8,
+              "before_px": 5.989231140195392,
+              "after_px": 8.516657722225174
+            },
+            {
+              "pts": 2264064,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1020,
+                461
+              ],
+              "sigma_px": 8,
+              "before_px": 3.3240107411682493,
+              "after_px": 2.98128063339413
+            },
+            {
+              "pts": 2264064,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1037,
+                364
+              ],
+              "sigma_px": 8,
+              "before_px": 11.51179623435367,
+              "after_px": 12.106831749890892
+            }
+          ],
+          "before": {
+            "n": 12,
+            "median_px": 10.704847288367446,
+            "max_px": 20.138185320990967
+          },
+          "after": {
+            "n": 12,
+            "median_px": 10.817173282176062,
+            "max_px": 20.040255409793193
+          }
+        },
+        {
+          "range_s": [
+            176.34,
+            177.12
+          ],
+          "shot": "s24",
+          "observations": [
+            {
+              "pts": 2258688,
+              "uv": [
+                1024,
+                411
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 12.702452627728945,
+              "after_px": 12.897406635180623
+            },
+            {
+              "pts": 2258688,
+              "uv": [
+                1066,
+                340
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 2.6418617108564004,
+              "after_px": 2.5203853831579135
+            },
+            {
+              "pts": 2259456,
+              "uv": [
+                1031,
+                413
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 16.44551849815618,
+              "after_px": 16.546462741894285
+            },
+            {
+              "pts": 2259456,
+              "uv": [
+                1081,
+                332
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 9.479587982408757,
+              "after_px": 9.527514814461233
+            },
+            {
+              "pts": 2260224,
+              "uv": [
+                1033,
+                419
+              ],
+              "joint": 18,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 20.138185320990967,
+              "after_px": 20.040255409793193
+            },
+            {
+              "pts": 2260224,
+              "uv": [
+                1054,
+                334
+              ],
+              "joint": 20,
+              "role": "check",
+              "sigma_px": 5,
+              "before_px": 9.897898342381223,
+              "after_px": 9.459984125771749
+            },
+            {
+              "pts": 2261504,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1020,
+                424
+              ],
+              "sigma_px": 8,
+              "before_px": 16.537977323808274,
+              "after_px": 16.55194177854603
+            },
+            {
+              "pts": 2261504,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                993,
+                342
+              ],
+              "sigma_px": 8,
+              "before_px": 2.29818655396709,
+              "after_px": 3.6144441714157787
+            },
+            {
+              "pts": 2262528,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1024,
+                432
+              ],
+              "sigma_px": 8,
+              "before_px": 14.02300364915277,
+              "after_px": 12.513778836434838
+            },
+            {
+              "pts": 2262528,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                963,
+                346
+              ],
+              "sigma_px": 8,
+              "before_px": 5.989231140195392,
+              "after_px": 8.516657722225174
+            },
+            {
+              "pts": 2264064,
+              "joint": 18,
+              "role": "check",
+              "uv": [
+                1020,
+                461
+              ],
+              "sigma_px": 8,
+              "before_px": 3.3240107411682493,
+              "after_px": 2.98128063339413
+            },
+            {
+              "pts": 2264064,
+              "joint": 20,
+              "role": "check",
+              "uv": [
+                1037,
+                364
+              ],
+              "sigma_px": 8,
+              "before_px": 11.51179623435367,
+              "after_px": 12.106831749890892
+            },
+            {
+              "pts": 2260480,
+              "joint": 16,
+              "role": "check",
+              "uv": [
+                1014,
+                541
+              ],
+              "sigma_px": 10,
+              "before_px": 13.295854793396641,
+              "after_px": 13.553169408243123
+            },
+            {
+              "pts": 2262528,
+              "joint": 16,
+              "role": "check",
+              "uv": [
+                1044,
+                534
+              ],
+              "sigma_px": 10,
+              "before_px": 27.14850889536551,
+              "after_px": 26.450257118097078
+            },
+            {
+              "pts": 2263808,
+              "joint": 16,
+              "role": "check",
+              "uv": [
+                1026,
+                544
+              ],
+              "sigma_px": 10,
+              "before_px": 25.825404266188997,
+              "after_px": 26.241287641167023
+            }
+          ],
+          "before": {
+            "n": 15,
+            "median_px": 12.702452627728945,
+            "max_px": 27.14850889536551
+          },
+          "after": {
+            "n": 15,
+            "median_px": 12.513778836434838,
+            "max_px": 26.450257118097078
+          }
+        }
+      ]
+    },
+    "source_shoulders": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\source_shoulder_review.json",
+      "sha256": "69f03b3ec98731ae875ec88d6260f0ce41efd0e11aa16272be06b2abc6568d8e",
+      "windows": [
+        {
+          "range_s": [
+            92.92,
+            93.98
+          ],
+          "checks": [
+            {
+              "pts": 1192192,
+              "joint": 16,
+              "uv": [
+                1067,
+                502
+              ],
+              "radius_px": 8,
+              "role": "check",
+              "before_px": 18.46786684995299,
+              "after_px": 17.95888320820803
+            },
+            {
+              "pts": 1192192,
+              "joint": 17,
+              "uv": [
+                1114,
+                584
+              ],
+              "radius_px": 8,
+              "role": "check",
+              "before_px": 7.6095904350703725,
+              "after_px": 9.333803342603412
+            },
+            {
+              "pts": 1196288,
+              "joint": 16,
+              "uv": [
+                848,
+                525
+              ],
+              "radius_px": 8,
+              "role": "check",
+              "before_px": 11.923228008048717,
+              "after_px": 10.216030844005205
+            },
+            {
+              "pts": 1196288,
+              "joint": 17,
+              "uv": [
+                840,
+                616
+              ],
+              "radius_px": 8,
+              "role": "check",
+              "before_px": 13.61516502721506,
+              "after_px": 12.013090903773238
+            },
+            {
+              "pts": 1200384,
+              "joint": 16,
+              "uv": [
+                1085,
+                536
+              ],
+              "radius_px": 8,
+              "role": "check",
+              "before_px": 9.478714900682245,
+              "after_px": 11.26097019511448
+            },
+            {
+              "pts": 1200384,
+              "joint": 17,
+              "uv": [
+                1105,
+                630
+              ],
+              "radius_px": 28,
+              "role": "check",
+              "before_px": 2.3367226197664466,
+              "after_px": 4.0460935163307274
+            },
+            {
+              "pts": 1192192,
+              "joint": 55,
+              "uv": [
+                1162,
+                552
+              ],
+              "radius_px": 16,
+              "role": "check",
+              "before_px": 15.113215614640177,
+              "after_px": 12.342485667289617
+            },
+            {
+              "pts": 1196288,
+              "joint": 55,
+              "uv": [
+                792,
+                598
+              ],
+              "radius_px": 16,
+              "role": "check",
+              "before_px": 28.945774234306043,
+              "after_px": 33.595719723652756
+            },
+            {
+              "pts": 1200384,
+              "joint": 55,
+              "uv": [
+                1146,
+                610
+              ],
+              "radius_px": 16,
+              "role": "check",
+              "before_px": 22.73537215436959,
+              "after_px": 24.214587957143113
+            }
+          ]
+        },
+        {
+          "range_s": [
+            98.26,
+            98.86
+          ],
+          "checks": [
+            {
+              "pts": 1261056,
+              "joint": 16,
+              "uv": [
+                1018,
+                509
+              ],
+              "radius_px": 8,
+              "role": "check",
+              "before_px": 7.1044502861862755,
+              "after_px": 3.52314914047783
+            },
+            {
+              "pts": 1261056,
+              "joint": 17,
+              "uv": [
+                1010,
+                610
+              ],
+              "radius_px": 28,
+              "role": "check",
+              "before_px": 9.416937070366723,
+              "after_px": 12.650951169337088
+            },
+            {
+              "pts": 1263616,
+              "joint": 16,
+              "uv": [
+                877,
+                506
+              ],
+              "radius_px": 8,
+              "role": "check",
+              "before_px": 9.666510556518217,
+              "after_px": 6.212788411559947
+            },
+            {
+              "pts": 1263616,
+              "joint": 17,
+              "uv": [
+                884,
+                604
+              ],
+              "radius_px": 8,
+              "role": "check",
+              "before_px": 11.455623632410243,
+              "after_px": 11.070321885796321
+            },
+            {
+              "pts": 1261056,
+              "joint": 55,
+              "uv": [
+                1089,
+                575
+              ],
+              "radius_px": 40,
+              "role": "check",
+              "before_px": 33.6357775525978,
+              "after_px": 31.99963064985036
+            },
+            {
+              "pts": 1263616,
+              "joint": 55,
+              "uv": [
+                836,
+                578
+              ],
+              "radius_px": 16,
+              "role": "check",
+              "before_px": 41.119332875867734,
+              "after_px": 39.23797369424897
+            }
+          ]
+        }
+      ]
+    },
+    "pelvis_and_shaft": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\pelvis_shaft_review.json",
+      "sha256": "730996f1862bf7d66734498ac400f072b748c88273e7c1926009865b825ae6dd",
+      "holds": [
+        {
+          "side": "right",
+          "range": [
+            97.25,
+            98.0
+          ],
+          "before": {
+            "section_count": 10,
+            "median_px": 7.380804988011846,
+            "max_px": 38.9765694233447,
+            "max_ankle_deg": 87.37715953892985,
+            "over_135": 0,
+            "pelvis_px": {
+              "n": 5,
+              "median": 17.038088181034396,
+              "maximum": 75.78184773826457
+            },
+            "head_px": {
+              "n": 5,
+              "median": 12.778643970757926,
+              "maximum": 41.371078585119015
+            },
+            "free_knee_px": {
+              "n": 3,
+              "median": 19.572336450502565,
+              "maximum": 86.25877938037179
+            },
+            "free_boot_px": {
+              "n": 4,
+              "median": 13.491384694064877,
+              "maximum": 80.73060742424923
+            }
+          },
+          "after": {
+            "section_count": 10,
+            "median_px": 9.542142213814316,
+            "max_px": 15.718342435626141,
+            "max_ankle_deg": 92.62266597521173,
+            "over_135": 0,
+            "pelvis_px": {
+              "n": 5,
+              "median": 7.041337516151172,
+              "maximum": 11.73831877403059
+            },
+            "head_px": {
+              "n": 5,
+              "median": 11.862821759063968,
+              "maximum": 29.359168489751735
+            },
+            "free_knee_px": {
+              "n": 3,
+              "median": 11.551408281366497,
+              "maximum": 13.61433815950998
+            },
+            "free_boot_px": {
+              "n": 4,
+              "median": 18.74453026172818,
+              "maximum": 22.479904566089996
+            }
+          }
+        },
+        {
+          "side": "left",
+          "range": [
+            194.36,
+            195.18
+          ],
+          "before": {
+            "section_count": 10,
+            "median_px": 7.023764248562145,
+            "max_px": 13.009650874131125,
+            "max_ankle_deg": 65.08063120646405,
+            "over_135": 0,
+            "pelvis_px": {
+              "n": 5,
+              "median": 39.31338452996605,
+              "maximum": 46.06483114747518
+            },
+            "head_px": {
+              "n": 5,
+              "median": 22.257160731521456,
+              "maximum": 61.20253599697784
+            },
+            "free_knee_px": {
+              "n": 5,
+              "median": 30.97036232871719,
+              "maximum": 44.307838878686916
+            },
+            "free_boot_px": {
+              "n": 5,
+              "median": 11.332237250909733,
+              "maximum": 16.659207710874547
+            }
+          },
+          "after": {
+            "section_count": 10,
+            "median_px": 6.20041861092426,
+            "max_px": 17.070809646123053,
+            "max_ankle_deg": 69.25888575727207,
+            "over_135": 0,
+            "pelvis_px": {
+              "n": 5,
+              "median": 39.38278170718367,
+              "maximum": 46.051723571414236
+            },
+            "head_px": {
+              "n": 5,
+              "median": 22.768517475943018,
+              "maximum": 62.348776313492635
+            },
+            "free_knee_px": {
+              "n": 5,
+              "median": 30.535868399558968,
+              "maximum": 46.724757133154
+            },
+            "free_boot_px": {
+              "n": 5,
+              "median": 10.418960166859256,
+              "maximum": 16.548147161554745
+            }
+          }
+        },
+        {
+          "side": "left",
+          "range": [
+            176.36,
+            177.1
+          ],
+          "before": {
+            "section_count": 0,
+            "median_px": null,
+            "max_px": null,
+            "max_ankle_deg": 76.675679731067,
+            "over_135": 0,
+            "pelvis_px": {
+              "n": 1,
+              "median": 20.316930244668203,
+              "maximum": 20.316930244668203
+            },
+            "head_px": {
+              "n": 1,
+              "median": 0.3015155585757823,
+              "maximum": 0.3015155585757823
+            },
+            "free_boot_px": {
+              "n": 3,
+              "median": 3.8896824922064446,
+              "maximum": 5.956446884894761
+            }
+          },
+          "after": {
+            "section_count": 0,
+            "median_px": null,
+            "max_px": null,
+            "max_ankle_deg": 86.62400865963,
+            "over_135": 0,
+            "pelvis_px": {
+              "n": 1,
+              "median": 20.358790034745372,
+              "maximum": 20.358790034745372
+            },
+            "head_px": {
+              "n": 1,
+              "median": 0.0942005167650335,
+              "maximum": 0.0942005167650335
+            },
+            "free_boot_px": {
+              "n": 3,
+              "median": 3.6541591524777375,
+              "maximum": 4.46843599817395
+            }
+          }
+        }
+      ]
+    },
+    "support_knees": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\support_knee_review.json",
+      "sha256": "0bed81ac4b42f91bf12c0f4e8d30a0f11a8d3aed72fa3c49c4a1b1f9211dbddd",
+      "holds": [
+        {
+          "range": [
+            90.98,
+            95.13
+          ],
+          "side": "right",
+          "checked": 36,
+          "before_ankle_deg": [
+            72.59520390568639,
+            158.31136961535802,
+            177.02624861538763
+          ],
+          "before_ankle_over_135": 28,
+          "before_centre_px": [
+            9.065007723404449,
+            31.49596863928278,
+            47.63442765367188
+          ],
+          "after_ankle_deg": [
+            34.85982353425776,
+            104.9567176738929,
+            123.31339227831555
+          ],
+          "after_ankle_over_135": 0,
+          "after_centre_px": [
+            8.310276425946597,
+            31.417409431775837,
+            51.41309964107563
+          ]
+        },
+        {
+          "range": [
+            95.6,
+            98.65
+          ],
+          "side": "right",
+          "checked": 30,
+          "before_ankle_deg": [
+            74.73155453893814,
+            175.02808412911088,
+            179.1817597560948
+          ],
+          "before_ankle_over_135": 40,
+          "before_centre_px": [
+            5.825078211223513,
+            42.8725121869618,
+            62.08579825304946
+          ],
+          "after_ankle_deg": [
+            48.856005184225154,
+            105.7484124687467,
+            157.5575575863656
+          ],
+          "after_ankle_over_135": 5,
+          "after_centre_px": [
+            7.120062304093267,
+            27.104617272046752,
+            35.633380171791714
+          ]
+        },
+        {
+          "range": [
+            192.9,
+            195.6
+          ],
+          "side": "left",
+          "checked": 23,
+          "before_ankle_deg": [
+            41.60572286815167,
+            131.2717150159775,
+            176.96046855865168
+          ],
+          "before_ankle_over_135": 7,
+          "before_centre_px": [
+            9.127709283413083,
+            50.11092867797524,
+            68.62312287381314
+          ],
+          "after_ankle_deg": [
+            38.35521398786618,
+            62.601196485583834,
+            73.76115666373138
+          ],
+          "after_ankle_over_135": 0,
+          "after_centre_px": [
+            9.960834286795375,
+            29.990902446035093,
+            31.50780184401276
+          ]
+        }
+      ]
+    },
+    "sit_motion": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\sit_motion_review.json",
+      "sha256": "ef6bc3975c092e92d4d9f3a932cdeaf27dc596458052dd86e80408ee683f4d92",
+      "before": {
+        "n": 24,
+        "median_px": 7.188634134422254,
+        "max_px": 31.352154814638386
+      },
+      "after": {
+        "n": 24,
+        "median_px": 7.6078137296515465,
+        "max_px": 35.67153857598651
+      },
+      "reads_sha256": "677fe613f433e307bc7a4ee8a90b08373e4cc2e3b4f9435b0f53202294eeae4f"
+    },
+    "spin_com_dynamics": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\spin_com_review.json",
+      "sha256": "af0b41a3493a50d7272d8ddd901a5e100d1174b1467e71733517e74b46914eb1",
+      "holds": 8,
+      "minimum_analytic_vertical_m_s2": -14.334446940687444,
+      "analytic_samples": 26730
+    },
+    "native_articulation": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\native_articulation.json",
+      "sha256": "9d8692a08e14d5e3bb1c65e7837225632f67cf80d4312956735a869d4ea22171",
+      "windows": 8,
+      "reads_sha256": "3ccc877d37b61200d8169855d4d7845ed3de44a8e0ef5dd25e5d95a16d274433"
+    },
+    "native_glides": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\native_glides.json",
+      "sha256": "c13e479f3af6fd97f0de2c7a95aabcb867ff83930ff84d0b704938aee13366ac",
+      "windows": [
+        {
+          "range": [
+            66.58,
+            67.18
+          ],
+          "foot": "left",
+          "action": "左脚走弧，右脚先后摆再向前伸，随后出现换脚。",
+          "before": {
+            "exposures": 31,
+            "median_runner_height_m": 0.060748138989840925,
+            "range_runner_height_m": [
+              0.05634867018717092,
+              0.07356072535018436
+            ]
+          },
+          "after": {
+            "exposures": 31,
+            "median_runner_height_m": 0.05653108185975611,
+            "range_runner_height_m": [
+              0.05295415377633486,
+              0.06901467955990581
+            ]
+          },
+          "both_blades_model_displacement_px": {
+            "median": 1.9323116658675126,
+            "p90": 3.3438524385467643,
+            "max": 18.424103503748952
+          }
+        },
+        {
+          "range": [
+            106.3,
+            106.66
+          ],
+          "foot": "right",
+          "action": "右刀连续滑行，左膝屈曲、浮刀在后，随后左刀靠回冰面。",
+          "before": {
+            "exposures": 19,
+            "median_runner_height_m": 0.03804199641755891,
+            "range_runner_height_m": [
+              0.03416521794061088,
+              0.04658586420542553
+            ]
+          },
+          "after": {
+            "exposures": 19,
+            "median_runner_height_m": 0.03719440997920884,
+            "range_runner_height_m": [
+              0.03549494210277401,
+              0.05008190957595704
+            ]
+          },
+          "both_blades_model_displacement_px": {
+            "median": 1.5972571658300219,
+            "p90": 4.246720353071207,
+            "max": 14.913559731179188
+          }
+        },
+        {
+          "range": [
+            128.1,
+            128.76
+          ],
+          "foot": "right",
+          "action": "右刀走弧，左腿向外踢开，再收回身后，右刀始终在下方。",
+          "before": {
+            "exposures": 34,
+            "median_runner_height_m": 0.04087791780124582,
+            "range_runner_height_m": [
+              0.028990675322837042,
+              0.059236556840698645
+            ]
+          },
+          "after": {
+            "exposures": 34,
+            "median_runner_height_m": 0.033000000000000015,
+            "range_runner_height_m": [
+              0.021841864108383152,
+              0.055789915352286334
+            ]
+          },
+          "both_blades_model_displacement_px": {
+            "median": 2.0514065645969906,
+            "p90": 4.0782612656923485,
+            "max": 11.763220261033892
+          }
+        },
+        {
+          "range": [
+            149.6,
+            150.64
+          ],
+          "foot": "right",
+          "action": "右刀连续转向，抬起的左腿先收在身后，再伸开，支撑刀从侧视转向端视。",
+          "before": {
+            "exposures": 53,
+            "median_runner_height_m": 0.04876957074656489,
+            "range_runner_height_m": [
+              0.03976974515849198,
+              0.06162965565026546
+            ]
+          },
+          "after": {
+            "exposures": 53,
+            "median_runner_height_m": 0.038034469641641255,
+            "range_runner_height_m": [
+              0.02781215695772407,
+              0.05104528146272841
+            ]
+          },
+          "both_blades_model_displacement_px": {
+            "median": 2.82237568382424,
+            "p90": 7.599316287541415,
+            "max": 20.83987032780665
+          }
+        },
+        {
+          "range": [
+            106.78,
+            107.46
+          ],
+          "foot": "either",
+          "action": "两把刀一前一后沿冰面滑过。近侧的左鞋渐挡住远侧右刀，支撑在两脚之间交接，整个人持续滑行。取较低的一把刀施加柔性约束。",
+          "before": {
+            "exposures": 35,
+            "median_runner_height_m": 0.044850288758609566,
+            "range_runner_height_m": [
+              0.04014985187410634,
+              0.06371446176765322
+            ]
+          },
+          "after": {
+            "exposures": 35,
+            "median_runner_height_m": 0.04615210779091422,
+            "range_runner_height_m": [
+              0.03717862239879688,
+              0.06558008538722365
+            ]
+          },
+          "both_blades_model_displacement_px": {
+            "median": 1.5268199077775946,
+            "p90": 3.8611457496404538,
+            "max": 5.451122700466509
+          }
+        }
+      ]
+    },
+    "leather_material_motion": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\leather_material_review.json",
+      "sha256": "ae46d61ea3657c1e11a83804006ec5a3a16bee412cb6bbd50d5ccd408be369ff",
+      "after": {
+        "left_1_exposures": {
+          "n": 66072,
+          "median": 0.9099,
+          "p90": 3.5799,
+          "p99": 11.3741,
+          "max": 48.5693,
+          "above_6px": 2861,
+          "exposure_pairs": 6971
+        },
+        "right_1_exposures": {
+          "n": 68302,
+          "median": 0.8619,
+          "p90": 3.3575,
+          "p99": 10.4019,
+          "max": 60.532,
+          "above_6px": 2536,
+          "exposure_pairs": 7031
+        },
+        "left_2_exposures": {
+          "n": 47879,
+          "median": 1.4468,
+          "p90": 5.0571,
+          "p99": 16.1138,
+          "max": 72.7381,
+          "above_6px": 3629,
+          "exposure_pairs": 6073
+        },
+        "right_2_exposures": {
+          "n": 52599,
+          "median": 1.4127,
+          "p90": 4.855,
+          "p99": 14.3961,
+          "max": 58.6875,
+          "above_6px": 3654,
+          "exposure_pairs": 6246
+        }
+      }
+    },
+    "runner_tracking": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\runner_tracking_review.json",
+      "sha256": "c0f9cba7d5a6025f11087cae94b1e1d2dfe480de2f11519a20a0053bdff7ba0d",
+      "metrics": {
+        "fit_line_px": {
+          "n": 46,
+          "median": 3.4734,
+          "p90": 7.7969,
+          "p99": 9.4907,
+          "max": 9.7819
+        },
+        "fit_near_px": {
+          "n": 32,
+          "median": 3.9611,
+          "p90": 8.7653,
+          "p99": 9.5813,
+          "max": 9.7819
+        },
+        "fit_above_px": {
+          "n": 32,
+          "median": -0.6605,
+          "p90": 2.1368,
+          "p99": 7.4186,
+          "max": 7.9661
+        },
+        "fit_heel_minus_pick_cm": {
+          "n": 37,
+          "median": 2.9785,
+          "p90": 5.0172,
+          "p99": 8.5608,
+          "max": 9.6998
+        },
+        "check_line_px": {
+          "n": 23,
+          "median": 3.4527,
+          "p90": 8.9574,
+          "p99": 14.0556,
+          "max": 14.8951
+        },
+        "check_near_px": {
+          "n": 17,
+          "median": 3.9574,
+          "p90": 12.3063,
+          "p99": 24.012,
+          "max": 25.891
+        },
+        "check_above_px": {
+          "n": 17,
+          "median": -0.1298,
+          "p90": 5.852,
+          "p99": 8.222,
+          "max": 8.5403
+        },
+        "check_heel_minus_pick_cm": {
+          "n": 19,
+          "median": 3.0324,
+          "p90": 4.5506,
+          "p99": 4.9866,
+          "max": 5.0246
+        }
+      }
+    },
+    "native_runner_fragments": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\native_runner_review.json",
+      "sha256": "9ad128abf161dbf3416195b23a67730e448fab1dd460b8210676902f78ce2bb3",
+      "heldout_px": {
+        "before_px": {
+          "n": 98,
+          "median": 2.0783598544197823,
+          "maximum": 15.339577965081688
+        },
+        "after_px": {
+          "n": 98,
+          "median": 2.4200308168612845,
+          "maximum": 16.084147371799407
+        }
+      },
+      "heldout_extent_excess_px": {
+        "before_px": {
+          "n": 35,
+          "median": 0.0,
+          "maximum": 8.647580939939076
+        },
+        "after_px": {
+          "n": 35,
+          "median": 0.0,
+          "maximum": 11.23898673054805
+        }
+      },
+      "heldout_sweep_band_excess_px": {
+        "before_px": {
+          "n": 16,
+          "median": 0.0,
+          "maximum": 6.656111624045593
+        },
+        "after_px": {
+          "n": 16,
+          "median": 0.0,
+          "maximum": 6.478298628429798
+        }
+      },
+      "heldout_endpoint_px": {
+        "before_px": {
+          "n": 38,
+          "median": 5.519086855225872,
+          "maximum": 15.04312485191834
+        },
+        "after_px": {
+          "n": 38,
+          "median": 4.936541892601924,
+          "maximum": 10.407572405334161
+        }
+      },
+      "heldout_visible_extreme_px": {
+        "before_px": {
+          "n": 7,
+          "median": 5.074819750249984,
+          "maximum": 11.76806615359729
+        },
+        "after_px": {
+          "n": 7,
+          "median": 6.985329153898107,
+          "maximum": 20.70088468819325
+        }
+      },
+      "heldout_toe_px": {
+        "before_px": {
+          "n": 12,
+          "median": 6.307723241538959,
+          "maximum": 12.720911061184617
+        },
+        "after_px": {
+          "n": 12,
+          "median": 3.969928936370053,
+          "maximum": 8.875139658517224
+        }
+      }
+    },
+    "exposed_boot": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\exposed_boot_review.json",
+      "sha256": "a320e9cf9085375a8797cb688ecfc10f523111e02a2c6e4f8cfe97f16a5792ae",
+      "coverage": "tights_over_cuff",
+      "native_foot_exposures": [
+        {
+          "foot_exposures": 7716,
+          "reserved_foot_exposures": 1092,
+          "fitted_samples": 107944,
+          "reserved_samples": 17590
+        },
+        {
+          "foot_exposures": 7730,
+          "reserved_foot_exposures": 1116,
+          "fitted_samples": 108168,
+          "reserved_samples": 18308
+        }
+      ],
+      "manual_heldout_px": {
+        "before": {
+          "n": 16,
+          "median": 8.503419531225948,
+          "p90": 13.98764347736477,
+          "max": 14.296009587517748
+        },
+        "after": {
+          "n": 16,
+          "median": 4.30080373451268,
+          "p90": 9.370798336135174,
+          "max": 10.807235420309505
+        }
+      },
+      "photo_heldout_normal_px": {
+        "before": {
+          "n": 35898,
+          "median": 2.0,
+          "p90": 6.0,
+          "max": 14.0
+        },
+        "after": {
+          "n": 35898,
+          "median": 3.135536030609855,
+          "p90": 9.658454990975653,
+          "max": 98.88262500228757
+        }
+      },
+      "photo_heldout_outline_distance_px": {
+        "before": {
+          "n": 35898,
+          "median": 1.9999808665096266,
+          "p90": 5.9999851846869205,
+          "max": 14.000087444820961
+        },
+        "after": {
+          "n": 35898,
+          "median": 2.8522296822728026,
+          "p90": 8.641675470979642,
+          "max": 68.57153252150017
+        }
+      }
+    }
+  },
+  "limits": "单机位遮挡段按前后源帧及骨链连续性推断。人体尺度、质心及冰面接触均为给定场地和形体模型条件下的估计。",
+  "designation": {
+    "status": "provisional_final",
+    "label_zh": "暂定最终状态",
+    "designated_on": "2026-11-25",
+    "authority": "explicit_user_instruction",
+    "scope": "金书贤短节目全节目 SMPL-X 人体及双鞋刀连续轨迹",
+    "version": "world_jin463",
+    "parameter_sha256": "6c17c28e9ebf7bde57a809682ec0d8d20cc70761ec7b172e8acf612ab4dfa25a"
+  }
+}

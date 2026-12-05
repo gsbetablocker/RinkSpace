@@ -11,6 +11,7 @@ import json
 import numpy as np
 
 from .absolute_motion_state import absolute_reference, curve_from_packet
+from .skate_checkpoint import validate_curve_only_checkpoint
 from .fullbody_round import write_json
 from .programme_anatomy import anatomy_geometry
 from .rebuild_prepare import digest, load
@@ -105,6 +106,7 @@ def review(project,prepared,parameters,physics_report,output):
     reports={}
     for name,param in parameters:
         saved=load(param)
+        validate_curve_only_checkpoint(saved)
         ref=absolute_reference(root,curve_from_packet(saved),root=Path(prepared))
         ref.relative_skate_curve=shoe_curve_from_packet(saved)
         import copy

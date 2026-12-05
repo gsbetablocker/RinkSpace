@@ -1,0 +1,4062 @@
+{
+  "schema": "rinkspace.source_timed_four_jumps.v1",
+  "programme": "nayeon_ko_sp",
+  "parameter_sha256": "5a88298a52676f2de7fc4868fe8238b3b06887d80cbbd0f4adfab426b7d9ea24",
+  "baseline_sha256": "b5728f1a96f86dbcd7d8e74e73e7150d929d331a8d9a432d7b70e1b6938355a1",
+  "source_sha256": "5741215b9b77a79866d938309d5a8ef01e5e7b64c6f191c97c9b5a118d0dac1a",
+  "camera_sha256": "4d3c2b141d4c297a89acc7cf4ae477cd9120f8d677b4557190ae3682b4dd543d",
+  "reads_sha256": "b1ab4a079332aa97af69dfdcba9b00a7f92597797f1abc7e582cade1a7d51dd4",
+  "source_readings": "body_jump_material_1125.json",
+  "time_base": [
+    1,
+    12800
+  ],
+  "source_frame_period_s": 0.02,
+  "flights": [
+    {
+      "name": "3F",
+      "support": {
+        "name": "3F",
+        "takeoff": {
+          "foot": "right",
+          "source_bracket_s": [
+            47.62,
+            47.72
+          ],
+          "filmed_steel_change_s": 47.62,
+          "continuous_steel_and_COM_change_s": 47.65640231610015,
+          "joint_estimate_s": 47.65,
+          "source_delete_one_range_s": [
+            47.62,
+            47.628
+          ],
+          "photographed_pts": [
+            608768,
+            609024,
+            609280,
+            609792,
+            610048,
+            610304,
+            610560,
+            610816,
+            611072,
+            611328
+          ],
+          "prior_model": {
+            "estimated_source_s": 47.6564,
+            "local_support_height_m": 0.0042,
+            "emerging_speed_m_s": 4.287,
+            "model_rms_m": 0.0052,
+            "bracket_edge": false,
+            "blade": "right"
+          }
+        },
+        "landing": {
+          "foot": "right",
+          "source_bracket_s": [
+            48.2,
+            48.26
+          ],
+          "filmed_steel_change_s": 48.2366,
+          "continuous_steel_and_COM_change_s": 48.228800009336226,
+          "joint_estimate_s": 48.235,
+          "source_delete_one_range_s": [
+            48.2222,
+            48.2396
+          ],
+          "photographed_pts": [
+            616704,
+            616960,
+            617216,
+            617472,
+            617728,
+            618240,
+            618496,
+            618752
+          ],
+          "prior_model": {
+            "estimated_source_s": 48.2288,
+            "local_support_height_m": 0.0027,
+            "emerging_speed_m_s": 2.076,
+            "model_rms_m": 0.005,
+            "bracket_edge": false,
+            "blade": "right"
+          }
+        },
+        "height_control_fit_max_change_m": 0.002218309503135063
+      },
+      "final": {
+        "airtime_s": 0.5850000000000009,
+        "apex_source_s": 47.93254351589272,
+        "com_rise_m": 0.39143654556539387,
+        "com_horizontal_distance_m": 2.5652466815502613,
+        "contact_material_chord_m": 2.4434239221324425,
+        "contact_material_world_m": [
+          [
+            -22.969589716141826,
+            1.0229008288861,
+            0.00023521863423071887
+          ],
+          [
+            -25.239890155856045,
+            0.1195424411558977,
+            0.0006226620113302939
+          ]
+        ],
+        "off_on_lowest_steel_mm": [
+          0.17555641338642958,
+          0.5173231727209071
+        ],
+        "lowest_of_both_rails_peak_m": 0.5383609048507136,
+        "steel_peak_source_s": 47.9254375,
+        "contact_flanks_mm": {
+          "n": 82,
+          "median": 0.6363688757050207,
+          "mean": 0.6302112860642999,
+          "p90": 0.8629724302557651,
+          "max": 0.9978489757606901
+        },
+        "support_min_mm": 0.10258352710940111,
+        "support_max_mm": 0.9978489757606901,
+        "com_vertical_speed_off_on_m_s": [
+          2.7708053701293314,
+          -2.966084879870637
+        ],
+        "mean_horizontal_speed_m_s": 4.385037062479073,
+        "ballistic_max_mm": 2.4872960517790768e-11,
+        "ballistic_rms_mm": 9.899721717080593e-12,
+        "core_acceleration_bounds_m_s2": [
+          [
+            -4.4493297934877774e-11,
+            -1.1008693956426896e-12,
+            -9.806650002798188
+          ],
+          [
+            3.8551384307083936e-11,
+            9.254819133275305e-13,
+            -9.806649996610378
+          ]
+        ],
+        "angular_momentum_core": {
+          "mean_world_m2_s": [
+            0.1048,
+            -0.0618,
+            0.3274
+          ],
+          "relative_vector_rms": 0.03896413000943843,
+          "relative_mass_per_skate": 0.02
+        },
+        "angular_momentum_full": {
+          "mean_world_m2_s": [
+            0.1064,
+            -0.0623,
+            0.3273
+          ],
+          "relative_vector_rms": 0.043250409402246295,
+          "relative_mass_per_skate": 0.02
+        },
+        "transition_steel_velocity_diff_over_0_2_microseconds_m_s": [
+          7.988546894889646e-05,
+          8.566981630589046e-05
+        ]
+      },
+      "same_clock_baseline": {
+        "airtime_s": 0.5850000000000009,
+        "apex_source_s": 47.93257975585745,
+        "com_rise_m": 0.39099829669090447,
+        "com_horizontal_distance_m": 2.568753838900684,
+        "contact_material_chord_m": 2.384428160743796,
+        "contact_material_world_m": [
+          [
+            -22.88604944739148,
+            0.9623008585284303,
+            0.007280994628677789
+          ],
+          [
+            -25.14712959639079,
+            0.20532383539675786,
+            0.006173694525320975
+          ]
+        ],
+        "off_on_lowest_steel_mm": [
+          6.977493692444159,
+          5.653595228971659
+        ],
+        "lowest_of_both_rails_peak_m": 0.5358916380217928,
+        "steel_peak_source_s": 47.9790625,
+        "contact_flanks_mm": {
+          "n": 82,
+          "median": 1.797291195369144,
+          "mean": 2.675935284397854,
+          "p90": 6.955513942868453,
+          "max": 10.5030278113806
+        },
+        "support_min_mm": -1.1728411107448933,
+        "support_max_mm": 10.5030278113806,
+        "com_vertical_speed_off_on_m_s": [
+          2.7515152806051684,
+          -2.9535235797183863
+        ],
+        "mean_horizontal_speed_m_s": 4.3910322032490265,
+        "ballistic_max_mm": 9.108957667043716,
+        "ballistic_rms_mm": 5.322582277723883,
+        "core_acceleration_bounds_m_s2": [
+          [
+            -6.769471094791868e-11,
+            -1.6004975122996257e-12,
+            -9.810120256383206
+          ],
+          [
+            7.980160976472916e-11,
+            1.667110893777135e-12,
+            -9.803913368412424
+          ]
+        ],
+        "angular_momentum_core": {
+          "mean_world_m2_s": [
+            0.0686,
+            -0.0632,
+            0.392
+          ],
+          "relative_vector_rms": 0.8208724336691315,
+          "relative_mass_per_skate": 0.02
+        },
+        "angular_momentum_full": {
+          "mean_world_m2_s": [
+            0.0948,
+            -0.0688,
+            0.3753
+          ],
+          "relative_vector_rms": 0.7919971199898203,
+          "relative_mass_per_skate": 0.02
+        },
+        "transition_steel_velocity_diff_over_0_2_microseconds_m_s": [
+          6.622496792809852e-05,
+          4.635140590588389e-05
+        ]
+      },
+      "time_bracket_sensitivity": {
+        "airtime_s": [
+          0.480000000000004,
+          0.6400000000000006
+        ],
+        "com_rise_m": [
+          0.2215064621563383,
+          0.4771833457635226
+        ],
+        "com_horizontal_distance_m": [
+          2.1048177899899727,
+          2.806536360822096
+        ],
+        "contact_material_chord_m": [
+          2.169414314970581,
+          2.763556571785796
+        ]
+      },
+      "steel_image_error_px": {
+        "fit": {
+          "before": {
+            "n": 51,
+            "median": 15.881575463519745,
+            "mean": 16.798324106444298,
+            "p90": 29.04059537461056,
+            "max": 53.16802583420799
+          },
+          "after": {
+            "n": 51,
+            "median": 2.078697224329934,
+            "mean": 3.301135686459129,
+            "p90": 6.853721339072519,
+            "max": 26.95709135948965
+          }
+        },
+        "check": {
+          "before": {
+            "n": 6,
+            "median": 13.106401967977114,
+            "mean": 14.167556397292971,
+            "p90": 23.165037798771824,
+            "max": 28.714513387051895
+          },
+          "after": {
+            "n": 6,
+            "median": 5.010137750550049,
+            "mean": 5.994363653527486,
+            "p90": 10.918099842452168,
+            "max": 14.38226905756304
+          }
+        },
+        "unseen_pts": {
+          "before": {
+            "n": 5,
+            "median": 15.26157451661719,
+            "mean": 15.8917775420823,
+            "p90": 24.27493291642784,
+            "max": 28.714513387051895
+          },
+          "after": {
+            "n": 5,
+            "median": 4.390778282840253,
+            "mean": 5.702450258764724,
+            "p90": 10.881160321841763,
+            "max": 14.38226905756304
+          }
+        }
+      },
+      "COM_polynomial": {
+        "origin_source_s": 47.65,
+        "valid_until_source_s": 48.235,
+        "position_at_release_m": [
+          -22.812896978623744,
+          0.8851923725420885,
+          1.0554969049709613
+        ],
+        "velocity_at_release_m_s": [
+          -4.108258241324525,
+          -1.5332202261594077,
+          2.7708053701293314
+        ],
+        "acceleration_m_s2": [
+          0.0,
+          0.0,
+          -9.80665
+        ],
+        "expression": "C(t) = C0 + V0 (t − t0) + 0.5 g (t − t0)^2",
+        "max_difference_from_full_FK_m": 4.0739783280443895e-14
+      }
+    },
+    {
+      "name": "3T",
+      "support": {
+        "name": "3T",
+        "takeoff": {
+          "foot": "left",
+          "source_bracket_s": [
+            49.22,
+            49.3
+          ],
+          "filmed_steel_change_s": 49.2872,
+          "continuous_steel_and_COM_change_s": 49.254334341923254,
+          "joint_estimate_s": 49.28,
+          "source_delete_one_range_s": [
+            49.273599999999995,
+            49.2904
+          ],
+          "photographed_pts": [
+            628992,
+            629248,
+            629504,
+            630016,
+            630272,
+            630528,
+            630784,
+            631040,
+            631296,
+            631552
+          ],
+          "prior_model": {
+            "estimated_source_s": 49.2543,
+            "local_support_height_m": -0.0105,
+            "emerging_speed_m_s": 1.151,
+            "model_rms_m": 0.0107,
+            "bracket_edge": false,
+            "blade": "left"
+          }
+        },
+        "landing": {
+          "foot": "right",
+          "source_bracket_s": [
+            49.74,
+            49.82
+          ],
+          "filmed_steel_change_s": 49.766400000000004,
+          "continuous_steel_and_COM_change_s": 49.777649671267554,
+          "joint_estimate_s": 49.77,
+          "source_delete_one_range_s": [
+            49.7608,
+            49.7768
+          ],
+          "photographed_pts": [
+            636416,
+            636672,
+            636928,
+            637184,
+            637440,
+            637952,
+            638208,
+            638464
+          ],
+          "prior_model": {
+            "estimated_source_s": 49.7776,
+            "local_support_height_m": 0.006,
+            "emerging_speed_m_s": 2.603,
+            "model_rms_m": 0.0075,
+            "bracket_edge": false,
+            "blade": "right"
+          }
+        },
+        "height_control_fit_max_change_m": 0.0033923195366359904
+      },
+      "final": {
+        "airtime_s": 0.490000000000002,
+        "apex_source_s": 49.53347298493123,
+        "com_rise_m": 0.3150315414830869,
+        "com_horizontal_distance_m": 1.2623700718267132,
+        "contact_material_chord_m": 1.2244940842799172,
+        "contact_material_world_m": [
+          [
+            -27.205358656793095,
+            -3.4777821778238867,
+            0.0010839951227759048
+          ],
+          [
+            -27.965787092019102,
+            -4.437539624961568,
+            0.00017041115575042176
+          ]
+        ],
+        "off_on_lowest_steel_mm": [
+          1.0516719951645381,
+          -0.1590352256333194
+        ],
+        "lowest_of_both_rails_peak_m": 0.43440154870507236,
+        "steel_peak_source_s": 49.469875,
+        "contact_flanks_mm": {
+          "n": 82,
+          "median": 0.6141948798749214,
+          "mean": 0.6087655164800002,
+          "p90": 1.0897802362462852,
+          "max": 1.286055400394337
+        },
+        "support_min_mm": -0.15903522563309735,
+        "support_max_mm": 1.286055400394337,
+        "com_vertical_speed_off_on_m_s": [
+          2.485720847675903,
+          -2.319537652324288
+        ],
+        "mean_horizontal_speed_m_s": 2.5762654527075677,
+        "ballistic_max_mm": 2.8421709430404007e-11,
+        "ballistic_rms_mm": 8.702993932400077e-12,
+        "core_acceleration_bounds_m_s2": [
+          [
+            -3.626836331260819e-11,
+            -8.01181343490498e-12,
+            -9.80665000263448
+          ],
+          [
+            3.4657304803786815e-11,
+            7.998046669399628e-12,
+            -9.806649997158138
+          ]
+        ],
+        "angular_momentum_core": {
+          "mean_world_m2_s": [
+            0.0365,
+            0.0463,
+            0.3594
+          ],
+          "relative_vector_rms": 0.050950609325549595,
+          "relative_mass_per_skate": 0.02
+        },
+        "angular_momentum_full": {
+          "mean_world_m2_s": [
+            0.037,
+            0.0467,
+            0.3597
+          ],
+          "relative_vector_rms": 0.05121978610331079,
+          "relative_mass_per_skate": 0.02
+        },
+        "transition_steel_velocity_diff_over_0_2_microseconds_m_s": [
+          0.0001282832470444146,
+          9.410227009065301e-05
+        ]
+      },
+      "same_clock_baseline": {
+        "airtime_s": 0.490000000000002,
+        "apex_source_s": 49.53344340571598,
+        "com_rise_m": 0.3149580135479384,
+        "com_horizontal_distance_m": 1.262373039567156,
+        "contact_material_chord_m": 1.330612428062149,
+        "contact_material_world_m": [
+          [
+            -27.321280265655375,
+            -3.452615862878633,
+            0.008943134255055926
+          ],
+          [
+            -27.975703220535436,
+            -4.611175326108508,
+            0.029376985480411177
+          ]
+        ],
+        "off_on_lowest_steel_mm": [
+          8.880229890851076,
+          29.263703744081717
+        ],
+        "lowest_of_both_rails_peak_m": 0.38366533214645393,
+        "steel_peak_source_s": 49.476,
+        "contact_flanks_mm": {
+          "n": 82,
+          "median": 1.667279362063373,
+          "mean": 4.301402480117528,
+          "p90": 11.470575400850352,
+          "max": 29.263703744081717
+        },
+        "support_min_mm": -0.17799534378659665,
+        "support_max_mm": 29.263703744081717,
+        "com_vertical_speed_off_on_m_s": [
+          2.4854307511535447,
+          -2.319451884015611
+        ],
+        "mean_horizontal_speed_m_s": 2.576271509320716,
+        "ballistic_max_mm": 0.12417181584562445,
+        "ballistic_rms_mm": 0.07202614128008811,
+        "core_acceleration_bounds_m_s2": [
+          [
+            -7.207967556155381e-11,
+            -1.846456321175083e-11,
+            -9.80957914288916
+          ],
+          [
+            7.207923147234396e-11,
+            1.4408030324375432e-11,
+            -9.802707277185535
+          ]
+        ],
+        "angular_momentum_core": {
+          "mean_world_m2_s": [
+            -0.0109,
+            0.0942,
+            0.389
+          ],
+          "relative_vector_rms": 0.5223206976323767,
+          "relative_mass_per_skate": 0.02
+        },
+        "angular_momentum_full": {
+          "mean_world_m2_s": [
+            -0.01,
+            0.0811,
+            0.3823
+          ],
+          "relative_vector_rms": 0.5347915631862731,
+          "relative_mass_per_skate": 0.02
+        },
+        "transition_steel_velocity_diff_over_0_2_microseconds_m_s": [
+          2.783731547126959e-05,
+          3.992602457696273e-05
+        ]
+      },
+      "time_bracket_sensitivity": {
+        "airtime_s": [
+          0.44000000000000483,
+          0.6000000000000014
+        ],
+        "com_rise_m": [
+          0.2672784545295954,
+          0.473398150105073
+        ],
+        "com_horizontal_distance_m": [
+          1.1335567991913371,
+          1.5546653759015268
+        ],
+        "contact_material_chord_m": [
+          1.3214011131191141,
+          1.586169306056761
+        ]
+      },
+      "steel_image_error_px": {
+        "fit": {
+          "before": {
+            "n": 50,
+            "median": 13.817252306557265,
+            "mean": 15.61950109353196,
+            "p90": 24.764181970576175,
+            "max": 59.35757719519685
+          },
+          "after": {
+            "n": 50,
+            "median": 2.2137538222289175,
+            "mean": 3.737538480018744,
+            "p90": 7.201789308995388,
+            "max": 31.6410326371976
+          }
+        },
+        "check": {
+          "before": {
+            "n": 5,
+            "median": 11.797870678263928,
+            "mean": 14.242203416738207,
+            "p90": 21.136936007856317,
+            "max": 24.175617915190152
+          },
+          "after": {
+            "n": 5,
+            "median": 2.628622778082483,
+            "mean": 5.007793049907495,
+            "p90": 11.162099838724165,
+            "max": 12.664073881657929
+          }
+        },
+        "unseen_pts": {
+          "before": {
+            "n": 4,
+            "median": 13.404504943907266,
+            "mean": 14.853286601356777,
+            "p90": 21.896606484689777,
+            "max": 24.175617915190152
+          },
+          "after": {
+            "n": 4,
+            "median": 1.5941900063526533,
+            "mean": 4.032456618803489,
+            "p90": 9.653438550585296,
+            "max": 12.664073881657929
+          }
+        }
+      },
+      "COM_polynomial": {
+        "origin_source_s": 49.28,
+        "valid_until_source_s": 49.77,
+        "position_at_release_m": [
+          -27.47923896987844,
+          -3.4544601428377955,
+          1.0057853086209427
+        ],
+        "velocity_at_release_m_s": [
+          -0.9507449511928073,
+          -2.3944159456109273,
+          2.485720847675903
+        ],
+        "acceleration_m_s2": [
+          0.0,
+          0.0,
+          -9.80665
+        ],
+        "expression": "C(t) = C0 + V0 (t − t0) + 0.5 g (t − t0)^2",
+        "max_difference_from_full_FK_m": 4.0136059501000875e-14
+      }
+    },
+    {
+      "name": "2A",
+      "support": {
+        "name": "2A",
+        "takeoff": {
+          "foot": "left",
+          "source_bracket_s": [
+            66.04,
+            66.14
+          ],
+          "filmed_steel_change_s": 66.092,
+          "continuous_steel_and_COM_change_s": 66.06268529415833,
+          "joint_estimate_s": 66.08500000000001,
+          "source_delete_one_range_s": [
+            66.09100000000001,
+            66.09400000000001
+          ],
+          "photographed_pts": [
+            845056,
+            845312,
+            845568,
+            846080,
+            846336,
+            846592,
+            846848,
+            847104,
+            847360,
+            847616
+          ],
+          "prior_model": {
+            "estimated_source_s": 66.0627,
+            "local_support_height_m": 0.0076,
+            "emerging_speed_m_s": 2.749,
+            "model_rms_m": 0.0054,
+            "bracket_edge": false,
+            "blade": "left"
+          }
+        },
+        "landing": {
+          "foot": "right",
+          "source_bracket_s": [
+            66.56,
+            66.64
+          ],
+          "filmed_steel_change_s": 66.5888,
+          "continuous_steel_and_COM_change_s": 66.58342845525463,
+          "joint_estimate_s": 66.59,
+          "source_delete_one_range_s": [
+            66.56960000000001,
+            66.604
+          ],
+          "photographed_pts": [
+            851456,
+            851712,
+            851968,
+            852224,
+            852480,
+            852736,
+            852992,
+            853504,
+            853760,
+            854016
+          ],
+          "prior_model": {
+            "estimated_source_s": 66.5834,
+            "local_support_height_m": 0.0394,
+            "emerging_speed_m_s": 2.722,
+            "model_rms_m": 0.0079,
+            "bracket_edge": false,
+            "blade": "right"
+          }
+        },
+        "height_control_fit_max_change_m": 0.010027982242188593
+      },
+      "final": {
+        "airtime_s": 0.5049999999999955,
+        "apex_source_s": 66.3304836042137,
+        "com_rise_m": 0.2954851515097774,
+        "com_horizontal_distance_m": 2.1470326805068907,
+        "contact_material_chord_m": 2.214138055481993,
+        "contact_material_world_m": [
+          [
+            19.88382387771503,
+            9.823406846831817,
+            0.0018061917328791033
+          ],
+          [
+            18.059708985119777,
+            11.078401742178322,
+            0.0007334608134313969
+          ]
+        ],
+        "off_on_lowest_steel_mm": [
+          1.1500545779491445,
+          0.40317230251024627
+        ],
+        "lowest_of_both_rails_peak_m": 0.4141253693314646,
+        "steel_peak_source_s": 66.2301875,
+        "contact_flanks_mm": {
+          "n": 82,
+          "median": 0.6147907836304006,
+          "mean": 0.6543979761385297,
+          "p90": 1.037921894073246,
+          "max": 1.8594277369335388
+        },
+        "support_min_mm": -0.4977799992799681,
+        "support_max_mm": 1.8594277369335388,
+        "com_vertical_speed_off_on_m_s": [
+          2.4073717872623277,
+          -2.544986462737803
+        ],
+        "mean_horizontal_speed_m_s": 4.251549862389921,
+        "ballistic_max_mm": 3.5142724011238376e-11,
+        "ballistic_rms_mm": 2.1844998841566817e-11,
+        "core_acceleration_bounds_m_s2": [
+          [
+            -3.62397889475119e-11,
+            -1.398470228508586e-11,
+            -9.806650004107766
+          ],
+          [
+            3.1174174353054696e-11,
+            1.3056666858801691e-11,
+            -9.806649995793114
+          ]
+        ],
+        "angular_momentum_core": {
+          "mean_world_m2_s": [
+            -0.0374,
+            0.0467,
+            0.3617
+          ],
+          "relative_vector_rms": 0.03130979177628949,
+          "relative_mass_per_skate": 0.02
+        },
+        "angular_momentum_full": {
+          "mean_world_m2_s": [
+            -0.0375,
+            0.0469,
+            0.3605
+          ],
+          "relative_vector_rms": 0.032163608118099624,
+          "relative_mass_per_skate": 0.02
+        },
+        "transition_steel_velocity_diff_over_0_2_microseconds_m_s": [
+          2.9258476299692514e-05,
+          8.127144638366936e-05
+        ]
+      },
+      "same_clock_baseline": {
+        "airtime_s": 0.5049999999999955,
+        "apex_source_s": 66.32876748544587,
+        "com_rise_m": 0.2910857907175384,
+        "com_horizontal_distance_m": 2.142701814339074,
+        "contact_material_chord_m": 2.3837082712890103,
+        "contact_material_world_m": [
+          [
+            19.903389863568997,
+            9.6912576715986,
+            0.06257308196368983
+          ],
+          [
+            18.059518856207404,
+            11.201954474674249,
+            0.05505798977933131
+          ]
+        ],
+        "off_on_lowest_steel_mm": [
+          62.559912721837755,
+          54.98813578363379
+        ],
+        "lowest_of_both_rails_peak_m": 0.42263574467987347,
+        "steel_peak_source_s": 66.24281250000001,
+        "contact_flanks_mm": {
+          "n": 82,
+          "median": 7.4747035040415994,
+          "mean": 17.417581359990812,
+          "p90": 45.23412686323815,
+          "max": 62.559912721837755
+        },
+        "support_min_mm": 1.6727220606714277,
+        "support_max_mm": 62.559912721837755,
+        "com_vertical_speed_off_on_m_s": [
+          2.377297240556406,
+          -2.0768770521130144
+        ],
+        "mean_horizontal_speed_m_s": 4.242973889780383,
+        "ballistic_max_mm": 8.50897030130058,
+        "ballistic_rms_mm": 6.093474756709994,
+        "core_acceleration_bounds_m_s2": [
+          [
+            -0.8855957776700145,
+            -1.5714596290905547e-11,
+            -9.80716662441428
+          ],
+          [
+            4.066333755967527,
+            1.6687096749429384,
+            17.970829721424778
+          ]
+        ],
+        "angular_momentum_core": {
+          "mean_world_m2_s": [
+            -0.0661,
+            0.0205,
+            0.4105
+          ],
+          "relative_vector_rms": 0.8022182133766622,
+          "relative_mass_per_skate": 0.02
+        },
+        "angular_momentum_full": {
+          "mean_world_m2_s": [
+            -0.0111,
+            0.0265,
+            0.4046
+          ],
+          "relative_vector_rms": 0.8187306192370271,
+          "relative_mass_per_skate": 0.02
+        },
+        "transition_steel_velocity_diff_over_0_2_microseconds_m_s": [
+          2.775923372482831e-05,
+          3.1767672549071084e-05
+        ]
+      },
+      "time_bracket_sensitivity": {
+        "airtime_s": [
+          0.4200000000000017,
+          0.5999999999999943
+        ],
+        "com_rise_m": [
+          0.1779122613353359,
+          0.40412078297609644
+        ],
+        "com_horizontal_distance_m": [
+          1.7856509422037778,
+          2.5501322366556884
+        ],
+        "contact_material_chord_m": [
+          2.150191409885196,
+          2.6663848714025904
+        ]
+      },
+      "steel_image_error_px": {
+        "fit": {
+          "before": {
+            "n": 42,
+            "median": 11.936933154059764,
+            "mean": 14.358071386576615,
+            "p90": 23.005385818500176,
+            "max": 55.077139397748724
+          },
+          "after": {
+            "n": 42,
+            "median": 2.1600056820473785,
+            "mean": 3.0979850925235275,
+            "p90": 6.3779102114805,
+            "max": 15.775775115413776
+          }
+        },
+        "check": {
+          "before": {
+            "n": 4,
+            "median": 11.721340829171897,
+            "mean": 12.771735841522677,
+            "p90": 16.686731961859394,
+            "max": 18.375116557721586
+          },
+          "after": {
+            "n": 4,
+            "median": 5.210828152624243,
+            "mean": 5.656557503737028,
+            "p90": 7.704883726678498,
+            "max": 8.492658394761934
+          }
+        },
+        "unseen_pts": {
+          "before": {
+            "n": 3,
+            "median": 10.69551375349619,
+            "mean": 12.779925153747703,
+            "p90": 16.83919599687651,
+            "max": 18.375116557721586
+          },
+          "after": {
+            "n": 3,
+            "median": 4.5549134707646735,
+            "mean": 5.5864957268214335,
+            "p90": 7.705109409962482,
+            "max": 8.492658394761934
+          }
+        }
+      },
+      "COM_polynomial": {
+        "origin_source_s": 66.08500000000001,
+        "valid_until_source_s": 66.59,
+        "position_at_release_m": [
+          19.69944572990708,
+          9.698371357784575,
+          1.025972974809294
+        ],
+        "velocity_at_release_m_s": [
+          -3.141355751069676,
+          2.864883990253152,
+          2.4073717872623277
+        ],
+        "acceleration_m_s2": [
+          0.0,
+          0.0,
+          -9.80665
+        ],
+        "expression": "C(t) = C0 + V0 (t − t0) + 0.5 g (t − t0)^2",
+        "max_difference_from_full_FK_m": 7.233373526705873e-14
+      }
+    },
+    {
+      "name": "3Lz",
+      "support": {
+        "name": "3Lz",
+        "takeoff": {
+          "foot": "right",
+          "source_bracket_s": [
+            106.94,
+            107.02
+          ],
+          "filmed_steel_change_s": 106.9888,
+          "continuous_steel_and_COM_change_s": 106.985920155746,
+          "joint_estimate_s": 106.99000000000001,
+          "source_delete_one_range_s": [
+            106.97279999999999,
+            106.9904
+          ],
+          "photographed_pts": [
+            1368064,
+            1368576,
+            1368832,
+            1369088,
+            1369344,
+            1369600,
+            1369856,
+            1370112,
+            1370368
+          ],
+          "prior_model": {
+            "estimated_source_s": 106.9859,
+            "local_support_height_m": -0.0072,
+            "emerging_speed_m_s": 3.407,
+            "model_rms_m": 0.0122,
+            "bracket_edge": false,
+            "blade": "right"
+          }
+        },
+        "landing": {
+          "foot": "right",
+          "source_bracket_s": [
+            107.54,
+            107.62
+          ],
+          "filmed_steel_change_s": 107.5888,
+          "continuous_steel_and_COM_change_s": 107.59363881124395,
+          "joint_estimate_s": 107.59,
+          "source_delete_one_range_s": [
+            107.58640000000001,
+            107.61280000000001
+          ],
+          "photographed_pts": [
+            1376512,
+            1376768,
+            1377024,
+            1377280,
+            1377536,
+            1378048,
+            1378304,
+            1378560
+          ],
+          "prior_model": {
+            "estimated_source_s": 107.5936,
+            "local_support_height_m": 0.0022,
+            "emerging_speed_m_s": 2.778,
+            "model_rms_m": 0.0044,
+            "bracket_edge": false,
+            "blade": "right"
+          }
+        },
+        "height_control_fit_max_change_m": 0.004487379547984727
+      },
+      "final": {
+        "airtime_s": 0.5999999999999943,
+        "apex_source_s": 107.28488499733334,
+        "com_rise_m": 0.4263792246586944,
+        "com_horizontal_distance_m": 2.0669451596540918,
+        "contact_material_chord_m": 2.079398764613957,
+        "contact_material_world_m": [
+          [
+            -21.499880646995095,
+            -7.147435925248205,
+            7.936240480545254e-05
+          ],
+          [
+            -23.133416923327268,
+            -8.434082129993266,
+            -0.00029475519878835454
+          ]
+        ],
+        "off_on_lowest_steel_mm": [
+          -0.29860490989994104,
+          -0.31301970409225444
+        ],
+        "lowest_of_both_rails_peak_m": 0.6160155342256771,
+        "steel_peak_source_s": 107.275,
+        "contact_flanks_mm": {
+          "n": 82,
+          "median": 0.6439601498260533,
+          "mean": 0.6608527835817262,
+          "p90": 1.2332041237140268,
+          "max": 1.368742425211733
+        },
+        "support_min_mm": -0.3130197040921989,
+        "support_max_mm": 1.368742425211733,
+        "com_vertical_speed_off_on_m_s": [
+          2.891833959099054,
+          -2.9921560409010284
+        ],
+        "mean_horizontal_speed_m_s": 3.4449085994235187,
+        "ballistic_max_mm": 4.48420165403872e-11,
+        "ballistic_rms_mm": 2.416131918315234e-11,
+        "core_acceleration_bounds_m_s2": [
+          [
+            -4.063771541495953e-11,
+            -1.2798317960971417e-11,
+            -9.806650006844025
+          ],
+          [
+            3.3498537277409923e-11,
+            1.3804957177399046e-11,
+            -9.806649993293632
+          ]
+        ],
+        "angular_momentum_core": {
+          "mean_world_m2_s": [
+            0.1109,
+            -0.0264,
+            0.339
+          ],
+          "relative_vector_rms": 0.043147925593861665,
+          "relative_mass_per_skate": 0.02
+        },
+        "angular_momentum_full": {
+          "mean_world_m2_s": [
+            0.1117,
+            -0.0281,
+            0.3396
+          ],
+          "relative_vector_rms": 0.05098004597365574,
+          "relative_mass_per_skate": 0.02
+        },
+        "transition_steel_velocity_diff_over_0_2_microseconds_m_s": [
+          5.192205769828486e-05,
+          0.00016737322908168324
+        ]
+      },
+      "same_clock_baseline": {
+        "airtime_s": 0.5999999999999943,
+        "apex_source_s": 107.28480655795173,
+        "com_rise_m": 0.42574398295156235,
+        "com_horizontal_distance_m": 2.066996752225992,
+        "contact_material_chord_m": 2.0626371987727934,
+        "contact_material_world_m": [
+          [
+            -21.620467750276788,
+            -7.233234736648378,
+            0.01757592403565081
+          ],
+          [
+            -23.26156299059936,
+            -8.482746091519505,
+            0.015897897667378313
+          ]
+        ],
+        "off_on_lowest_steel_mm": [
+          17.459449099628156,
+          15.875014721709269
+        ],
+        "lowest_of_both_rails_peak_m": 0.639510457373873,
+        "steel_peak_source_s": 107.18750000000001,
+        "contact_flanks_mm": {
+          "n": 82,
+          "median": 2.829001566825362,
+          "mean": 4.090056956125297,
+          "p90": 10.719961503726577,
+          "max": 17.459449099628156
+        },
+        "support_min_mm": -0.4899000069499837,
+        "support_max_mm": 17.459449099628156,
+        "com_vertical_speed_off_on_m_s": [
+          2.819111492498594,
+          -2.9033035662248996
+        ],
+        "mean_horizontal_speed_m_s": 3.444994587043353,
+        "ballistic_max_mm": 1.2928178872467433,
+        "ballistic_rms_mm": 0.9897023839624678,
+        "core_acceleration_bounds_m_s2": [
+          [
+            -3.448563656860415e-11,
+            -1.7916113037586e-11,
+            -9.80761611061308
+          ],
+          [
+            3.1592950477943305e-11,
+            1.4803158698839525e-11,
+            -9.8054351918724
+          ]
+        ],
+        "angular_momentum_core": {
+          "mean_world_m2_s": [
+            0.1111,
+            -0.0332,
+            0.3886
+          ],
+          "relative_vector_rms": 0.8043797911512321,
+          "relative_mass_per_skate": 0.02
+        },
+        "angular_momentum_full": {
+          "mean_world_m2_s": [
+            0.0973,
+            0.0065,
+            0.3807
+          ],
+          "relative_vector_rms": 0.8695089026834846,
+          "relative_mass_per_skate": 0.02
+        },
+        "transition_steel_velocity_diff_over_0_2_microseconds_m_s": [
+          2.3159549048174953e-05,
+          2.7704327426961938e-05
+        ]
+      },
+      "time_bracket_sensitivity": {
+        "airtime_s": [
+          0.5200000000000102,
+          0.6800000000000068
+        ],
+        "com_rise_m": [
+          0.34403719838572133,
+          0.5819110283084876
+        ],
+        "com_horizontal_distance_m": [
+          1.791352471700277,
+          2.344817943345051
+        ],
+        "contact_material_chord_m": [
+          1.7299659679983785,
+          2.4546779049259473
+        ]
+      },
+      "steel_image_error_px": {
+        "fit": {
+          "before": {
+            "n": 54,
+            "median": 17.388390660253876,
+            "mean": 22.521270127462873,
+            "p90": 35.713423455812446,
+            "max": 105.87068749489688
+          },
+          "after": {
+            "n": 54,
+            "median": 2.511346507624482,
+            "mean": 4.738842958890226,
+            "p90": 9.315947315173608,
+            "max": 51.80294749395648
+          }
+        },
+        "check": {
+          "before": {
+            "n": 7,
+            "median": 12.48029960789043,
+            "mean": 15.808186391100907,
+            "p90": 29.300164592480943,
+            "max": 30.90534122600213
+          },
+          "after": {
+            "n": 7,
+            "median": 8.675561856232395,
+            "mean": 7.75170066590979,
+            "p90": 14.666607455303305,
+            "max": 16.08227876559306
+          }
+        },
+        "unseen_pts": {
+          "before": {
+            "n": 6,
+            "median": 13.098139432947551,
+            "mean": 16.362834188302653,
+            "p90": 29.56769403140114,
+            "max": 30.90534122600213
+          },
+          "after": {
+            "n": 6,
+            "median": 9.684644883158935,
+            "mean": 8.855395718848081,
+            "p90": 14.90255267368493,
+            "max": 16.08227876559306
+          }
+        }
+      },
+      "COM_polynomial": {
+        "origin_source_s": 106.99000000000001,
+        "valid_until_source_s": 107.59,
+        "position_at_release_m": [
+          -21.6530740533937,
+          -7.3051050308551115,
+          1.0592413251699975
+        ],
+        "velocity_at_release_m_s": [
+          -2.74038440574137,
+          -2.0875077406207287,
+          2.891833959099054
+        ],
+        "acceleration_m_s2": [
+          0.0,
+          0.0,
+          -9.80665
+        ],
+        "expression": "C(t) = C0 + V0 (t − t0) + 0.5 g (t − t0)^2",
+        "max_difference_from_full_FK_m": 7.37646080282984e-14
+      }
+    }
+  ],
+  "steel_image_error_px": {
+    "fit": {
+      "before": {
+        "n": 197,
+        "median": 14.862087514271552,
+        "mean": 17.547599843779036,
+        "p90": 30.879625806034937,
+        "max": 105.87068749489688
+      },
+      "after": {
+        "n": 197,
+        "median": 2.2075653397823407,
+        "mean": 3.762678871453874,
+        "p90": 7.207196926680193,
+        "max": 51.80294749395648
+      }
+    },
+    "check": {
+      "before": {
+        "n": 22,
+        "median": 12.139085143077178,
+        "mean": 14.452754707783908,
+        "p90": 27.824603944639158,
+        "max": 30.90534122600213
+      },
+      "after": {
+        "n": 22,
+        "median": 5.0922053445122595,
+        "mean": 6.267876447591774,
+        "p90": 13.616951311764916,
+        "max": 16.08227876559306
+      }
+    },
+    "unseen_pts": {
+      "before": {
+        "n": 18,
+        "median": 13.098139432947551,
+        "mean": 15.29937859482765,
+        "p90": 28.375386801875674,
+        "max": 30.90534122600213
+      },
+      "after": {
+        "n": 18,
+        "median": 4.472845876802463,
+        "mean": 6.362996625699464,
+        "p90": 13.920659324512673,
+        "max": 16.08227876559306
+      }
+    }
+  },
+  "pair_readings": "body_jump_pair_1125.json",
+  "pair_reads_sha256": "176d9c97a0306cd807f111b48d14740ab48450dba44c10a09ede8d2fb900009a",
+  "blur_readings": "body_jump_blur_1125.json",
+  "blur_reads_sha256": "dad35c1aa206421e01667031a39b82f96d9811ebe3f357c282e4d830276ce559",
+  "new_review": {
+    "source_readings": "body_jump_spots_1125.json",
+    "sha256": "7dfb99b451bdcb254a65bcd49c4945c23535433cfd04281ac570b614bc9e1d5a",
+    "frames": 20,
+    "whole": {
+      "before": {
+        "n": 23,
+        "median": 6.447271917944757,
+        "mean": 10.43124220238534,
+        "p90": 17.092575894797694,
+        "max": 59.4864301608015
+      },
+      "after": {
+        "n": 23,
+        "median": 6.60830495780125,
+        "mean": 7.975224022531658,
+        "p90": 16.982526603274046,
+        "max": 19.735967684431785
+      }
+    },
+    "per_jump": {
+      "3F": {
+        "before": {
+          "n": 5,
+          "median": 4.464942486253479,
+          "mean": 6.8795360034573605,
+          "p90": 13.138639971386242,
+          "max": 17.23325899730831
+        },
+        "after": {
+          "n": 5,
+          "median": 5.430840030810968,
+          "mean": 6.148375582070612,
+          "p90": 8.414826636401527,
+          "max": 8.532091475775797
+        }
+      },
+      "3T": {
+        "before": {
+          "n": 6,
+          "median": 5.742212478831608,
+          "mean": 7.202228485578192,
+          "p90": 14.88188442627396,
+          "max": 16.529843484755222
+        },
+        "after": {
+          "n": 6,
+          "median": 6.471384309195862,
+          "mean": 8.110546813631004,
+          "p90": 14.764844672828701,
+          "max": 19.735967684431785
+        }
+      },
+      "2A": {
+        "before": {
+          "n": 6,
+          "median": 9.614987709501328,
+          "mean": 10.705347852218386,
+          "p90": 17.48900610067463,
+          "max": 22.157726897079396
+        },
+        "after": {
+          "n": 6,
+          "median": 6.430157413962666,
+          "mean": 8.691684129076402,
+          "p90": 16.969709551299,
+          "max": 16.99107130459074
+        }
+      },
+      "3Lz": {
+        "before": {
+          "n": 6,
+          "median": 6.795618195187171,
+          "mean": 16.345905435132753,
+          "p90": 37.448777537474996,
+          "max": 59.4864301608015
+        },
+        "after": {
+          "n": 6,
+          "median": 8.640621701338585,
+          "mean": 8.64581482527178,
+          "p90": 15.81025409946243,
+          "max": 17.90353923041163
+        }
+      }
+    }
+  },
+  "development_note": "复读曝光进入最终求解，旧留出作开发诊断。保留 48.140 秒冰面上的错读。另读的 20 个曝光均保留，并按可见性区分刀段和模糊低点。",
+  "methods": {
+    "time": "原片 50 Hz。分别量读最后离冰脚和最先着冰脚，按相机与冰面校正画面运动，将照片折点与刀刃和系统质心的折点合并。5 ms 是连续函数的控制网格。",
+    "height": "全身分段质量加两只刚体鞋刀的合成质心，从离冰到最高点的垂直增量。另取两条刀刃中较低者在整个飞行期间的最大离冰高度。",
+    "distance": "质心离冰和着冰时在冰面上的投影弦长。另取起跳刀与落冰刀各自最低的刀身材料站位，计算其地面弦长。",
+    "uncertainty": "在同一连续轨迹上改变两端至原片可辨区间的全部端点组合。范围表示时间读法敏感性，单机位景深、冰面标定和分段质量估计另有误差。遮挡时仅考察可见刀段。",
+    "dynamics": "腾空为无支撑、平面速度恒定、竖直加速度 −9.80665 m/s²。残差为物理约束的数值检查。角动量使用所有分段及双鞋刀的惯量，由连续旋转和解析速度独立计算。",
+    "overlap_depth": "四次落冰逐帧辨认自由左鞋和承重右鞋。双靴合并成同一轮廓时软约束两踝保持紧凑；这个前后方向上的距离来自姿态推断。",
+    "momentum": "连续单位四元数 Hermite 导数用于所有人体和鞋刀质量分段，累计质心相对的轨道与自身角动量。整个腾空区间逐点复核，起落也计入。"
+  },
+  "source_roles": {
+    "reserved_after_revision": {
+      "total_rows": 22,
+      "separate_human_mark_frames": 12,
+      "untrained_pts": {
+        "before": {
+          "n": 18,
+          "median": 13.098139432947551,
+          "mean": 15.29937859482765,
+          "p90": 28.375386801875674,
+          "max": 30.90534122600213
+        },
+        "after": {
+          "n": 18,
+          "median": 4.472845876802463,
+          "mean": 6.362996625699464,
+          "p90": 13.920659324512673,
+          "max": 16.08227876559306
+        }
+      },
+      "same_pts_as_manual_fit": 4
+    },
+    "additional_spots": {
+      "total_rows": 23,
+      "separate_human_mark_frames": 6,
+      "untrained_pts": {
+        "before": {
+          "n": 6,
+          "median": 6.24087946321991,
+          "mean": 15.653058059836383,
+          "p90": 36.15335773253568,
+          "max": 59.4864301608015
+        },
+        "after": {
+          "n": 6,
+          "median": 8.849179268113875,
+          "mean": 9.829357744397855,
+          "p90": 15.332658383260245,
+          "max": 16.948347798007262
+        }
+      },
+      "same_pts_as_manual_fit": 17
+    }
+  },
+  "exit_source_readings": "body_jump_exit_boots_1125.json",
+  "exit_reads_sha256": "5fb3d7777f8998400e15a35f34d9bb2c2366422f6070479d324e79660eda2ae0",
+  "source_role_note": "所有曝光共用同一转播和相机。复读用于修正的曝光标为开发数据。另列没有手读拟合点的时刻；自动轮廓、邻帧和姿态先验仍可能来自同一素材。",
+  "combo_support_s": 1.0450000000000017,
+  "trace": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion345\\four_jump_curves.csv",
+    "sha256": "db23c27a45e33f69e2cc4e0fb7a9605bbac84d106ab1a35594d44f63b63f301e",
+    "sampling_s": 0.005
+  },
+  "functions": {
+    "time": "原片秒 t = PTS × time_base[0] / time_base[1]。",
+    "system_COM": "C(t) = Σ w_i [J_i(t) + R_i(t) c_i]，w、c、分段转动惯量含人体与两只鞋刀。每跳另列 C(t_off)、V(t_off) 和重力，连续飞行质心由此可直接求值。",
+    "blade": "B_sj(t) = J_ankle,s(t) + R_ankle,s(t) b_sj。b_sj 为固连钢刃的局部材料点，详细轨迹文件含刀尾、中点、刀前端的三维坐标及双侧最低刃高。",
+    "exact_evaluator": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion(parameters)([t])",
+    "coordinates": "本场地世界坐标，单位米，z=0 为模型冰面。源时间的单位为秒。"
+  },
+  "comparison": {
+    "parameter_sha256": "5a88298a52676f2de7fc4868fe8238b3b06887d80cbbd0f4adfab426b7d9ea24",
+    "reference_sha256": "b5728f1a96f86dbcd7d8e74e73e7150d929d331a8d9a432d7b70e1b6938355a1",
+    "source_sha256": "5741215b9b77a79866d938309d5a8ef01e5e7b64c6f191c97c9b5a118d0dac1a",
+    "video": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion345\\four_jump_comparison.mp4",
+    "video_sha256": "b71e09bca69c461bd64f12ac21543b2f9cd0b5e708292153b51bc7271994f0fe",
+    "frames": 328,
+    "source_windows": [
+      [
+        47.1,
+        50.32
+      ],
+      [
+        65.54,
+        67.14
+      ],
+      [
+        106.4,
+        108.08
+      ]
+    ],
+    "segment_start_in_clip_s": [
+      0.0,
+      3.24,
+      4.86
+    ],
+    "audio_sha256": "eaedefb459f35c0cc1e23f97be23b9c776f56af95965c4047b5085e41a35e9e4"
+  },
+  "body_outline_review": {
+    "parameter_sha256": "5a88298a52676f2de7fc4868fe8238b3b06887d80cbbd0f4adfab426b7d9ea24",
+    "source_sha256": "5741215b9b77a79866d938309d5a8ef01e5e7b64c6f191c97c9b5a118d0dac1a",
+    "stages": [
+      "ko_motion333",
+      "ko_motion340",
+      "ko_motion345"
+    ],
+    "airborne_outline_distance": {
+      "3F": {
+        "ko_motion333": {
+          "wrists": {
+            "n": 58,
+            "outside_px_max": 52.51204527475447,
+            "outside_px_p95": 32.81123133621381,
+            "outside_points": 23,
+            "over_10px": 18
+          },
+          "knees": {
+            "n": 58,
+            "outside_px_max": 58.565849779160914,
+            "outside_px_p95": 36.231814153998904,
+            "outside_points": 19,
+            "over_10px": 9
+          },
+          "ankles": {
+            "n": 58,
+            "outside_px_max": 15.88854572047552,
+            "outside_px_p95": 13.960642006425733,
+            "outside_points": 12,
+            "over_10px": 5
+          },
+          "face": {
+            "n": 145,
+            "outside_px_max": 18.244233497138616,
+            "outside_px_p95": 9.591177904480821,
+            "outside_points": 25,
+            "over_10px": 7
+          }
+        },
+        "ko_motion340": {
+          "wrists": {
+            "n": 58,
+            "outside_px_max": 57.51066308954921,
+            "outside_px_p95": 39.13093564938163,
+            "outside_points": 25,
+            "over_10px": 19
+          },
+          "knees": {
+            "n": 58,
+            "outside_px_max": 46.40283732402215,
+            "outside_px_p95": 30.934228734495957,
+            "outside_points": 19,
+            "over_10px": 11
+          },
+          "ankles": {
+            "n": 58,
+            "outside_px_max": 32.743395094077904,
+            "outside_px_p95": 15.622513837810814,
+            "outside_points": 9,
+            "over_10px": 4
+          },
+          "face": {
+            "n": 145,
+            "outside_px_max": 29.50958644258419,
+            "outside_px_p95": 12.468476167049687,
+            "outside_points": 34,
+            "over_10px": 13
+          }
+        },
+        "ko_motion345": {
+          "wrists": {
+            "n": 58,
+            "outside_px_max": 27.78771371222471,
+            "outside_px_p95": 11.887582178106213,
+            "outside_points": 9,
+            "over_10px": 4
+          },
+          "knees": {
+            "n": 58,
+            "outside_px_max": -7.437848614500954,
+            "outside_px_p95": -10.174037953020383,
+            "outside_points": 0,
+            "over_10px": 0
+          },
+          "ankles": {
+            "n": 58,
+            "outside_px_max": 19.03012246352195,
+            "outside_px_p95": 8.229237150640975,
+            "outside_points": 6,
+            "over_10px": 3
+          },
+          "face": {
+            "n": 145,
+            "outside_px_max": 10.843275672878653,
+            "outside_px_p95": 3.8598836012285913,
+            "outside_points": 13,
+            "over_10px": 2
+          }
+        }
+      },
+      "3T": {
+        "ko_motion333": {
+          "wrists": {
+            "n": 50,
+            "outside_px_max": 17.46842341839509,
+            "outside_px_p95": 14.09153346899167,
+            "outside_points": 10,
+            "over_10px": 8
+          },
+          "knees": {
+            "n": 50,
+            "outside_px_max": 34.89407839698438,
+            "outside_px_p95": 24.783765768713494,
+            "outside_points": 20,
+            "over_10px": 12
+          },
+          "ankles": {
+            "n": 50,
+            "outside_px_max": 11.290085077127168,
+            "outside_px_p95": 8.513624029273792,
+            "outside_points": 8,
+            "over_10px": 1
+          },
+          "face": {
+            "n": 125,
+            "outside_px_max": 20.721582360924643,
+            "outside_px_p95": 10.0723180425352,
+            "outside_points": 20,
+            "over_10px": 7
+          }
+        },
+        "ko_motion340": {
+          "wrists": {
+            "n": 50,
+            "outside_px_max": 36.01800852179069,
+            "outside_px_p95": 29.06472769535285,
+            "outside_points": 14,
+            "over_10px": 10
+          },
+          "knees": {
+            "n": 50,
+            "outside_px_max": 33.65516409688683,
+            "outside_px_p95": 18.955461956120363,
+            "outside_points": 17,
+            "over_10px": 11
+          },
+          "ankles": {
+            "n": 50,
+            "outside_px_max": 11.101767812902374,
+            "outside_px_p95": 6.128535857180342,
+            "outside_points": 5,
+            "over_10px": 1
+          },
+          "face": {
+            "n": 125,
+            "outside_px_max": 18.087584072490365,
+            "outside_px_p95": 11.118217073482159,
+            "outside_points": 26,
+            "over_10px": 9
+          }
+        },
+        "ko_motion345": {
+          "wrists": {
+            "n": 50,
+            "outside_px_max": 10.66930542398304,
+            "outside_px_p95": 2.8587491036787434,
+            "outside_points": 4,
+            "over_10px": 1
+          },
+          "knees": {
+            "n": 50,
+            "outside_px_max": -1.409489116598905,
+            "outside_px_p95": -7.538869282842464,
+            "outside_points": 0,
+            "over_10px": 0
+          },
+          "ankles": {
+            "n": 50,
+            "outside_px_max": 15.73811110975351,
+            "outside_px_p95": -2.9915693042708957,
+            "outside_points": 2,
+            "over_10px": 1
+          },
+          "face": {
+            "n": 125,
+            "outside_px_max": 14.205826005644079,
+            "outside_px_p95": 1.7688160146335665,
+            "outside_points": 10,
+            "over_10px": 2
+          }
+        }
+      },
+      "2A": {
+        "ko_motion333": {
+          "wrists": {
+            "n": 50,
+            "outside_px_max": 21.66101569546018,
+            "outside_px_p95": 19.299354348752015,
+            "outside_points": 17,
+            "over_10px": 10
+          },
+          "knees": {
+            "n": 50,
+            "outside_px_max": 18.211442193545334,
+            "outside_px_p95": 9.89265032884435,
+            "outside_points": 8,
+            "over_10px": 3
+          },
+          "ankles": {
+            "n": 50,
+            "outside_px_max": 43.69574902242539,
+            "outside_px_p95": 28.140098857598957,
+            "outside_points": 23,
+            "over_10px": 12
+          },
+          "face": {
+            "n": 125,
+            "outside_px_max": 16.465017674586512,
+            "outside_px_p95": 13.160159615845927,
+            "outside_points": 36,
+            "over_10px": 12
+          }
+        },
+        "ko_motion340": {
+          "wrists": {
+            "n": 50,
+            "outside_px_max": 23.915252301738548,
+            "outside_px_p95": 20.246349325324463,
+            "outside_points": 14,
+            "over_10px": 9
+          },
+          "knees": {
+            "n": 50,
+            "outside_px_max": 37.10157092917606,
+            "outside_px_p95": 28.361276328415553,
+            "outside_points": 12,
+            "over_10px": 6
+          },
+          "ankles": {
+            "n": 50,
+            "outside_px_max": 41.181128165782695,
+            "outside_px_p95": 24.837433283760326,
+            "outside_points": 10,
+            "over_10px": 5
+          },
+          "face": {
+            "n": 125,
+            "outside_px_max": 16.239635843056874,
+            "outside_px_p95": 13.454055477303015,
+            "outside_points": 29,
+            "over_10px": 12
+          }
+        },
+        "ko_motion345": {
+          "wrists": {
+            "n": 50,
+            "outside_px_max": 10.683245495131318,
+            "outside_px_p95": -1.1986684326135473,
+            "outside_points": 3,
+            "over_10px": 1
+          },
+          "knees": {
+            "n": 50,
+            "outside_px_max": -2.9815972617793545,
+            "outside_px_p95": -8.041238987345732,
+            "outside_points": 0,
+            "over_10px": 0
+          },
+          "ankles": {
+            "n": 50,
+            "outside_px_max": 37.24873864046142,
+            "outside_px_p95": 19.325468221767423,
+            "outside_points": 6,
+            "over_10px": 4
+          },
+          "face": {
+            "n": 125,
+            "outside_px_max": 8.421792364509871,
+            "outside_px_p95": 3.6197065578963987,
+            "outside_points": 11,
+            "over_10px": 0
+          }
+        }
+      },
+      "3Lz": {
+        "ko_motion333": {
+          "wrists": {
+            "n": 60,
+            "outside_px_max": 74.4519159491151,
+            "outside_px_p95": 57.912963843593886,
+            "outside_points": 28,
+            "over_10px": 24
+          },
+          "knees": {
+            "n": 60,
+            "outside_px_max": 33.28646146902287,
+            "outside_px_p95": 27.430392140891207,
+            "outside_points": 23,
+            "over_10px": 16
+          },
+          "ankles": {
+            "n": 60,
+            "outside_px_max": 56.356496909363266,
+            "outside_px_p95": 22.035767168703526,
+            "outside_points": 20,
+            "over_10px": 12
+          },
+          "face": {
+            "n": 150,
+            "outside_px_max": 22.225229691018264,
+            "outside_px_p95": 17.01423539410754,
+            "outside_points": 31,
+            "over_10px": 15
+          }
+        },
+        "ko_motion340": {
+          "wrists": {
+            "n": 60,
+            "outside_px_max": 80.54359470012987,
+            "outside_px_p95": 68.70627636093516,
+            "outside_points": 31,
+            "over_10px": 27
+          },
+          "knees": {
+            "n": 60,
+            "outside_px_max": 62.457821474906204,
+            "outside_px_p95": 18.921884353923133,
+            "outside_points": 12,
+            "over_10px": 7
+          },
+          "ankles": {
+            "n": 60,
+            "outside_px_max": 43.73823467140041,
+            "outside_px_p95": 25.89933951650495,
+            "outside_points": 9,
+            "over_10px": 6
+          },
+          "face": {
+            "n": 150,
+            "outside_px_max": 38.80047077541961,
+            "outside_px_p95": 13.623283966380539,
+            "outside_points": 34,
+            "over_10px": 18
+          }
+        },
+        "ko_motion345": {
+          "wrists": {
+            "n": 60,
+            "outside_px_max": 21.619505018901716,
+            "outside_px_p95": 13.732214511022525,
+            "outside_points": 14,
+            "over_10px": 9
+          },
+          "knees": {
+            "n": 60,
+            "outside_px_max": 0.2963070388994262,
+            "outside_px_p95": -17.909135333072516,
+            "outside_points": 1,
+            "over_10px": 0
+          },
+          "ankles": {
+            "n": 60,
+            "outside_px_max": 40.33216288831375,
+            "outside_px_p95": 18.2060714832751,
+            "outside_points": 4,
+            "over_10px": 4
+          },
+          "face": {
+            "n": 150,
+            "outside_px_max": 25.356440044048142,
+            "outside_px_p95": 8.333199514375856,
+            "outside_points": 13,
+            "over_10px": 4
+          }
+        }
+      }
+    },
+    "notes": "原片人物轮廓上的有符号距离，正数为骨点在人物掩膜外。掩膜参与拟合，边缘约有一个源掩膜像素的不确定性。"
+  },
+  "exit_boot_review": {
+    "source_sha256": "5741215b9b77a79866d938309d5a8ef01e5e7b64c6f191c97c9b5a118d0dac1a",
+    "parameter_sha256": "5a88298a52676f2de7fc4868fe8238b3b06887d80cbbd0f4adfab426b7d9ea24",
+    "reads_sha256": "5fb3d7777f8998400e15a35f34d9bb2c2366422f6070479d324e79660eda2ae0",
+    "source_readings": "body_jump_exit_boots_1125.json",
+    "rows": [
+      {
+        "version": "ko_motion333",
+        "pts": 616448,
+        "name": "3F",
+        "pair_excess": 19.645664274892315,
+        "ankle_separation_m": 0.23035497238932448
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 616704,
+        "name": "3F",
+        "pair_excess": 10.356796180324338,
+        "ankle_separation_m": 0.2650949128906395
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 616960,
+        "name": "3F",
+        "pair_excess": 10.758167832249551,
+        "ankle_separation_m": 0.2996451380226237
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 617216,
+        "name": "3F",
+        "pair_excess": 4.7264354484338185,
+        "ankle_separation_m": 0.3288313751126171
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 617472,
+        "name": "3F",
+        "left": 3.4372792952692315,
+        "right": 21.22076886983152
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 617728,
+        "name": "3F",
+        "left": 28.878930796013954,
+        "right": 22.398576266857905
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 617984,
+        "name": "3F",
+        "left": 28.80303943357352,
+        "right": 10.262727770906706
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 618240,
+        "name": "3F",
+        "left": 21.191536558246042,
+        "right": 10.057764668042354
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 618496,
+        "name": "3F",
+        "left": 43.70105259979416,
+        "right": 7.898214444951036
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 618752,
+        "name": "3F",
+        "left": 39.46370319294226,
+        "right": 1.1252441571058718
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 619008,
+        "name": "3F",
+        "left": 36.98741072107905,
+        "right": 4.604189837916791
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 619264,
+        "name": "3F",
+        "left": 25.18105776364786,
+        "right": 11.736662450397132
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 619520,
+        "name": "3F",
+        "left": 27.124627929197665,
+        "right": 12.525401015048164
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 619776,
+        "name": "3F",
+        "left": 36.84721348532222,
+        "right": 13.973390655318955
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 620032,
+        "name": "3F",
+        "right": 11.059210384864935
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 636160,
+        "name": "3T",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.1959314792297872
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 636416,
+        "name": "3T",
+        "pair_excess": 5.066712662512714,
+        "ankle_separation_m": 0.2004437515939094
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 636672,
+        "name": "3T",
+        "pair_excess": 5.639769730791851,
+        "ankle_separation_m": 0.18116798347611798
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 636928,
+        "name": "3T",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.17283856985393053
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 637184,
+        "name": "3T",
+        "left": 20.36804555730459,
+        "right": 32.20209251874564
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 637440,
+        "name": "3T",
+        "left": 20.78466955525721,
+        "right": 3.447531351111866
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 637696,
+        "name": "3T",
+        "left": 21.766777680197983,
+        "right": 2.226628648748729
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 637952,
+        "name": "3T",
+        "left": 17.82323823803822,
+        "right": 6.754310671900608
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 638208,
+        "name": "3T",
+        "left": 20.68219433743011,
+        "right": 9.702976269451135
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 638464,
+        "name": "3T",
+        "left": 15.953238152886778,
+        "right": 8.865080959833753
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 638720,
+        "name": "3T",
+        "left": 13.532882348762707,
+        "right": 6.622252052630934
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 638976,
+        "name": "3T",
+        "left": 4.362129605690987,
+        "right": 4.482720822513282
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 639232,
+        "name": "3T",
+        "left": 14.011330115944789,
+        "right": 1.8676288862507955
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 639488,
+        "name": "3T",
+        "left": 30.65199073255624,
+        "right": 5.803208477605802
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 639744,
+        "name": "3T",
+        "left": 14.607848818505321,
+        "right": 11.110241191179732
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 851456,
+        "name": "2A",
+        "pair_excess": 9.412009324710606,
+        "ankle_separation_m": 0.16838134231329155
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 851712,
+        "name": "2A",
+        "left": 17.128397128834507,
+        "right": 21.3675188198679
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 851968,
+        "name": "2A",
+        "left": 16.415381529087405,
+        "right": 23.248782621871214
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 852224,
+        "name": "2A",
+        "left": 19.176185894799307,
+        "right": 22.198718547011747
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 852480,
+        "name": "2A",
+        "left": 26.297606648071874,
+        "right": 24.623321774102312
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 852736,
+        "name": "2A",
+        "left": 26.06066277553716,
+        "right": 29.867336950367175
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 852992,
+        "name": "2A",
+        "left": 15.300926102113454,
+        "right": 24.65653197864154
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 853248,
+        "name": "2A",
+        "left": 19.424161680071055,
+        "right": 19.85226952361901
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 853504,
+        "name": "2A",
+        "left": 3.6004866885935938,
+        "right": 26.57551296579802
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 853760,
+        "name": "2A",
+        "right": 24.697044969777572
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 854016,
+        "name": "2A",
+        "right": 20.698879863597075
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 854272,
+        "name": "2A",
+        "left": 8.336903523232543,
+        "right": 28.32686474306993
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 854528,
+        "name": "2A",
+        "left": 10.298881810554759,
+        "right": 32.498437058645315
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 854784,
+        "name": "2A",
+        "left": 3.0473625149264425,
+        "right": 28.66746005289428
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 855040,
+        "name": "2A",
+        "left": 15.206269449902415,
+        "right": 24.983034000923674
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1376000,
+        "name": "3Lz",
+        "pair_excess": 11.25499727515485,
+        "ankle_separation_m": 0.209619722842992
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1376256,
+        "name": "3Lz",
+        "pair_excess": 6.955748846241107,
+        "ankle_separation_m": 0.23241158572679713
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1376512,
+        "name": "3Lz",
+        "pair_excess": 17.069684036095712,
+        "ankle_separation_m": 0.2502351986760756
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1376768,
+        "name": "3Lz",
+        "pair_excess": 19.448645625592874,
+        "ankle_separation_m": 0.2637591006198699
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1377024,
+        "name": "3Lz",
+        "pair_excess": 9.306966566895127,
+        "ankle_separation_m": 0.2763040780592394
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1377280,
+        "name": "3Lz",
+        "left": 25.301448903518533,
+        "right": 34.543720422449375
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1377536,
+        "name": "3Lz",
+        "left": 5.105094637589645,
+        "right": 18.387590985245026
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1377792,
+        "name": "3Lz",
+        "left": 7.123786583397148,
+        "right": 13.739297461774655
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1378048,
+        "name": "3Lz",
+        "left": 19.451292843334244,
+        "right": 4.693702754424192
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1378304,
+        "name": "3Lz",
+        "left": 38.4592931967697,
+        "right": 6.99919168594265
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1378560,
+        "name": "3Lz",
+        "left": 20.372615763583074,
+        "right": 11.232189180534103
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1378816,
+        "name": "3Lz",
+        "left": 24.334801813951422,
+        "right": 17.81188964785231
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1379072,
+        "name": "3Lz",
+        "left": 42.130047927095966,
+        "right": 20.68360432188682
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1379328,
+        "name": "3Lz",
+        "left": 19.06537255078471,
+        "right": 18.589039815526824
+      },
+      {
+        "version": "ko_motion333",
+        "pts": 1379584,
+        "name": "3Lz",
+        "left": 9.80615298621966,
+        "right": 20.69103106160613
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 616448,
+        "name": "3F",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.3199388393184873
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 616704,
+        "name": "3F",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.3459462745476327
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 616960,
+        "name": "3F",
+        "pair_excess": 4.656052381627543,
+        "ankle_separation_m": 0.3334345258459655
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 617216,
+        "name": "3F",
+        "pair_excess": 10.848150690392181,
+        "ankle_separation_m": 0.4210524600265139
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 617472,
+        "name": "3F",
+        "left": 16.711685948004742,
+        "right": 8.097847111620384
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 617728,
+        "name": "3F",
+        "left": 28.22980805726381,
+        "right": 6.456338496671665
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 617984,
+        "name": "3F",
+        "left": 26.316463519062204,
+        "right": 5.276371104050097
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 618240,
+        "name": "3F",
+        "left": 23.46062330378362,
+        "right": 10.018444686590325
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 618496,
+        "name": "3F",
+        "left": 56.6306001798113,
+        "right": 1.8349721372630605
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 618752,
+        "name": "3F",
+        "left": 56.70288219014289,
+        "right": 5.745153331771233
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 619008,
+        "name": "3F",
+        "left": 34.39590391699154,
+        "right": 7.541627084066587
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 619264,
+        "name": "3F",
+        "left": 37.70258202652493,
+        "right": 14.91756485490915
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 619520,
+        "name": "3F",
+        "left": 40.07887402632323,
+        "right": 17.305539992323048
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 619776,
+        "name": "3F",
+        "left": 49.92776714391514,
+        "right": 17.265559564032944
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 620032,
+        "name": "3F",
+        "right": 15.314840973552181
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 636160,
+        "name": "3T",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.14322080096940148
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 636416,
+        "name": "3T",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.2656284620842421
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 636672,
+        "name": "3T",
+        "pair_excess": 11.0599199512397,
+        "ankle_separation_m": 0.39768317465883013
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 636928,
+        "name": "3T",
+        "pair_excess": 19.360927103097126,
+        "ankle_separation_m": 0.4453107623516771
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 637184,
+        "name": "3T",
+        "left": 32.66992459545122,
+        "right": 28.49929610346438
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 637440,
+        "name": "3T",
+        "left": 40.97137829180255,
+        "right": 17.079475077122407
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 637696,
+        "name": "3T",
+        "left": 41.69245892856916,
+        "right": 5.965794599536507
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 637952,
+        "name": "3T",
+        "left": 28.41812053697344,
+        "right": 8.822525440374035
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 638208,
+        "name": "3T",
+        "left": 20.76040760127978,
+        "right": 9.799183240699692
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 638464,
+        "name": "3T",
+        "left": 17.782721405200125,
+        "right": 10.27778633592642
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 638720,
+        "name": "3T",
+        "left": 23.540879053254613,
+        "right": 14.208696049198416
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 638976,
+        "name": "3T",
+        "left": 17.226654780671023,
+        "right": 12.825738572550245
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 639232,
+        "name": "3T",
+        "left": 21.965731542385797,
+        "right": 8.148797662701853
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 639488,
+        "name": "3T",
+        "left": 37.70585803266124,
+        "right": 13.605119165890814
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 639744,
+        "name": "3T",
+        "left": 10.070615080103169,
+        "right": 19.026922905552954
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 851456,
+        "name": "2A",
+        "pair_excess": 2.002024874127997,
+        "ankle_separation_m": 0.15662485797127124
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 851712,
+        "name": "2A",
+        "left": 14.916480050421207,
+        "right": 10.968484340633113
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 851968,
+        "name": "2A",
+        "left": 20.34328822502945,
+        "right": 5.345652754164095
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 852224,
+        "name": "2A",
+        "left": 31.01816039342804,
+        "right": 16.633378895395307
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 852480,
+        "name": "2A",
+        "left": 36.34531268952908,
+        "right": 13.224915849339608
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 852736,
+        "name": "2A",
+        "left": 34.63530599634341,
+        "right": 14.960938917857838
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 852992,
+        "name": "2A",
+        "left": 19.706231005658164,
+        "right": 12.280544848669422
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 853248,
+        "name": "2A",
+        "left": 17.860338183843943,
+        "right": 15.577284225139666
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 853504,
+        "name": "2A",
+        "left": 2.912087088049327,
+        "right": 10.607645080360765
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 853760,
+        "name": "2A",
+        "right": 7.705145877379918
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 854016,
+        "name": "2A",
+        "right": 8.9825019307073
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 854272,
+        "name": "2A",
+        "left": 15.841261347852896,
+        "right": 15.690033186350973
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 854528,
+        "name": "2A",
+        "left": 3.2043097808118177,
+        "right": 41.54093850218596
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 854784,
+        "name": "2A",
+        "left": 11.522659121604278,
+        "right": 22.186741373473087
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 855040,
+        "name": "2A",
+        "left": 23.979166694087116,
+        "right": 23.488130614115452
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1376000,
+        "name": "3Lz",
+        "pair_excess": 3.8116176158829944,
+        "ankle_separation_m": 0.15631565007301346
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1376256,
+        "name": "3Lz",
+        "pair_excess": 12.079628116365313,
+        "ankle_separation_m": 0.35314223854499616
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1376512,
+        "name": "3Lz",
+        "pair_excess": 14.996260479341824,
+        "ankle_separation_m": 0.5086658453796847
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1376768,
+        "name": "3Lz",
+        "pair_excess": 43.17657979302392,
+        "ankle_separation_m": 0.6202411101024947
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1377024,
+        "name": "3Lz",
+        "pair_excess": 48.052536119483584,
+        "ankle_separation_m": 0.6345526526933557
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1377280,
+        "name": "3Lz",
+        "left": 60.306306413987095,
+        "right": 20.474196201017943
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1377536,
+        "name": "3Lz",
+        "left": 14.720025622727382,
+        "right": 7.931466301751731
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1377792,
+        "name": "3Lz",
+        "left": 14.241360051194397,
+        "right": 6.047230039430722
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1378048,
+        "name": "3Lz",
+        "left": 29.850233831421473,
+        "right": 11.052676010595283
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1378304,
+        "name": "3Lz",
+        "left": 43.21659918661423,
+        "right": 8.292279247000147
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1378560,
+        "name": "3Lz",
+        "left": 22.4396544252179,
+        "right": 10.425297177836729
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1378816,
+        "name": "3Lz",
+        "left": 23.077411220604905,
+        "right": 16.93010123870499
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1379072,
+        "name": "3Lz",
+        "left": 49.68450167148809,
+        "right": 16.1390997928997
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1379328,
+        "name": "3Lz",
+        "left": 13.743912880971118,
+        "right": 16.704143046649044
+      },
+      {
+        "version": "ko_motion342",
+        "pts": 1379584,
+        "name": "3Lz",
+        "left": 6.720784216232769,
+        "right": 24.938643831623217
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 616448,
+        "name": "3F",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.1823281591902263
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 616704,
+        "name": "3F",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.1893609699575494
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 616960,
+        "name": "3F",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.17373244849646854
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 617216,
+        "name": "3F",
+        "pair_excess": 2.6997505496176117,
+        "ankle_separation_m": 0.18192030194320724
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 617472,
+        "name": "3F",
+        "left": 16.135935727015898,
+        "right": 4.819816261927098
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 617728,
+        "name": "3F",
+        "left": 1.1977999755574216,
+        "right": 5.346210101035771
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 617984,
+        "name": "3F",
+        "left": 1.5534640113763607,
+        "right": 1.2640809100003583
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 618240,
+        "name": "3F",
+        "left": 2.1603343104133503,
+        "right": 5.317556879559767
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 618496,
+        "name": "3F",
+        "left": 1.4869742823621457,
+        "right": 1.0562651573766648
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 618752,
+        "name": "3F",
+        "left": 2.6565272779847953,
+        "right": 0.789986376786591
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 619008,
+        "name": "3F",
+        "left": 1.0669770539365366,
+        "right": 2.7567295665322016
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 619264,
+        "name": "3F",
+        "left": 0.9170781792982949,
+        "right": 7.827863181510902
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 619520,
+        "name": "3F",
+        "left": 0.6883805396487656,
+        "right": 6.442068006386004
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 619776,
+        "name": "3F",
+        "left": 0.707779211505711,
+        "right": 7.790843342423038
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 620032,
+        "name": "3F",
+        "right": 7.025710489586688
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 636160,
+        "name": "3T",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.12895249624751842
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 636416,
+        "name": "3T",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.1835121600937967
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 636672,
+        "name": "3T",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.20215012095587748
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 636928,
+        "name": "3T",
+        "pair_excess": 2.501948367502912,
+        "ankle_separation_m": 0.2074115045572906
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 637184,
+        "name": "3T",
+        "left": 10.152987914467884,
+        "right": 15.967173084979228
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 637440,
+        "name": "3T",
+        "left": 5.348847952641128,
+        "right": 7.284202839242409
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 637696,
+        "name": "3T",
+        "left": 2.242979278973348,
+        "right": 1.165714288270165
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 637952,
+        "name": "3T",
+        "left": 1.02579696251076,
+        "right": 2.3161473912845443
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 638208,
+        "name": "3T",
+        "left": 1.9044068748066343,
+        "right": 3.8184364067295955
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 638464,
+        "name": "3T",
+        "left": 0.7061621794314206,
+        "right": 0.31413883491349087
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 638720,
+        "name": "3T",
+        "left": 0.19466375694750804,
+        "right": 3.4711352042560417
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 638976,
+        "name": "3T",
+        "left": 0.19847343845204807,
+        "right": 0.9295023694918303
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 639232,
+        "name": "3T",
+        "left": 1.452136670959412,
+        "right": 1.7396564046014145
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 639488,
+        "name": "3T",
+        "left": 1.8089812764906628,
+        "right": 0.557954714781244
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 639744,
+        "name": "3T",
+        "left": 0.8124146287779123,
+        "right": 2.1978878084178044
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 851456,
+        "name": "2A",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.1512619817022142
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 851712,
+        "name": "2A",
+        "left": 2.9405328729246607,
+        "right": 3.024234613654513
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 851968,
+        "name": "2A",
+        "left": 5.286855196783514,
+        "right": 2.8445862786236744
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 852224,
+        "name": "2A",
+        "left": 2.1395710833645323,
+        "right": 0.34194379628136196
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 852480,
+        "name": "2A",
+        "left": 4.102167494775066,
+        "right": 0.6171917637349164
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 852736,
+        "name": "2A",
+        "left": 1.859900273849119,
+        "right": 6.5051401003276865
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 852992,
+        "name": "2A",
+        "left": 1.2395126968690782,
+        "right": 5.720191708797976
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 853248,
+        "name": "2A",
+        "left": 2.9264074671854368,
+        "right": 1.9157231434979947
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 853504,
+        "name": "2A",
+        "left": 1.0701858651347302,
+        "right": 3.363372517529223
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 853760,
+        "name": "2A",
+        "right": 1.8241408739212506
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 854016,
+        "name": "2A",
+        "right": 1.4004759758039043
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 854272,
+        "name": "2A",
+        "left": 0.6848774511220407,
+        "right": 6.5149667476516475
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 854528,
+        "name": "2A",
+        "left": 1.0914831723146516,
+        "right": 10.890109353765672
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 854784,
+        "name": "2A",
+        "left": 0.41119719158255336,
+        "right": 5.892092153040925
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 855040,
+        "name": "2A",
+        "left": 0.815192456209452,
+        "right": 8.457492191653074
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1376000,
+        "name": "3Lz",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.12063609954565602
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1376256,
+        "name": "3Lz",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.12897694110763558
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1376512,
+        "name": "3Lz",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.21787543515178648
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1376768,
+        "name": "3Lz",
+        "pair_excess": 0.0,
+        "ankle_separation_m": 0.1956442644839503
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1377024,
+        "name": "3Lz",
+        "pair_excess": 10.401492414636756,
+        "ankle_separation_m": 0.17508976884278046
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1377280,
+        "name": "3Lz",
+        "left": 11.110424296161339,
+        "right": 23.086659006483526
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1377536,
+        "name": "3Lz",
+        "left": 5.716723131838427,
+        "right": 3.9789317093974694
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1377792,
+        "name": "3Lz",
+        "left": 3.37863345134472,
+        "right": 2.3406850555411634
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1378048,
+        "name": "3Lz",
+        "left": 2.4112430106132012,
+        "right": 1.9382202566118414
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1378304,
+        "name": "3Lz",
+        "left": 2.7616027513339523,
+        "right": 0.39760471933913316
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1378560,
+        "name": "3Lz",
+        "left": 2.9419913282109804,
+        "right": 5.574536468753277
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1378816,
+        "name": "3Lz",
+        "left": 8.62209662174838,
+        "right": 1.8270384986445163
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1379072,
+        "name": "3Lz",
+        "left": 5.63418597922602,
+        "right": 3.2966232186999807
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1379328,
+        "name": "3Lz",
+        "left": 1.7914320527541758,
+        "right": 3.0766378170577466
+      },
+      {
+        "version": "ko_motion345",
+        "pts": 1379584,
+        "name": "3Lz",
+        "left": 0.2751827927705854,
+        "right": 5.047663922453735
+      }
+    ],
+    "results": {
+      "ko_motion333": {
+        "3F": {
+          "left": {
+            "n": 10,
+            "median": 28.84098511479374,
+            "p90": 39.88743813362745,
+            "max": 43.70105259979416
+          },
+          "right": {
+            "n": 11,
+            "median": 11.059210384864935,
+            "p90": 21.22076886983152,
+            "max": 22.398576266857905
+          },
+          "pair_excess": {
+            "n": 4,
+            "median": 10.557482006286945,
+            "p90": 16.979415342099486,
+            "max": 19.645664274892315
+          },
+          "ankle_separation_m": {
+            "n": 4,
+            "median": 0.2823700254566316,
+            "p90": 0.3200755039856191,
+            "max": 0.3288313751126171
+          }
+        },
+        "3T": {
+          "left": {
+            "n": 11,
+            "median": 17.82323823803822,
+            "p90": 21.766777680197983,
+            "max": 30.65199073255624
+          },
+          "right": {
+            "n": 11,
+            "median": 6.622252052630934,
+            "p90": 11.110241191179732,
+            "max": 32.20209251874564
+          },
+          "pair_excess": {
+            "n": 4,
+            "median": 2.533356331256357,
+            "p90": 5.46785261030811,
+            "max": 5.639769730791851
+          },
+          "ankle_separation_m": {
+            "n": 4,
+            "median": 0.1885497313529526,
+            "p90": 0.19909006988467273,
+            "max": 0.2004437515939094
+          }
+        },
+        "2A": {
+          "left": {
+            "n": 12,
+            "median": 15.85815381560043,
+            "p90": 25.39701266599055,
+            "max": 26.297606648071874
+          },
+          "right": {
+            "n": 14,
+            "median": 24.676788474209555,
+            "p90": 29.507373881125307,
+            "max": 32.498437058645315
+          },
+          "pair_excess": {
+            "n": 1,
+            "median": 9.412009324710606,
+            "p90": 9.412009324710606,
+            "max": 9.412009324710606
+          },
+          "ankle_separation_m": {
+            "n": 1,
+            "median": 0.16838134231329155,
+            "p90": 0.16838134231329155,
+            "max": 0.16838134231329155
+          }
+        },
+        "3Lz": {
+          "left": {
+            "n": 10,
+            "median": 19.911954303458657,
+            "p90": 38.82636866980233,
+            "max": 42.130047927095966
+          },
+          "right": {
+            "n": 10,
+            "median": 18.09974031654867,
+            "p90": 22.076299997690448,
+            "max": 34.543720422449375
+          },
+          "pair_excess": {
+            "n": 5,
+            "median": 11.25499727515485,
+            "p90": 18.497060989794008,
+            "max": 19.448645625592874
+          },
+          "ankle_separation_m": {
+            "n": 5,
+            "median": 0.2502351986760756,
+            "p90": 0.2712860870834916,
+            "max": 0.2763040780592394
+          }
+        }
+      },
+      "ko_motion342": {
+        "3F": {
+          "left": {
+            "n": 10,
+            "median": 36.04924297175823,
+            "p90": 56.63782838084446,
+            "max": 56.70288219014289
+          },
+          "right": {
+            "n": 11,
+            "median": 8.097847111620384,
+            "p90": 17.265559564032944,
+            "max": 17.305539992323048
+          },
+          "pair_excess": {
+            "n": 4,
+            "median": 2.3280261908137714,
+            "p90": 8.99052119776279,
+            "max": 10.848150690392181
+          },
+          "ankle_separation_m": {
+            "n": 4,
+            "median": 0.3396904001967991,
+            "p90": 0.3985206043828496,
+            "max": 0.4210524600265139
+          }
+        },
+        "3T": {
+          "left": {
+            "n": 11,
+            "median": 23.540879053254613,
+            "p90": 40.97137829180255,
+            "max": 41.69245892856916
+          },
+          "right": {
+            "n": 11,
+            "median": 12.825738572550245,
+            "p90": 19.026922905552954,
+            "max": 28.49929610346438
+          },
+          "pair_excess": {
+            "n": 4,
+            "median": 5.52995997561985,
+            "p90": 16.8706249575399,
+            "max": 19.360927103097126
+          },
+          "ankle_separation_m": {
+            "n": 4,
+            "median": 0.3316558183715361,
+            "p90": 0.43102248604382304,
+            "max": 0.4453107623516771
+          }
+        },
+        "2A": {
+          "left": {
+            "n": 12,
+            "median": 18.783284594751052,
+            "p90": 34.27359143605187,
+            "max": 36.34531268952908
+          },
+          "right": {
+            "n": 14,
+            "median": 14.092927383598724,
+            "p90": 23.097713841922744,
+            "max": 41.54093850218596
+          },
+          "pair_excess": {
+            "n": 1,
+            "median": 2.002024874127997,
+            "p90": 2.002024874127997,
+            "max": 2.002024874127997
+          },
+          "ankle_separation_m": {
+            "n": 1,
+            "median": 0.15662485797127124,
+            "p90": 0.15662485797127124,
+            "max": 0.15662485797127124
+          }
+        },
+        "3Lz": {
+          "left": {
+            "n": 10,
+            "median": 22.758532822911402,
+            "p90": 50.74668214573799,
+            "max": 60.306306413987095
+          },
+          "right": {
+            "n": 10,
+            "median": 13.595887901747492,
+            "p90": 20.92064096407847,
+            "max": 24.938643831623217
+          },
+          "pair_excess": {
+            "n": 5,
+            "median": 14.996260479341824,
+            "p90": 46.10215358889972,
+            "max": 48.052536119483584
+          },
+          "ankle_separation_m": {
+            "n": 5,
+            "median": 0.5086658453796847,
+            "p90": 0.6288280356570113,
+            "max": 0.6345526526933557
+          }
+        }
+      },
+      "ko_motion345": {
+        "3F": {
+          "left": {
+            "n": 10,
+            "median": 1.3423871289597837,
+            "p90": 4.004468122887901,
+            "max": 16.135935727015898
+          },
+          "right": {
+            "n": 11,
+            "median": 5.317556879559767,
+            "p90": 7.790843342423038,
+            "max": 7.827863181510902
+          },
+          "pair_excess": {
+            "n": 4,
+            "median": 0.0,
+            "p90": 1.8898253847323288,
+            "max": 2.6997505496176117
+          },
+          "ankle_separation_m": {
+            "n": 4,
+            "median": 0.18212423056671678,
+            "p90": 0.18725112672735247,
+            "max": 0.1893609699575494
+          }
+        },
+        "3T": {
+          "left": {
+            "n": 11,
+            "median": 1.452136670959412,
+            "p90": 5.348847952641128,
+            "max": 10.152987914467884
+          },
+          "right": {
+            "n": 11,
+            "median": 2.1978878084178044,
+            "p90": 7.284202839242409,
+            "max": 15.967173084979228
+          },
+          "pair_excess": {
+            "n": 4,
+            "median": 0.0,
+            "p90": 1.751363857252039,
+            "max": 2.501948367502912
+          },
+          "ankle_separation_m": {
+            "n": 4,
+            "median": 0.19283114052483707,
+            "p90": 0.20583308947686665,
+            "max": 0.2074115045572906
+          }
+        },
+        "2A": {
+          "left": {
+            "n": 12,
+            "median": 1.5497064853590987,
+            "p90": 3.9860040325900257,
+            "max": 5.286855196783514
+          },
+          "right": {
+            "n": 14,
+            "median": 3.193803565591868,
+            "p90": 7.874734558452648,
+            "max": 10.890109353765672
+          },
+          "pair_excess": {
+            "n": 1,
+            "median": 0.0,
+            "p90": 0.0,
+            "max": 0.0
+          },
+          "ankle_separation_m": {
+            "n": 1,
+            "median": 0.1512619817022142,
+            "p90": 0.1512619817022142,
+            "max": 0.1512619817022142
+          }
+        },
+        "3Lz": {
+          "left": {
+            "n": 10,
+            "median": 3.1603123897778502,
+            "p90": 8.870929389189675,
+            "max": 11.110424296161339
+          },
+          "right": {
+            "n": 10,
+            "median": 3.1866305178788634,
+            "p90": 7.325748722526296,
+            "max": 23.086659006483526
+          },
+          "pair_excess": {
+            "n": 5,
+            "median": 0.0,
+            "p90": 6.240895448782054,
+            "max": 10.401492414636756
+          },
+          "ankle_separation_m": {
+            "n": 5,
+            "median": 0.17508976884278046,
+            "p90": 0.208982966884652,
+            "max": 0.21787543515178648
+          }
+        }
+      }
+    },
+    "notes": "落冰前后两只鞋在同一画幅的鞋身中心。未能分开的鞋登记合并轮廓的中心与半径。跳出右脚着冰后按前后相邻帧区分自由左脚。自由脚被遮挡的时刻只登记右脚。合并时段两踝深度差缺少独立观测，以紧凑交叉姿态作软约束。"
+  },
+  "landing_edge_review": [
+    {
+      "name": "3F",
+      "before_peak_mm": 2.5302167558559905,
+      "after_peak_mm": 0.7367730140686035,
+      "before_min_mm": -1.9354610024245322,
+      "after_min_mm": 0.20968914031982422,
+      "active_native": [
+        1338,
+        1339,
+        1340,
+        1341,
+        1342,
+        1343,
+        1344,
+        1345,
+        1346,
+        1347,
+        1367,
+        1368,
+        1369,
+        1370,
+        1371,
+        1372,
+        1373,
+        1374,
+        1375,
+        1376,
+        1377,
+        1378,
+        1379,
+        1380
+      ],
+      "maximum_ankle_change_m": 0.007366837467998266
+    },
+    {
+      "name": "3T",
+      "before_peak_mm": -0.7570311492923754,
+      "after_peak_mm": 0.7312297821044922,
+      "before_min_mm": -2.827277563943853,
+      "after_min_mm": -0.2981424331665039,
+      "active_native": [
+        1418,
+        1419,
+        1420,
+        1421,
+        1422,
+        1423,
+        1424,
+        1425,
+        1426,
+        1427,
+        1444,
+        1445,
+        1446,
+        1447,
+        1448,
+        1449,
+        1450,
+        1451,
+        1452,
+        1453,
+        1454
+      ],
+      "maximum_ankle_change_m": 0.011947921477258205
+    },
+    {
+      "name": "2A",
+      "before_peak_mm": 5.875345450778835,
+      "after_peak_mm": 1.7056465148925781,
+      "before_min_mm": 2.3246172105604037,
+      "after_min_mm": -0.09757280349731445,
+      "active_native": [
+        2260,
+        2261,
+        2262,
+        2263,
+        2264,
+        2265,
+        2266,
+        2267,
+        2268,
+        2269,
+        2286,
+        2287,
+        2288,
+        2289,
+        2290,
+        2291,
+        2292,
+        2293,
+        2294,
+        2295,
+        2296,
+        2297,
+        2298,
+        2299,
+        2300
+      ],
+      "maximum_ankle_change_m": 0.008638083003461361
+    },
+    {
+      "name": "3Lz",
+      "before_peak_mm": 2.559521210003621,
+      "after_peak_mm": 1.1159181594848633,
+      "before_min_mm": -4.847446716067793,
+      "after_min_mm": -0.20062923431396484,
+      "active_native": [
+        4335,
+        4336,
+        4337,
+        4338,
+        4339,
+        4340,
+        4341,
+        4342,
+        4343,
+        4344,
+        4345,
+        4346,
+        4347,
+        4348,
+        4349,
+        4350,
+        4351
+      ],
+      "maximum_ankle_change_m": 0.019723568111658096
+    }
+  ],
+  "exact_angular_fit": [
+    {
+      "name": "3F",
+      "original_full_angular_rms": 0.31316679058704894,
+      "sampled_full_angular_rms": 0.048370227217674255,
+      "material_shift_px_p50_p95_max": [
+        0.708002507686615,
+        5.489541316032406,
+        11.944451332092285
+      ]
+    },
+    {
+      "name": "3T",
+      "original_full_angular_rms": 0.384361747422306,
+      "sampled_full_angular_rms": 0.056084588170051575,
+      "material_shift_px_p50_p95_max": [
+        0.7680765986442566,
+        5.955386400222766,
+        13.304020881652832
+      ]
+    },
+    {
+      "name": "2A",
+      "original_full_angular_rms": 0.14485935444864187,
+      "sampled_full_angular_rms": 0.03642306849360466,
+      "material_shift_px_p50_p95_max": [
+        0.37656445801258087,
+        3.361649441719052,
+        7.531417369842529
+      ]
+    },
+    {
+      "name": "3Lz",
+      "original_full_angular_rms": 0.43797429165005947,
+      "sampled_full_angular_rms": 0.05485343933105469,
+      "material_shift_px_p50_p95_max": [
+        1.0052602887153625,
+        7.653640627861016,
+        18.75691795349121
+      ]
+    }
+  ],
+  "curve_continuity": {
+    "source_sha256": "5741215b9b77a79866d938309d5a8ef01e5e7b64c6f191c97c9b5a118d0dac1a",
+    "parameter_sha256": "5a88298a52676f2de7fc4868fe8238b3b06887d80cbbd0f4adfab426b7d9ea24",
+    "source_windows": {
+      "3F": [
+        47.11,
+        48.72
+      ],
+      "3T": [
+        48.78,
+        50.31
+      ],
+      "2A": [
+        65.55,
+        67.14
+      ],
+      "3Lz": [
+        106.4,
+        108.08
+      ]
+    },
+    "jumps": {
+      "3F": {
+        "333": {
+          "native_knots": 83,
+          "one_sided_offset_s": 1e-07,
+          "max_steel_position_diff_m": 2.772563158353322e-06,
+          "max_steel_velocity_diff_m_s": 0.00013019438881126347,
+          "max_joint_velocity_diff_m_s": 9.905896778557494e-05,
+          "core_g_check_max_m_s2": 10.13969309674208
+        },
+        "ko_motion345": {
+          "native_knots": 83,
+          "one_sided_offset_s": 1e-07,
+          "max_steel_position_diff_m": 2.8707432114878868e-06,
+          "max_steel_velocity_diff_m_s": 0.0003005775168987004,
+          "max_joint_velocity_diff_m_s": 0.000283995186716198,
+          "core_g_check_max_m_s2": 4.742863942361376e-09
+        }
+      },
+      "3T": {
+        "333": {
+          "native_knots": 79,
+          "one_sided_offset_s": 1e-07,
+          "max_steel_position_diff_m": 2.1827729790996e-06,
+          "max_steel_velocity_diff_m_s": 0.00013373559971206718,
+          "max_joint_velocity_diff_m_s": 0.0001272798588074407,
+          "core_g_check_max_m_s2": 2.606761128027482
+        },
+        "ko_motion345": {
+          "native_knots": 79,
+          "one_sided_offset_s": 1e-07,
+          "max_steel_position_diff_m": 3.0768775767388818e-06,
+          "max_steel_velocity_diff_m_s": 0.0002626964109173039,
+          "max_joint_velocity_diff_m_s": 0.00022195128852540042,
+          "core_g_check_max_m_s2": 3.502514392255438e-09
+        }
+      },
+      "2A": {
+        "333": {
+          "native_knots": 82,
+          "one_sided_offset_s": 1e-07,
+          "max_steel_position_diff_m": 2.5265751583511523e-06,
+          "max_steel_velocity_diff_m_s": 6.511214370732238e-05,
+          "max_joint_velocity_diff_m_s": 9.005975928274323e-05,
+          "core_g_check_max_m_s2": 27.84657924091392
+        },
+        "ko_motion345": {
+          "native_knots": 82,
+          "one_sided_offset_s": 1e-07,
+          "max_steel_position_diff_m": 3.0941265602751747e-06,
+          "max_steel_velocity_diff_m_s": 0.0001723364540116513,
+          "max_joint_velocity_diff_m_s": 0.0001665008355904831,
+          "core_g_check_max_m_s2": 7.3528255479461705e-09
+        }
+      },
+      "3Lz": {
+        "333": {
+          "native_knots": 86,
+          "one_sided_offset_s": 1e-07,
+          "max_steel_position_diff_m": 2.513317036167671e-06,
+          "max_steel_velocity_diff_m_s": 9.768989575613508e-05,
+          "max_joint_velocity_diff_m_s": 0.00011139054342619112,
+          "core_g_check_max_m_s2": 17.942805158611954
+        },
+        "ko_motion345": {
+          "native_knots": 86,
+          "one_sided_offset_s": 1e-07,
+          "max_steel_position_diff_m": 3.258048335273886e-06,
+          "max_steel_velocity_diff_m_s": 0.0003552182443080192,
+          "max_joint_velocity_diff_m_s": 0.0004137319746631324,
+          "core_g_check_max_m_s2": 8.993876029655083e-09
+        }
+      }
+    },
+    "methods": "在每个原生样条结点的前后各取 0.1 微秒，求人体关节、刚体钢刃的解析速度与位置差；该差包括这 0.2 微秒中的真实运动。"
+  },
+  "whole_programme_check": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion345\\jump_scope_review.json",
+    "sha256": "f2030209784f6757c20aa4d5620f649d1836f5ad3fb99f20a23374d925f3ddb6"
+  },
+  "rotation_review": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion345\\jump_phase_review.json",
+    "sha256": "ae8cd5ff7beb36ed15774b17f919073537f13fbd6fd07240762545d6e0361fc9"
+  },
+  "source_clock_plot": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion345\\four_jump_curves.png",
+    "sha256": "d7e10a55527a543c0a4a0c8bc9f87ff00b59c92ebbb41302f07dc7009e26c99c"
+  },
+  "ground_transfers": [
+    {
+      "name": "3F",
+      "before_peak_mm": 9.23569434409363,
+      "after_peak_mm": 0.897526741027832,
+      "active_native": [
+        1326,
+        1327,
+        1328,
+        1329,
+        1330,
+        1331,
+        1332,
+        1333,
+        1334,
+        1335,
+        1336,
+        1337,
+        1338,
+        1339,
+        1340,
+        1341
+      ],
+      "maximum_ankle_change_m": 0.03386860340833664
+    },
+    {
+      "name": "3T",
+      "before_peak_mm": 9.12398432275993,
+      "after_peak_mm": 0.8380413055419922,
+      "active_native": [
+        1405,
+        1406,
+        1407,
+        1408,
+        1409,
+        1410,
+        1411,
+        1412,
+        1413,
+        1414,
+        1415,
+        1416,
+        1417,
+        1418,
+        1419,
+        1420,
+        1421,
+        1422
+      ],
+      "maximum_ankle_change_m": 0.035624537616968155
+    },
+    {
+      "name": "3Lz",
+      "before_peak_mm": 28.30995454185878,
+      "after_peak_mm": 0.9450912475585938,
+      "active_native": [
+        4299,
+        4300,
+        4301,
+        4302,
+        4303,
+        4304,
+        4305,
+        4306,
+        4307,
+        4308
+      ],
+      "maximum_ankle_change_m": 0.08588328957557678
+    }
+  ],
+  "source_s": [
+    20.8,
+    188.42
+  ],
+  "motion_version": "ko_motion345",
+  "parameter": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_full_1124.npz",
+  "full_numeric_review": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion345\\four_jump_dynamics.json",
+    "sha256": "1fb80e4f19ab1cc38357a3aaa8c915f8a0cead595f05466c8c1de8fcafcd1de5"
+  },
+  "native_outside": {
+    "samples": 8059,
+    "max_joint_distance_m": 0.0,
+    "max_skate_distance_m": 0.0,
+    "max_COM_distance_m": 0.0,
+    "max_rotation_matrix_coefficient": 0.0
+  },
+  "combo_link": {
+    "333": {
+      "ice_lowest_of_either_mm": {
+        "min": -1.175837339475988,
+        "median": 0.08856335519313863,
+        "p95": 5.667607259047628,
+        "max": 10.50626129927823
+      },
+      "highest_low_point_s": 48.25994033412888,
+      "samples": 420,
+      "right_is_lower_fraction": 0.9071428571428571
+    },
+    "ko_motion345": {
+      "ice_lowest_of_either_mm": {
+        "min": -0.33570048232878236,
+        "median": 0.67844799820653,
+        "p95": 1.2659575576459803,
+        "max": 2.8384527221966547
+      },
+      "highest_low_point_s": 49.135346062052506,
+      "samples": 420,
+      "right_is_lower_fraction": 0.8976190476190476
+    }
+  },
+  "local_surface": {
+    "ko_motion333": {
+      "flight_windows_exposures": 323,
+      "over5mm": 26,
+      "over20mm": 1,
+      "over30mm": 0,
+      "maximum_mm": 22.144993767142296
+    },
+    "ko_motion345": {
+      "flight_windows_exposures": 323,
+      "over5mm": 24,
+      "over20mm": 3,
+      "over30mm": 0,
+      "maximum_mm": 26.692360639572144
+    }
+  },
+  "rotation": [
+    {
+      "name": "3F",
+      "source_front_exposure_brackets_s": [
+        [
+          47.68,
+          47.72
+        ],
+        [
+          47.94,
+          47.98
+        ],
+        [
+          48.18,
+          48.22
+        ]
+      ],
+      "repeated_orientation": [
+        {
+          "source_s": [
+            47.7,
+            47.959999999999994
+          ],
+          "period_s": 0.2599999999999909,
+          "shoulder_turns_within_source_brackets": [
+            0.8036913310605884,
+            1.1355798387168448
+          ],
+          "shoulder_turns": 0.966639648906841,
+          "pelvis_turns": 0.9724114511594113
+        },
+        {
+          "source_s": [
+            47.959999999999994,
+            48.2
+          ],
+          "period_s": 0.2400000000000091,
+          "shoulder_turns_within_source_brackets": [
+            0.8839010860436223,
+            1.1754048999623776
+          ],
+          "shoulder_turns": 1.0402053903755117,
+          "pelvis_turns": 1.0556372503861977
+        }
+      ],
+      "airborne_shoulder_turns": 2.2643805219730693,
+      "airborne_pelvis_turns": 2.347530829332602
+    },
+    {
+      "name": "3T",
+      "source_front_exposure_brackets_s": [
+        [
+          49.22,
+          49.26
+        ],
+        [
+          49.46,
+          49.5
+        ],
+        [
+          49.7,
+          49.74
+        ]
+      ],
+      "repeated_orientation": [
+        {
+          "source_s": [
+            49.239999999999995,
+            49.480000000000004
+          ],
+          "period_s": 0.2400000000000091,
+          "shoulder_turns_within_source_brackets": [
+            0.7000920690699326,
+            1.0128852445511625
+          ],
+          "shoulder_turns": 0.8515972134405321,
+          "pelvis_turns": 0.8613661104641783
+        },
+        {
+          "source_s": [
+            49.480000000000004,
+            49.72
+          ],
+          "period_s": 0.23999999999999488,
+          "shoulder_turns_within_source_brackets": [
+            0.8732736356801418,
+            1.2426495628399237
+          ],
+          "shoulder_turns": 1.0505153409548973,
+          "pelvis_turns": 1.0720294773855026
+        }
+      ],
+      "airborne_shoulder_turns": 1.9945264321231164,
+      "airborne_pelvis_turns": 1.9815817615221076
+    },
+    {
+      "name": "2A",
+      "source_front_exposure_brackets_s": [
+        [
+          66.12,
+          66.16
+        ],
+        [
+          66.36,
+          66.4
+        ],
+        [
+          66.6,
+          66.64
+        ]
+      ],
+      "repeated_orientation": [
+        {
+          "source_s": [
+            66.14,
+            66.38
+          ],
+          "period_s": 0.23999999999999488,
+          "shoulder_turns_within_source_brackets": [
+            0.8075772682053907,
+            1.1327710460172813
+          ],
+          "shoulder_turns": 0.9830395606623157,
+          "pelvis_turns": 0.91081106479223
+        },
+        {
+          "source_s": [
+            66.38,
+            66.62
+          ],
+          "period_s": 0.2400000000000091,
+          "shoulder_turns_within_source_brackets": [
+            0.8247581431624094,
+            1.0911475783121722
+          ],
+          "shoulder_turns": 0.9442548755304856,
+          "pelvis_turns": 1.009190545775695
+        }
+      ],
+      "airborne_shoulder_turns": 2.0312972562490375,
+      "airborne_pelvis_turns": 1.9913412538010287
+    },
+    {
+      "name": "3Lz",
+      "source_front_exposure_brackets_s": [
+        [
+          107.02,
+          107.06
+        ],
+        [
+          107.26,
+          107.3
+        ],
+        [
+          107.5,
+          107.54
+        ]
+      ],
+      "repeated_orientation": [
+        {
+          "source_s": [
+            107.03999999999999,
+            107.28
+          ],
+          "period_s": 0.2400000000000091,
+          "shoulder_turns_within_source_brackets": [
+            0.6418700405515916,
+            0.9346098748219116
+          ],
+          "shoulder_turns": 0.7819866585806058,
+          "pelvis_turns": 0.8848860486790223
+        },
+        {
+          "source_s": [
+            107.28,
+            107.52000000000001
+          ],
+          "period_s": 0.2400000000000091,
+          "shoulder_turns_within_source_brackets": [
+            0.9351657166802554,
+            1.2949400541625102
+          ],
+          "shoulder_turns": 1.1232782140312594,
+          "pelvis_turns": 1.0130932294912356
+        }
+      ],
+      "airborne_shoulder_turns": 2.292279373847059,
+      "airborne_pelvis_turns": 2.3176746711522274
+    }
+  ]
+}

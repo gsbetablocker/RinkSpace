@@ -85,7 +85,7 @@ def run(project,base,previous,checkpoint,output,budget=600.,steps=8,*,parameter=
         '--case-root',str(previous/'common/exmr_hand_nofoot'),'--state',str(checkpoint),'--initial',str(previous/'common/exmr_hand_nofoot/initial.npz'),
         '--evidence',str(project/PROGRAMME/'action_evidence_1103.json'),'--clip','spin_s05','--support',str(previous/'support_and_free_shoe_regions.json'),
         '--grasp-relations',str(previous/'grasp_relations.json'),'--grasp-geometry',str(previous/'palm_grip_geometry.json'),
-        '--native-library',str(base.parent/'body_perf_1103/native_cpu/rinkspace_core.dll'),
+        '--native-library',str(base.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll'),
         '--native-threads','4','--blas-threads','1','--no-optimize-shared','--backend','cpu','--workers','12',
         '--local-derivatives','analytic','--compatibility-backend','cuda_resident','--operation','solve',
         '--quality-baseline',str(base/'exmr_spin_compare_1104/native_protocol/common/gvhmr/profile.json'),

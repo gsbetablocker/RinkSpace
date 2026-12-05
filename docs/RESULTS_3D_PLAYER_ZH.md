@@ -1,71 +1,50 @@
 # RinkSpace 三维结果播放器
 
-播放器读取本机 Data 中的匹配模型和配置。人体空间位置与接冰的验收状态见[节目结果](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)。
+本地三维播放器（基于 AITViewer / Pyglet）按配置加载连续人体蒙皮、骨架、双鞋刀实体与共同冰场几何，按原片整数 `PTS` 同步回放与多版本对比。
 
-## 选择入口与结果
+## 1. 启动入口
 
-冈田芽衣当前全节目结果为 [`source_checked_motion`](../events/ankara_2026/programmes/okada_mei_sp/fit_v11/whole_pose_1122.json)。双击 [START_REFITTED_3D.cmd](../events/ankara_2026/programmes/okada_mei_sp/START_REFITTED_3D.cmd) 打开 22.120–188.680 秒的连续人体与双鞋刀回放。登记中的 `video.path` 提供同一模型的原片回投，供 PotPlayer 播放。
+各节目最新登记版本统一记录在 [body_fit_continuation.json](../events/ankara_2026/body_fit_continuation.json) 中，可直接双击对应节目目录下的 `START_LATEST_3D.cmd`（例如 [冈田芽衣 3D 回放](../events/ankara_2026/programmes/okada_mei_sp/START_LATEST_3D.cmd)）。
 
-| 局部对照 | 启动入口 | 原片范围 |
+局部窗口对照入口：
+
+| 局部对照窗口 | 启动脚本 | 原片时间范围 |
 |---|---|---|
 | S01 全身与鞋刀 | [START_3D_COMPARISON.cmd](../launchers/START_3D_COMPARISON.cmd) | 22.120–44.960 秒 |
 | S05 源结构窗口 | [START_3D_SEQUENCE_BLADE.cmd](../launchers/START_3D_SEQUENCE_BLADE.cmd) | 76.000–95.000 秒 |
 | S05 软支撑窗口 | [START_3D_SOURCE_FUSION_SUPPORT.cmd](../launchers/START_3D_SOURCE_FUSION_SUPPORT.cmd) | 76.000–95.000 秒 |
 
-通用播放器支持 `-Variant` 和 `-Fresh`，分别用于选择版本、从配置起点打开。版本切换保留源 PTS。
+通用启动脚本 [START_3D_RESULTS.ps1](../launchers/START_3D_RESULTS.ps1) 支持 `-Config` 指定配置文件、`-Variant` 选择候选版本、`-Fresh` 从片段起点打开。
 
 <a id="historical-player-entries"></a>
-### 历史入口
+### 历史对照入口
 
-| 结果族 | 入口与可用性 |
+- **1106 / 1107 全节目早期版本**：[START_3D_PROGRAMME_TRAJECTORY.cmd](../launchers/START_3D_PROGRAMME_TRAJECTORY.cmd)，配置见 [programme_trajectory_1106.json](../events/ankara_2026/programmes/okada_mei_sp/programme_trajectory_1106.json)、[viewer3d_programme_trajectory_1107.json](../events/ankara_2026/programmes/okada_mei_sp/viewer3d_programme_trajectory_1107.json)、[viewer3d_programme_action_1107.json](../events/ankara_2026/programmes/okada_mei_sp/viewer3d_programme_action_1107.json)。
+- **足鞋穿戴与片段检查**：[START_BOOT_INSPECTION.cmd](../launchers/START_BOOT_INSPECTION.cmd) · [START_3D_INTEGRATION.cmd](../launchers/START_3D_INTEGRATION.cmd) · [历史候选索引](../events/ankara_2026/programmes/okada_mei_sp/README.md#历史人体候选导航)。
+
+## 2. 交互操作
+
+| 功能 | 快捷键或界面控件 |
 |---|---|
-| 1106 全节目两版 | [START_3D_PROGRAMME_TRAJECTORY.cmd](../launchers/START_3D_PROGRAMME_TRAJECTORY.cmd) 保留早期双版对照。结果与限制见[1106 绑定](../events/ankara_2026/programmes/okada_mei_sp/programme_trajectory_1106.json) |
-| 1107 轨迹和动作 | [轨迹配置](../events/ankara_2026/programmes/okada_mei_sp/viewer3d_programme_trajectory_1107.json)登记七版，本机缺该入口所需输入及部分结果。[动作配置](../events/ankara_2026/programmes/okada_mei_sp/viewer3d_programme_action_1107.json)登记八版，配置默认 `programme_action_physics_1107`，本机缺审阅图层及部分结果 |
-| 1108 结构与相机，1109 鞋刀与九镜头复核 | 本机缺配置指定的部分结果或审阅依赖，历史参数与失败证据见[节目索引](../events/ankara_2026/programmes/okada_mei_sp/README.md#历史人体候选导航) |
-| 足鞋穿戴、入旋及局部动作 | [足鞋检查](../launchers/START_BOOT_INSPECTION.cmd)、[片段选择](../launchers/START_3D_INTEGRATION.cmd)与[历史候选索引](../events/ankara_2026/programmes/okada_mei_sp/README.md#历史人体候选导航) |
+| 播放／暂停 | `Space` 或左侧播放按钮 |
+| 前后逐帧步进 | `,` / `.` 或上一帧／下一帧按钮 |
+| 定位指定曝光 | 拖动帧号滑条或输入片段内帧序号 |
+| 旋转、平移与缩放视角 | 左键拖动旋转、右键拖动平移、滚轮缩放（暂停时均可操作） |
+| 切换标准视图 | 侧视 `XZ`、侧视 `YZ`、俯视、全冰场按钮（切全冰场自动关闭跟随） |
+| 锁定／找回运动员 | “自由／回到人体”按钮或 `X`（跟随模式仅平移观察相机，保持观察角度与距离） |
+| 透视内部与冰面以下 | 调节人体／冰面／鞋壳透明度，切换剖面与显示层开关 |
+| 慢速回放与多版本对比 | `0.25x` / `0.5x` 慢放；结果下拉框切换保存版本（保持当前源 `PTS` 与观察视角） |
 
+## 3. 图层含义与尺度绑定
 
-## 怎么操作
+- 播放器在同一曝光中点时刻展开保存的人体与双鞋刀三维网格；橙色与青色用于区分模型双脚图层，粉色 `P` 为骨盆中心，黄色 `G` 为骨盆向 `Z = 0` 冰面的竖直投影（全片新配置支持直接显示并跟随 24 质量段合成质心 `com_world_mid`）。
+- 场景单位与米制的条件换算随各版本配置保存（例如早期 S01 配置 [viewer3d_s01.json](../events/ankara_2026/programmes/okada_mei_sp/viewer3d_s01.json) 为 `60.001045` 米/单位，[viewer3d_fullbody_1102.json](../events/ankara_2026/programmes/okada_mei_sp/viewer3d_fullbody_1102.json) 为 `59.961697` 米/单位；当前全节目配置按所属候选登记读取）。
 
-| 要做的事 | 操作 |
-|---|---|
-| 播放／暂停 | 空格或左侧按钮 |
-| 前后逐帧 | 逗号／句号，或上一帧／下一帧按钮 |
-| 定位曝光 | 拖动帧号滑条，或输入当前片段内帧号 |
-| 旋转观察 | 按住鼠标左键拖动；暂停时也可使用 |
-| 平移、放大 | 鼠标右键拖动、滚轮 |
-| 标准视角 | 侧视 XZ、侧视 YZ、俯视、全冰场按钮 |
-| 找回选手 | “自由／回到人体”按钮或 X |
-| 看冰面以下或鞋内 | 调整人体／冰面／鞋壳透明度，使用剖面及显示层开关 |
-| 放慢动作 | 0.25 倍或 0.5 倍播放 |
-| 比较保存版本 | 使用结果下拉框；源 PTS 和视角保持 |
+## 4. 环境安装与配置自检
 
-“播放时跟随运动员”只平移观察相机，保持你选择的角度和距离。关闭后可固定观察选手经过；全冰场按钮会关闭跟随。观察相机不改变实验里的冰场相机、模型或保存结果。
+Windows x64（Python 3.11）在配置好外部数据盘（见 [MAINTENANCE.md](../MAINTENANCE.md#配置外部输入与输出)）并准备 SMPL-X 模型后，运行 [install_viewer3d.ps1](../environments/install_viewer3d.ps1) 安装播放器环境（许可说明见 [LICENSING_REVIEW.md](LICENSING_REVIEW.md#viewer3d)）。
 
-源支撑和模型对照入口按整数 PTS 显示原片，自由三维与脚下俯视／侧视保持同帧。fit／review 区域只在实际观测 PTS 显示；同源平面足迹依赖冻结相机和名义冰面，不能作为额外观测或定位真值。
-
-## 画面含义与尺度
-
-人体表面、骨架和鞋刀由所选结果在同一曝光中点的状态展开。滚动快门逐行投影单独处理，不把不同时间的三维采样点拼成一副身体。播放器读取已保存状态，不重新推理或拟合。
-
-橙色和青色区分模型中的两只脚，不能据此确定真实左右脚身份。粉色 P 是骨盆中心，黄色 G 是 P 向冰面的竖直投影；G 与轨迹线不是支撑刀位置或经过验证的质心。鞋刀穿冰、悬空和朝向异常按保存结果显示，未知接触不会被显示端自动修正。
-
-尺度随配置绑定，场景与人体结果共同解释：
-
-| 配置范围 | 条件换算（米／场景单位） | 对应绑定 |
-|---|---:|---|
-| 普通历史 S01 入口 `viewer3d_s01.json` | 60.00104512261907 | [历史尺度文件](../events/ankara_2026/programmes/okada_mei_sp/body_s01_metric_binding_20261030.json)，对应较早冻结状态 |
-| 历史全身、足鞋、动作与旋转配置 | 59.96169706678219 | `Data/runs/body_s01_20261029/fullbody_1102/metric_binding.json`，冻结于早期相机场景 |
-
-尺度是随结果保存的条件换算。当前全节目候选的相机、场景和条件米制由各自[候选绑定](../events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)解释，独立米制仍待验证。
-
-## 文件与环境
-
-普通配置见 [viewer3d_s01.json](../events/ankara_2026/programmes/okada_mei_sp/viewer3d_s01.json)，主比较配置见 [viewer3d_fullbody_1102.json](../events/ankara_2026/programmes/okada_mei_sp/viewer3d_fullbody_1102.json)，其余配置由相应启动入口选择。Data 根通过[共享存储配置](../MAINTENANCE.md#本机工具与存储解析)解析。
-
-独立环境位于 `Data/runtime_tools/results3d`；缺少环境时运行[安装脚本](../environments/install_viewer3d.ps1)，使用已登记的 SMPL-X 模型。显示缓存位于 `Data/cache/results3d`，窗口状态和日志位于 `Data/workbench/results3d`；缺少缓存时只重建显示几何。默认窗口后端为 Pyglet，依赖版本和许可见[播放器许可核查](LICENSING_REVIEW.md#viewer3d)。
-
-从项目根目录选择片段或核对配置，可使用：
+可在仓库根目录执行以下命令启动或校验配置文件完整性：
 
 ~~~powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\launchers\START_3D_INTEGRATION.ps1 -Clip jump -Variant A_root -Fresh
@@ -73,14 +52,3 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\launchers\START_3D_INTEGRA
 powershell -NoProfile -ExecutionPolicy Bypass -File .\launchers\START_3D_SUPPORT.ps1 -Check
 powershell -NoProfile -ExecutionPolicy Bypass -File .\launchers\START_3D_SPIN_MODELS.ps1 -Check
 ~~~
-
-`-Check` 核对配置和对应文件，不证明人体、轨迹或接触准确。求解与证据生成接口见[实现状态](REBUILD.md#人体与鞋刀拟合执行层)及[复核源码索引](../events/ankara_2026/programmes/okada_mei_sp/body_verification_sources_1103.json)。
-
-## 本地视频
-
-在版本登记中读取 Data 下的回放地址，复制到 PotPlayer。表中时间为对应原片区间，回放自身从零起算。
-
-| 回放 | 原片首末帧 | 地址字段 |
-|---|---|---|
-| 冈田芽衣当前人体与鞋刀回投 | 22.120–188.680 秒 | [人体结果登记](../events/ankara_2026/programmes/okada_mei_sp/fit_v11/whole_pose_1122.json)的 `video.path` |
-| 安卡拉四节目当前冰场回放 | 见各节目原片首末帧 | [赛事入口](../events/ankara_2026/README.md#暂定最终版本)中各节目的 `full_review.video.path` |

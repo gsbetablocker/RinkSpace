@@ -25,7 +25,7 @@ from .contact_feasibility import ContactAL
 from .exmr_integration import PROGRAMME, read_case_identity, validate_case_identity, save_packet
 from .fullbody_round import write_json
 from .rebuild_prepare import digest, load
-from .skate_checkpoint import validate_checkpoint_identity
+from .skate_checkpoint import validate_checkpoint_identity, validate_curve_only_checkpoint
 from .skate_run_policy import RunPolicy
 from .spin_continuous_refit import prepare, make_problem, export_physics, serial
 from .stage_quality import StageQualityTrace, body_groups
@@ -127,6 +127,7 @@ def _freeze_inputs(frozen, output, evidence, observations):
 
 def _warm_start(problem, saved, frozen_initial):
     """Restore coordinates and AL state in exactly the original seed basis."""
+    validate_curve_only_checkpoint(saved)
     if str(saved.get('state_schema_version', '')) not in CURVE_SCHEMAS or str(saved.get('state_kind', '')) != 'absolute_motion_v1':
         raise ValueError('Warm start must be an explicit absolute-motion checkpoint')
     validate_checkpoint_identity(saved, problem.reference.fixed_checkpoint_identity)
@@ -310,7 +311,7 @@ def run(project, base_root, frozen_run, warm_start, output, parameter_stem,
     saved = load(warm)
     validate_checkpoint_identity(saved)
     frozen_meta = _json(frozen/'initialization.json')
-    native = base.parent/'body_perf_1103/native_cpu/rinkspace_core.dll'
+    native = base.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll'
     original_camera = json.loads(str(saved['camera_binding_json']))
     if original_camera['state_sha256'] != frozen_meta['camera']['state_sha256']:
         raise ValueError('Warm start does not identify the frozen gravity camera')
@@ -507,7 +508,7 @@ def finalize_existing(project, base_root, output, parameter):
         if digest(Path(record['destination']))!=record['sha256']:
             raise ValueError('Frozen current input changed: '+record['destination'])
     camera_record = json.loads(str(saved['camera_binding_json']))
-    native = base.parent/'body_perf_1103/native_cpu/rinkspace_core.dll'
+    native = base.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll'
     if digest(native)!=camera_record['native_library_sha256']:
         raise ValueError('Pinned native DLL differs from the completed solve')
     os.environ['RINKSPACE_BODY_NATIVE_LIBRARY'] = str(native)

@@ -1,0 +1,255 @@
+{
+  "schema": "rinkspace.programme.body-seed.v1",
+  "status": "shot_local_initial_fit",
+  "date": "2026-11-23",
+  "programme": "jin_shuxian_sp",
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\SW1IewLFUyI.mp4",
+    "sha256": "1c1742c3381369292570f98676ff99ee4ef9caff76f06399d847fc68966bcd27"
+  },
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "grid_registration": {
+    "file": "s14_boards_1118.json",
+    "sha256": "f3ff1f13ba601f9f812ba606d360e4ba12a4269d20e3354c51f7c0f7d97a89c6"
+  },
+  "grid_user_visual_acceptance": false,
+  "geometry_version": "lane4_side_1118",
+  "geometry_snapshot_sha256": "66f2fde7102b5a663d100bcfb95eb8aff111562d87738d6a8e4b28ca29e56a9f",
+  "camera": {
+    "file": "camera_s14_boards_1118.npz",
+    "sha256": "64443c58de4a60f57f6d7181d25376c210859cf48099a32ff38db15604016fbd"
+  },
+  "data_directory": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123",
+  "log": "run.jsonl",
+  "body_observations": {
+    "frames": 8422,
+    "frames_with_candidate": 8422,
+    "source_seconds": [
+      32.3,
+      200.72
+    ],
+    "shots": 24,
+    "files": "s01_pixels.npz … s24_pixels.npz",
+    "sha256_of_ordered_packet_digests": "594eb1c6c3f4312d58b2ff5c16e5bc79e181c55349831fc81e28a2233c9b234a",
+    "visual_check": "逐镜头中点核对人物身份。S01 该帧裁脚，S20 该帧受围挡遮挡。全片框数不代表每个身体点可见。"
+  },
+  "smplx_initial_fit": [
+    {
+      "shot": "s02",
+      "frames": 164,
+      "source_seconds": [
+        35.44,
+        38.7
+      ],
+      "packet": {
+        "file": "s02_smplx_skates_reviewed.npz",
+        "sha256": "9f554fdaa8a804971bcbaa582a297ebb481e191ea1c8c3dda3a62f48adf500ce"
+      },
+      "prior": "fa61b0a94009d85e2f7c5ab26cf27ddeea2f01fe086279da9c2bcf4f9ff702e4",
+      "blade_foot_exposures": [
+        61,
+        53
+      ],
+      "before_initialization_body": {
+        "count": 2729,
+        "p50_px": 7.878059387207031,
+        "p90_px": 20.138284683227546
+      },
+      "current_source_residuals": {
+        "body": {
+          "count": 2729,
+          "p50_px": 3.812270402908325,
+          "p90_px": 14.206211280822757
+        },
+        "left_ankle": {
+          "count": 164,
+          "p50_px": 12.304157257080078,
+          "p90_px": 23.02374954223633
+        },
+        "right_ankle": {
+          "count": 164,
+          "p50_px": 8.947056770324707,
+          "p90_px": 22.53256359100346
+        },
+        "blade_samples": [
+          {
+            "pts": 458752,
+            "foot": "left",
+            "role": "fit",
+            "mean_distance_px": 0.1126885712146759
+          },
+          {
+            "pts": 458752,
+            "foot": "right",
+            "role": "fit",
+            "mean_distance_px": 0.053354013711214066
+          },
+          {
+            "pts": 468992,
+            "foot": "left",
+            "role": "fit",
+            "mean_distance_px": 0.1587761789560318
+          },
+          {
+            "pts": 468992,
+            "foot": "right",
+            "role": "fit",
+            "mean_distance_px": 0.05591743439435959
+          },
+          {
+            "pts": 479232,
+            "foot": "left",
+            "role": "fit",
+            "mean_distance_px": 0.41356971859931946
+          },
+          {
+            "pts": 479232,
+            "foot": "right",
+            "role": "fit",
+            "mean_distance_px": 0.11228569597005844
+          },
+          {
+            "pts": 490240,
+            "foot": "left",
+            "role": "check",
+            "mean_distance_px": 0.8881369233131409
+          },
+          {
+            "pts": 490240,
+            "foot": "right",
+            "role": "check",
+            "mean_distance_px": 3.7379918098449707
+          }
+        ]
+      }
+    },
+    {
+      "shot": "s03",
+      "frames": 173,
+      "source_seconds": [
+        38.72,
+        42.16
+      ],
+      "packet": {
+        "file": "s03_smplx_skates_reviewed.npz",
+        "sha256": "f31a811101419247e802409863630ad83adca4c5f82d460443f7b066621c9f6d"
+      },
+      "prior": "c0d8bbb41b138431e1dba6519fee21f03e805476536924c465d642f75186f555",
+      "blade_foot_exposures": [
+        26,
+        36
+      ],
+      "before_initialization_body": {
+        "count": 2705,
+        "p50_px": 16.819425582885742,
+        "p90_px": 50.30453186035156
+      },
+      "current_source_residuals": {
+        "body": {
+          "count": 2705,
+          "p50_px": 8.183274269104004,
+          "p90_px": 31.308317947387685
+        },
+        "left_ankle": {
+          "count": 173,
+          "p50_px": 15.805351257324219,
+          "p90_px": 62.09117279052739
+        },
+        "right_ankle": {
+          "count": 173,
+          "p50_px": 18.36815643310547,
+          "p90_px": 57.90352096557618
+        },
+        "blade_samples": [
+          {
+            "pts": 500736,
+            "foot": "right",
+            "role": "fit",
+            "mean_distance_px": 0.33494269847869873
+          },
+          {
+            "pts": 500736,
+            "foot": "left",
+            "role": "fit",
+            "mean_distance_px": 0.25349241495132446
+          },
+          {
+            "pts": 510976,
+            "foot": "right",
+            "role": "fit",
+            "mean_distance_px": 0.12505309283733368
+          },
+          {
+            "pts": 532224,
+            "foot": "right",
+            "role": "fit",
+            "mean_distance_px": 0.4665098786354065
+          },
+          {
+            "pts": 498176,
+            "foot": "right",
+            "role": "fit",
+            "mean_distance_px": 0.2691977918148041
+          },
+          {
+            "pts": 498176,
+            "foot": "left",
+            "role": "fit",
+            "mean_distance_px": 0.6644884943962097
+          },
+          {
+            "pts": 513536,
+            "foot": "right",
+            "role": "fit",
+            "mean_distance_px": 0.10290145128965378
+          },
+          {
+            "pts": 537856,
+            "foot": "right",
+            "role": "fit",
+            "mean_distance_px": 0.11131946742534637
+          },
+          {
+            "pts": 534016,
+            "foot": "right",
+            "role": "check",
+            "mean_distance_px": 14.493443489074707
+          },
+          {
+            "pts": 534016,
+            "foot": "left",
+            "role": "check",
+            "mean_distance_px": 23.170364379882812
+          }
+        ]
+      }
+    }
+  ],
+  "material_observations": {
+    "file": "body_skate_samples_1123.json",
+    "sha256": "638df30979f5343339a0de60d31afbcc2c29bf432d0d18a2ec74a36bab1cccbd"
+  },
+  "preview": {
+    "file": "s02_s03_reviewed.mp4",
+    "sha256": "1e545616a6efc0acb88a729d998baebf6d1b65f8acac76d57b1645d94b8a5cf0",
+    "frames": 337,
+    "source_seconds": [
+      35.44,
+      42.16
+    ],
+    "width": 1920,
+    "height": 1080,
+    "rate": 50,
+    "source_timestamps_burned_in": true
+  },
+  "conditional_pelvis_gap_at_s02_s03_cut_m": 0.2404998391866684,
+  "limitations": [
+    "两个镜头共用本人的一个体形先验，各自初始化世界位置。跨镜头的身体和鞋刀尚未连成全节目时间函数。",
+    "55 个节点含默认手指、面部姿态。双鞋刀的刚性模板尺寸以该选手足骨起算，安装和形状仍待拟合。冰面仅提供软约束。",
+    "刀线报告为可见材料点到投影折线的距离。41.580 秒右刀已参与修正，41.720 秒的两条刀线没有作直接观测进入目标；相邻帧和同一画面的机器观测相关。",
+    "全片动力学、起落冰、反关节、穿模和人体及鞋刀的逐帧贴合均待检验。"
+  ]
+}

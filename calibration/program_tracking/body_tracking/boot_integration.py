@@ -245,8 +245,12 @@ class BootWindowProblem(FullBodyProblem):
             # COCO/equipment forward is removed. Custom consumers retain the
             # original world callback until their own chain is implemented.
             if values is None and replay is not None and type(self).compatibility_from_state is BootWindowProblem.compatibility_from_state:
+                relative=getattr(d,'skate_relative_R',None)
+                compatibility_kwargs={} if relative is None else {'skate_relative_R':relative}
+                if 'hand_local_R' in self.mid_ref:
+                    compatibility_kwargs['hand_local_R']=self.mid_ref['hand_local_R']
                 values=replay(self.reference,self.mid_ref,d,columns,
-                    lambda native,frames,samples=None:self.binding.compatibility_rows(native,frames,samples,skate_relative_R=getattr(d,'skate_relative_R',None),**({} if 'hand_local_R' not in self.mid_ref else {'hand_local_R':self.mid_ref['hand_local_R']}))/np.sqrt(2),
+                    lambda native,frames,samples=None:self.binding.compatibility_rows(native,frames,samples,**compatibility_kwargs)/np.sqrt(2),
                     step=difference_step,surface=getattr(self.binding,'surface',None),vertex_ids=getattr(self.binding,'sample_ids',None))
             base['compatibility_execution']=('cuda_resident_native55_selected_skin' if resident is not None else
                 'exact_native_fk_replay' if values is not None else 'world_finite_difference')

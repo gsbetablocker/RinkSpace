@@ -16,8 +16,31 @@ def nominal():
 @pytest.fixture
 def core():
     library=os.environ.get('RINKSPACE_CORE_LIBRARY')
-    if not library:pytest.skip('explicit native CUDA library required')
+    if not library:pytest.skip('explicit native library required for CPU geometry')
     return NativeCore(library)
+
+
+@pytest.fixture
+def cuda_core():
+    library=os.environ.get('RINKSPACE_G2_LIBRARY') or os.environ.get('RINKSPACE_CORE_LIBRARY')
+    if not library:
+        pytest.skip('registered CUDA G2 library required')
+    core=NativeCore(library)
+    if not hasattr(core._lib,'rs_g2_attach'):
+        pytest.skip('registered library lacks CUDA G2')
+    return core
+
+
+@pytest.fixture
+def solver_core():
+    library=(os.environ.get('RINKSPACE_G4_LIBRARY') or os.environ.get('RINKSPACE_G3_LIBRARY')
+             or os.environ.get('RINKSPACE_CORE_LIBRARY'))
+    if not library:
+        pytest.skip('registered CUDA/cuDSS solver library required')
+    core=NativeCore(library)
+    if not all(hasattr(core._lib,symbol) for symbol in ('rs_g2_attach','rs_g3_attach','rs_g4_solve')):
+        pytest.skip('registered library lacks CUDA G2, cuDSS G3 or G4 solve')
+    return core
 
 
 def test_zero_deviations_keep_every_ice_primitive_and_legacy_option(core):
@@ -35,7 +58,8 @@ def test_zero_deviations_keep_every_ice_primitive_and_legacy_option(core):
         with pytest.raises(NativeError):core.shared_geometry(board,extended,100,options=127)
 
 
-def test_cuda_all_new_scene_columns_and_independent_fd(core,monkeypatch):
+def test_cuda_all_new_scene_columns_and_independent_fd(cuda_core,monkeypatch):
+    core = cuda_core
     monkeypatch.setenv('RINKSPACE_G2_LIBRARY',str(core.library_path))
     seed=fixture.G2GPU();seed.setUp()
     codes=np.array([*range(100,132),*range(200,204),*range(300,312),*range(320,324),*range(400,412),*range(420,424)])
@@ -110,7 +134,8 @@ def fit_fixture(core, code, active, target_parameters, *, options=127):
     return p,values
 
 
-def test_free_metric_cuda_fit_crosses_old_box_with_physical_topology(core,monkeypatch):
+def test_free_metric_cuda_fit_crosses_old_box_with_physical_topology(solver_core,monkeypatch):
+    core = solver_core
     monkeypatch.setenv('RINKSPACE_G2_LIBRARY',str(core.library_path))
     monkeypatch.setenv('RINKSPACE_STATIONARITY_BACKEND','cpu')
     q=np.r_[nominal(),np.zeros(DEVIATION_COUNT)]
@@ -129,7 +154,8 @@ def test_free_metric_cuda_fit_crosses_old_box_with_physical_topology(core,monkey
 
 
 @pytest.mark.parametrize('sign',[-1.,1.])
-def test_one_synthetic_fit_stops_at_mandatory_nominal_radius_bound(core,monkeypatch,sign):
+def test_one_synthetic_fit_stops_at_mandatory_nominal_radius_bound(solver_core,monkeypatch,sign):
+    core = solver_core
     monkeypatch.setenv('RINKSPACE_G2_LIBRARY',str(core.library_path))
     monkeypatch.setenv('RINKSPACE_SMALL_DUAL_BACKEND','cpu')
     monkeypatch.setenv('RINKSPACE_STATIONARITY_BACKEND','cpu')
@@ -150,7 +176,8 @@ def test_one_synthetic_fit_stops_at_mandatory_nominal_radius_bound(core,monkeypa
         assert diagnostic['physical_feasibility_violation']<1e-10
 
 
-def test_one_synthetic_fit_respects_coupled_collinear_endpoint_face(core,monkeypatch):
+def test_one_synthetic_fit_respects_coupled_collinear_endpoint_face(solver_core,monkeypatch):
+    core = solver_core
     monkeypatch.setenv('RINKSPACE_G2_LIBRARY',str(core.library_path))
     monkeypatch.setenv('RINKSPACE_SMALL_DUAL_BACKEND','cpu')
     monkeypatch.setenv('RINKSPACE_STATIONARITY_BACKEND','cpu')
@@ -172,7 +199,8 @@ def test_one_synthetic_fit_respects_coupled_collinear_endpoint_face(core,monkeyp
         assert np.any(diagnostic['constraint_records'][:,0]==6)
 
 @pytest.mark.parametrize('dual_backend',['cpu','gpu'])
-def test_more_than_64_constraint_cuts_preserve_feasible_descent(core,monkeypatch,dual_backend):
+def test_more_than_64_constraint_cuts_preserve_feasible_descent(solver_core,monkeypatch,dual_backend):
+    core = solver_core
     """107 independent ice deviations need more cuts than the initial workspace.
 
     Synthetic UV targets are first-order offsets beyond the mandatory bounds.

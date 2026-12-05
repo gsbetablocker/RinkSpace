@@ -9,4 +9,4 @@
 - [source_review_frames.py](source_review_frames.py)、[assemble_source_ledger.py](assemble_source_ledger.py) 与 [prepare_source_revision.py](prepare_source_revision.py) 保留源曝光核对和早期台账装配过程。[axis_review.py](axis_review.py) 与 [summarize_action_result.py](summarize_action_result.py) 保留轴线与最终分组结果的计算。
 - [run_trajectory_measured.py](run_trajectory_measured.py) 和 [programme_perf_measurements.py](programme_perf_measurements.py) 保留同输入全节目 A/B 的显存采样和计时汇总。
 
-历史运行脚本含当时的 Data 路径与写出位置。复现时在独立 Data 目录使用相符的准备输入、检查点和预算，切勿在源码目录直接运行 2A 脚本。结果、日志和冻结输入由节目绑定定位。
+部分历史脚本在执行时写出结果。复现 2A 脚本时请先配置独立输出位置，并使用与节目绑定对应的输入、检查点和运行预算。

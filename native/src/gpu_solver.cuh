@@ -61,7 +61,7 @@ __global__ void lm_start(LinearView l,const double* h,const double* shared,const
     size_t id=size_t(blockIdx.x)*blockDim.x+threadIdx.x;double maximum=0.;
     if(id<size_t(l.q))maximum=shared[l.csr_offsets[id]]; // diagonal is first in upper CSR
     if(id<size_t(l.ncomponents)){auto c=l.components[id];for(int j=c.q_count;j<c.dim;++j)maximum=fmax(maximum,component_h(h,c,j,j));}
-    maximum=block_reduce<1>(maximum);double cost=block_reduce<0>(id<size_t(l.ng)?stats[3*id+2]:0.);
+    maximum=block_reduce<1>(maximum);double cost=block_reduce<0>((id<size_t(l.ng)?stats[3*id+2]:0.)+(id<size_t(l.npriors)?l.prior_stats[3*id+2]:0.));
     if(!threadIdx.x){atomic_max_nonnegative(s+2,maximum);atomicAdd(s+1,cost);}
 }
 __global__ void lm_set_lambda(double* s,double lambda,double tau,bool jacobi){if(!threadIdx.x&&!blockIdx.x)s[0]=lambda>0?lambda:tau*(jacobi?1.:s[2]);}
@@ -934,6 +934,13 @@ __global__ void lm_prediction(LinearView l,SolverView s,const double* h,const do
     for(size_t k=threadIdx.x;k<square+c.dim;k+=blockDim.x){if(k<square){int i=int(k/c.dim),j=int(k%c.dim);value-=.5*lm_component_step(l,s,c,i)*component_h(h,c,i,j)*lm_component_step(l,s,c,j);}else{int i=int(k-square);value-=g[c.g+i]*lm_component_step(l,s,c,i);}}
     value=block_reduce<0>(value);if(!threadIdx.x)s.parts[ci]=value;
 }
+__global__ void lm_prior_prediction(LinearView l,SolverView s){
+    int m=blockIdx.x*blockDim.x+threadIdx.x;if(m>=l.npriors)return;
+    const auto pr=l.priors[m];double dr=0.;
+    for(int a=0;a<pr.col_count;++a)dr+=l.prior_jac[pr.jac_offset+a]*s.applied[l.prior_columns[pr.col_begin+a]];
+    const double r=l.prior_stats[3*size_t(m)],gamma=l.prior_stats[3*size_t(m)+1];
+    s.parts[l.ncomponents+m]=-gamma*r*dr-.5*gamma*dr*dr;
+}
 // Diagnostic readback of the immediately preceding linearization/candidate.
 // No relinearization or accepted-state mutation is performed.
 __global__ void lm_probe_changes(View v,LinearView l,SolverView s,const double* jac,const double* before,const double* after,double* out){
@@ -965,16 +972,24 @@ __global__ void lm_trial_loss(LinearView l,const double* output,const size_t* of
     else if(!l.pixel_residuals&&squared>g.rank*l.delta*l.delta){double rms=sqrt(squared/g.rank);weight=l.delta/rms;rho=g.rank*(2*l.delta*rms-l.delta*l.delta);}
     stats[3*size_t(gi)]=squared;stats[3*size_t(gi)+1]=weight;stats[3*size_t(gi)+2]=.5*rho;
 }
+__global__ void lm_trial_prior_loss(View trial,LinearView l,double* trial_prior_stats){
+    int m=blockIdx.x*blockDim.x+threadIdx.x;if(m>=l.npriors)return;
+    const auto pr=l.priors[m];const double r=prior_value(trial,pr);
+    double gamma=1.,loss=0.;prior_loss_eval(r,pr.huber_delta,gamma,loss);
+    trial_prior_stats[m]=finite_scalar(r)&&finite_scalar(loss)?loss:std::numeric_limits<double>::quiet_NaN();
+}
 __global__ void lm_finish_init(View trial,SolverView s){if(threadIdx.x||blockIdx.x)return;s.scalars[8]=0.;s.scalars[9]=double(trial.n);s.scalars[10]=s.scalars[11]=s.scalars[14]=s.scalars[23]=0.;}
 __global__ void lm_sum_prediction(const double* parts,int count,double* out){
     const int i=blockIdx.x*blockDim.x+threadIdx.x;double value=i<count?parts[i]:0.;
     value=block_reduce<0>(value);if(!threadIdx.x)atomicAdd(out,value);
 }
-__global__ void lm_finish(View trial,LinearView l,SolverView s,const int* statuses,const double* stats){
+__global__ void lm_finish(View trial,LinearView l,SolverView s,const int* statuses,const double* stats,const double* trial_prior_stats=nullptr){
     size_t i=size_t(blockIdx.x)*blockDim.x+threadIdx.x;double bad=0.,first=double(trial.n),cost=0.,pred=0.,norm=0.,maximum=0.;
     if(i<trial.n&&statuses[i]){bad+=1;first=double(i);}
     if(i<size_t(s.nlocal)){double x=trial.stations[s.representatives[i]];if(!finite_scalar(x)||x<s.lower[i]||x>s.upper[i]){bad+=1;first=fmin(first,double(s.representatives[i]));}}
-    if(i<size_t(l.ng))cost=stats[3*i+2];if(i<size_t(l.ncomponents))pred=s.parts[i];
+    if(i<size_t(l.ng))cost+=stats[3*i+2];
+    if(i<size_t(l.npriors)&&trial_prior_stats){double pl=trial_prior_stats[i];if(!finite_scalar(pl))bad+=1;else cost+=pl;}
+    if(i<size_t(l.ncomponents+l.npriors))pred=s.parts[i];
     if(i<size_t(l.q)+s.nlocal){double d=s.applied[i];norm=d*d;maximum=fabs(d);}
     bad=block_reduce<0>(bad);first=block_reduce<2>(first);cost=block_reduce<0>(cost);pred=block_reduce<0>(pred);norm=block_reduce<0>(norm);maximum=block_reduce<1>(maximum);
     if(!threadIdx.x){atomicAdd(s.scalars+8,bad);atomic_min_nonnegative(s.scalars+9,first);atomicAdd(s.scalars+10,cost);atomicAdd(s.scalars+11,pred);atomicAdd(s.scalars+14,norm);atomic_max_nonnegative(s.scalars+23,maximum);}
@@ -995,7 +1010,8 @@ __global__ void lm_stationarity(View v,LinearView l,SolverView s,const double* g
         int side=l.local_sides?l.local_sides[i]:0;
         bool fixed=lo==hi||side==2||((x<=lo+eps||side==1)&&dg>0)||((x>=hi-eps||side==-1)&&dg<0);
         if(!fixed)maximum=fmax(maximum,fabs(dg));bad+=!finite_scalar(dg);}
-    if(i<size_t(l.ng)){cost=stats[3*i+2];bad+=!finite_scalar(cost);}
+    if(i<size_t(l.ng)){cost+=stats[3*i+2];bad+=!finite_scalar(cost);}
+    if(i<size_t(l.npriors)){double pl=l.prior_stats[3*i+2];cost+=pl;bad+=!finite_scalar(pl);}
     maximum=block_reduce<1>(maximum);cost=block_reduce<0>(cost);bad=block_reduce<0>(bad);
     if(!threadIdx.x){atomicAdd(s.scalars,cost);atomic_max_nonnegative(s.scalars+1,maximum);atomicAdd(s.scalars+2,bad);}
 }
@@ -1056,7 +1072,7 @@ struct Solver {
     DeviceBuffer<double> envelope_gradient,envelope_delta,envelope_response,print_directions,coupled_storage;
     CoupledProjectionView coupled{};
     DeviceBuffer<PrintConstraint> print_candidates,print_choice;DeviceBuffer<PrintProbe> print_probes;DeviceBuffer<MountConstraint> mount_choice;
-    DeviceBuffer<double> lower,upper,matrix,solved,rhs,csr,step,applied,scalars,parts,trial_input,trial_output,trial_white,trial_stats,residual,scratch,damping,image_metric,delta_lower,delta_upper,active_delta,retained_lower,retained_upper,retained_delta;
+    DeviceBuffer<double> lower,upper,matrix,solved,rhs,csr,step,applied,scalars,parts,trial_input,trial_output,trial_white,trial_stats,trial_prior_stats,residual,scratch,damping,image_metric,delta_lower,delta_upper,active_delta,retained_lower,retained_upper,retained_delta;
     DeviceBuffer<int> locals,representatives,blocked,factor_info,solve_info,check_info,trial_status,rig_bound_columns,retained_blocked;
     DeviceBuffer<int> working_set_anchor;
     DeviceBuffer<BoardCourse> trial_course;
@@ -1068,13 +1084,13 @@ struct Solver {
     double device_budget=0.,host_budget=0.;int m=0,analyses=0,trials=0,accepted=0,numerical_rejections=0;
     int64_t estimates[16]{},factor_nnz=0;bool trial_available=false,analysis_ready=false,jacobi_damping=false,image_station_damping=false,image_global_damping=false,profile_trial_stations=false;
     ~Solver(){if(affine_X)cudssMatrixDestroy(affine_X);if(affine_B)cudssMatrixDestroy(affine_B);if(prediction_begin)cudaEventDestroy(prediction_begin);if(prediction_end)cudaEventDestroy(prediction_end);for(auto event:objective_events)if(event)cudaEventDestroy(event);if(A)cudssMatrixDestroy(A);if(X)cudssMatrixDestroy(X);if(B)cudssMatrixDestroy(B);if(envelope_X)cudssMatrixDestroy(envelope_X);if(envelope_B)cudssMatrixDestroy(envelope_B);if(data)cudssDataDestroy(sparse,data);if(config)cudssConfigDestroy(config);if(sparse)cudssDestroy(sparse);if(dense)cusolverDnDestroy(dense);if(begin)cudaEventDestroy(begin);if(end)cudaEventDestroy(end);}
-    size_t device_bytes()const{return joined_zoom_extent.bytes()+joint_seed.device_bytes()+affine_rhs.bytes()+affine_response.bytes()+affine_faces.bytes()+quadratic_anchor.bytes()+quadratic_direction.bytes()+domain_detail.bytes()+quadratic_lines.bytes()+restored_locals.bytes()+stationarity_print_counts.bytes()+stationarity_cell_counts.bytes()+stationarity_descent.bytes()+stationarity_metrics.bytes()+trial_offsets.bytes()+print_domain_invalid.bytes()+quadratic_work.bytes()+stationarity_faces.bytes()+stationarity_count.bytes()+stationarity_matrix.bytes()+stationarity_dual.bytes()+retained_choice.bytes()+coupled_storage.bytes()+mount_choice.bytes()+print_probes.bytes()+print_candidates.bytes()+print_choice.bytes()+print_directions.bytes()+working_set_anchor.bytes()+station_refinement.bytes()+envelope_candidates.bytes()+envelope_choice.bytes()+envelope_gradient.bytes()+envelope_delta.bytes()+envelope_response.bytes()+retained_lower.bytes()+retained_upper.bytes()+retained_delta.bytes()+rig_bound_columns.bytes()+retained_blocked.bytes()+delta_lower.bytes()+delta_upper.bytes()+active_delta.bytes()+image_metric.bytes()+damping.bytes()+trial_course.bytes()+lower.bytes()+upper.bytes()+matrix.bytes()+solved.bytes()+rhs.bytes()+csr.bytes()+step.bytes()+applied.bytes()+scalars.bytes()+parts.bytes()+trial_input.bytes()+trial_output.bytes()+trial_white.bytes()+trial_stats.bytes()+residual.bytes()+scratch.bytes()+locals.bytes()+representatives.bytes()+blocked.bytes()+factor_info.bytes()+solve_info.bytes()+check_info.bytes()+trial_status.bytes()+local_gradient.bytes()+workspace.bytes()+factor_ptrs.bytes()+solve_a_ptrs.bytes()+solve_b_ptrs.bytes();}
+    size_t device_bytes()const{return trial_prior_stats.bytes()+joined_zoom_extent.bytes()+joint_seed.device_bytes()+affine_rhs.bytes()+affine_response.bytes()+affine_faces.bytes()+quadratic_anchor.bytes()+quadratic_direction.bytes()+domain_detail.bytes()+quadratic_lines.bytes()+restored_locals.bytes()+stationarity_print_counts.bytes()+stationarity_cell_counts.bytes()+stationarity_descent.bytes()+stationarity_metrics.bytes()+trial_offsets.bytes()+print_domain_invalid.bytes()+quadratic_work.bytes()+stationarity_faces.bytes()+stationarity_count.bytes()+stationarity_matrix.bytes()+stationarity_dual.bytes()+retained_choice.bytes()+coupled_storage.bytes()+mount_choice.bytes()+print_probes.bytes()+print_candidates.bytes()+print_choice.bytes()+print_directions.bytes()+working_set_anchor.bytes()+station_refinement.bytes()+envelope_candidates.bytes()+envelope_choice.bytes()+envelope_gradient.bytes()+envelope_delta.bytes()+envelope_response.bytes()+retained_lower.bytes()+retained_upper.bytes()+retained_delta.bytes()+rig_bound_columns.bytes()+retained_blocked.bytes()+delta_lower.bytes()+delta_upper.bytes()+active_delta.bytes()+image_metric.bytes()+damping.bytes()+trial_course.bytes()+lower.bytes()+upper.bytes()+matrix.bytes()+solved.bytes()+rhs.bytes()+csr.bytes()+step.bytes()+applied.bytes()+scalars.bytes()+parts.bytes()+trial_input.bytes()+trial_output.bytes()+trial_white.bytes()+trial_stats.bytes()+residual.bytes()+scratch.bytes()+locals.bytes()+representatives.bytes()+blocked.bytes()+factor_info.bytes()+solve_info.bytes()+check_info.bytes()+trial_status.bytes()+local_gradient.bytes()+workspace.bytes()+factor_ptrs.bytes()+solve_a_ptrs.bytes()+solve_b_ptrs.bytes();}
     void prepare(const View& v,Linearization& l,size_t input_count,const double* lo,const double* hi,size_t nlocal,const double* options,size_t noptions,cudaStream_t stream){
         if((noptions!=6&&noptions!=7&&noptions!=8)||(noptions>=7&&options[6]!=0&&options[6]!=1&&options[6]!=2&&options[6]!=3)||(noptions==8&&options[7]!=0&&options[7]!=1)||nlocal!=l.scales.size()||(nlocal&&(!lo||!hi))||!finite_array(options,noptions)||options[0]<=0||options[1]<0||options[2]<=0||options[2]>=1||options[3]<=0||options[4]<=0||options[5]<=0)throw std::invalid_argument("invalid G3 bounds/options");
         jacobi_damping=noptions>=7&&options[6]!=0;image_station_damping=noptions>=7&&options[6]>=2;image_global_damping=noptions>=7&&options[6]==3;profile_trial_stations=noptions==8&&options[7]!=0;
         if(profile_trial_stations&&!l.host.pixel_residuals)throw std::invalid_argument("trial station profiling requires independent raw pixel factors");
         initial_relative=options[0];lambda=options[1];eta=options[2];linear_tolerance=options[3];device_budget=options[4];host_budget=options[5];
-        std::vector<int> reps(nlocal,-1);for(size_t row=0;row<v.n;++row){int id=l.row_local[row];if(id<0)continue;bool periodic=v.paths&&v.paths[7*v.codes[row]]==7;
+        std::vector<int> reps(nlocal,-1);for(size_t row=0;row<v.n;++row){int id=l.row_local[row];if(id<0)continue;bool periodic=(v.paths&&v.paths[7*v.codes[row]]==7)||row_is_periodic_circle(v,row);
             if(std::isnan(lo[id])||std::isnan(hi[id])||(!periodic&&(lo[id]<0||hi[id]>1))||lo[id]>hi[id]||v.stations[row]<lo[id]||v.stations[row]>hi[id])throw std::invalid_argument("original station outside declared finite support at row "+std::to_string(row));reps[id]=int(row);}
         for(int r:reps)if(r<0)throw std::invalid_argument("unreferenced station");
         int q=l.host.q,cc=l.host.ncomponents;std::vector<LocalWorkspace> work;std::vector<size_t> gradient(nlocal);std::map<int,std::vector<int>> bucket;
@@ -1089,7 +1105,7 @@ struct Solver {
         has_active_profiles=v.profile_enabled&&v.profile_ids&&std::any_of(v.profile_ids,v.profile_ids+v.n,[](int id){return id>=0;});
         std::vector<size_t> compact_offsets;size_t trial_residual_count=0;
         if(!l.host.pixel_residuals)for(auto g:l.groups){compact_offsets.push_back(trial_residual_count);trial_residual_count+=g.rank;}
-        double planned=sizeof(size_t)*double(compact_offsets.size())+8.*(double(nm)+nsolved+2.*q+l.host.nnz+3.*(q+nlocal)+4.*q+26+cc+input_count+11.*v.n+trial_residual_count+3.*l.host.ng+2.*nlocal+4.*nlocal)+
+        double planned=sizeof(size_t)*double(compact_offsets.size())+8.*(double(nm)+nsolved+2.*q+l.host.nnz+3.*(q+nlocal)+4.*q+26+cc+2.*l.host.npriors+input_count+11.*v.n+trial_residual_count+3.*l.host.ng+2.*nlocal+4.*nlocal)+
             4.*(4.*nlocal+nfactor+3+v.n+q+v.nr*v.nrig)+sizeof(LocalWorkspace)*double(cc)+8.*(nfactor+2.*nsolve);
         if(l.host.envelope.enabled)planned+=sizeof(CameraConstraint)*double(v.nc-2);
         if(v.options==127u&&l.host.scene_directions){
@@ -1124,8 +1140,9 @@ struct Solver {
             if(found>=0)rig_single[camera*v.nr+k]=found;
         }
         rig_bound_columns.upload(rig_single,stream);retained_blocked.allocate(q);retained_lower.allocate(q);retained_upper.allocate(q);retained_delta.allocate(q);
-        delta_lower.allocate(nlocal);delta_upper.allocate(nlocal);active_delta.allocate(nlocal);damping.allocate(q+nlocal);image_metric.allocate(q);matrix.allocate(nm);solved.allocate(nsolved);rhs.allocate(q);csr.allocate(l.host.nnz);step.allocate(q+nlocal);applied.allocate(q+nlocal);scalars.allocate(24);parts.allocate(cc);residual.allocate(q);scratch.allocate(2);
+        delta_lower.allocate(nlocal);delta_upper.allocate(nlocal);active_delta.allocate(nlocal);damping.allocate(q+nlocal);image_metric.allocate(q);matrix.allocate(nm);solved.allocate(nsolved);rhs.allocate(q);csr.allocate(l.host.nnz);step.allocate(q+nlocal);applied.allocate(q+nlocal);scalars.allocate(24);parts.allocate(cc+l.host.npriors);residual.allocate(q);scratch.allocate(2);
         if(v.scene_paths)trial_course.allocate(1);
+        if(l.host.npriors)trial_prior_stats.allocate(l.host.npriors);
         trial_input.allocate(input_count);trial_output.allocate(v.n*11);trial_status.allocate(v.n);trial_white.allocate(trial_residual_count);trial_offsets.upload(compact_offsets,stream);trial_stats.allocate(3*size_t(l.host.ng));factor_info.allocate(nfactor);solve_info.allocate(1);check_info.allocate(2);
         std::vector<double*> ap,aa,bb;ap.reserve(nfactor);aa.reserve(nsolve);bb.reserve(nsolve);
         for(auto& item:bucket){DenseBatch batch{item.first,ap.size(),item.second.size(),aa.size(),0};
@@ -1361,7 +1378,7 @@ struct Solver {
         }
         stationarity_valid=false;++stationarity_recomputations;
         cuda_check(cudaMemsetAsync(scalars.data,0,3*sizeof(double),s));
-        int count=std::max({l.host.q,view.nlocal,l.host.ng});
+        int count=std::max({l.host.q,view.nlocal,l.host.ng,l.host.npriors});
         lm_stationarity_start<<<(count+127)/128,128,0,s>>>(l.device,view,l.d_shared.data);
         size_t copies=project_stationarity(v,l.device,l.d_shared.data,s,tolerance,stop,norm_only);
         if(stop.load())throw SolverStopped{};
@@ -1412,6 +1429,7 @@ struct Solver {
             cuda_check(cudaMemsetAsync(quadratic_work.data,0,quadratic_work.bytes(),s));
             if(coefficients)lm_qp_line_coefficients<<<(l.host.ncomponents+127)/128,128,0,s>>>(l.device,view,quadratic_lines.data,alpha,quadratic_work.data);
             else lm_qp_line_components<<<(l.host.ncomponents+127)/128,128,0,s>>>(l.device,view,l.h_values(),l.d_g.data,alpha,quadratic_work.data);
+            if(l.host.npriors)lm_qp_prior_line<<<(l.host.npriors+127)/128,128,0,s>>>(l.device,view,alpha,quadratic_work.data);
             lm_qp_line_damping<<<(l.host.q+127)/128,128,0,s>>>(l.device,view,alpha,quadratic_work.data);
             cuda_check(cudaGetLastError());cuda_check(cudaMemcpyAsync(values,quadratic_work.data,3*sizeof(double),cudaMemcpyDeviceToHost,s));
             cuda_check(cudaStreamSynchronize(s));downloads+=3*sizeof(double);if(stop.load())throw SolverStopped{};
@@ -1447,6 +1465,7 @@ struct Solver {
             if(coefficients)lm_qp_prepare_line<<<(l.host.ncomponents+127)/128,128,0,s>>>(l.device,view,l.h_values(),l.d_g.data,quadratic_lines.data);
             cuda_check(cudaMemsetAsync(quadratic_work.data,0,quadratic_work.bytes(),s));
             lm_qp_endpoint_change<<<(l.host.ncomponents+127)/128,128,0,s>>>(l.device,view,l.h_values(),l.d_g.data,coefficients?quadratic_lines.data:nullptr,quadratic_work.data);
+            if(l.host.npriors)lm_qp_prior_endpoint_change<<<(l.host.npriors+127)/128,128,0,s>>>(l.device,view,quadratic_work.data);
             lm_qp_endpoint_damping<<<(l.host.q+127)/128,128,0,s>>>(l.device,view,quadratic_work.data);
             double merit[2];cuda_check(cudaMemcpyAsync(merit,quadratic_work.data,sizeof(merit),cudaMemcpyDeviceToHost,s));cuda_check(cudaStreamSynchronize(s));downloads+=sizeof(merit);
             if(stop.load())throw SolverStopped{};
@@ -1808,7 +1827,7 @@ struct Solver {
         const auto stop_boundary=[&](){if(stop_requested.load()){cuda_check(cudaStreamSynchronize(s));throw SolverStopped{};}};
         stop_boundary();joint_seed_eligible=joint_seed.captured&&stationarity_valid&&stationarity_generation==l.generation;if(recovery_mode)++inner[65];
         if(l.device.envelope.enabled||l.device.rig_directions||l.device.scene_directions||l.device.mount_side)cuda_check(cudaMemcpyAsync(trial_input.data,v.board,input_count*sizeof(double),cudaMemcpyDeviceToDevice,s));
-        start(s);cuda_check(cudaMemsetAsync(scalars.data,0,scalars.bytes(),s));int initial=std::max({q,cc,l.host.ng});
+        start(s);cuda_check(cudaMemsetAsync(scalars.data,0,scalars.bytes(),s));int initial=std::max({q,cc,l.host.ng,l.host.npriors});
         lm_start<<<(initial+127)/128,128,0,s>>>(l.device,l.h_values(),l.d_shared.data,l.d_stats.data,scalars.data);lm_set_lambda<<<1,1,0,s>>>(scalars.data,lambda,initial_relative,jacobi_damping);
         if(damping_generation!=l.generation){
             ++inner[24];lm_set_damping<<<(initial+127)/128,128,0,s>>>(l.device,view,l.h_values(),l.d_shared.data,jacobi_damping);
@@ -1973,10 +1992,10 @@ struct Solver {
             if(restored==0.)break;
             if(!project_envelope(v,trial,l.device,s,stop_requested)){timings[7]+=finish(s);return reject_boundary();}
         }
-        cuda_check(cudaEventRecord(prediction_begin,s));lm_prediction<<<cc,128,0,s>>>(l.device,view,l.h_values(),l.d_g.data);lm_damping_energy<<<(q+view.nlocal+127)/128,128,0,s>>>(l.device,view);cuda_check(cudaEventRecord(prediction_end,s));
+        cuda_check(cudaEventRecord(prediction_begin,s));lm_prediction<<<cc,128,0,s>>>(l.device,view,l.h_values(),l.d_g.data);if(l.host.npriors)lm_prior_prediction<<<(l.host.npriors+127)/128,128,0,s>>>(l.device,view);lm_damping_energy<<<(q+view.nlocal+127)/128,128,0,s>>>(l.device,view);cuda_check(cudaEventRecord(prediction_end,s));
         if(recovery_cost_tolerance>0.&&!recovery_mode){
             cuda_check(cudaMemsetAsync(quadratic_work.data,0,sizeof(double),s));
-            lm_sum_prediction<<<(cc+127)/128,128,0,s>>>(parts.data,cc,quadratic_work.data);
+            lm_sum_prediction<<<(cc+l.host.npriors+127)/128,128,0,s>>>(parts.data,cc+l.host.npriors,quadratic_work.data);
             double prediction=0.;cuda_check(cudaMemcpyAsync(&prediction,quadratic_work.data,sizeof(double),cudaMemcpyDeviceToHost,s));
             cuda_check(cudaStreamSynchronize(s));quadratic_downloads+=sizeof(double);stop_boundary();
             if(finite_scalar(prediction)&&prediction<=recovery_cost_tolerance*fabs(values[1])){
@@ -2010,6 +2029,7 @@ struct Solver {
         start(s);cuda_check(cudaEventRecord(objective_events[0],s));
         if(!l.device.pixel_residuals)lm_trial_whiten<<<l.host.ng,128,0,s>>>(l.device,trial_output.data,trial_offsets.data,trial_white.data);
         lm_trial_loss<<<(l.host.ng+127)/128,128,0,s>>>(l.device,trial_output.data,trial_offsets.data,trial_white.data,trial_stats.data);
+        if(l.host.npriors)lm_trial_prior_loss<<<(l.host.npriors+127)/128,128,0,s>>>(trial,l.device,trial_prior_stats.data);
         lm_finish_init<<<1,1,0,s>>>(trial,view);cuda_check(cudaEventRecord(objective_events[1],s));
         // After this candidate's last domain check, only stations changed.
         // Its rig / scene / full continuous envelope certificate is reusable.
@@ -2022,8 +2042,8 @@ struct Solver {
         cuda_check(cudaEventRecord(objective_events[4],s));
         if(!shared_trial_validated&&l.device.envelope.enabled){evaluate_envelope(trial,l.device,s);lm_camera_envelope_domain<<<1,1,0,s>>>(view);}
         cuda_check(cudaEventRecord(objective_events[5],s));
-        size_t nf=std::max({v.n,size_t(view.nlocal),size_t(q)+view.nlocal,size_t(l.host.ng),size_t(cc)});
-        lm_finish<<<unsigned((nf+127)/128),128,0,s>>>(trial,l.device,view,trial_status.data,trial_stats.data);lm_finish_values<<<1,1,0,s>>>(trial,view);
+        size_t nf=std::max({v.n,size_t(view.nlocal),size_t(q)+view.nlocal,size_t(l.host.ng),size_t(cc+l.host.npriors),size_t(l.host.npriors)});
+        lm_finish<<<unsigned((nf+127)/128),128,0,s>>>(trial,l.device,view,trial_status.data,trial_stats.data,trial_prior_stats.data);lm_finish_values<<<1,1,0,s>>>(trial,view);
         cuda_check(cudaEventRecord(objective_events[6],s));cuda_check(cudaGetLastError());timings[8]=finish(s);
         for(int k=0;k<6;++k){float ms;cuda_check(cudaEventElapsedTime(&ms,objective_events[k],objective_events[k+1]));objective_ms[k]=ms;}
         trial_available=true;

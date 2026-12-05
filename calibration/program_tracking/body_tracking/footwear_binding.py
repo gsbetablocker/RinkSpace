@@ -17,6 +17,18 @@ def transform(R,t,points):
     return t[...,None,:]+np.einsum('...ij,...kj->...ki',R,points)
 
 
+def mounted_footwear_mesh(binding):
+    """Physical upper and hardware in the mounted skate's local solver units."""
+    pack = binding.packet()
+    lower = pack['template']
+    upper = binding.deform(pack['upper'], binding.rigid_upper_shape[None])[0]
+    local = np.broadcast_to(lower['vertices'], (2, *lower['vertices'].shape))
+    mesh = np.concatenate((local, upper), axis=1)
+    faces = np.vstack((lower['faces'], binding.faces + len(lower['vertices'])))
+    parts = np.r_[lower['face_parts'], np.repeat('upper', len(binding.faces))]
+    return pack, mesh, faces, parts
+
+
 class FootwearBinding:
     def __init__(self,reference,surface,metric_binding):
         from rinkspace.viewer3d.open_boot_topology import open_boot_shell

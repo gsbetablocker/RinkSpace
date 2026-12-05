@@ -12,7 +12,7 @@
 - all-components 的独立锚定/共享内参通路也在真实数据上运行过：89 曝光、五个分量，训练 2,274 条轨迹/10,252 对匹配，留出 1,065 条轨迹/5,043 对匹配。**这里只跑了一个 square_center 初值、60 次评估的接线试验，未收敛，不是默认全部模型运行完成。**
 - 命令行 `refit` 的实际读入/输出/哈希检查已跑通；21 项自动测试通过。合成测试包含已知内参恢复、畸变往返、旋转约定、稀疏 Jacobian 结构、整轨迹划分、留出污染不影响拟合、纯变焦退化、平移残差、多分量旋转参考系、精确 PTS/参数导出合同和防覆盖。
 
-环境：Python 3.13.5 / NumPy 2.3.5 / SciPy 1.17.0 / OpenCV 4.13.0（wheel 4.13.0.92）/ FFmpeg 7.1.5，Linux CPU。Windows 本机未执行；使用跨平台 subprocess 列表参数和 pathlib，不使用 bash 执行运行命令。
+环境：Python 3.13.5 / NumPy 2.3.5 / SciPy 1.17.0 / OpenCV 4.13.0（wheel 4.13.0.92）/ FFmpeg 7.1.5，Linux CPU。Windows 运行未验证；使用跨平台 subprocess 列表参数和 pathlib，不使用 bash 执行运行命令。
 
 ## 最大分量真实结果
 

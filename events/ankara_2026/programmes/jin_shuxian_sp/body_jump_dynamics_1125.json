@@ -1,0 +1,3916 @@
+{
+  "schema": "rinkspace.source_timed_four_jumps.v1",
+  "athlete": "金书贤",
+  "parameter_sha256": "ca78a1cb56ff7a55a2021b5a0d01d478bfeabfb38965ba2da01d57f187572d16",
+  "baseline_sha256": "142409360e05e958ad6f0fca6dec2f8b789fa8489d47da283296525b154068aa",
+  "source_sha256": "1c1742c3381369292570f98676ff99ee4ef9caff76f06399d847fc68966bcd27",
+  "reads_sha256": "5459208a9c0be75ffdb2d4935ee76ed816861729915766d9aebf1828ebf8acc1",
+  "camera_sha256": "64443c58de4a60f57f6d7181d25376c210859cf48099a32ff38db15604016fbd",
+  "source_readings": "body_jump_steel_final_1125.json",
+  "parameter": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin444.npz",
+  "time_base": [
+    1,
+    12800
+  ],
+  "source_frame_period_s": 0.02,
+  "methods": {
+    "time": "复核无叠加画面的最后离冰脚和最先落冰脚。在原片括区内合并可见刀刃经相机反投冰面后的运动折点和连续刀高、系统质心的运动折点。对离群读点以逐条剔除的时间范围复查。",
+    "height": "SMPL-X 分段质量及双鞋刀合成质心的最高点减起跳时质心高度。",
+    "distance": "合成质心从起跳到落冰在冰面投影两端之间的直线距离。刀上最低节点的水平弦长另列，受刀齿/刀跟材料选择影响。",
+    "fit": "腾空质心的平面速度及竖直初速度参与拟合，竖直加速度约束为 -9.80665 m/s²。抛物线残差衡量约束的满足程度。刀刃以可见片段到有身份的同侧钢刃折线距离在原始分辨率复核。",
+    "uncertainty": "用每个可辨时间窗的两端交叉重算，共四次。所列范围仅反映时间读法，未覆盖单机位深度、标定和质量分布的误差。",
+    "retained": "同一曝光同一只脚统一留出以检验鞋刀重建。接触时间判定使用全组有源时间的可见刀刃。"
+  },
+  "flights": [
+    {
+      "name": "3F",
+      "group": "3F+3T",
+      "support": {
+        "name": "3F",
+        "takeoff": {
+          "foot": "right",
+          "source_bracket_s": [
+            59.36,
+            59.42
+          ],
+          "filmed_steel_change_s": 59.407000000000004,
+          "continuous_steel_and_COM_change_s": 59.394187722496916,
+          "joint_estimate_s": 59.40443754449939,
+          "source_delete_one_range_s": [
+            59.395,
+            59.409
+          ],
+          "source_steel_rows": 15
+        },
+        "landing": {
+          "foot": "right",
+          "source_bracket_s": [
+            59.9,
+            59.94
+          ],
+          "filmed_steel_change_s": 59.91166666666666,
+          "continuous_steel_and_COM_change_s": 59.9240941987556,
+          "joint_estimate_s": 59.914152173084446,
+          "source_delete_one_range_s": [
+            59.90833333333333,
+            59.925333333333334
+          ],
+          "source_steel_rows": 15
+        }
+      },
+      "same_clock_baseline": {
+        "airtime_s": 0.5097146285850584,
+        "apex_source_s": 59.673086377937366,
+        "com_rise_m": 0.3249964628300326,
+        "com_horizontal_distance_m": 1.5624862148368757,
+        "min_rail_nodes_chord_xy_m": 1.8369899367528497,
+        "min_node_number_rear_mid_front": [
+          2,
+          2
+        ],
+        "endpoints_z_m": [
+          0.03373160247975582,
+          0.04376220286674898
+        ],
+        "com_position_off_on_m": [
+          [
+            20.601535717947645,
+            -0.6165503646854463,
+            0.9553082802125703
+          ],
+          [
+            22.159920427100523,
+            -0.7296886421770379,
+            0.9866034641640844
+          ]
+        ],
+        "ballistic_3d_rms_m": 0.01610769004660704,
+        "ballistic_3d_max_m": 0.02455070828245844,
+        "core_acceleration_error_m_s2_p50_p95": [
+          14.389099661214816,
+          35.41293616111269
+        ],
+        "angular_momentum_core_relative_rms": 0.3008962640523184,
+        "angular_momentum_entire_flight_relative_rms": 0.2993209783662327,
+        "blade_acceleration_m_s2_p95_p99_max": [
+          278.0220568840223,
+          488.5282612526208,
+          633.8553957595988
+        ],
+        "blade_velocity_across_2us_max_m_s": 0.0012394907712012788,
+        "thigh_max_world_deg_per_frame": 98.22289385690877,
+        "thigh_peak_from_source_s": 59.78,
+        "thigh_peak_side": "right"
+      },
+      "final": {
+        "airtime_s": 0.5097146285850584,
+        "apex_source_s": 59.665288064114776,
+        "com_rise_m": 0.3336262569480112,
+        "com_horizontal_distance_m": 1.5727781737872943,
+        "min_rail_nodes_chord_xy_m": 1.7865994171333015,
+        "min_node_number_rear_mid_front": [
+          2,
+          2
+        ],
+        "endpoints_z_m": [
+          0.022489464115123814,
+          0.036865500777313986
+        ],
+        "com_position_off_on_m": [
+          [
+            20.594100155615305,
+            -0.6022069792023764,
+            0.9484551833899372
+          ],
+          [
+            22.161809365651838,
+            -0.7283775649516981,
+            0.9783944718012348
+          ]
+        ],
+        "ballistic_3d_rms_m": 9.164281609378236e-06,
+        "ballistic_3d_max_m": 2.9807616328498614e-05,
+        "core_acceleration_error_m_s2_p50_p95": [
+          0.02120602047790877,
+          0.31911280439505685
+        ],
+        "angular_momentum_core_relative_rms": 0.20318327711349596,
+        "angular_momentum_entire_flight_relative_rms": 0.21606428884030052,
+        "blade_acceleration_m_s2_p95_p99_max": [
+          287.9463718773741,
+          463.3777423914159,
+          1116.4163219417117
+        ],
+        "blade_velocity_across_2us_max_m_s": 0.0022092262733716455,
+        "thigh_max_world_deg_per_frame": 84.77594107189816,
+        "thigh_peak_from_source_s": 59.78,
+        "thigh_peak_side": "right"
+      },
+      "native_bracket_endpoint_sensitivity": {
+        "airtime_s": [
+          0.4799999999999969,
+          0.5799999999999983
+        ],
+        "com_rise_m": [
+          0.29501441350528357,
+          0.4299510493652571
+        ],
+        "com_horizontal_distance_m": [
+          1.4810836609988305,
+          1.8204842379596997
+        ]
+      },
+      "source_steel_px": {
+        "fit": {
+          "before": {
+            "n": 25,
+            "median": 9.9411,
+            "p90": 21.7941,
+            "p99": 36.9297,
+            "max": 39.5073
+          },
+          "after": {
+            "n": 25,
+            "median": 3.527,
+            "p90": 9.5464,
+            "p99": 10.2393,
+            "max": 10.3238
+          }
+        },
+        "check": {
+          "before": {
+            "n": 17,
+            "median": 6.9471,
+            "p90": 26.3437,
+            "p99": 41.9636,
+            "max": 44.0118
+          },
+          "after": {
+            "n": 17,
+            "median": 4.4485,
+            "p90": 24.5185,
+            "p99": 26.1419,
+            "max": 26.2029
+          }
+        }
+      }
+    },
+    {
+      "name": "3T",
+      "group": "3F+3T",
+      "support": {
+        "name": "3T",
+        "takeoff": {
+          "foot": "left",
+          "source_bracket_s": [
+            60.82,
+            60.88
+          ],
+          "filmed_steel_change_s": 60.826,
+          "continuous_steel_and_COM_change_s": 60.857645691327974,
+          "joint_estimate_s": 60.8323291382656,
+          "source_delete_one_range_s": [
+            60.821,
+            60.832
+          ],
+          "source_steel_rows": 17
+        },
+        "landing": {
+          "foot": "right",
+          "source_bracket_s": [
+            61.34,
+            61.4
+          ],
+          "filmed_steel_change_s": 61.352000000000004,
+          "continuous_steel_and_COM_change_s": 61.352712093265886,
+          "joint_estimate_s": 61.35214241865317,
+          "source_delete_one_range_s": [
+            61.351,
+            61.368
+          ],
+          "source_steel_rows": 15
+        }
+      },
+      "same_clock_baseline": {
+        "airtime_s": 0.5198132803875737,
+        "apex_source_s": 61.108233832670514,
+        "com_rise_m": 0.3513886029188318,
+        "com_horizontal_distance_m": 1.0192417074869375,
+        "min_rail_nodes_chord_xy_m": 0.7785883104712499,
+        "min_node_number_rear_mid_front": [
+          2,
+          2
+        ],
+        "endpoints_z_m": [
+          -0.003204371188800209,
+          0.04871005439347731
+        ],
+        "com_position_off_on_m": [
+          [
+            24.010340653016115,
+            0.8424035030943593,
+            0.8970026205487434
+          ],
+          [
+            24.428365347517065,
+            1.7719781440287359,
+            0.9614644999216218
+          ]
+        ],
+        "ballistic_3d_rms_m": 0.017897410922961314,
+        "ballistic_3d_max_m": 0.026555249566875123,
+        "core_acceleration_error_m_s2_p50_p95": [
+          17.40182605514588,
+          40.53754538643185
+        ],
+        "angular_momentum_core_relative_rms": 0.206137591991709,
+        "angular_momentum_entire_flight_relative_rms": 0.2188866913659223,
+        "blade_acceleration_m_s2_p95_p99_max": [
+          395.7116677283373,
+          548.9312017074034,
+          855.5554134718421
+        ],
+        "blade_velocity_across_2us_max_m_s": 0.0014586401107330943,
+        "thigh_max_world_deg_per_frame": 57.253908304762575,
+        "thigh_peak_from_source_s": 61.24,
+        "thigh_peak_side": "right"
+      },
+      "final": {
+        "airtime_s": 0.5198132803875737,
+        "apex_source_s": 61.10724201792807,
+        "com_rise_m": 0.37058142088715906,
+        "com_horizontal_distance_m": 0.9900949553521372,
+        "min_rail_nodes_chord_xy_m": 0.6734006830621979,
+        "min_node_number_rear_mid_front": [
+          2,
+          2
+        ],
+        "endpoints_z_m": [
+          -0.005134437422398552,
+          0.0377950653297017
+        ],
+        "com_position_off_on_m": [
+          [
+            24.03538918649703,
+            0.846010553446968,
+            0.881432363869015
+          ],
+          [
+            24.431494482244844,
+            1.753418188027088,
+            0.9579334359198924
+          ]
+        ],
+        "ballistic_3d_rms_m": 6.670275688436837e-06,
+        "ballistic_3d_max_m": 3.575079297271719e-05,
+        "core_acceleration_error_m_s2_p50_p95": [
+          0.017883009388822337,
+          0.09852903329508088
+        ],
+        "angular_momentum_core_relative_rms": 0.08754217485127637,
+        "angular_momentum_entire_flight_relative_rms": 0.10830699951313223,
+        "blade_acceleration_m_s2_p95_p99_max": [
+          242.15586119558242,
+          316.6547499740478,
+          515.8209251216106
+        ],
+        "blade_velocity_across_2us_max_m_s": 0.0008554012369096127,
+        "thigh_max_world_deg_per_frame": 50.623431074563925,
+        "thigh_peak_from_source_s": 61.24,
+        "thigh_peak_side": "right"
+      },
+      "native_bracket_endpoint_sensitivity": {
+        "airtime_s": [
+          0.46000000000000085,
+          0.5799999999999983
+        ],
+        "com_rise_m": [
+          0.2532024372393963,
+          0.4025524306788102
+        ],
+        "com_horizontal_distance_m": [
+          0.8761848848963739,
+          1.1122137508991006
+        ]
+      },
+      "source_steel_px": {
+        "fit": {
+          "before": {
+            "n": 27,
+            "median": 5.9052,
+            "p90": 10.8227,
+            "p99": 23.9413,
+            "max": 26.959
+          },
+          "after": {
+            "n": 27,
+            "median": 1.893,
+            "p90": 4.4672,
+            "p99": 6.49,
+            "max": 6.8678
+          }
+        },
+        "check": {
+          "before": {
+            "n": 13,
+            "median": 3.8637,
+            "p90": 23.8491,
+            "p99": 27.2277,
+            "max": 27.2412
+          },
+          "after": {
+            "n": 13,
+            "median": 3.8971,
+            "p90": 8.7165,
+            "p99": 16.5256,
+            "max": 17.5739
+          }
+        }
+      }
+    },
+    {
+      "name": "2A",
+      "group": "2A",
+      "support": {
+        "name": "2A",
+        "takeoff": {
+          "foot": "left",
+          "source_bracket_s": [
+            86.36,
+            86.4
+          ],
+          "filmed_steel_change_s": 86.39200000000001,
+          "continuous_steel_and_COM_change_s": 86.38671305193573,
+          "joint_estimate_s": 86.39094261038716,
+          "source_delete_one_range_s": [
+            86.38733333333333,
+            86.4
+          ],
+          "source_steel_rows": 14
+        },
+        "landing": {
+          "foot": "right",
+          "source_bracket_s": [
+            86.82,
+            86.88
+          ],
+          "filmed_steel_change_s": 86.85199999999999,
+          "continuous_steel_and_COM_change_s": 86.84289582093524,
+          "joint_estimate_s": 86.85017916418704,
+          "source_delete_one_range_s": [
+            86.8485,
+            86.86
+          ],
+          "source_steel_rows": 12
+        }
+      },
+      "same_clock_baseline": {
+        "airtime_s": 0.45923655379988304,
+        "apex_source_s": 86.60579436764463,
+        "com_rise_m": 0.22993534151802164,
+        "com_horizontal_distance_m": 1.8398342362804936,
+        "min_rail_nodes_chord_xy_m": 2.1375586990432685,
+        "min_node_number_rear_mid_front": [
+          2,
+          1
+        ],
+        "endpoints_z_m": [
+          0.12925322534663417,
+          0.09813578247295815
+        ],
+        "com_position_off_on_m": [
+          [
+            -9.439611328810361,
+            6.289756018009782,
+            1.0143395085103084
+          ],
+          [
+            -10.60729819584323,
+            7.711549743396412,
+            1.003188608819748
+          ]
+        ],
+        "ballistic_3d_rms_m": 0.02883274178504864,
+        "ballistic_3d_max_m": 0.039572877027335536,
+        "core_acceleration_error_m_s2_p50_p95": [
+          22.889215102521383,
+          58.27306487683392
+        ],
+        "angular_momentum_core_relative_rms": 0.5605464181659542,
+        "angular_momentum_entire_flight_relative_rms": 0.5664194657034705,
+        "blade_acceleration_m_s2_p95_p99_max": [
+          868.559094124281,
+          1386.6968092791399,
+          2628.2434348970883
+        ],
+        "blade_velocity_across_2us_max_m_s": 0.0031509936479121583,
+        "thigh_max_world_deg_per_frame": 123.60229439918332,
+        "thigh_peak_from_source_s": 86.8,
+        "thigh_peak_side": "right"
+      },
+      "final": {
+        "airtime_s": 0.45923655379988304,
+        "apex_source_s": 86.61526229911073,
+        "com_rise_m": 0.24673252868055473,
+        "com_horizontal_distance_m": 1.8507075065295513,
+        "min_rail_nodes_chord_xy_m": 2.1014131769177586,
+        "min_node_number_rear_mid_front": [
+          2,
+          1
+        ],
+        "endpoints_z_m": [
+          0.09447464203498218,
+          0.0650340753305452
+        ],
+        "com_position_off_on_m": [
+          [
+            -9.231588707738474,
+            6.447219245563141,
+            0.9933298928884092
+          ],
+          [
+            -10.459183057630776,
+            7.832185088765538,
+            0.9694811283850514
+          ]
+        ],
+        "ballistic_3d_rms_m": 1.0384747071006087e-05,
+        "ballistic_3d_max_m": 6.955631613229077e-05,
+        "core_acceleration_error_m_s2_p50_p95": [
+          0.01794991422420148,
+          0.19504498456242292
+        ],
+        "angular_momentum_core_relative_rms": 0.1668438572453865,
+        "angular_momentum_entire_flight_relative_rms": 0.17957680725426392,
+        "blade_acceleration_m_s2_p95_p99_max": [
+          516.6470153959165,
+          780.9026166757299,
+          1292.9592774318003
+        ],
+        "blade_velocity_across_2us_max_m_s": 0.0025581089985396797,
+        "thigh_max_world_deg_per_frame": 73.44875625264154,
+        "thigh_peak_from_source_s": 86.8,
+        "thigh_peak_side": "right"
+      },
+      "native_bracket_endpoint_sensitivity": {
+        "airtime_s": [
+          0.4199999999999875,
+          0.519999999999996
+        ],
+        "com_rise_m": [
+          0.22721158000281982,
+          0.3055798275613846
+        ],
+        "com_horizontal_distance_m": [
+          1.692575812434538,
+          2.0878118661342655
+        ]
+      },
+      "source_steel_px": {
+        "fit": {
+          "before": {
+            "n": 23,
+            "median": 5.5405,
+            "p90": 12.719,
+            "p99": 16.8803,
+            "max": 17.3639
+          },
+          "after": {
+            "n": 23,
+            "median": 2.6027,
+            "p90": 9.2135,
+            "p99": 10.7729,
+            "max": 11.0049
+          }
+        },
+        "check": {
+          "before": {
+            "n": 16,
+            "median": 8.6464,
+            "p90": 16.633,
+            "p99": 27.6372,
+            "max": 28.9544
+          },
+          "after": {
+            "n": 16,
+            "median": 5.8263,
+            "p90": 20.154,
+            "p99": 28.9689,
+            "max": 30.1343
+          }
+        }
+      }
+    },
+    {
+      "name": "3Lz",
+      "group": "3Lz",
+      "support": {
+        "name": "3Lz",
+        "takeoff": {
+          "foot": "right",
+          "source_bracket_s": [
+            121.68,
+            121.72
+          ],
+          "filmed_steel_change_s": 121.69566666666667,
+          "continuous_steel_and_COM_change_s": 121.68266151681766,
+          "joint_estimate_s": 121.69306563669686,
+          "source_delete_one_range_s": [
+            121.694,
+            121.69666666666667
+          ],
+          "source_steel_rows": 15
+        },
+        "landing": {
+          "foot": "right",
+          "source_bracket_s": [
+            122.18,
+            122.26
+          ],
+          "filmed_steel_change_s": 122.25266666666667,
+          "continuous_steel_and_COM_change_s": 122.19338110032058,
+          "joint_estimate_s": 122.24080955339744,
+          "source_delete_one_range_s": [
+            122.25,
+            122.26
+          ],
+          "source_steel_rows": 14
+        }
+      },
+      "same_clock_baseline": {
+        "airtime_s": 0.5477439167005826,
+        "apex_source_s": 121.94412622471695,
+        "com_rise_m": 0.30991776909636015,
+        "com_horizontal_distance_m": 1.688972366439059,
+        "min_rail_nodes_chord_xy_m": 1.5437148639635259,
+        "min_node_number_rear_mid_front": [
+          2,
+          2
+        ],
+        "endpoints_z_m": [
+          0.10685929709541153,
+          0.07641127298737166
+        ],
+        "com_position_off_on_m": [
+          [
+            -23.599422315909717,
+            -6.787528506525209,
+            1.03301836208746
+          ],
+          [
+            -25.105291750237818,
+            -7.552371563204892,
+            0.9751690540741975
+          ]
+        ],
+        "ballistic_3d_rms_m": 0.04747812222546956,
+        "ballistic_3d_max_m": 0.0634210673516864,
+        "core_acceleration_error_m_s2_p50_p95": [
+          17.87330422621871,
+          33.56646626550923
+        ],
+        "angular_momentum_core_relative_rms": 0.15771044359106345,
+        "angular_momentum_entire_flight_relative_rms": 0.16581607077521196,
+        "blade_acceleration_m_s2_p95_p99_max": [
+          253.95357141586783,
+          324.9407654813317,
+          481.0994638991849
+        ],
+        "blade_velocity_across_2us_max_m_s": 0.0008433666984267312,
+        "thigh_max_world_deg_per_frame": 50.84766644059007,
+        "thigh_peak_from_source_s": 122.08,
+        "thigh_peak_side": "right"
+      },
+      "final": {
+        "airtime_s": 0.5477439167005826,
+        "apex_source_s": 121.94955240885623,
+        "com_rise_m": 0.3225632926808486,
+        "com_horizontal_distance_m": 1.6716210348923033,
+        "min_rail_nodes_chord_xy_m": 1.681880559074692,
+        "min_node_number_rear_mid_front": [
+          2,
+          1
+        ],
+        "endpoints_z_m": [
+          0.09939439344567091,
+          0.06856978616176623
+        ],
+        "com_position_off_on_m": [
+          [
+            -23.602316550146067,
+            -6.811518044045067,
+            1.0186457138295892
+          ],
+          [
+            -25.104873553728197,
+            -7.544074755351916,
+            0.9252635892968832
+          ]
+        ],
+        "ballistic_3d_rms_m": 7.008074401826836e-06,
+        "ballistic_3d_max_m": 1.1955837120572873e-05,
+        "core_acceleration_error_m_s2_p50_p95": [
+          0.013857222204216634,
+          0.11528529606572147
+        ],
+        "angular_momentum_core_relative_rms": 0.09254100471695385,
+        "angular_momentum_entire_flight_relative_rms": 0.1398638265918249,
+        "blade_acceleration_m_s2_p95_p99_max": [
+          224.33344673016185,
+          260.52041161652625,
+          354.78258306874795
+        ],
+        "blade_velocity_across_2us_max_m_s": 0.0007042367502322665,
+        "thigh_max_world_deg_per_frame": 46.19652699065881,
+        "thigh_peak_from_source_s": 122.14,
+        "thigh_peak_side": "left"
+      },
+      "native_bracket_endpoint_sensitivity": {
+        "airtime_s": [
+          0.46000000000000796,
+          0.5799999999999983
+        ],
+        "com_rise_m": [
+          0.2583764203063599,
+          0.35431683717098117
+        ],
+        "com_horizontal_distance_m": [
+          1.4038495512526477,
+          1.764421605474767
+        ]
+      },
+      "source_steel_px": {
+        "fit": {
+          "before": {
+            "n": 25,
+            "median": 5.524,
+            "p90": 19.4835,
+            "p99": 41.0744,
+            "max": 44.633
+          },
+          "after": {
+            "n": 25,
+            "median": 2.1153,
+            "p90": 10.337,
+            "p99": 22.2429,
+            "max": 24.0228
+          }
+        },
+        "check": {
+          "before": {
+            "n": 16,
+            "median": 5.3569,
+            "p90": 17.5408,
+            "p99": 29.4688,
+            "max": 30.1429
+          },
+          "after": {
+            "n": 16,
+            "median": 4.2146,
+            "p90": 13.5797,
+            "p99": 23.8514,
+            "max": 24.7384
+          }
+        }
+      }
+    }
+  ],
+  "combo_ice_link_s": 0.9181769651811535,
+  "visible_steel_px": {
+    "fit": {
+      "before": {
+        "n": 100,
+        "median": 5.9097,
+        "p90": 18.0293,
+        "p99": 39.5586,
+        "max": 44.633
+      },
+      "after": {
+        "n": 100,
+        "median": 2.3146,
+        "p90": 8.3808,
+        "p99": 16.6806,
+        "max": 24.0228
+      }
+    },
+    "check": {
+      "before": {
+        "n": 62,
+        "median": 6.1166,
+        "p90": 25.3941,
+        "p99": 36.203,
+        "max": 44.0118
+      },
+      "after": {
+        "n": 62,
+        "median": 4.7006,
+        "p90": 18.7367,
+        "p99": 27.7362,
+        "max": 30.1343
+      }
+    }
+  },
+  "source_steel_samples": [
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 759296,
+      "side": 1,
+      "visible_steel": [
+        [
+          1007,
+          888
+        ],
+        [
+          1075,
+          889
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.32,
+      "before_px": 11.426332671207057,
+      "after_px": 3.527023102569826
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 759552,
+      "side": 1,
+      "visible_steel": [
+        [
+          988,
+          886
+        ],
+        [
+          1061,
+          888
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.34,
+      "before_px": 8.910853461487731,
+      "after_px": 2.989415519846461
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 759808,
+      "side": 1,
+      "visible_steel": [
+        [
+          968,
+          885
+        ],
+        [
+          1064,
+          890
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.36,
+      "before_px": 16.23901109676539,
+      "after_px": 0.7570519552345778
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 760064,
+      "side": 1,
+      "visible_steel": [
+        [
+          973,
+          882
+        ],
+        [
+          1064,
+          885
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.38,
+      "before_px": 22.417702239466365,
+      "after_px": 3.9362387399998298
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 760320,
+      "side": 1,
+      "visible_steel": [
+        [
+          1033,
+          873
+        ],
+        [
+          1058,
+          875
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.4,
+      "before_px": 11.478060843248363,
+      "after_px": 3.0711835603686497
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 760576,
+      "side": 1,
+      "visible_steel": [
+        [
+          1059,
+          858
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.42,
+      "before_px": 19.28567348475767,
+      "after_px": 9.200374459350671
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 760832,
+      "side": 1,
+      "visible_steel": [
+        [
+          1107,
+          827
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.44,
+      "before_px": 5.9142818250520754,
+      "after_px": 6.100329389522343
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 761088,
+      "side": 1,
+      "visible_steel": [
+        [
+          1131,
+          812
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.46,
+      "before_px": 4.699039624099573,
+      "after_px": 1.6957846339464275
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 761344,
+      "side": 1,
+      "visible_steel": [
+        [
+          1146,
+          792
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.48,
+      "before_px": 1.1002315837505614,
+      "after_px": 0.04100814551692127
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 761600,
+      "side": 1,
+      "visible_steel": [
+        [
+          1155,
+          779
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.5,
+      "before_px": 0.3324259228547106,
+      "after_px": 4.945763867109772
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 761856,
+      "side": 1,
+      "visible_steel": [
+        [
+          1141,
+          765
+        ],
+        [
+          1182,
+          733
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.52,
+      "before_px": 5.279561080731639,
+      "after_px": 3.919800971298768
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 762112,
+      "side": 1,
+      "visible_steel": [
+        [
+          1131,
+          750
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.54,
+      "before_px": 6.119861354817415,
+      "after_px": 1.1940735056233156
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 762368,
+      "side": 1,
+      "visible_steel": [
+        [
+          1119,
+          742
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.56,
+      "before_px": 0.27849444851652283,
+      "after_px": 0.9694962700677963
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 762624,
+      "side": 1,
+      "visible_steel": [
+        [
+          1104,
+          737
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.58,
+      "before_px": 3.836514363810919,
+      "after_px": 1.234501132542787
+    },
+    {
+      "jump": "3F",
+      "phase": "takeoff",
+      "pts": 762880,
+      "side": 1,
+      "visible_steel": [
+        [
+          1090,
+          735
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.6,
+      "before_px": 17.889685880593767,
+      "after_px": 7.563840167633164
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 765952,
+      "side": 1,
+      "visible_steel": [
+        [
+          1020,
+          808
+        ],
+        [
+          1067,
+          826
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.84,
+      "before_px": 20.053516052925342,
+      "after_px": 7.665140823573474
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 766208,
+      "side": 1,
+      "visible_steel": [
+        [
+          1062,
+          837
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.86,
+      "before_px": 31.210496081755654,
+      "after_px": 26.202929772721866
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 766464,
+      "side": 1,
+      "visible_steel": [
+        [
+          1011,
+          861
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.88,
+      "before_px": 28.767208846202763,
+      "after_px": 4.750346413951451
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 766720,
+      "side": 1,
+      "visible_steel": [
+        [
+          1050,
+          882
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.9,
+      "before_px": 9.991025372390702,
+      "after_px": 9.97196891884942
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 766976,
+      "side": 1,
+      "visible_steel": [
+        [
+          1045,
+          895
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.92,
+      "before_px": 9.743251096011345,
+      "after_px": 7.370409120823314
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 767232,
+      "side": 1,
+      "visible_steel": [
+        [
+          1030,
+          896
+        ],
+        [
+          1079,
+          895
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.94,
+      "before_px": 4.097683525010322,
+      "after_px": 2.5694925841605314
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 767488,
+      "side": 1,
+      "visible_steel": [
+        [
+          1054,
+          894
+        ],
+        [
+          1087,
+          892
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.96,
+      "before_px": 2.3639680207793896,
+      "after_px": 1.1015996823797183
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 767744,
+      "side": 1,
+      "visible_steel": [
+        [
+          1068,
+          895
+        ],
+        [
+          1099,
+          895
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.98,
+      "before_px": 2.663334152582096,
+      "after_px": 1.473260807671564
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 768000,
+      "side": 1,
+      "visible_steel": [
+        [
+          1077,
+          894
+        ],
+        [
+          1106,
+          893
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.0,
+      "before_px": 9.941146772234283,
+      "after_px": 1.2856333756208227
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 768256,
+      "side": 1,
+      "visible_steel": [
+        [
+          1089,
+          889
+        ],
+        [
+          1109,
+          888
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.02,
+      "before_px": 5.710094346584496,
+      "after_px": 4.19074021281371
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 768512,
+      "side": 1,
+      "visible_steel": [
+        [
+          1092,
+          893
+        ],
+        [
+          1112,
+          893
+        ]
+      ],
+      "role": "check",
+      "source_s": 60.04,
+      "before_px": 7.550503267872349,
+      "after_px": 0.5428842479853231
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 768768,
+      "side": 1,
+      "visible_steel": [
+        [
+          1093,
+          887
+        ],
+        [
+          1108,
+          886
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.06,
+      "before_px": 4.179660779659613,
+      "after_px": 10.323751247940102
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 769024,
+      "side": 1,
+      "visible_steel": [
+        [
+          1081,
+          886
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.08,
+      "before_px": 4.683584524916028,
+      "after_px": 9.777123091335877
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 769280,
+      "side": 1,
+      "visible_steel": [
+        [
+          1087,
+          875
+        ]
+      ],
+      "role": "check",
+      "source_s": 60.1,
+      "before_px": 4.921769847347276,
+      "after_px": 11.893249180635387
+    },
+    {
+      "jump": "3F",
+      "phase": "landing",
+      "pts": 769536,
+      "side": 1,
+      "visible_steel": [
+        [
+          1072,
+          880
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.12,
+      "before_px": 5.459695421920692,
+      "after_px": 1.4929105825681144
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 760832,
+      "side": 1,
+      "visible_steel": [
+        [
+          1075.6,
+          785.2
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.44,
+      "before_px": 20.858635687933873,
+      "after_px": 3.3429538941786614
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 761600,
+      "side": 1,
+      "visible_steel": [
+        [
+          1152.34,
+          754.18
+        ],
+        [
+          1189.75,
+          710.5
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.5,
+      "before_px": 10.873993375428476,
+      "after_px": 7.110604359139706
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 762112,
+      "side": 0,
+      "visible_steel": [
+        [
+          965.2,
+          709.48
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.54,
+      "before_px": 1.6189635181640902,
+      "after_px": 1.0730294715752726
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 762880,
+      "side": 1,
+      "visible_steel": [
+        [
+          1071.64,
+          707.35
+        ],
+        [
+          1095.53,
+          719.73
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.6,
+      "before_px": 3.4623496803916716,
+      "after_px": 4.4801859194364235
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 763392,
+      "side": 1,
+      "visible_steel": [
+        [
+          1004.88,
+          708.25
+        ],
+        [
+          1060.97,
+          706.6
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.64,
+      "before_px": 3.192589224153708,
+      "after_px": 4.448513756922549
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 764160,
+      "side": 0,
+      "visible_steel": [
+        [
+          1070.8,
+          695.62
+        ],
+        [
+          1094.72,
+          680.8
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.7,
+      "before_px": 17.113483512233447,
+      "after_px": 0.8491350380580397
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 764672,
+      "side": 1,
+      "visible_steel": [
+        [
+          1015.15,
+          759.36
+        ],
+        [
+          1046.5,
+          758.54
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.74,
+      "before_px": 3.4354689138659014,
+      "after_px": 3.154793784739974
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 765440,
+      "side": 0,
+      "visible_steel": [
+        [
+          990.22,
+          790.88
+        ],
+        [
+          1035.06,
+          818.11
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.8,
+      "before_px": 23.099204038073307,
+      "after_px": 23.649622602568147
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 767232,
+      "side": 1,
+      "visible_steel": [
+        [
+          1051.27,
+          886.76
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.94,
+      "before_px": 6.947126883664141,
+      "after_px": 7.666376397491106
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 768000,
+      "side": 0,
+      "visible_steel": [
+        [
+          844.14,
+          805.62
+        ],
+        [
+          877.12,
+          797.86
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.0,
+      "before_px": 14.539276230036476,
+      "after_px": 3.875666792020017
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 776960,
+      "side": 0,
+      "visible_steel": [
+        [
+          687,
+          805
+        ],
+        [
+          719,
+          843
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.7,
+      "before_px": 6.143928507465368,
+      "after_px": 0.7624542024285388
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 777216,
+      "side": 0,
+      "visible_steel": [
+        [
+          695,
+          823
+        ],
+        [
+          740,
+          865
+        ]
+      ],
+      "role": "check",
+      "source_s": 60.72,
+      "before_px": 8.334769402159106,
+      "after_px": 6.955797710535172
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 777472,
+      "side": 0,
+      "visible_steel": [
+        [
+          707,
+          835
+        ],
+        [
+          749,
+          862
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.74,
+      "before_px": 3.926149622548977,
+      "after_px": 0.2303417969284451
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 777728,
+      "side": 0,
+      "visible_steel": [
+        [
+          726,
+          854
+        ],
+        [
+          779,
+          867
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.76,
+      "before_px": 6.0371876578249655,
+      "after_px": 2.210539446638115
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 777984,
+      "side": 0,
+      "visible_steel": [
+        [
+          761,
+          859
+        ],
+        [
+          801,
+          869
+        ]
+      ],
+      "role": "check",
+      "source_s": 60.78,
+      "before_px": 8.889464074562984,
+      "after_px": 8.229992565371214
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 778240,
+      "side": 0,
+      "visible_steel": [
+        [
+          799,
+          877
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.8,
+      "before_px": 6.8301695049008,
+      "after_px": 5.4146941642661695
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 778496,
+      "side": 0,
+      "visible_steel": [
+        [
+          840,
+          876
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.82,
+      "before_px": 0.4618312754911087,
+      "after_px": 3.16802722789972
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 778752,
+      "side": 0,
+      "visible_steel": [
+        [
+          867,
+          873
+        ]
+      ],
+      "role": "check",
+      "source_s": 60.84,
+      "before_px": 1.768045539629153,
+      "after_px": 0.41662782223262407
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 779008,
+      "side": 0,
+      "visible_steel": [
+        [
+          882,
+          865
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.86,
+      "before_px": 0.3165442628983799,
+      "after_px": 4.219008010971518
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 779264,
+      "side": 0,
+      "visible_steel": [
+        [
+          898,
+          856
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.88,
+      "before_px": 3.5178708207262557,
+      "after_px": 0.22912727013698367
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 779520,
+      "side": 0,
+      "visible_steel": [
+        [
+          914,
+          846
+        ]
+      ],
+      "role": "check",
+      "source_s": 60.9,
+      "before_px": 27.128189926672924,
+      "after_px": 6.938707963220605
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 779776,
+      "side": 0,
+      "visible_steel": [
+        [
+          937,
+          826
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.92,
+      "before_px": 26.958967516088734,
+      "after_px": 2.2698834236825007
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 780032,
+      "side": 0,
+      "visible_steel": [
+        [
+          963,
+          814
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.94,
+      "before_px": 15.35239133237047,
+      "after_px": 1.8929702747758765
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 780288,
+      "side": 0,
+      "visible_steel": [
+        [
+          959,
+          808
+        ]
+      ],
+      "role": "check",
+      "source_s": 60.96,
+      "before_px": 27.24121277361839,
+      "after_px": 17.57390447510248
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 780544,
+      "side": 0,
+      "visible_steel": [
+        [
+          995,
+          799
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.98,
+      "before_px": 9.030271411289371,
+      "after_px": 0.6552352860378563
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 780800,
+      "side": 0,
+      "visible_steel": [
+        [
+          1001,
+          777
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.0,
+      "before_px": 3.5255996887193355,
+      "after_px": 0.008410080718267675
+    },
+    {
+      "jump": "3T",
+      "phase": "takeoff",
+      "pts": 781056,
+      "side": 0,
+      "visible_steel": [
+        [
+          1015,
+          773
+        ]
+      ],
+      "role": "check",
+      "source_s": 61.02,
+      "before_px": 3.604374472115267,
+      "after_px": 0.690304131388431
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 784384,
+      "side": 1,
+      "visible_steel": [
+        [
+          1013,
+          814
+        ],
+        [
+          1059,
+          791
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.28,
+      "before_px": 6.955802965952834,
+      "after_px": 4.105208645889457
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 784640,
+      "side": 1,
+      "visible_steel": [
+        [
+          1008,
+          824
+        ],
+        [
+          1046,
+          823
+        ]
+      ],
+      "role": "check",
+      "source_s": 61.3,
+      "before_px": 3.417113887967763,
+      "after_px": 3.877271132771563
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 784896,
+      "side": 1,
+      "visible_steel": [
+        [
+          1042,
+          838
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.32,
+      "before_px": 5.403955685025488,
+      "after_px": 1.1761041626995483
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 785152,
+      "side": 1,
+      "visible_steel": [
+        [
+          1025,
+          859
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.34,
+      "before_px": 7.092968118986735,
+      "after_px": 1.44479120163915
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 785408,
+      "side": 1,
+      "visible_steel": [
+        [
+          1033,
+          867
+        ]
+      ],
+      "role": "check",
+      "source_s": 61.36,
+      "before_px": 3.352690488759026,
+      "after_px": 5.910727712381725
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 785664,
+      "side": 1,
+      "visible_steel": [
+        [
+          1041,
+          873
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.38,
+      "before_px": 13.250478415528699,
+      "after_px": 2.35226759717003
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 785920,
+      "side": 1,
+      "visible_steel": [
+        [
+          1026,
+          872
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.4,
+      "before_px": 3.9788061439642615,
+      "after_px": 0.8598303201863621
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 786176,
+      "side": 1,
+      "visible_steel": [
+        [
+          978,
+          869
+        ],
+        [
+          1024,
+          870
+        ]
+      ],
+      "role": "check",
+      "source_s": 61.42,
+      "before_px": 10.732956629960706,
+      "after_px": 8.838069378969578
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 786432,
+      "side": 1,
+      "visible_steel": [
+        [
+          950,
+          864
+        ],
+        [
+          1000,
+          867
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.44,
+      "before_px": 6.505837266369579,
+      "after_px": 4.839464857492082
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 786688,
+      "side": 1,
+      "visible_steel": [
+        [
+          930,
+          862
+        ],
+        [
+          980,
+          865
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.46,
+      "before_px": 4.779776354889074,
+      "after_px": 3.150908757553051
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 786944,
+      "side": 1,
+      "visible_steel": [
+        [
+          912,
+          862
+        ],
+        [
+          967,
+          864
+        ]
+      ],
+      "role": "check",
+      "source_s": 61.48,
+      "before_px": 6.78645038208791,
+      "after_px": 3.8970696999312553
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 787200,
+      "side": 1,
+      "visible_steel": [
+        [
+          893,
+          860
+        ],
+        [
+          948,
+          863
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.5,
+      "before_px": 4.284801533072203,
+      "after_px": 0.581250942510966
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 787456,
+      "side": 1,
+      "visible_steel": [
+        [
+          877,
+          861
+        ],
+        [
+          945,
+          861
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.52,
+      "before_px": 5.905164634736584,
+      "after_px": 0.4219538405507458
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 787712,
+      "side": 1,
+      "visible_steel": [
+        [
+          868,
+          861
+        ],
+        [
+          929,
+          862
+        ]
+      ],
+      "role": "check",
+      "source_s": 61.54,
+      "before_px": 3.863720750045532,
+      "after_px": 0.8839059652677363
+    },
+    {
+      "jump": "3T",
+      "phase": "landing",
+      "pts": 787968,
+      "side": 1,
+      "visible_steel": [
+        [
+          851,
+          859
+        ],
+        [
+          920,
+          862
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.56,
+      "before_px": 2.441742111034885,
+      "after_px": 0.33641421341958194
+    },
+    {
+      "jump": "3T",
+      "phase": "flight",
+      "pts": 778496,
+      "side": 1,
+      "visible_steel": [
+        [
+          943.0,
+          871.85
+        ],
+        [
+          966.8,
+          871.0
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.82,
+      "before_px": 2.6909992300455654,
+      "after_px": 2.903498665001219
+    },
+    {
+      "jump": "3T",
+      "phase": "flight",
+      "pts": 780032,
+      "side": 1,
+      "visible_steel": [
+        [
+          898.0,
+          787.31
+        ],
+        [
+          909.55,
+          778.25
+        ]
+      ],
+      "role": "fit",
+      "source_s": 60.94,
+      "before_px": 2.240572034023715,
+      "after_px": 0.3213897403070781
+    },
+    {
+      "jump": "3T",
+      "phase": "flight",
+      "pts": 780800,
+      "side": 1,
+      "visible_steel": [
+        [
+          884.32,
+          747.71
+        ],
+        [
+          921.02,
+          764.66
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.0,
+      "before_px": 6.238080268096617,
+      "after_px": 2.276867628473848
+    },
+    {
+      "jump": "3T",
+      "phase": "flight",
+      "pts": 781312,
+      "side": 0,
+      "visible_steel": [
+        [
+          1013.04,
+          749.49
+        ]
+      ],
+      "role": "check",
+      "source_s": 61.04,
+      "before_px": 0.24737728386677235,
+      "after_px": 0.9924552466230188
+    },
+    {
+      "jump": "3T",
+      "phase": "flight",
+      "pts": 782080,
+      "side": 0,
+      "visible_steel": [
+        [
+          958.45,
+          737.19
+        ],
+        [
+          995.58,
+          751.18
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.1,
+      "before_px": 9.204256997056849,
+      "after_px": 6.867835504455755
+    },
+    {
+      "jump": "3T",
+      "phase": "flight",
+      "pts": 782848,
+      "side": 1,
+      "visible_steel": [
+        [
+          1007.08,
+          742.84
+        ],
+        [
+          1039.25,
+          756.83
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.16,
+      "before_px": 6.071449291473387,
+      "after_px": 1.7880314527525147
+    },
+    {
+      "jump": "3T",
+      "phase": "flight",
+      "pts": 784128,
+      "side": 0,
+      "visible_steel": [
+        [
+          1032.78,
+          792.48
+        ]
+      ],
+      "role": "fit",
+      "source_s": 61.26,
+      "before_px": 0.9247949438196654,
+      "after_px": 3.2633017894190934
+    },
+    {
+      "jump": "3T",
+      "phase": "flight",
+      "pts": 786176,
+      "side": 1,
+      "visible_steel": [
+        [
+          993.58,
+          860.18
+        ]
+      ],
+      "role": "check",
+      "source_s": 61.42,
+      "before_px": 2.170579571791831,
+      "after_px": 2.7452790556610247
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1104128,
+      "side": 0,
+      "visible_steel": [
+        [
+          895,
+          772
+        ],
+        [
+          960,
+          772
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.26,
+      "before_px": 7.68601470249742,
+      "after_px": 1.48608424886748
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1104384,
+      "side": 0,
+      "visible_steel": [
+        [
+          903,
+          774
+        ],
+        [
+          966,
+          775
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.28,
+      "before_px": 8.338037399190414,
+      "after_px": 0.6566216502046125
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1104640,
+      "side": 0,
+      "visible_steel": [
+        [
+          912,
+          775
+        ],
+        [
+          974,
+          774
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.3,
+      "before_px": 8.994564713322465,
+      "after_px": 0.5534320220140645
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1104896,
+      "side": 0,
+      "visible_steel": [
+        [
+          921,
+          778
+        ],
+        [
+          969,
+          775
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.32,
+      "before_px": 10.131424410438505,
+      "after_px": 1.4840540477500812
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1105152,
+      "side": 0,
+      "visible_steel": [
+        [
+          942,
+          777
+        ],
+        [
+          980,
+          775
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.34,
+      "before_px": 9.697538265004848,
+      "after_px": 1.043698377071257
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1105408,
+      "side": 0,
+      "visible_steel": [
+        [
+          963,
+          778
+        ],
+        [
+          994,
+          773
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.36,
+      "before_px": 10.257446258520197,
+      "after_px": 0.9877276595360984
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1105664,
+      "side": 0,
+      "visible_steel": [
+        [
+          992,
+          777
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.38,
+      "before_px": 12.377859409932281,
+      "after_px": 0.9441781031533995
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1105920,
+      "side": 0,
+      "visible_steel": [
+        [
+          1014,
+          767
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.4,
+      "before_px": 11.66939809786453,
+      "after_px": 5.259027105860772
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1106176,
+      "side": 0,
+      "visible_steel": [
+        [
+          1026,
+          755
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.42,
+      "before_px": 15.165810124921512,
+      "after_px": 6.652316510405165
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1106432,
+      "side": 0,
+      "visible_steel": [
+        [
+          1024,
+          744
+        ],
+        [
+          1046,
+          743
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.44,
+      "before_px": 20.173248416158227,
+      "after_px": 8.333563158415972
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1106688,
+      "side": 0,
+      "visible_steel": [
+        [
+          1010,
+          723
+        ],
+        [
+          1039,
+          723
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.46,
+      "before_px": 13.092846240531394,
+      "after_px": 5.045655311923946
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1106944,
+      "side": 0,
+      "visible_steel": [
+        [
+          998,
+          704
+        ],
+        [
+          1029,
+          706
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.48,
+      "before_px": 5.5405235936112405,
+      "after_px": 3.412253764983086
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1107200,
+      "side": 0,
+      "visible_steel": [
+        [
+          979,
+          697
+        ],
+        [
+          1010,
+          700
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.5,
+      "before_px": 5.297761766223392,
+      "after_px": 2.6027294734645907
+    },
+    {
+      "jump": "2A",
+      "phase": "takeoff",
+      "pts": 1107456,
+      "side": 0,
+      "visible_steel": [
+        [
+          970,
+          692
+        ],
+        [
+          989,
+          696
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.52,
+      "before_px": 3.9158034925015346,
+      "after_px": 3.6110580442207967
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1110272,
+      "side": 0,
+      "visible_steel": [
+        [
+          864,
+          717
+        ]
+      ],
+      "role": "fit",
+      "original_phase": "landing",
+      "original_side": 1,
+      "source_s": 86.74,
+      "before_px": 12.298358608486861,
+      "after_px": 3.4140141132097743
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1110528,
+      "side": 0,
+      "visible_steel": [
+        [
+          854,
+          729
+        ]
+      ],
+      "role": "check",
+      "original_phase": "landing",
+      "original_side": 1,
+      "source_s": 86.76,
+      "before_px": 28.954385416839568,
+      "after_px": 30.134319328967774
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1110784,
+      "side": 1,
+      "visible_steel": [
+        [
+          804,
+          740
+        ],
+        [
+          827,
+          739
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.78,
+      "before_px": 7.224364636252506,
+      "after_px": 7.658342038250378
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1111040,
+      "side": 1,
+      "visible_steel": [
+        [
+          843,
+          747
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.8,
+      "before_px": 8.074189661596607,
+      "after_px": 1.5338559263494653
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1111296,
+      "side": 1,
+      "visible_steel": [
+        [
+          828,
+          767
+        ],
+        [
+          853,
+          763
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.82,
+      "before_px": 5.287355203545286,
+      "after_px": 2.957901771814468
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1111552,
+      "side": 1,
+      "visible_steel": [
+        [
+          834,
+          788
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.84,
+      "before_px": 17.363905978012912,
+      "after_px": 9.950078456444162
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1111808,
+      "side": 1,
+      "visible_steel": [
+        [
+          841,
+          801
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.86,
+      "before_px": 12.804294147997615,
+      "after_px": 9.60233687920446
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1112064,
+      "side": 1,
+      "visible_steel": [
+        [
+          826,
+          792
+        ],
+        [
+          860,
+          799
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.88,
+      "before_px": 0.5120752347628856,
+      "after_px": 7.2759460247285705
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1112320,
+      "side": 1,
+      "visible_steel": [
+        [
+          808,
+          793
+        ],
+        [
+          861,
+          798
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.9,
+      "before_px": 3.1663514428608157,
+      "after_px": 11.004941600616188
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1112576,
+      "side": 1,
+      "visible_steel": [
+        [
+          805,
+          793
+        ],
+        [
+          858,
+          797
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.92,
+      "before_px": 2.5105178075630263,
+      "after_px": 6.574772957060514
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1112832,
+      "side": 1,
+      "visible_steel": [
+        [
+          803,
+          791
+        ],
+        [
+          853,
+          798
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.94,
+      "before_px": 2.342211859433763,
+      "after_px": 6.485239710371852
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1113088,
+      "side": 1,
+      "visible_steel": [
+        [
+          793,
+          790
+        ],
+        [
+          853,
+          798
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.96,
+      "before_px": 1.9836823470652203,
+      "after_px": 3.5954806541904007
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1113344,
+      "side": 1,
+      "visible_steel": [
+        [
+          799,
+          792
+        ],
+        [
+          859,
+          799
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.98,
+      "before_px": 1.5310437467974354,
+      "after_px": 1.1934383368962358
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1105664,
+      "side": 1,
+      "visible_steel": [
+        [
+          845.85,
+          704.17
+        ],
+        [
+          871.59,
+          693.34
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.38,
+      "before_px": 4.631735712008517,
+      "after_px": 6.805260659688656
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1106432,
+      "side": 0,
+      "visible_steel": [
+        [
+          1010.62,
+          729.8
+        ],
+        [
+          1041.0,
+          732.05
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.44,
+      "before_px": 13.023441091312618,
+      "after_px": 6.393559767770124
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1106944,
+      "side": 1,
+      "visible_steel": [
+        [
+          853.05,
+          679.71
+        ],
+        [
+          886.22,
+          696.82
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.48,
+      "before_px": 4.079908539152413,
+      "after_px": 2.0226235455630017
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1107456,
+      "side": 1,
+      "visible_steel": [
+        [
+          857.8,
+          691.33
+        ],
+        [
+          890.63,
+          689.35
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.52,
+      "before_px": 4.432827370041051,
+      "after_px": 2.570067587760712
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1107968,
+      "side": 0,
+      "visible_steel": [
+        [
+          934.3,
+          659.79
+        ],
+        [
+          954.92,
+          662.26
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.56,
+      "before_px": 9.115515753799563,
+      "after_px": 17.94303682086607
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1108480,
+      "side": 1,
+      "visible_steel": [
+        [
+          869.65,
+          690.43
+        ],
+        [
+          900.18,
+          696.19
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.6,
+      "before_px": 3.651869083833626,
+      "after_px": 1.8529233082485217
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1108992,
+      "side": 0,
+      "visible_steel": [
+        [
+          820.78,
+          689.14
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.64,
+      "before_px": 3.4505605206580197,
+      "after_px": 2.902039818180932
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1109504,
+      "side": 0,
+      "visible_steel": [
+        [
+          880.12,
+          697.67
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.68,
+      "before_px": 8.954769457926572,
+      "after_px": 22.36493083162367
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1110016,
+      "side": 0,
+      "visible_steel": [
+        [
+          860.85,
+          711.14
+        ],
+        [
+          871.58,
+          716.9
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.72,
+      "before_px": 3.8680055096706565,
+      "after_px": 1.5347871507983466
+    },
+    {
+      "jump": "2A",
+      "phase": "landing",
+      "pts": 1110528,
+      "side": 1,
+      "visible_steel": [
+        [
+          813.32,
+          719.55
+        ]
+      ],
+      "role": "check",
+      "original_phase": "flight",
+      "source_s": 86.76,
+      "before_px": 5.386054621577584,
+      "after_px": 3.545866057889683
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1111040,
+      "side": 1,
+      "visible_steel": [
+        [
+          819.82,
+          727.32
+        ],
+        [
+          847.05,
+          739.66
+        ]
+      ],
+      "role": "check",
+      "source_s": 86.8,
+      "before_px": 4.886491949463263,
+      "after_px": 15.332399980205164
+    },
+    {
+      "jump": "2A",
+      "phase": "flight",
+      "pts": 1111808,
+      "side": 0,
+      "visible_steel": [
+        [
+          759.08,
+          712.75
+        ]
+      ],
+      "role": "fit",
+      "source_s": 86.86,
+      "before_px": 6.245226584206173,
+      "after_px": 0.10384628032105446
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1556224,
+      "side": 1,
+      "visible_steel": [
+        [
+          704,
+          981
+        ],
+        [
+          749,
+          971
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.58,
+      "before_px": 2.8317325553410453,
+      "after_px": 0.6319103692374449
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1556480,
+      "side": 1,
+      "visible_steel": [
+        [
+          721,
+          976
+        ],
+        [
+          778,
+          975
+        ]
+      ],
+      "role": "check",
+      "source_s": 121.6,
+      "before_px": 3.674140984182285,
+      "after_px": 1.6851005639737773
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1556736,
+      "side": 1,
+      "visible_steel": [
+        [
+          736,
+          974
+        ],
+        [
+          808,
+          975
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.62,
+      "before_px": 3.627848994671528,
+      "after_px": 1.4111359021866343
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1556992,
+      "side": 1,
+      "visible_steel": [
+        [
+          749,
+          968
+        ],
+        [
+          823,
+          965
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.64,
+      "before_px": 2.767986601282831,
+      "after_px": 0.7974100220953502
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1557248,
+      "side": 1,
+      "visible_steel": [
+        [
+          751,
+          959
+        ],
+        [
+          821,
+          953
+        ]
+      ],
+      "role": "check",
+      "source_s": 121.66,
+      "before_px": 5.660210109965616,
+      "after_px": 3.926922255599573
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1557504,
+      "side": 1,
+      "visible_steel": [
+        [
+          752,
+          953
+        ],
+        [
+          774,
+          946
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.68,
+      "before_px": 2.7678248077605425,
+      "after_px": 1.7507245012000137
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1557760,
+      "side": 1,
+      "visible_steel": [
+        [
+          756,
+          944
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.7,
+      "before_px": 8.666460117559064,
+      "after_px": 1.7278307126624661
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1558016,
+      "side": 1,
+      "visible_steel": [
+        [
+          740,
+          918
+        ]
+      ],
+      "role": "check",
+      "source_s": 121.72,
+      "before_px": 0.739230241850143,
+      "after_px": 4.943859297675897
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1558272,
+      "side": 1,
+      "visible_steel": [
+        [
+          726,
+          895
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.74,
+      "before_px": 0.7291803165175158,
+      "after_px": 0.8258882111032473
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1558528,
+      "side": 1,
+      "visible_steel": [
+        [
+          707,
+          877
+        ]
+      ],
+      "role": "check",
+      "source_s": 121.76,
+      "before_px": 6.208064629914833,
+      "after_px": 3.9719847665219152
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1558784,
+      "side": 1,
+      "visible_steel": [
+        [
+          699,
+          861
+        ]
+      ],
+      "role": "check",
+      "source_s": 121.78,
+      "before_px": 6.025129557641526,
+      "after_px": 2.027791556308991
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1559040,
+      "side": 1,
+      "visible_steel": [
+        [
+          697,
+          848
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.8,
+      "before_px": 5.523973618609157,
+      "after_px": 0.6356233392309565
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1559296,
+      "side": 1,
+      "visible_steel": [
+        [
+          694,
+          841
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.82,
+      "before_px": 14.525141321825439,
+      "after_px": 4.661264585902876
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1559552,
+      "side": 1,
+      "visible_steel": [
+        [
+          722,
+          831
+        ]
+      ],
+      "role": "check",
+      "source_s": 121.84,
+      "before_px": 3.003366453550244,
+      "after_px": 5.149865660095251
+    },
+    {
+      "jump": "3Lz",
+      "phase": "takeoff",
+      "pts": 1559808,
+      "side": 1,
+      "visible_steel": [
+        [
+          736,
+          824
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.86,
+      "before_px": 1.475819897560744,
+      "after_px": 3.2614203744739325
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1562624,
+      "side": 1,
+      "visible_steel": [
+        [
+          811,
+          851
+        ],
+        [
+          850,
+          821
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.08,
+      "before_px": 44.63304773571429,
+      "after_px": 24.022817248280706
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1562880,
+      "side": 1,
+      "visible_steel": [
+        [
+          776,
+          861
+        ]
+      ],
+      "role": "check",
+      "source_s": 122.1,
+      "before_px": 25.649064596168873,
+      "after_px": 18.82493734682188
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1563136,
+      "side": 1,
+      "visible_steel": [
+        [
+          762,
+          875
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.12,
+      "before_px": 29.805216277111274,
+      "after_px": 16.60643403000501
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1563392,
+      "side": 1,
+      "visible_steel": [
+        [
+          762,
+          886
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.14,
+      "before_px": 22.789137128514216,
+      "after_px": 11.701835656531266
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1563648,
+      "side": 1,
+      "visible_steel": [
+        [
+          766,
+          890
+        ],
+        [
+          777,
+          899
+        ]
+      ],
+      "role": "check",
+      "source_s": 122.16,
+      "before_px": 30.14292232526427,
+      "after_px": 24.738432058923845
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1563904,
+      "side": 1,
+      "visible_steel": [
+        [
+          750,
+          874
+        ],
+        [
+          800,
+          906
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.18,
+      "before_px": 13.663409225918668,
+      "after_px": 7.5376689178668865
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1564160,
+      "side": 1,
+      "visible_steel": [
+        [
+          766,
+          902
+        ],
+        [
+          829,
+          913
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.2,
+      "before_px": 3.035994455345743,
+      "after_px": 1.4621991470770879
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1564416,
+      "side": 1,
+      "visible_steel": [
+        [
+          737,
+          922
+        ],
+        [
+          794,
+          918
+        ]
+      ],
+      "role": "check",
+      "source_s": 122.22,
+      "before_px": 8.901333122774371,
+      "after_px": 5.631471038012201
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1564672,
+      "side": 1,
+      "visible_steel": [
+        [
+          720,
+          930
+        ],
+        [
+          767,
+          917
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.24,
+      "before_px": 6.894540697394803,
+      "after_px": 2.003453628484267
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1564928,
+      "side": 1,
+      "visible_steel": [
+        [
+          709,
+          932
+        ],
+        [
+          747,
+          921
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.26,
+      "before_px": 8.091942787289415,
+      "after_px": 6.68651521235812
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1565184,
+      "side": 1,
+      "visible_steel": [
+        [
+          718,
+          931
+        ],
+        [
+          743,
+          920
+        ]
+      ],
+      "role": "check",
+      "source_s": 122.28,
+      "before_px": 9.432599742531824,
+      "after_px": 3.4115445881493907
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1565440,
+      "side": 1,
+      "visible_steel": [
+        [
+          716,
+          929
+        ],
+        [
+          738,
+          918
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.3,
+      "before_px": 10.72447785736359,
+      "after_px": 2.923040547970118
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1565696,
+      "side": 1,
+      "visible_steel": [
+        [
+          718,
+          928
+        ],
+        [
+          735,
+          918
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.32,
+      "before_px": 9.318897421274611,
+      "after_px": 1.984461197968256
+    },
+    {
+      "jump": "3Lz",
+      "phase": "landing",
+      "pts": 1565952,
+      "side": 1,
+      "visible_steel": [
+        [
+          717,
+          929
+        ],
+        [
+          730,
+          919
+        ]
+      ],
+      "role": "check",
+      "source_s": 122.34,
+      "before_px": 7.311363349438388,
+      "after_px": 3.6517367951444797
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1557760,
+      "side": 0,
+      "visible_steel": [
+        [
+          636.8,
+          822.63
+        ],
+        [
+          659.21,
+          844.92
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.7,
+      "before_px": 13.320097334943002,
+      "after_px": 8.289786930310711
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1558528,
+      "side": 1,
+      "visible_steel": [
+        [
+          703.4,
+          862.69
+        ]
+      ],
+      "role": "check",
+      "source_s": 121.76,
+      "before_px": 2.4629574819955056,
+      "after_px": 0.1600808982649514
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1559040,
+      "side": 1,
+      "visible_steel": [
+        [
+          671.43,
+          808.08
+        ],
+        [
+          699.23,
+          842.69
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.8,
+      "before_px": 0.9905527701208576,
+      "after_px": 4.65665665322678
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1559552,
+      "side": 0,
+      "visible_steel": [
+        [
+          872.32,
+          738.31
+        ],
+        [
+          879.49,
+          787.19
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.84,
+      "before_px": 4.188168896836497,
+      "after_px": 2.115319158199642
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1560320,
+      "side": 1,
+      "visible_steel": [
+        [
+          765.2,
+          797.18
+        ],
+        [
+          799.85,
+          783.19
+        ]
+      ],
+      "role": "check",
+      "source_s": 121.9,
+      "before_px": 4.593707198271689,
+      "after_px": 7.344230519425997
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1560832,
+      "side": 1,
+      "visible_steel": [
+        [
+          800.14,
+          793.73
+        ],
+        [
+          875.38,
+          787.5
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.94,
+      "before_px": 1.0015857106187172,
+      "after_px": 1.776274182056406
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1561344,
+      "side": 0,
+      "visible_steel": [
+        [
+          720.22,
+          759.62
+        ],
+        [
+          751.58,
+          790.9
+        ]
+      ],
+      "role": "fit",
+      "source_s": 121.98,
+      "before_px": 3.4860765085246816,
+      "after_px": 1.8723220364516389
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1561856,
+      "side": 1,
+      "visible_steel": [
+        [
+          778.28,
+          815.72
+        ],
+        [
+          806.32,
+          811.6
+        ]
+      ],
+      "role": "check",
+      "source_s": 122.02,
+      "before_px": 4.34640366050444,
+      "after_px": 4.457271031780206
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1562624,
+      "side": 0,
+      "visible_steel": [
+        [
+          845.82,
+          823.08
+        ],
+        [
+          870.58,
+          799.21
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.08,
+      "before_px": 2.6110945803588974,
+      "after_px": 4.522469400237446
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1563136,
+      "side": 1,
+      "visible_steel": [
+        [
+          802.9,
+          840.9
+        ],
+        [
+          842.5,
+          851.6
+        ]
+      ],
+      "role": "fit",
+      "source_s": 122.12,
+      "before_px": 5.789540637632794,
+      "after_px": 8.226971538609627
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1563648,
+      "side": 0,
+      "visible_steel": [
+        [
+          752.92,
+          858.97
+        ],
+        [
+          772.72,
+          894.36
+        ]
+      ],
+      "role": "check",
+      "source_s": 122.16,
+      "before_px": 2.7323396244847915,
+      "after_px": 8.334362946063203
+    },
+    {
+      "jump": "3Lz",
+      "phase": "flight",
+      "pts": 1564416,
+      "side": 1,
+      "visible_steel": [
+        [
+          740.42,
+          917.31
+        ],
+        [
+          796.56,
+          915.34
+        ]
+      ],
+      "role": "check",
+      "source_s": 122.22,
+      "before_px": 5.0535271416392185,
+      "after_px": 1.9568990258051833
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 763648,
+      "side": 0,
+      "visible_steel": [
+        [
+          1111,
+          694
+        ],
+        [
+          1118,
+          715
+        ]
+      ],
+      "role": "fit",
+      "source_s": 59.66,
+      "before_px": 39.50733132058289,
+      "after_px": 1.1104546687921588
+    },
+    {
+      "jump": "3F",
+      "phase": "flight",
+      "pts": 763904,
+      "side": 0,
+      "visible_steel": [
+        [
+          1092,
+          717
+        ],
+        [
+          1123,
+          678
+        ]
+      ],
+      "role": "check",
+      "source_s": 59.68,
+      "before_px": 44.01175181402132,
+      "after_px": 25.821756755822662
+    }
+  ],
+  "local_source_windows_s": [
+    [
+      59.1,
+      61.72
+    ],
+    [
+      85.76,
+      87.5
+    ],
+    [
+      121.06,
+      122.88
+    ]
+  ],
+  "outside_native": {
+    "samples": 8110,
+    "maximum_joint_m": 7.113445929143799e-15,
+    "maximum_material_m": 7.120157239281594e-15,
+    "maximum_mass_m": 3.552713678800501e-15
+  },
+  "outside_mid_exposure": {
+    "samples": 8112,
+    "maximum_joint_m": 7.119508034152432e-15,
+    "maximum_material_m": 7.109559676762589e-15,
+    "maximum_mass_m": 7.120157239281594e-15
+  },
+  "source_depth_corrections": [
+    {
+      "jump": "2A",
+      "support_baseline_m": [
+        0.06211359987813599,
+        0.06811953144590943
+      ],
+      "depth_move_m": 0.23252905612236283,
+      "lowered_m": 0.012122288043929754,
+      "projected_gain": 0.5167312358274728
+    },
+    {
+      "jump": "3Lz",
+      "support_baseline_m": [
+        0.04216732950569431,
+        0.06460264413291632
+      ],
+      "depth_move_m": 0.03901730674530616,
+      "lowered_m": 0.008969842713193028,
+      "projected_gain": 0.20068212975013341
+    }
+  ],
+  "between_exposure_skin": [
+    {
+      "version": 428,
+      "jump": "3F",
+      "frames_between_exposures": 186,
+      "maximum_tested_depth_m": 0.024046067148447037,
+      "peak_source_s": 59.765,
+      "count_over_3cm": 0
+    },
+    {
+      "version": 428,
+      "jump": "3T",
+      "frames_between_exposures": 174,
+      "maximum_tested_depth_m": 0.02340875007212162,
+      "peak_source_s": 61.205,
+      "count_over_3cm": 0
+    },
+    {
+      "version": 428,
+      "jump": "2A",
+      "frames_between_exposures": 156,
+      "maximum_tested_depth_m": 0.04206662252545357,
+      "peak_source_s": 86.89500000000001,
+      "count_over_3cm": 3
+    },
+    {
+      "version": 428,
+      "jump": "3Lz",
+      "frames_between_exposures": 174,
+      "maximum_tested_depth_m": 0.023851728066802025,
+      "peak_source_s": 122.11,
+      "count_over_3cm": 0
+    },
+    {
+      "version": 444,
+      "jump": "3F",
+      "frames_between_exposures": 186,
+      "maximum_tested_depth_m": 0.029524318873882294,
+      "peak_source_s": 60.085,
+      "count_over_3cm": 0
+    },
+    {
+      "version": 444,
+      "jump": "3T",
+      "frames_between_exposures": 174,
+      "maximum_tested_depth_m": 0.017271049320697784,
+      "peak_source_s": 61.129999999999995,
+      "count_over_3cm": 0
+    },
+    {
+      "version": 444,
+      "jump": "2A",
+      "frames_between_exposures": 156,
+      "maximum_tested_depth_m": 0.04192814603447914,
+      "peak_source_s": 86.89,
+      "count_over_3cm": 3
+    },
+    {
+      "version": 444,
+      "jump": "3Lz",
+      "frames_between_exposures": 174,
+      "maximum_tested_depth_m": 0.020748866721987724,
+      "peak_source_s": 122.09,
+      "count_over_3cm": 0
+    }
+  ],
+  "native_jump_surface_checks": {
+    "428": {
+      "3F": {
+        "native_max_interpart_depth_m": 0.024010997265577316,
+        "native_frames_over_3cm": 0
+      },
+      "3T": {
+        "native_max_interpart_depth_m": 0.019321242347359657,
+        "native_frames_over_3cm": 0
+      },
+      "2A": {
+        "native_max_interpart_depth_m": 0.017363570630550385,
+        "native_frames_over_3cm": 0
+      },
+      "3Lz": {
+        "native_max_interpart_depth_m": 0.016124946996569633,
+        "native_frames_over_3cm": 0
+      }
+    },
+    "444": {
+      "3F": {
+        "native_max_interpart_depth_m": 0.024422630667686462,
+        "native_frames_over_3cm": 0
+      },
+      "3T": {
+        "native_max_interpart_depth_m": 0.014160453341901302,
+        "native_frames_over_3cm": 0
+      },
+      "2A": {
+        "native_max_interpart_depth_m": 0.02393334172666073,
+        "native_frames_over_3cm": 0
+      },
+      "3Lz": {
+        "native_max_interpart_depth_m": 0.01809599995613098,
+        "native_frames_over_3cm": 0
+      }
+    }
+  },
+  "optical_supplement": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\jump_review_1125\\flow_steel_tracks.json",
+    "sha256": "f3df87567cb2e5d49f72223e3771e59cd1878326f359fccc77ee42338d053a3f",
+    "source": "两段原片相邻曝光的可见钢刃，经前后双向光流循环检查。独立检验中的手读位置不作为拟合目标。"
+  },
+  "review": {
+    "video": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin444\\source_reprojection.mp4",
+    "video_sha256": "d2057a9b42e41fd002c995c061b6624372e938e7455a59af9caaf643b523cfba",
+    "player_entry": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\START_BODY_3D.cmd",
+    "source_clock": [
+      413440,
+      2569216
+    ],
+    "frames": 8422,
+    "player_passed": true,
+    "local_skin_inside_boot_max_m": [
+      0.0,
+      0.0
+    ]
+  }
+}

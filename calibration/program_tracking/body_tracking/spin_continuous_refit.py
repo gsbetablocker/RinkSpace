@@ -24,7 +24,7 @@ from .skate_run_policy import RunPolicy
 from .stage_quality import StageQualityTrace
 from .support_refinement import measure
 from .exmr_integration import PROGRAMME,CASE_FIELD,case_identity,save_packet
-from .skate_checkpoint import checkpoint_identity,validate_checkpoint_identity
+from .skate_checkpoint import checkpoint_identity,validate_checkpoint_identity,validate_curve_only_checkpoint
 from .centroidal_physics_diagnostics import discrete_segment_rates,centroidal_momentum,ground_force_torque_diagnostics,phase_safe_flight_diagnostics
 
 
@@ -254,7 +254,7 @@ def export_physics(problem,final_ref,dest,packet):
 
 
 def run(project,base,root,source_budget=900.,flight_budget=360.,check_only=False):
-    project,base,root=map(lambda p:Path(p).resolve(),(project,base,root));os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(base.parent/'body_perf_1103/native_cpu/rinkspace_core.dll')
+    project,base,root=map(lambda p:Path(p).resolve(),(project,base,root));os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(base.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll')
     parent,camera,info,curve,doc,archive=prepare(project,base,root);execution=BodyExecution(BodyExecutionConfig(workers=12,blas_threads=1,local_derivatives='analytic',compatibility_backend='cuda_resident'))
     initial_x=None;original_baseline=None
     try:
@@ -302,11 +302,12 @@ def run(project,base,root,source_budget=900.,flight_budget=360.,check_only=False
 
 def restore_absolute(project,base,root,parameter):
     saved=load(parameter)
+    validate_curve_only_checkpoint(saved)
     if 'relative_skate_schema' in saved:
         from .blade_current_reference import restore_current_reference
         return restore_current_reference(project,Path(str(saved['absolute_case_root'])),parameter,seed=False)
     curve=curve_from_packet(saved)
-    native=base.parent/'body_perf_1103/native_cpu/rinkspace_core.dll';os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(native)
+    native=base.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll';os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(native)
     parent,camera,info,_=restore_parent(project,base,Path(str(saved['absolute_parent_case_root'])),root/'absolute_replay_geometry',project/PROGRAMME/'spin_entry_gravity_1104.npz')
     ref=absolute_reference(parent,curve,root=Path(str(saved['absolute_case_root']))/'common/exmr_hand_nofoot')
     from .exmr_integration import resolve_initial_reference,validate_case_identity

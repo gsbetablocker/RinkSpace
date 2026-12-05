@@ -1,55 +1,44 @@
 # 架构与模块职责
 
-本文描述模块职责与依赖方向；未实现的目标边界另行标明。实际能力见 [REBUILD](REBUILD.md)，调用签名与格式见 [INTERFACES](INTERFACES.md)，数值方案见 [SOLVER](SOLVER.md)。
+本文定义 RinkSpace 的模块职责、依赖方向与核心数据边界。已实现能力见 [REBUILD.md](REBUILD.md)，调用签名与数据格式见 [INTERFACES.md](INTERFACES.md)，数值方案见 [SOLVER.md](SOLVER.md)。
 
-RinkSpace 输入有原生 PTS 的比赛原片、场景实体及观测，输出共同场地、每镜头相机、同源审阅和语义明确的运动员轨迹。赛事、节目与镜头是数据实例，其名字不得成为公共数学的分支条件。
+RinkSpace 输入带原生整数 `PTS` 的比赛原片、场景实体定义及像素观测，输出共同冰场几何、分镜头时变相机、同源回投审阅以及连续三维人体与鞋刀轨迹。赛事、节目与镜头均作为数据实例传入，公共代码不以赛事或选手名称作分支判断。
 
 ## 程序边界
 
-目标生产入口为一个 `rinkspace` Python 包、一个 CLI 和一个经 C ABI 调用的原生数学核心。Python 编排数据、进程和展示；C++ 控制数值生命周期，CPU 参考与 CUDA 共享几何、相机和残差定义。数值后端的选择与范围在 SOLVER 维护，当前构建能力以 REBUILD 为准。
+系统由 `rinkspace` Python 包、CLI、人体与鞋刀拟合层以及经 C ABI 调用的原生 C++17／CUDA 数学核心组成。Python 负责数据准备、进程编排与可视化；C++ 控制数值求解生命周期，CPU 与 CUDA 共享同一套几何、相机与残差定义。
 
 | 模块 | 职责 |
 |---|---|
-| `src/rinkspace/cli.py` | 参数与路径解析、调用应用服务；不实现几何或 Jacobian |
-| `domain/` | 源时钟、实体、观测、场景、机位、镜头及参数状态；不编排运行或重放历史来源 |
-| `media.py`、`storage.py` | 复用原片索引、解码与 Project/Data 路径解析 |
-| `observations/`（目标边界） | 原片测量、材料跟踪、实体关联；不以模型投影伪造源像素 |
-| `core/native.py`、`core/gpu.py` | CPU／GPU 的薄绑定与 ABI 检查；不重写投影公式 |
-| `session/` | 当前数据准备、native 模型 GPU 编译及运行编排；数据集完整 solve/resume 生命周期尚待实现 |
-| `review/` | 同一核心的投影、同 PTS 对照及审阅导出；旧 review API 由包内 legacy 保留 |
-| `tracking/`、`analysis/` | 按明确的身体定义、尺度与缺失状态生成轨迹和统计；具体能力另验 |
-| `compat/` | 读取旧静态状态／观测并保留映射；目标是正常运行消费当前格式，现存兼容依赖见 REBUILD |
-| `native/include/rinkspace/`、`native/src/` | 公共数学、C ABI 与驻留数值引擎；不读原片或识别赛事名称 |
-| `native/src/core_gpu.cu`、`gpu_linearization.cuh`、`gpu_solver.cuh` | 同源前向／导数、逐点或相关目标累计、连通消元、cuDSS 与连续 LM |
-| `events/<event>/` | 赛事实体、事实、安装时期、模型与节目绑定 |
+| `src/rinkspace/cli.py` | CLI 参数与路径解析、调用应用服务层 |
+| `src/rinkspace/domain/` | 源时钟、实体图、观测、场景、机位、镜头及 `ParameterState` 领域模型 |
+| `src/rinkspace/media.py`、`storage.py` | 原片 `PTS` 索引、帧解码，以及仓库路径与外部数据盘（`AssetStore`）路径解析 |
+| `src/rinkspace/core/native.py`、`core/gpu.py` | CPU／GPU 原生库的薄绑定与 C ABI 符号检查 |
+| `src/rinkspace/session/` | 当前数据准备（`prepare`）、`NativeSceneGPU` 编译、原片结构导航与观测读取 |
+| `src/rinkspace/review/`、`viewer3d/` | 同源几何回投渲染、同 `PTS` 对照、审阅产物回收与本地三维播放器 |
+| `calibration/program_tracking/body_tracking/` | 连续 SMPL-X 人体与刚性 `SkateBinding` 双鞋刀联合拟合、动作精修与回放交付 |
+| `src/rinkspace/compat/` | 历史静态状态、相机与广告资产的兼容读取与等价迁移 |
+| `native/include/rinkspace/`、`native/src/` | 公共几何与相机数学头文件、C ABI 及 CPU／GPU 驻留数值引擎 |
+| `native/src/core_gpu.cu`、`gpu_linearization.cuh`、`gpu_solver.cuh` | CUDA 前向与局部导数、逐点或相关目标累计、局部连通消元、cuDSS 求解与连续 LM |
+| `events/<event_id>/` | 赛事实体、人工确认事实、机位安装时期、场景参数与各节目（`programmes/<programme_id>/`）绑定 |
 
-依赖方向为 `CLI → session/review/tracking → domain + core + media/storage`，观测准备使用 `domain + media + core`。native 不反向依赖 Python；渲染与残差共用前向数学。同名模块与包的消费者应一并迁移，不能让两份接口各自演进。
+依赖方向：`CLI → session / review / viewer3d / body_tracking → domain + core + media / storage`。原生核心 `native/` 不反向依赖 Python；审阅渲染与优化残差共用同一前向投影实现。
 
 ## 数据所有权
 
 | 对象 | 归属与边界 |
 |---|---|
-| Source | 原片身份、尺寸、有理时基和整数 PTS 索引；不随优化变化 |
-| Scene | 同一场地／布置时期共享的实体、参数、坐标与事实；不保存逐帧相机 |
-| Rig | 物理机位及安装时期、支点／杆臂和镜头族；不因型号相同而共用现场数值 |
-| Shot | 源范围、Rig 引用及运动曲线；不复制场地，不跨切镜平滑连接 |
-| Observation | 原 UV、PTS、实体关联、测量含义、质量及相关组；关联修订不覆盖原测量 |
-| Trajectory | 身体参考定义、位置含义、单位／假设、缺失及上游模型版本 |
+| `Source` | 原片身份（SHA-256）、画面尺寸、有理 `time_base` 与整数 `PTS` 索引 |
+| `Scene` | 同一赛事布置时期共享的冰面、围挡、广告实体、参数与坐标规约 |
+| `Rig` | 物理机位及安装时期、安装支点／转轴／杆臂和镜头光学族 |
+| `Shot` | 源视频区间、`Rig` 引用及单镜头连续运动样条（切镜处断开） |
+| `Observation` | 原始源像素 `UV`、整数 `PTS`、实体关联、测量语义、质量与噪声相关组 |
+| `Trajectory` | 连续人体与双鞋刀参数、参考系定义、尺度换算及缺失/推断标记 |
 
-固定交点由父实体和已确认分支生成，没有逐帧自由 station；曲线样本的 station 留在真实支持域；跨帧同一材料点共享其位置。候选对应不冒充已确认固定点。具体类型和跨表面交点约束见 INTERFACES，材料测量含义见 [BUILD_SPEC](rink_model/BUILD_SPEC.md)及所属赛事。
+固定交点由父实体与指定分支 `branch` 直接求交生成，无逐帧自由 `station`；有限曲线样本的 `station` 约束在实体真实支持域内；跨帧跟踪的同一材料点共享同一个局部位置变量。观测准入规则见 [BUILD_SPEC.md](rink_model/BUILD_SPEC.md#observation-eligibility)。
 
-旧记录与机器观测的准入按同一[来源与准入要求](rink_model/BUILD_SPEC.md#observation-eligibility)处理。等价迁移保留原状态，不因导入而激活；也不因 legacy 或非人工采集标签而一概否定。
+## 当前输入、数值状态与迁移
 
-## 当前输入、数值状态与结果
-
-PreparedDataset 保存当前场景／相机定义、源索引、实体和观测数组及相关组。它是可独立消费的运行输入；精确 schema、数组布局和引用规则只在 INTERFACES 维护。原相关 W、观测行序与单位保留，不能压成互相独立的 sigma。
-
-数值状态、优化器接受步与用户验收是不同对象。完整 checkpoint 需能恢复同一输入、参数布局、局部变量与优化器状态；失败 trial 或半写文件不能覆盖最后完整状态。运行行为、日志和禁止历史重放的要求统一见 [SOLVER 运行要求](SOLVER.md#run-contract)。
-
-场景接入见 BUILD_SPEC，准确性及完整镜头判定见 [VALIDATION](VALIDATION.md)，本机文件与构建入口见 [MAINTENANCE](../MAINTENANCE.md)。镜头全集、排除范围和每次选择读取所属节目清单，不在架构文档复制时间表。
-
-## 迁移边界
-
-[MIGRATION.json](MIGRATION.json)保存旧模块到目标职责的映射，供修改相关模块时查阅，不是开工、删除或重跑的指令。可用的媒体、存储、原生公式和完整状态优先复用；转换保留原字节身份与映射，不通过静默简化未知字段制造“等价”。
-
-旧初始化与新场景的差异应显式展示。未实现的数值能力明确报不可用，不用空函数、模型预览或合成演示宣称已经完成真实求解。工程验证与真实画面验收分别记录。
+- `PreparedDataset` 保存自包含的场景／相机定义、源索引、实体表、观测数组及相关组白化矩阵 `W`（精确 schema 见 [INTERFACES.md](INTERFACES.md#当前输入与-prepared)）。
+- 数值候选状态与人工视觉验收状态分开保存；运行日志与续算规范见 [SOLVER.md](SOLVER.md#run-contract) 与 [VALIDATION.md](VALIDATION.md)。
+- 历史模块与新架构职责的对应关系记录在 [MIGRATION.json](MIGRATION.json) 中，供维护旧接口消费者时查阅。

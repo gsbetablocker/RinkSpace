@@ -117,10 +117,8 @@ class MotionProjection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'lacks instantaneous motion-camera snapshot capability'):
             old.evaluate_motion_camera(self.rig,self.controls,-2.,1.,0.)
 
-    def test_readout_partition_certifies_unique_root_rejected_by_coarse_bound(self):
+    def partition_case(self):
         from scipy.optimize import brentq
-        from rinkspace.core.gpu import ResidentResidualProblem
-        import test_g2_gpu as fixture
         rate=6.;focal=10000.;tau=.02;height=1080;xyz=np.array([[.03,.01,0.]])
         rig=np.asarray(self.rig).copy();rig[15:24]=[0,0,-3,0,0,0,0,0,0]
         rig[24:28]=[focal,1.,960.,539.5];rig[37]=tau
@@ -139,17 +137,29 @@ class MotionProjection(unittest.TestCase):
         want=uv_at_row(row);cpu=self.core.project_motion(rig,controls,-2.,1.,height,0.,xyz)
         np.testing.assert_array_equal(cpu['status'],[0]);self.assertLess(cpu['contraction_bound'][0],1-1e-9)
         np.testing.assert_allclose(cpu['uv'][0],want,atol=1e-8,rtol=0)
-        f=fixture.G2GPU();f.setUp()
-        kw={**f.kw,'rig':rig,'controls':controls,'image_height':height,'codes':np.zeros(1,np.int32),
-            'stations':np.zeros(1),'times':np.zeros(1),'observed':want[None,:]}
-        with ResidentResidualProblem(self.core,**kw) as p:
-            p.configure_geometry([dict(kind=4,parameters=[],vertices=xyz.tolist())])
-            gpu=p.evaluate('cuda');self.assertFalse(gpu['status'].any())
-            np.testing.assert_allclose(gpu['values'][:,3:5],cpu['uv'],atol=1e-8,rtol=0)
+        return rig,controls,height,xyz,want,cpu
+
+    def test_readout_partition_certifies_unique_root_rejected_by_coarse_bound(self):
+        rig,controls,height,xyz,want,cpu = self.partition_case()
         # Subdivision does not waive the actual optical-domain requirement.
         rig[31]=-1e5
         invalid=self.core.project_motion(rig,controls,-2.,1.,height,0.,xyz)
         np.testing.assert_array_equal(invalid['status'],[8])
+
+    @unittest.skipUnless(os.environ.get("RINKSPACE_G2_LIBRARY"), "explicit CUDA G2 library required")
+    def test_readout_partition_matches_device(self):
+        from rinkspace.core.gpu import ResidentResidualProblem
+        import test_g2_gpu as fixture
+        rig,controls,height,xyz,want,cpu = self.partition_case()
+        f=fixture.G2GPU();f.setUp()
+        if not hasattr(f.core._lib, 'rs_g2_attach'):
+            self.skipTest('registered device library lacks CUDA G2')
+        kw={**f.kw,'rig':rig,'controls':controls,'image_height':height,'codes':np.zeros(1,np.int32),
+            'stations':np.zeros(1),'times':np.zeros(1),'observed':want[None,:]}
+        with ResidentResidualProblem(f.core,**kw) as p:
+            p.configure_geometry([dict(kind=4,parameters=[],vertices=xyz.tolist())])
+            gpu=p.evaluate('cuda');self.assertFalse(gpu['status'].any())
+            np.testing.assert_allclose(gpu['values'][:,3:5],cpu['uv'],atol=1e-8,rtol=0)
 
     def test_directional_certificate_with_spacing_pupil_and_zoom_optics(self):
         from scipy.optimize import brentq

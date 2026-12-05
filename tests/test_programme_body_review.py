@@ -49,7 +49,7 @@ def run(scope, name, source):
     for i in range(2):
         video(parts / f"{i:05}.mp4", 2)
     return dict(scope=scope, movie=folder / f"{name}.mp4", parts=sorted(parts.glob("*.mp4")),
-                source_video=source, pts=[1000, 1040, 1080, 1120], time_base=(1, 1000),
+                source_video=source, source_sha256=digest(source), pts=[1000, 1040, 1080, 1120], time_base=(1, 1000),
                 raster=(32, 32), parameter=parameter, parameter_sha256=digest(parameter))
 
 
@@ -68,6 +68,48 @@ def cache(scope, folder):
 
 def snapshot(root):
     return {p.relative_to(root): digest(p) for p in root.rglob("*") if p.is_file()}
+
+
+def test_world_overlay_and_registration_release_previous_movie_and_nested_mesh(tmp_path,monkeypatch):
+    from calibration.program_tracking.body_tracking.programme_motion_overlay import _publish_source_overlay
+    from calibration.program_tracking.body_tracking.programme_world_player import _publish_registration
+    scope=programme(tmp_path,'event','skater')
+    monkeypatch.setenv("RINKSPACE_DATA_ROOT",str(scope.data))
+    source=tmp_path/'source.mp4'
+    video(source,4)
+    source_info=dict(path=str(source),sha256=digest(source))
+    reg=scope.public/'geometry.json'
+    target=scope.public/'registration.json'
+    pts=[123,163,203,243]
+    previous=None
+    for version in ('first','second'):
+        detail=scope.runtime/version
+        player=detail/'player'
+        player.mkdir(parents=True)
+        fit=detail.with_suffix('.npz')
+        fit.write_bytes(version.encode())
+        shutil.copyfile(fit,player/'result.npz')
+        shutil.copyfile(fit,player/'fit.npz')
+        save(player/'viewer3d.json',dict(shot='s01',source_run=str(player),variants=[dict(id='mesh',result='result.npz')]))
+        entry=cache(scope,player)
+        movie=detail/'source_reprojection.mp4'
+        pending=movie.with_suffix('.pending.mp4')
+        audit=detail/'silhouette.npz'
+        staged=audit.with_suffix('.pending.npz')
+        video(pending,4)
+        staged.write_bytes(version.encode())
+        review=_publish_source_overlay(reg,fit,pending,movie,staged,audit,source_info,pts,(1,1000),digest(fit))
+        assert movie.is_file() and audit.read_bytes()==fit.read_bytes() and not staged.exists()
+        if previous:
+            old_movie,old_entry,old_fit=previous
+            assert old_movie.is_file() and old_entry.is_dir()
+        record=dict(sha256=digest(fit),source_time_base=[1,1000],source=source_info,runtime=str(player),
+                    review=dict(video=str(movie),sha256=review.sha256,three_d_cache=str(entry)))
+        _publish_registration(scope,target,fit,record,pts)
+        assert read(target)==record and entry.is_dir() and movie.is_file()
+        if previous:
+            assert not old_movie.exists() and not old_entry.exists() and old_fit.is_file()
+        previous=movie,entry,fit
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="actual segmented delivery needs ffmpeg")
@@ -131,7 +173,7 @@ def test_failed_or_foreign_delivery_keeps_last_review_and_shards(tmp_path, monke
     packet = a.runtime / "source-clock.npz"
     np.savez(packet, source_pts=first["pts"], source_time_base=first["time_base"])
     main(["--programme", str(a.public), "--movie", str(first["movie"]), "--parts", *map(str, first["parts"]),
-          "--source", str(source), "--clock", str(packet), "--parameter", str(first["parameter"]),
+          "--source", str(source), "--source-sha256", digest(source), "--clock", str(packet), "--parameter", str(first["parameter"]),
           "--parameter-sha256", first["parameter_sha256"], "--raster", "32", "32"])
     before = snapshot(b.runtime)
     with pytest.raises(ValueError, match="does not belong"):

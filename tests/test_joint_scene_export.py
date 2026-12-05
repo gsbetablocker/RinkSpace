@@ -117,7 +117,9 @@ def test_user_confirmed_physical_attachment_needs_explicit_update():
 
 def test_real_high_view_corner_evidence_survives_next_scene_rebuild():
     root = Path(__file__).resolve().parents[1]
-    current = module.load(root / 'outputs/rink_model/ankara_2026_shared/v0.23-high-view-ad-corners/scene.json')
+    from rinkspace.storage import resolve_asset
+    current = module.load(resolve_asset(root,
+        'outputs/rink_model/ankara_2026_shared/v0.23-high-view-ad-corners/scene.json', must_exist=True))
     rebuilt, _, checks = module.rebuild_scene(current)
     assert checks['mesh_and_grid_checks_passed']
     assert rebuilt['advertisement_topology'] == current['advertisement_topology']

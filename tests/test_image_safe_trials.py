@@ -18,12 +18,12 @@ def production_guarded(problem, monitor, initial):
     path=Path(__file__).resolve().parents[1]/'calibration/program_tracking/body_tracking/skate_integration.py'
     tree=ast.parse(path.read_text(encoding='utf8'))
     joint=next(node for node in tree.body if isinstance(node,ast.ClassDef) and node.name=='JointContactProblem')
-    solve=next(node for node in joint.body if isinstance(node,ast.FunctionDef) and node.name=='solve')
+    solve=next(node for node in joint.body if isinstance(node,ast.FunctionDef) and node.name=='_solve')
     guarded=next(node for node in solve.body if isinstance(node,ast.FunctionDef) and node.name=='guarded')
-    factory=ast.parse('def factory():\n    jacobian_seconds=0.\n    last_linearization=None\n    return guarded\n').body[0]
+    factory=ast.parse('def factory():\n    jacobian_seconds=0.\n    last_linearization=None\n    trial_counter=0\n    requested_stop=False\n    return guarded\n').body[0]
     factory.body.insert(-1,guarded)
     namespace=dict(self=problem,monitor=monitor,initial_value=initial,np=np,time=time,json=json,
-                   expand=lambda x:x,record_before_jacobian=False,StopFit=RuntimeError,
+                   expand=lambda x:x,record_before_jacobian=False,surface_guard=None,StopFit=RuntimeError,
                    image_trial_quality=image_trial_quality,
                    __package__='calibration.program_tracking.body_tracking')
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory],type_ignores=[])),str(path),'exec'),namespace)
@@ -59,6 +59,10 @@ class ImageSafeTrialTests(unittest.TestCase):
             problem.cache=dict(residual=residual(x),image_cost=.5*(1.+x[0])**2,
                                jac=J.copy() if jacobian else None)
             return problem.cache
+        from tempfile import TemporaryDirectory
+        temporary=TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        problem.output=Path(temporary.name)
         problem.evaluate=evaluate
         guarded=production_guarded(problem,monitor,initial)
         np.testing.assert_array_equal(guarded(np.array([1.]))['residual'],residual([1.]))
@@ -78,6 +82,10 @@ class ImageSafeTrialTests(unittest.TestCase):
         np.testing.assert_allclose(fit.fun,residual(fit.x),rtol=0,atol=0)
         np.testing.assert_array_equal(fit.jac,J)
         events=[json.loads(line) for line in problem.log.getvalue().splitlines()]
+        trials=[e for e in events if e['event']=='trial_result']
+        events=[e for e in events if e['event']!='trial_result']
+        self.assertEqual({e['trial_id'] for e in trials if not e['finite']},
+                         {e['trial_id'] for e in events})
         self.assertGreater(len(events),1)
         self.assertTrue(all(event['event']=='trial_image_quality_rejected' for event in events))
         self.assertTrue(all(event['image_cost']>event['maximum_image_cost'] for event in events))

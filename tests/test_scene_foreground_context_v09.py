@@ -1,10 +1,11 @@
 import importlib.util
+from archived_review_script import archived_script
 import json
 from pathlib import Path
 
 
 def test_temporal_foreground_never_crosses_shot_or_unbounded_gap(tmp_path):
-    file = Path(__file__).parents[1] / 'scripts/build_foreground_context_v09.py'
+    file = archived_script('build_foreground_context_v09.py')
     spec = importlib.util.spec_from_file_location('foreground_context_test', file)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

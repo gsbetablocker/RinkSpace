@@ -88,7 +88,7 @@ def test_cpu_evaluation_does_not_claim_a_device_transfer():
 
 def test_v2_coupled_constraint_diagnostic_has_its_own_scope():
     p=fake_problem(2)
-    p.stationarity_diagnostics=lambda: {'constraint_projected_gradient_inf':0.,'original_undamped_objective':True}
+    p.stationarity_diagnostics=lambda *, tolerance: {'constraint_projected_gradient_inf':0.,'original_undamped_objective':True}
     records=[];result=p.solve(progress=records.append)
     assert result['stationarity_version']==2
     assert result['full_nonlinear_kkt_checked']

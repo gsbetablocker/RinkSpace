@@ -30,6 +30,8 @@ def headless_player_class(namespace):
 
 def restore_method(namespace, source=SOURCE):
     """Run configuration and session initialization around the GUI setup."""
+    from rinkspace.viewer3d.data import ExposureClock
+    namespace['ExposureClock'] = ExposureClock
     tree = ast.parse(source.read_text(encoding='utf8'))
     player = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'ResultsPlayer')
     method = next(n for n in player.body if isinstance(n, ast.FunctionDef) and n.name == '__init__')
@@ -108,7 +110,7 @@ class SwitchFixture:
         self.camera = SimpleNamespace(position=np.array([4., 5., 6.]), target=np.array([1., 2., 3.]))
         self.scene = SimpleNamespace(nodes=[self.static, *self.old_nodes], camera=self.camera,
                                      current_frame_id=1, add=self.add, remove=self.remove)
-        self.namespace = dict(np=np, CachedSequence=lambda _: self.sequence,
+        self.namespace = dict(np=np, CachedSequence=SimpleNamespace(from_variant=lambda *_: self.sequence),
                               Meshes=self.meshes, Skeletons=self.construct, Lines=self.construct, Spheres=self.construct,
                               shell_triangles=self.hull, ribbon_triangles=lambda _: np.array([[0, 1, 2]]))
         self.namespace['Meshes'] = Mock(side_effect=self.meshes)
@@ -391,7 +393,7 @@ class VariantTransactionTests(unittest.TestCase):
         old=dict(variant='j1',source_pts=33,camera=camera,follow=False)
         catalog=SimpleNamespace(config=dict(default_variant='full1102',initial_source_pts=11,initial_wear_inspection=True,initial_view='feet'),
                                 variants=[dict(id=i) for i in ('ref1102','obs1102','full1102','b5','j2')],
-                                pts=np.array([11,22,33]))
+                                pts=np.array([11,22,33]), time_base=(1,12800))
         player_class = headless_player_class({})
         player = player_class.__new__(player_class)
         player.__dict__.update(scene=SimpleNamespace(current_frame_id=0, camera=SimpleNamespace(), add=Mock()),
@@ -422,7 +424,7 @@ class VariantTransactionTests(unittest.TestCase):
     def test_fresh_config_can_start_in_wear_inspection_without_reading_session(self):
         catalog=SimpleNamespace(config=dict(default_variant='boot_fitted',initial_source_pts=22,
                                            initial_wear_inspection=True,initial_view='feet',trajectory_reference='com'),
-                                variants=[dict(id='boot_fitted')],pts=np.array([11,22,33]))
+                                variants=[dict(id='boot_fitted')],pts=np.array([11,22,33]),time_base=(1,12800))
         player_class = headless_player_class({})
         player = player_class.__new__(player_class)
         player.__dict__.update(scene=SimpleNamespace(current_frame_id=0, camera=SimpleNamespace(), add=Mock()),
@@ -565,6 +567,53 @@ class VariantTransactionTests(unittest.TestCase):
         meshes=[args for args,kw in f.mesh_inputs if kw['name'].startswith('Boot candidate')]
         for args in meshes:np.testing.assert_array_equal(args[1],s['skate_upper_faces'][[0,2,3]])
         np.testing.assert_array_equal(s['skate_upper'],0.)
+
+    def test_rigid_assembly_uses_saved_ankle_transform_and_keeps_hardware_opaque(self):
+        f=SwitchFixture(self.path);s=f.sequence.state
+        s.update(skate_mesh_local_m=np.arange(2*6*3,dtype=np.float32).reshape(2,6,3),
+                 skate_ankle_rotation=np.broadcast_to(np.eye(3),(3,2,3,3)),
+                 skate_ankle_origin=np.arange(18).reshape(3,2,3),
+                 skate_mesh_faces=np.array([[0,1,2],[1,2,3],[2,3,4],[3,4,5],[0,2,4],[0,3,5]]),
+                 skate_mesh_parts=np.array(['upper','upper','outsole','front_mount_plate','steel_runner','toe_pick_head']),
+                 skate_mesh_regions=np.array([0,1,-1,-1,-1,-1]),
+                 skate_edge_local_m=np.arange(24).reshape(2,2,2,3),
+                 skate_cavity_local_m=np.arange(18).reshape(2,3,3),
+                 skate_cavity_faces=np.array([[0,1,2]]))
+        f.player.boot_section=1;f.player.boot_alpha=.37;f.fail_hull=True
+        f.switch(f.player,'new')
+        uppers=[(args,kw) for args,kw in f.mesh_inputs if kw['name'].startswith('Boot candidate')]
+        lower=[(args,kw) for args,kw in f.mesh_inputs if kw['name'].startswith('Saved connected skate solids')]
+        self.assertEqual(len(uppers),2)
+        self.assertEqual(len(lower),2)
+        for foot,((upper_args,upper_kw),(lower_args,lower_kw)) in enumerate(zip(uppers,lower)):
+            world=s['skate_ankle_origin'][:,foot,None]+s['skate_mesh_local_m'][foot]
+            np.testing.assert_array_equal(upper_args[0],world[:,1:4])
+            np.testing.assert_array_equal(upper_args[1],[[0,1,2]])
+            np.testing.assert_array_equal(lower_args[0],world[:,[0,2,3,4,5]])
+            self.assertEqual(upper_kw['color'][-1],.37)
+            np.testing.assert_array_equal(lower_kw['face_colors'][:,3],1.)
+            self.assertEqual(len(np.unique(lower_kw['face_colors'],axis=0)),4)
+            origin=s['skate_ankle_origin'][:,foot,None]
+            cavity=origin+s['skate_cavity_local_m'][foot]
+            np.testing.assert_array_equal(f.player.layers['cavity'][foot].points,cavity[:,[0,1,0,2,1,2]])
+            for edge in range(2):
+                label='Exact blade edge local %d foot %d'%(edge,foot+1)
+                node=next(node for node in f.player.layers['shoes'] if node.name==label)
+                np.testing.assert_array_equal(node.points,origin+s['skate_edge_local_m'][foot,edge])
+        self.assertFalse(any(node.name.startswith('Blade lower edge strip') for node in f.created))
+
+    def test_saved_upper_modes_apply_before_each_ankle_rotation(self):
+        player_class=headless_player_class(dict(np=np))
+        rotation=np.array([[0.,-1.,0.],[1.,0.,0.],[0.,0.,1.]])
+        state=dict(skate_ankle_origin=np.zeros((3,2,3)),
+                   skate_ankle_rotation=np.broadcast_to(rotation,(3,2,3,3)),
+                   skate_upper_coefficients=np.array([[[0.],[0.]],[[1.],[2.]],[[2.],[4.]]]))
+        points=np.array([[0.,1.,0.],[0.,2.,0.]])
+        basis=np.array([[[1.,0.,0.],[2.,0.,0.]]])
+        fixed=player_class._ankle_local_points(points,state,0)
+        deformed=player_class._ankle_local_points(points,state,0,basis=basis)
+        np.testing.assert_array_equal(fixed[:,:,[0,2]],deformed[:,:,[0,2]])
+        np.testing.assert_array_equal(deformed[:,:,1],[[0.,0.],[1.,2.],[2.,4.]])
 
     def test_versioned_contact_constructor_failure_preserves_current_variant(self):
         f=self.versioned_fixture();f.fail_constructor='Nonpenetration witness 2'

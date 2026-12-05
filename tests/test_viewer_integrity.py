@@ -5,9 +5,12 @@ body-model imports are isolated; the cache baker receives a synthetic Surface.
 Set RINKSPACE_AUDIT_SOURCE to the pinned original, patched snapshot or checkout.
 """
 import hashlib
+import copy
+import gc
 import importlib.util
 import json
 import os
+import shutil
 from pathlib import Path
 import sys
 import types
@@ -120,6 +123,230 @@ class Surface:
     def forward(self,pose,delta,leg):
         n=len(pose)
         return (np.full((n,4,3),self.vertex_value),np.zeros((n,17,3)),np.full((n,22,3),self.joint_value),np.full((n,2,5,3),self.proxy_value),np.tile(np.eye(3),(n,22,1,1)),self.error)
+
+
+def test_opening_a_preview_preserves_comparisons_until_explicit_collection(tmp_path,monkeypatch):
+    from rinkspace.review.body_storage import Programme,retire_preview_meshes
+    template=catalog(tmp_path)
+    data=tmp_path/'data'
+    scope=Programme(template.project,data,'competition','skater')
+    other=Programme(template.project,data,'another','athlete')
+    scope.public.mkdir(parents=True)
+    def candidate(owner,version):
+        c=copy.copy(template)
+        c.data_root=data
+        c.root=owner.runtime/version/'player'
+        shutil.copytree(template.root,c.root)
+        replace_npz(c.root/'result.npz',version=owner.programme+version)
+        c.config=dict(source_run=str(c.root),shot='shared-shot',variants=c.variants)
+        c.config_path=c.root/'viewer3d.json'
+        c.config_path.write_text(json.dumps(c.config))
+        c.cache_root=data/'cache/results3d'/c.config['shot']
+        return c
+    def bake(c):
+        return PREPARE.prepare_variant(c,'fixture',Surface())
+    foreign=bake(candidate(other,'a'))
+    registered=candidate(scope,'a')
+    first=bake(registered)
+    (scope.public/'registration.json').write_text(json.dumps(dict(runtime=str(registered.root),
+                                                        review=dict(three_d_cache=str(first)))))
+    history=candidate(scope,'b')
+    old=bake(history)
+    seq=DATA.CachedSequence(old)
+    mapped=seq.vertices[:1]
+    expected=mapped.copy()
+    del seq
+    baked={first,foreign,old}
+    for version in ('c','d','e'):
+        current=bake(candidate(scope,version))
+        baked.add(current)
+        assert {p.parent for p in first.parent.glob('*/metadata.json')}==baked
+    del mapped
+    gc.collect()
+    bake_failure=candidate(scope,'failed')
+    with pytest.raises(ValueError):
+        PREPARE.prepare_variant(bake_failure,'fixture',Surface(error=1.))
+    assert current.is_dir() and not list(first.parent.glob('.preparing_*'))
+    latest_catalog=candidate(scope,'f')
+    latest=bake(latest_catalog)
+    assert {p.parent for p in first.parent.glob('*/metadata.json')}==baked|{latest}
+    retire_preview_meshes(scope,config=latest_catalog.config_path,active=(latest,))
+    assert {p.parent for p in first.parent.glob('*/metadata.json')}=={first,foreign,latest}
+    monkeypatch.setitem(sys.modules,'_audit_viewer.prepare',PREPARE)
+    monkeypatch.setattr(PREPARE,'FullSurface',lambda *a,**kw:Surface())
+    reopened=DATA.CachedSequence.from_variant(history,'fixture')
+    np.testing.assert_array_equal(reopened.vertices[:1],expected)
+    np.testing.assert_array_equal(reopened.state['pts'],template.pts)
+    assert reopened.path==old and first.is_dir() and foreign.is_dir()
+    assert retire_preview_meshes(scope,config=history.config_path,apply=False)==[latest]
+    assert latest.is_dir()
+
+
+def test_interrupted_mesh_is_retried_without_removing_another_writer(tmp_path):
+    from rinkspace.review.body_storage import Programme,retire_interrupted_previews,file_lock
+    scope=Programme(tmp_path/'project',tmp_path/'data','event','programme')
+    root=scope.data/'cache/results3d/test'
+    result=scope.runtime/'version/player/result.npz'
+    result.parent.mkdir(parents=True)
+    cfg=result.with_name('viewer3d.json')
+    cfg.write_text(json.dumps(dict(source_run=str(result.parent),shot='test',variants=[dict(id='v',result=result.name)])))
+    key='v_'+'1'*20
+    stage=root/('.preparing_'+key)
+    stage.mkdir(parents=True)
+    (stage/'preview-owner.json').write_text(json.dumps(dict(config=str(cfg),result=str(result),variant='v')))
+    (stage/'vertices.npy').write_bytes(b'partial')
+    with file_lock(root/f'.{key}.lock'):
+        retire_interrupted_previews(scope)
+        assert stage.is_dir()
+    (stage/'evidence.txt').touch()
+    retire_interrupted_previews(scope)
+    assert stage.is_dir()
+    (stage/'evidence.txt').unlink()
+    retire_interrupted_previews(scope)
+    assert not stage.exists()
+
+
+def test_scratch_mesh_lifecycle_through_warm_opens_and_indexed_registrations(tmp_path, monkeypatch):
+    from rinkspace.review.body_storage import PENDING_MESH,preview_scope,retire_interrupted_previews,retire_preview_meshes
+    from rinkspace.viewer3d.cache_use import cache_use
+    template = catalog(tmp_path)
+    data = tmp_path / 'data'
+    public = template.project / 'events/e/programmes/p'
+    public.mkdir(parents=True)
+    monkeypatch.setitem(sys.modules, '_audit_viewer.prepare', PREPARE)
+    monkeypatch.setattr(PREPARE, 'FullSurface', lambda *args, **kwargs: Surface())
+
+    def candidate(name, folder, *, bound=False):
+        c = copy.copy(template)
+        c.data_root = data
+        c.root = data / folder / name
+        shutil.copytree(template.root, c.root)
+        replace_npz(c.root / 'result.npz', revision=name)
+        c.config_path = c.root / 'viewer3d.json'
+        c.config = dict(source_run=str(c.root), shot='shot_' + name, variants=c.variants)
+        if bound:
+            c.config.update(event='e', programme='p')
+        c.config_path.write_text(json.dumps(c.config))
+        c.cache_root = data / 'cache/results3d' / c.config['shot']
+        return c
+
+    def bake(c):
+        path=PREPARE.prepare_variant(c, 'fixture', Surface())
+        retire_preview_meshes(preview_scope(c),config=c.config_path,active=(path,))
+        return path
+
+    current = candidate('official', 'events/e/diagnostics')
+    previous = candidate('previous', 'review_scratch')
+    (public / 'previous.json').write_text(json.dumps(dict(runtime=str(previous.root), sha256='previous')))
+    (public / 'now.json').write_text(json.dumps(dict(runtime=str(current.root),
+                                                     previous_registration='previous.json',
+                                                     previous_parameter_sha256='previous')))
+    index = public.parents[1] / 'index.json'
+    index.write_text(json.dumps(dict(programmes={'p': dict(current='programmes/p/now.json')})))
+    (public / 'START_ACTION_3D.cmd').write_text('viewer -Index "%~dp0../../index.json" -Programme "p"')
+    kept = {bake(previous), bake(current)}
+    historical = candidate('historical', 'events/e/diagnostics')
+    old = bake(historical)
+    # Cache written by the pre-fix baker, outside programmes/.
+    record = json.loads((old / 'metadata.json').read_text())
+    record.pop('cache_role')
+    (old / 'metadata.json').write_text(json.dumps(record))
+    first_reader = DATA.CachedSequence(old)
+    second_reader = DATA.CachedSequence(old)
+    view = second_reader.vertices[:1]
+    del second_reader
+    for i in range(5):
+        last = bake(candidate('trial' + str(i), 'review_scratch' if i % 2 else 'events/e/diagnostics'))
+        assert {p.parent for p in (data / 'cache/results3d').glob('*/*/metadata.json')} == kept | {old, last}
+    assert (old / PENDING_MESH).is_file()
+    del first_reader
+    gc.collect()
+    assert old.is_dir() and np.all(view == 0.)
+    del view
+    gc.collect()
+    assert not old.is_dir()
+
+    # An existing reader opens the official result without a bake. Leftovers from a
+    # killed writer and a manually removed cache have no remaining input directory.
+    stage_key = 'lost_' + '1' * 20
+    stage = last.parent / ('.preparing_' + stage_key)
+    stage.mkdir()
+    (stage / 'vertices.npy').write_bytes(b'partial')
+    orphan = last.parent / ('.lost_' + '2' * 20 + '.lock')
+    orphan.touch()
+    with cache_use(last.parent, entry='lost_' + '3' * 20):
+        read = DATA.CachedSequence.from_variant(current, 'fixture')
+        assert read.path in kept
+        assert stage.exists() and last.is_dir()
+        retire_interrupted_previews(preview_scope(current))
+        retire_preview_meshes(preview_scope(current),config=current.config_path,active=(read.path,))
+        assert not stage.exists() and not orphan.exists() and not last.is_dir()
+        assert (last.parent / ('.lost_' + '3' * 20 + '.readers.sqlite')).exists()
+    assert {p.parent for p in (data / 'cache/results3d').glob('*/*/metadata.json')} == kept
+
+    # Same candidate path, overwritten result, then deleted source/config. Only
+    # viewer outputs are disposable. A different programme keeps its own inputs.
+    inline = candidate('inline', 'events/e/diagnostics', bound=True)
+    before = bake(inline)
+    replace_npz(inline.root / 'result.npz', revision='replacement')
+    after = bake(inline)
+    assert after != before and not before.exists()
+    (inline.config_path).unlink()
+    (inline.root / 'result.npz').unlink()
+    latest = candidate('next', 'another_scratch_folder', bound=True)
+    bake(latest)
+    assert not after.exists() and kept.issubset({p.parent for p in (data / 'cache/results3d').glob('*/*/metadata.json')})
+    assert (latest.root / 'result.npz').is_file() and (current.root / 'result.npz').is_file()
+
+
+def test_identical_arrays_in_registered_cache_keys_share_disk_blocks(tmp_path):
+    from rinkspace.viewer3d.cache_use import share_unchanged_mesh_arrays
+    old = tmp_path / ('body_' + 'a' * 20)
+    old.mkdir()
+    (old / 'metadata.json').write_text(json.dumps(dict(no_new_pose_or_root_fit=True, identity=dict(result='same'))))
+    new = tmp_path / '.preparing_new'
+    new.mkdir()
+    for name in ('vertices.npy', 'faces.npy', 'state.npz'):
+        (old / name).write_bytes(b'abcd')
+        (new / name).write_bytes(b'efgh' if name == 'state.npz' else b'abcd')
+    probe = tmp_path / 'hardlink-probe'
+    try:
+        os.link(old / 'faces.npy', probe)
+    except OSError:
+        supports_links = False
+    else:
+        supports_links = True
+        probe.unlink()
+    share_unchanged_mesh_arrays(new, 'body', 'same')
+    for name in ('vertices.npy', 'faces.npy'):
+        assert (old / name).samefile(new / name) == supports_links
+        assert (new / name).read_bytes() == b'abcd'
+    assert not (old / 'state.npz').samefile(new / 'state.npz')
+    assert (new / 'state.npz').read_bytes() == b'efgh'
+
+
+def test_published_replay_reuses_only_its_checked_inputs_and_native_clock(tmp_path):
+    c = catalog(tmp_path)
+    c.time_base = (1, 12800)
+    c.config['default_variant'] = 'fixture'
+    c.variants[0]['parameter_sha256'] = 'saved-trajectory'
+    published = PREPARE.prepare_variant(c, 'fixture', Surface())
+    # A later viewer implementation can still replay the originally reviewed mesh.
+    impl = c.common_fingerprint()['files']
+    impl[DATA.__file__] = 'new reader'
+    impl[str(Path(DATA.__file__).with_name('prepare.py'))] = 'new baker'
+    generic, _ = c.cache_path('fixture')
+    assert generic != published
+    c.registered_mesh = published
+    assert c.cache_path('fixture')[0] == published
+    c.time_base = (1, 1000)
+    assert c.cache_path('fixture')[0] == generic
+    c.time_base = (1, 12800)
+    impl[str(c.model_path)] = 'changed SMPL-X model'
+    assert c.cache_path('fixture')[0] != published
+    impl[str(c.model_path)] = DATA.digest(c.model_path)
+    replace_npz(c.root / 'result.npz', edited=True)
+    assert c.cache_path('fixture')[0] != published
 
 
 @pytest.mark.parametrize('kind',['pose','joint'])
@@ -417,6 +644,18 @@ def test_open_collar_retains_profile_and_only_intended_boundary():
     x,z=points[:7,0],points[:7,2]
     expected=abs(np.sum(x*np.roll(z,-1)-z*np.roll(x,-1)))*.5
     np.testing.assert_allclose(side_area,expected,rtol=0,atol=1e-12)
+
+
+def test_anatomical_collar_can_shift_relative_to_the_forefoot():
+    points=boot_proxy()
+    faces=DATA.shell_triangles(points)
+    points[[4,5,11,12],1]+=.022
+    points[[1,2],1]-=.007
+    before=points.copy()
+    np.testing.assert_array_equal(DATA.shell_triangles(points),faces)
+    np.testing.assert_array_equal(points,before)
+    points[[4,5,11,12],1]+=.09
+    with pytest.raises(ValueError):DATA.shell_triangles(points)
 
 
 def test_open_collar_rejects_crossing_profile():

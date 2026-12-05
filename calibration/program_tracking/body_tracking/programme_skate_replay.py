@@ -23,7 +23,7 @@ from .programme_surface import CollisionSurface, ProgrammeSurfaceFactor, witness
 from .rebuild_prepare import digest, load
 from .sequence_refit import SequenceActions, SequenceJoint
 from .sequence_skate_state import shoe_curve_from_packet
-from .skate_checkpoint import validate_checkpoint_identity
+from .skate_checkpoint import validate_checkpoint_identity,validate_curve_only_checkpoint
 from .skate_physics import fk_state
 from .trajectory_backend import PrimaryActions, configure_programme_weights, load_reference
 from .trajectory_probe import body_groups
@@ -344,6 +344,7 @@ class SkateReplay:
         self.latest=load(args.latest)
         self.previous=(self.latest if Path(args.latest).resolve()==Path(args.previous).resolve()
                        else load(args.previous))
+        for packet in (self.latest,self.previous):validate_curve_only_checkpoint(packet)
         self.x,self.xold=(v['x'].copy() for v in (self.latest,self.previous))
         self.clock=source_seconds(ref.p)
         self.tb=time_base(ref.p)

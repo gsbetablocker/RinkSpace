@@ -54,7 +54,8 @@ def make_joint(monkeypatch, *, mode='glide', heights=(-.04, .05), optimize_share
     binding = PointBinding()
     reference = Reference()
     reference.binding = binding
-    reference.p = dict(pts=np.array([256]))
+    reference.p = dict(pts=np.array([256,512]),time_base=[1,12800])
+    binding.reference = reference
 
     def fk_state(ref, packet, delta):
         n = len(delta)
@@ -71,6 +72,9 @@ def make_joint(monkeypatch, *, mode='glide', heights=(-.04, .05), optimize_share
     base = dict(residual=np.zeros(32), jac=csr_matrix((32, 1)), parts={}, world=world,
         compatibility_residual=np.zeros(32), compatibility_jacobian=csr_matrix((32, 1)))
     joint = skate.JointContactProblem.__new__(skate.JointContactProblem)
+    from calibration.program_tracking.body_tracking.body_clock import sample_period
+    joint.image_time_weight = sample_period(reference.p)
+    joint.bounded_memory = False
     joint.binding = binding
     joint.reference = reference
     joint.body = SimpleNamespace(n=1, size=1, frames=np.array([0]), state=HeightState(),

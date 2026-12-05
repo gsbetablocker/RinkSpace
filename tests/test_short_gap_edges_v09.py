@@ -1,4 +1,5 @@
 import importlib.util
+from archived_review_script import archived_script
 from pathlib import Path
 
 import cv2
@@ -6,9 +7,9 @@ import numpy as np
 
 
 def module(monkeypatch):
-    scripts = Path(__file__).parents[1] / 'scripts'
-    monkeypatch.syspath_prepend(str(scripts))
-    spec = importlib.util.spec_from_file_location('gap_test', scripts / 'extract_short_gap_edges_v09.py')
+    script = archived_script('extract_short_gap_edges_v09.py')
+    monkeypatch.syspath_prepend(str(script.parent))
+    spec = importlib.util.spec_from_file_location('gap_test', script)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

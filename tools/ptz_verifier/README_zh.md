@@ -9,7 +9,7 @@
 - `REAL_RUN_zh.md`：本次真实 S01 试跑范围、数字与失败条件。
 - `METHODS.md`：公式、模型假设、筛查口径、不可测项目。
 
-公开目录仅提供源码、测试、配置示例和历史试跑摘要。原交付的 `evidence/`、图像报告和本机交接文件不随仓库分发；原始交付清单保留在本机 Data 的公开整理快照中。`MANIFEST.sha256` 只核对本目录公开文件，`evidence_provenance.json` 记录原试跑来源，不表示克隆后已取得原素材或完成复现。
+公开目录仅提供源码、测试、配置示例和历史试跑摘要。原片、配对截图、图像报告和特征缓存不随仓库分发。`MANIFEST.sha256` 只核对本目录公开文件，`evidence_provenance.json` 记录原试跑来源，不表示克隆后已取得原素材或完成复现。
 
 **本次真实数据结论是“证据不足”，不是获得了新的相机真值。** 在 26.92–32.92 秒的 31 个曝光上，自由内参模型将 `fx/fy` 推至验证器的 2.0 数值上界；这只说明该候选及当前数据组合不能给出可靠物理结论，绝不证明真实像素比例是 2。
 
@@ -26,10 +26,10 @@ python -m pytest -q
 
 ### 直接读取本次离线审核包
 
-在本工具目录内运行；下面两个路径替换为本机已经存在的审核包与一个全新的 Data 输出目录：
+在本工具目录内运行；将示例路径替换成你取得的输入和新输出目录。
 
 ```powershell
-python verify.py bundle --bundle "D:\Data\RinkSpace_S01_fit_PRO_1ce8ae1_20261027.zip" --out "D:\Data\ptz_check_S01_001"
+python verify.py bundle --bundle "../ptz-input/review-bundle.zip" --out "../ptz_check_S01_001"
 ```
 
 一条命令完成：校验源身份 → 精确 PTS 抽帧 → 背景特征/整轨迹划分 → 自动连通图 → 独立模型多初值拟合 → 最后才载入原相机作只读对照 → HTML/JSON/CSV。
@@ -41,7 +41,7 @@ python verify.py bundle --bundle "D:\Data\RinkSpace_S01_fit_PRO_1ce8ae1_20261027
 ### 精确复现本次最大连通分量试验
 
 ```powershell
-python verify.py bundle --bundle "D:\Data\RinkSpace_S01_fit_PRO_1ce8ae1_20261027.zip" --out "D:\Data\ptz_check_S01_largest_001" --component largest --max-nfev 120 --profile-aspect 0.8 1 1.15 1.3571692722 1.6
+python verify.py bundle --bundle "../ptz-input/review-bundle.zip" --out "../ptz_check_S01_largest_001" --component largest --max-nfev 120 --profile-aspect 0.8 1 1.15 1.3571692722 1.6
 ```
 
 OpenCV/FFmpeg 版本、解码像素和特征实现会影响逐位复现。审核包提供的选中帧 BGR 哈希不匹配时直接报错，不绕过校验。库版本见证据文件。
@@ -49,15 +49,15 @@ OpenCV/FFmpeg 版本、解码像素和特征实现会影响逐位复现。审核
 ### 复用已经提取的对应关系
 
 ```powershell
-python verify.py refit --graph "D:\Data\ptz_check_S01_001" --out "D:\Data\ptz_refit_S01_002" --models square_center square_pp free_pp free_pp_radial --profile-aspect 1 1.15 1.3571692722 1.6 --camera-npz "D:\Data\S01_bundle\current\camera_trajectory.npz"
+python verify.py refit --graph "../ptz_check_S01_001" --out "../ptz_refit_S01_002" --models square_center square_pp free_pp free_pp_radial --profile-aspect 1 1.15 1.3571692722 1.6 --camera-npz "../ptz-input/camera_trajectory.npz"
 ```
 
-不重新解码、不重新匹配。`--camera-npz` 可省略；省略后只生成独立结果。`--graph` 需要本机已有的 `graph.json` 和 `matches.npz`，这些运行产物不在公开源码中；没有全尺寸源帧时跳过图像预览，仍可对已有数值对应重新拟合。
+不重新解码、不重新匹配。`--camera-npz` 可省略；省略后只生成独立结果。`--graph` 需要已生成的 `graph.json` 和 `matches.npz`，这些运行产物不在公开源码中；没有全尺寸源帧时跳过图像预览，仍可对已有数值对应重新拟合。
 
 ### 对已有原片的其它单镜头运行
 
 ```powershell
-python verify.py video --video "D:\Data\official_video.mp4" --start-pts 283136 --end-pts 575488 --time-base 1/12800 --rig-id camera_1 --shot-id S01 --out "D:\Data\ptz_video_S01_001"
+python verify.py video --video "../ptz-input/official-video.mp4" --start-pts 283136 --end-pts 575488 --time-base 1/12800 --rig-id camera_1 --shot-id S01 --out "../ptz_video_S01_001"
 ```
 
 必须使用该原片的真实原生 PTS 和 time base，不能把秒或帧号直接当 PTS。此入口只接受一个明确连续、单物理机位的镜头；不自动跨转播切镜。若已知镜头存在不同裁切/画幅，应分开处理。本工具不会自动扩大到其它镜头或机位。
@@ -83,7 +83,5 @@ python verify.py video --video "D:\Data\official_video.mp4" --start-pts 283136 -
 “整轨迹留出”只表示当前识别为同一纹理轨迹的观测不跨训练/检验；不是独立采集的新数据，也不能保证碎裂轨迹从未属于同一物理纹理。全部留出点与经过训练单应性筛查的留出子集同时报告，不能只引用筛后指标。
 
 ## 与项目的关系
-
-建议作为独立目录 `tools/ptz_verifier/`，由 Codex 适配现有源文件定位。运行输出放本机 Data，不进 OneDrive 项目目录或公开仓库；不要提交比赛画面、解码帧、运行缓存。
 
 本工具实现了独立验证流程，没有修改或重跑生产求解器。此前审核补丁不是它的依赖。接口不兼容时应明确报错，不能悄悄猜测参数列号。

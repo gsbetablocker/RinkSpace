@@ -1,0 +1,162 @@
+{
+  "source_sha256": "1c1742c3381369292570f98676ff99ee4ef9caff76f06399d847fc68966bcd27",
+  "time_base": [
+    1,
+    12800
+  ],
+  "inherits": {
+    "file": "body_runner_pair_1124.json",
+    "sha256": "2e4810ab6114cd52b4c0d354c49180a89db2ffc9fadee5e4ac089d76d60bdfa7"
+  },
+  "windows": [
+    {
+      "side": "left",
+      "support": false,
+      "range": [
+        98.03,
+        98.57
+      ],
+      "turning_grip": true,
+      "description": "浮鞋从脸后转出，头部外侧的空背景限定遮挡阶段，露出后按下鞋体和钢刃最左可见位置追踪。重叠时不指定前后刀端。",
+      "reads": [
+        {
+          "t": 98.18,
+          "role": "fit",
+          "sigma_px": 4,
+          "occluding_left": 812
+        },
+        {
+          "t": 98.2,
+          "role": "fit",
+          "sigma_px": 4,
+          "occluding_left": 820
+        },
+        {
+          "t": 98.22,
+          "role": "check",
+          "sigma_px": 4,
+          "leftmost_uv": [
+            813,
+            574
+          ]
+        },
+        {
+          "t": 98.24,
+          "role": "fit",
+          "sigma_px": 4,
+          "leftmost_uv": [
+            799,
+            574
+          ]
+        },
+        {
+          "t": 98.26,
+          "role": "check",
+          "sigma_px": 4,
+          "leftmost_uv": [
+            796,
+            575
+          ]
+        },
+        {
+          "t": 98.28,
+          "role": "fit",
+          "sigma_px": 4,
+          "leftmost_uv": [
+            801,
+            575
+          ]
+        },
+        {
+          "t": 98.3,
+          "role": "check",
+          "sigma_px": 4,
+          "leftmost_uv": [
+            818,
+            576
+          ]
+        },
+        {
+          "t": 98.32,
+          "role": "fit",
+          "sigma_px": 7,
+          "leftmost_uv": [
+            836,
+            576
+          ]
+        },
+        {
+          "t": 98.34,
+          "role": "check",
+          "sigma_px": 7,
+          "leftmost_uv": [
+            864,
+            582
+          ]
+        },
+        {
+          "t": 98.36,
+          "role": "fit",
+          "sigma_px": 7,
+          "leftmost_uv": [
+            884,
+            577
+          ]
+        },
+        {
+          "t": 98.38,
+          "role": "check",
+          "sigma_px": 7,
+          "leftmost_uv": [
+            903,
+            576
+          ]
+        },
+        {
+          "t": 98.4,
+          "role": "fit",
+          "sigma_px": 7,
+          "leftmost_uv": [
+            932,
+            579
+          ]
+        },
+        {
+          "t": 98.42,
+          "role": "fit",
+          "sigma_px": 7,
+          "leftmost_uv": [
+            961,
+            573
+          ]
+        }
+      ],
+      "clear_background": {
+        "range": [
+          98.16,
+          98.38
+        ],
+        "crop": [
+          600,
+          485,
+          550,
+          200
+        ],
+        "empty_columns": [
+          0,
+          22
+        ],
+        "colour_distance": 22,
+        "time_base": [
+          1,
+          12800
+        ],
+        "description": "原片鞋左侧为连续浅色围挡，按行从空白列取背景，约束投到围挡上的刀线和鞋底。"
+      }
+    }
+  ],
+  "replaces": {
+    "file": "body_runner_catch_1124.json",
+    "sha256": "90124f3d1c84933c778fb264377151728e299268854d6f3bc7868331647d51c2"
+  }
+}

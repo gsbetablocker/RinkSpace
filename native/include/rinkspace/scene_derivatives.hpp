@@ -94,12 +94,14 @@ RS_HD inline Status scene_print_chart(const ScenePath& path,const double* data,c
     return finite_scalar(chart.x)&&finite_scalar(chart.y)?Status::ok:Status::nonfinite;
 }
 RS_HD inline Status shared_scene_point(const double* board,const double* layout,size_t nl,unsigned options,int code,
-    double station,const double* directions,int q,int column,Vec3& xyz,Vec3& derivative){
+    double station,const double* directions,int q,int column,Vec3& xyz,Vec3& derivative,bool periodic_circles=false){
     if(!shared_layout_size_valid(nl))return Status::invalid_argument;
     LocalJet b[6],params[8],values[ice_lane_centre_layout_size];for(int i=0;i<6;++i)b[i]={board[i],directions?directions[size_t(i)*q+column]:0.};
     for(size_t i=0;i<nl;++i)values[i]={layout[i],directions?directions[(6+i)*q+column]:0.};
     int kind;auto st=shared_entity_definition(b,6,values,nl,code,kind,params,(nl>=35&&(code==410||code==411))?8:6,options,false);
     if(st!=Status::ok)return st;
+    if(periodic_circles&&kind==1&&finite_scalar(station)&&std::abs((primal(params[5])-primal(params[4]))-2.*pi)<=1e-9)
+        station-=std::floor(station);
     auto x=sample_planar_primitive(kind,params,LocalJet(station));
     xyz={x.x.a,x.y.a,x.z.a};derivative={x.x.v,x.y.v,x.z.v};
     return finite(x)?Status::ok:Status::nonfinite;

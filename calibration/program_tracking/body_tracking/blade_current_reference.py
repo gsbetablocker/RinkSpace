@@ -23,7 +23,7 @@ from .exmr_integration import CASE_FIELD, read_case_identity
 from .ice_soft import IceSoftPolicy
 from .rebuild_prepare import digest
 from .skate_binding import SkateBinding, SHAPE_NAMES, upper_topology
-from .skate_checkpoint import IDENTITY_FIELDS, validate_checkpoint_identity
+from .skate_checkpoint import IDENTITY_FIELDS, validate_checkpoint_identity, validate_curve_only_checkpoint
 from .skate_template import SkateParameters
 
 
@@ -161,6 +161,7 @@ def restore_current_reference(project, stage, parameter, *, seed=False):
         historical_production_replayed=False, pose_seed='saved_final',
         foot_sample_vertices=len(binding.sample_ids), collar_constraints_enabled=binding.collar_constraints_enabled)
     if seed:
+        validate_curve_only_checkpoint(saved)
         reference = absolute_reference(reference, curve_from_packet(saved, seed=True), root=case)
         reference.binding = copy.copy(binding)
         reference.binding.reference = reference

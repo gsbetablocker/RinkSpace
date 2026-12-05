@@ -32,7 +32,7 @@ def main():
     from .skate_run_policy import RunPolicy
     from scripts.profile_contact_solver import PhaseTrace
     from .rebuild_prepare import load,digest
-    os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(b.parent/'body_perf_1103/native_cpu/rinkspace_core.dll')
+    os.environ['RINKSPACE_BODY_NATIVE_LIBRARY']=str(b.parents[1]/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll')
     out.mkdir(parents=True);common=out/'common/exmr_hand_nofoot';common.mkdir(parents=True)
     for name in ['input.npz','observations.npz','compact_smplx.npz','export_source.npz','initial.npz']:
         os.link(f/'common/exmr_hand_nofoot'/name,common/name)

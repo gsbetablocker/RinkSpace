@@ -1484,9 +1484,17 @@
     {
       "path": "events/ankara_2026/programmes/okada_mei_sp/source_datasets/dense56_20261020/near_v1/historical_semantics_recovered.json",
       "original_sha256": "989cf30d5ef9f110a300d8e690397214f3ae37f680bb3c1096f211d35d889631",
-      "public_sha256": "52bbf0c3f5f21f3de4ca3749d0c63ec423b468fe37131f4842a923d1868182b0",
-      "public_bytes": 6489,
-      "change": "Replace local Windows account and private conversation identifiers with public aliases; retain historical definitions, source hashes and missing-original facts."
+      "public_sha256": "47c063abbb350b3a5cacba78553f9ff78e0c0f3ef9d553785aa56518f0438657",
+      "public_bytes": 6465,
+      "change": "Replace local Windows account and private conversation identifiers with public aliases; retain historical definitions, source hashes and missing-original facts.",
+      "previous_public_versions": [
+        {
+          "sha256": "52bbf0c3f5f21f3de4ca3749d0c63ec423b468fe37131f4842a923d1868182b0",
+          "bytes": 6489,
+          "retired_date": "2026-12-17"
+        }
+      ],
+      "prepared_date": "2026-12-17"
     },
     {
       "path": "events/ankara_2026/programmes/okada_mei_sp/ad1_cameras/s03.json",
@@ -1585,6 +1593,24 @@
       "original_bytes": 508891,
       "public_bytes": 508827,
       "scope": "Public numeric inspection copy with a private attachment path removed. Frozen runtime reads the original registered Data bytes."
+    },
+    {
+      "path": "events/ankara_2026/programmes/okada_mei_sp/body_leg_order.json",
+      "original_sha256": "1a87545fe2df0642cb75cdcdd15aa043e2363d40a0bd6bf3eb6ea538b45fab25",
+      "public_sha256": "6f61e70ef1ad97709d87f904f1225d072c7e7f0211c5c7d6181785fe7a1932d0",
+      "original_bytes": 5906,
+      "public_bytes": 5850,
+      "prepared_date": "2026-12-17",
+      "transformation": "Replace local Windows account and raw clipboard attachment UUIDs with public aliases; retain all numerical observations and frame intervals."
+    },
+    {
+      "path": "events/ankara_2026/programmes/okada_mei_sp/fit_v11/rear_crossing_1202_source.zip",
+      "original_sha256": "ea02dd9632919529a636071c78c14b8fd112fae75c26b675f39dfd58f3b2a730",
+      "public_sha256": "a0b6dab3bbeb287b0fffcfb1ed1a303fff6ee4bbc118074f72306e954c411fad",
+      "original_bytes": 1454150,
+      "public_bytes": 1454115,
+      "prepared_date": "2026-12-17",
+      "transformation": "Replace local Windows account and raw clipboard attachment UUIDs in archive member register_marks.py with public aliases; all other archive members unchanged."
     }
   ],
   "withheld_media": [

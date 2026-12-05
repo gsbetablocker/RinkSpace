@@ -1,0 +1,323 @@
+{
+  "status": "全片修订候选，已输出视频并暂停，用户整片视觉验收待完成",
+  "version": "world_foot202",
+  "registration": "body_fit_1125.json",
+  "source_sha256": "0ff79216ea2246f73c6893a29809bb08d5052f7745bacd0783fc11da98b0323d",
+  "source_time_s": [
+    27.04,
+    198.12
+  ],
+  "source_frames": 8555,
+  "time_base": [
+    1,
+    12800
+  ],
+  "camera": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\camera_lane4_side_1118.npz",
+    "sha256": "d2f2f00328a3057682cbfd540bebe475d499115b9e12da5da1cfcce7d0e4b7df"
+  },
+  "geometry": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\lane4_side_1118.npz",
+    "sha256": "66f2fde7102b5a663d100bcfb95eb8aff111562d87738d6a8e4b28ca29e56a9f"
+  },
+  "videos": {
+    "source_reprojection": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\world_foot202\\source_reprojection.mp4",
+      "sha256": "5e6db4a5bad84f8a6c732015b8564822eab086706f622de75dfa56f7ec79ff8f"
+    },
+    "world_replay": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\world_foot202\\world_replay.mp4",
+      "sha256": "67c1ef7d7e0ad075d0cc5badda8ea1fd50a09253c43e0c2f706b575fc8ad21ea"
+    }
+  },
+  "video_verification": "两片均逐帧解码比对源曝光，1080p、50 fps。两片音轨的完整解码样本哈希一致。",
+  "reference_programmes": {
+    "okada_mei_sp": {
+      "parameters_sha256": "f7bd3655cea089ac748b99c6dcd5582324e31bba0090da70531c6d31db073a6e",
+      "source_clock_s": [
+        22.12,
+        188.68
+      ],
+      "reprojection": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\okada_mei_sp\\joint_motion_1121\\whole_anatomy_1122\\source_checked_motion\\native_nodes.mp4",
+      "frames": 8329,
+      "source_per_foot": {
+        "steel": [
+          {
+            "mean_before": 6.184013790467693,
+            "mean_after": 6.183595422960395,
+            "observed": 2154
+          },
+          {
+            "mean_before": 5.525369751358341,
+            "mean_after": 5.52464363411631,
+            "observed": 2463
+          }
+        ],
+        "boot": [
+          {
+            "mean_before": 10.262753957565396,
+            "mean_after": 10.25106664702325,
+            "observed": 7416
+          },
+          {
+            "mean_before": 9.950876460290646,
+            "mean_after": 9.942183558741712,
+            "observed": 7510
+          }
+        ],
+        "missed_boot": [
+          {
+            "mean_before": 0.006483371353103614,
+            "mean_after": 0.0,
+            "observed": 8329
+          },
+          {
+            "mean_before": 0.00552287189338456,
+            "mean_after": 0.00552287189338456,
+            "observed": 8329
+          }
+        ],
+        "missed_steel": [
+          {
+            "mean_before": 0.0,
+            "mean_after": 0.0,
+            "observed": 8329
+          },
+          {
+            "mean_before": 0.0,
+            "mean_after": 0.0,
+            "observed": 8329
+          }
+        ]
+      }
+    },
+    "jin_shuxian_sp": {
+      "parameters_sha256": "6c17c28e9ebf7bde57a809682ec0d8d20cc70761ec7b172e8acf612ab4dfa25a",
+      "reprojection": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_1123\\full_world\\world_jin463\\source_reprojection.mp4",
+      "frames": 8422,
+      "steel_px": {
+        "n": 29,
+        "median": 2.36,
+        "p90": 5.128,
+        "p99": 7.618,
+        "max": 8.29
+      },
+      "body_silhouette_iou_quantiles": [
+        0.6209929594209532,
+        0.7755692415872619,
+        0.8325356555758616
+      ]
+    },
+    "nayeon_ko_sp": {
+      "parameters_sha256": "5a88298a52676f2de7fc4868fe8238b3b06887d80cbbd0f4adfab426b7d9ea24",
+      "reprojection": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_1124\\named_world\\full_world\\ko_motion345\\source_reprojection.mp4",
+      "frames": 8382,
+      "steel_px": {
+        "n": 14,
+        "median": 3.815,
+        "p90": 8.934,
+        "p99": 14.6232,
+        "max": 15.45
+      },
+      "body_silhouette_iou_quantiles": [
+        0.6317488230384737,
+        0.726257190529535,
+        0.7922924892001225
+      ]
+    }
+  },
+  "benchmark_scope": "冈田使用全片可见材料观测误差。金书贤与 Ko 的具名钢刃抽查、Chen 新取的无标侧可见钢刃区段使用的来源、数量、尺度和取景不同。",
+  "before": {
+    "version": "world_joint194replay",
+    "parameter": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\world_joint194replay.npz",
+      "sha256": "22ff7fdf89688b79e1633919d5c6094f9c0765286659d85d96bef8bb40d5f7ba"
+    },
+    "audit": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\world_joint194replay\\native_foot_audit.json",
+      "sha256": "b99538b37f4da466cc6a94dc8199379443ff7b52f1ea4eda26d1b3cc57262c7d"
+    },
+    "measured_px": {
+      "boot_px": {
+        "n": 41,
+        "median": 12.9416,
+        "p90": 23.0056,
+        "p99": 75.1688,
+        "max": 87.6424
+      },
+      "rail_px": {
+        "n": 28,
+        "median": 9.965,
+        "p90": 21.1749,
+        "p99": 56.8995,
+        "max": 65.4246
+      }
+    },
+    "outside_development_px": {
+      "boot_px": {
+        "n": 32,
+        "median": 13.102,
+        "p90": 23.0005,
+        "p99": 47.3531,
+        "max": 56.4585
+      },
+      "rail_px": {
+        "n": 19,
+        "median": 9.3811,
+        "p90": 13.0293,
+        "p99": 24.6495,
+        "max": 27.1981
+      }
+    },
+    "quarter_frame": {
+      "steel_min_m": -0.013268371914831711,
+      "steel_below_minus5mm": 30,
+      "leather_min_m": -0.04239344636502135,
+      "peak_mid_runner_speed_m_s": 43.94459717456896,
+      "p99_runner_speed_m_s": 11.11702788088438
+    },
+    "footprint_pairs": {
+      "position_px": {
+        "n": 64,
+        "median": 13.8491,
+        "p90": 29.4014,
+        "p99": 43.0631,
+        "max": 46.1815
+      },
+      "displacement_px": {
+        "n": 32,
+        "median": 6.0614,
+        "p90": 13.3403,
+        "p99": 19.4018,
+        "max": 21.5408
+      },
+      "observations_outside_reading_radius": 27,
+      "projected_shell_centroid_position_px": {
+        "n": 64,
+        "median": 10.3432,
+        "p90": 27.2058,
+        "p99": 36.9208,
+        "max": 40.2232
+      },
+      "projected_shell_centroid_displacement_px": {
+        "n": 32,
+        "median": 5.4538,
+        "p90": 13.4529,
+        "p99": 18.3362,
+        "max": 19.6967
+      }
+    },
+    "silhouette_iou_p10_p50_p90": [
+      0.4763748061066209,
+      0.6519047619047619,
+      0.7576544347615037
+    ],
+    "measured_skin_intersections_over_3cm_exposures": 2,
+    "deepest_tested_intersection_m": 0.031057143583893776,
+    "anatomical_boot_review": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\world_joint194replay\\anatomical_boot_review.json",
+      "sha256": "e34960ccc2fb1a14ece843de58c65bc3e738b48859af0e57c5d7ea3e3f1423d8"
+    }
+  },
+  "after": {
+    "version": "world_foot202",
+    "parameter": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\world_foot202.npz",
+      "sha256": "6487e5d52acfa30e2ced1d3b56f0af42aaceb4d3c792e193100bb14a99046158"
+    },
+    "audit": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\world_foot202\\native_foot_audit.json",
+      "sha256": "89bdbee4d355ca1d41966c9156bd692184ac1b194088cb7c941045d39b61987f"
+    },
+    "measured_px": {
+      "boot_px": {
+        "n": 41,
+        "median": 10.127,
+        "p90": 15.7586,
+        "p99": 20.482,
+        "max": 20.5809
+      },
+      "rail_px": {
+        "n": 28,
+        "median": 8.9238,
+        "p90": 13.3029,
+        "p99": 16.2938,
+        "max": 17.097
+      }
+    },
+    "outside_development_px": {
+      "boot_px": {
+        "n": 32,
+        "median": 10.9964,
+        "p90": 16.7599,
+        "p99": 20.5043,
+        "max": 20.5809
+      },
+      "rail_px": {
+        "n": 19,
+        "median": 7.3356,
+        "p90": 11.9409,
+        "p99": 12.8548,
+        "max": 13.0162
+      }
+    },
+    "quarter_frame": {
+      "steel_min_m": -0.013307447293180591,
+      "steel_below_minus5mm": 25,
+      "leather_min_m": -0.013198989587110604,
+      "peak_mid_runner_speed_m_s": 22.532332776856443,
+      "p99_runner_speed_m_s": 10.439733033204464
+    },
+    "footprint_pairs": {
+      "position_px": {
+        "n": 64,
+        "median": 11.2416,
+        "p90": 19.862,
+        "p99": 30.987,
+        "max": 31.0818
+      },
+      "displacement_px": {
+        "n": 32,
+        "median": 5.114,
+        "p90": 11.9795,
+        "p99": 13.5267,
+        "max": 13.7311
+      },
+      "observations_outside_reading_radius": 19,
+      "projected_shell_centroid_position_px": {
+        "n": 64,
+        "median": 10.4556,
+        "p90": 21.9785,
+        "p99": 31.1185,
+        "max": 31.6761
+      },
+      "projected_shell_centroid_displacement_px": {
+        "n": 32,
+        "median": 4.9703,
+        "p90": 11.9838,
+        "p99": 14.0721,
+        "max": 14.6287
+      }
+    },
+    "silhouette_iou_p10_p50_p90": [
+      0.4924251949218272,
+      0.6674876847290641,
+      0.7704669665100268
+    ],
+    "measured_skin_intersections_over_3cm_exposures": 1,
+    "deepest_tested_intersection_m": 0.030057817697525024,
+    "anatomical_boot_review": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_1125\\full_world\\world_foot202\\anatomical_boot_review.json",
+      "sha256": "54b399f5b801350b6fa761442db7841aaf1001d0583c5013155e6c0243f0f8d0"
+    }
+  },
+  "source_review": "body_foot_review_1127.json",
+  "source_development": [
+    "body_glide_cut_1127.json",
+    "body_visible_free_1127.json",
+    "body_visible_stance_1127.json"
+  ],
+  "evaluation": "原片白靴中心对回投鞋壳面积中心，一对一匹配。该鞋的可见钢影两端对同一只钢刃折线求距离后取平均。41个鞋心、28段钢影中排除五个开发时窗后余32个鞋心、19段钢影。该组曾用于版本比较，不能作为独立盲测。原片看不清或遮挡处不补读。",
+  "selection": "相较试验轨迹，只纳入 01:00 前后左浮鞋可确认的离冰转向和 02:45 前后右支撑鞋转刃。01:51 和 02:09 前后的进一步局部试验保留在 Data。三维鞋体轮廓及靴内前掌活动范围仍依赖形体假设。",
+  "model_scope": "单机位深度、冰面接触和速度属于登记相机与人体尺度下的三维估计。"
+}

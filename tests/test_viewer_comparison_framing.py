@@ -18,6 +18,23 @@ TREE=ast.parse(SOURCE.read_text(encoding='utf8'))
 FRAMING_PATH=SOURCE.with_name('framing.py')
 SPEC=importlib.util.spec_from_file_location('_comparison_framing',FRAMING_PATH)
 FRAMING=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(FRAMING)
+
+
+def test_body_view_clips_foreground_board_in_front_of_nearest_real_skate():
+    vertices=np.array([[[0.,0.,0.],[0.,.2,1.6],[.1,.1,.8]]])
+    state=dict(skate_ankle_rotation=np.broadcast_to(np.eye(3),(1,2,3,3)),
+               skate_ankle_origin=np.array([[[0.,-.7,0.],[0.,.1,0.]]]),
+               skate_mesh_local_m=np.array([[[0.,-.3,0.],[0.,.2,0.]],[[0.,0.,0.],[0.,.2,0.]]]))
+    seq=SimpleNamespace(vertices=vertices,state=state)
+    eye=np.array([0.,-8.,.8]); target=np.array([0.,0.,.8])
+    near=FRAMING.body_view_near(seq,0,eye,target,.01)
+    assert 6.8 < near < 7.
+    assert FRAMING.body_view_near(seq,0,target,target,.01)==.01
+    # Oblique rotated views must never push camera.near to the body and slice the Z=0 ice sheet black.
+    assert FRAMING.body_view_near(seq,0,np.array([0.,-6.,4.]),target,.01)==.01
+    assert FRAMING.body_view_near(seq,0,np.array([4.,-6.,.8]),target,.01)==.01
+
+
 HELPERS={'np':np,'time':time,**{name:getattr(FRAMING,name) for name in ('comparison_points','fit_comparison_camera','comparison_frustum_bounds')}}
 exec(compile(ast.Module(body=[node for node in TREE.body if isinstance(node,ast.FunctionDef) and node.name in NAMES],type_ignores=[]),str(SOURCE),'exec'),HELPERS)
 
@@ -115,7 +132,8 @@ def app_fixture(tmp_path,*,comparison=True):
     def cached(path):calls.append(path);return next(seq for seq in sequences.values() if seq.path==path)
     catalog=SimpleNamespace(config={'comparison_variants':['old','new']} if comparison else {},pts=np.array([283136]),
                             variant=lambda name:{'id':name},cache_path=lambda variant:(sequences[variant['id']].path,{}))
-    player_class = headless_player_class(dict(np=np, CachedSequence=cached, fit_comparison_camera=FRAMING.fit_comparison_camera))
+    reader=SimpleNamespace(from_variant=lambda cat,variant:cached(cat.cache_path(variant)[0]))
+    player_class = headless_player_class(dict(np=np, CachedSequence=reader, fit_comparison_camera=FRAMING.fit_comparison_camera))
     player = player_class.__new__(player_class)
     player.__dict__.update(
         catalog=catalog, variant={'id': 'new'}, sequence=sequences['new'], follow=True,

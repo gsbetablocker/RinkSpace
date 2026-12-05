@@ -1,0 +1,203 @@
+{
+  "schema": "rinkspace.filmed-mass-support.v1",
+  "source_sha256": "0ff79216ea2246f73c6893a29809bb08d5052f7745bacd0783fc11da98b0323d",
+  "time_base": [
+    1,
+    12800
+  ],
+  "base_airborne_sha256": "d79b4389de25b48696dba40d8c00eca6e9b83b26921288e2ae66e3d28572d1a3",
+  "previous_floor_file": "body_floor_short_1127.json",
+  "previous_floor_sha256": "7a820bfec24bf431bcb72f18ce38835231ec9dd149402a79104ffa27d6280c9c",
+  "notes": "采用原尺寸双刀画面补读较短的换足。前后括区保留不确定性，冰面反力只能由模型估计。",
+  "ground": [
+    {
+      "shot": "s11",
+      "range": [
+        104.02,
+        104.06
+      ],
+      "observed_pts": [
+        1331456,
+        1331712,
+        1331968
+      ],
+      "supported": "one_or_more_runners",
+      "between_reads": "inferred_from_glide",
+      "notes": "近侧刀底平放，随后滚向刀尖。"
+    },
+    {
+      "shot": "s11",
+      "range": [
+        104.34,
+        104.48
+      ],
+      "observed_pts": [
+        1335552,
+        1335808,
+        1336064,
+        1336320,
+        1336576,
+        1336832,
+        1337088,
+        1337344
+      ],
+      "supported": "one_or_more_runners",
+      "between_reads": "inferred_from_glide",
+      "notes": "落下的刀在蓝线上变向，另一刀由后方前摆。"
+    },
+    {
+      "shot": "s11",
+      "range": [
+        104.54,
+        104.64
+      ],
+      "observed_pts": [
+        1338112,
+        1338368,
+        1338624,
+        1338880,
+        1339136,
+        1339392
+      ],
+      "supported": "one_or_more_runners",
+      "between_reads": "inferred_from_glide",
+      "notes": "低侧刀尖在蓝线上换足，刀影和冰线在快速转向时相叠。"
+    },
+    {
+      "shot": "s15",
+      "range": [
+        160.12,
+        160.16
+      ],
+      "observed_pts": [
+        2049536,
+        2050048
+      ],
+      "supported": "one_or_more_runners",
+      "between_reads": "inferred_from_glide",
+      "notes": "下方的刀先承重，上方自由刀收拢。"
+    },
+    {
+      "shot": "s15",
+      "range": [
+        160.48,
+        160.56
+      ],
+      "observed_pts": [
+        2054144,
+        2054656,
+        2055168
+      ],
+      "supported": "one_or_more_runners",
+      "between_reads": "inferred_from_glide",
+      "notes": "换回低侧刀承重。"
+    },
+    {
+      "shot": "s16",
+      "range": [
+        166.6,
+        166.68
+      ],
+      "observed_pts": [
+        2132480,
+        2132992,
+        2133504
+      ],
+      "supported": "one_or_more_runners",
+      "between_reads": "inferred_from_glide",
+      "notes": "低侧刀身可辨。"
+    },
+    {
+      "shot": "s16",
+      "range": [
+        166.84,
+        166.88
+      ],
+      "observed_pts": [
+        2135552,
+        2136064
+      ],
+      "supported": "one_or_more_runners",
+      "between_reads": "inferred_from_glide",
+      "notes": "转向后重新看见低侧刀身与冰面。"
+    },
+    {
+      "shot": "s17",
+      "range": [
+        177.72,
+        177.96
+      ],
+      "observed_pts": [
+        2274816,
+        2275840,
+        2276864,
+        2277888
+      ],
+      "supported": "one_or_more_runners",
+      "between_reads": "inferred_from_glide",
+      "notes": "展开原片后，下方的刃由正对机位逐渐露出侧影，刀尖与冰面投影接合，上方自由刀一直收起。"
+    }
+  ],
+  "flights": [
+    {
+      "name": "蓝线换脚小跳",
+      "shot": "s11",
+      "off": [
+        104.08,
+        104.2
+      ],
+      "on": [
+        104.26,
+        104.34
+      ],
+      "source_pts": [
+        1331712,
+        1331968,
+        1332224,
+        1332480,
+        1332736,
+        1332992,
+        1333248,
+        1333504,
+        1333760,
+        1334016,
+        1334272,
+        1334528,
+        1334784,
+        1335040,
+        1335296,
+        1335552,
+        1335808
+      ],
+      "evidence": "inferred_from_native_blade_sequence",
+      "notes": "按单帧刀尖与蓝线、另一刀摆动和回落划出内段。104.34 后低侧刀随蓝线换刃。未约束初版在此先出现接近重力的竖直加速度，是独立辅助线索。"
+    },
+    {
+      "name": "举臂并脚小跳",
+      "shot": "s15",
+      "off": [
+        160.2,
+        160.28
+      ],
+      "on": [
+        160.36,
+        160.44
+      ],
+      "source_pts": [
+        2049536,
+        2050048,
+        2050560,
+        2051072,
+        2051584,
+        2052096,
+        2052608,
+        2053120,
+        2053632,
+        2054144,
+        2054656
+      ],
+      "evidence": "inferred_from_native_blade_sequence",
+      "notes": "两把刀在蓝线旁同时抬起，下方刀与冰面阴影出现空隙，随后换至另一只脚。只把最清楚的内段按飞行处理。"
+    }
+  ]
+}

@@ -34,6 +34,8 @@ PROOF_SECONDS = (
 def bind(prepared, evidence, parameter):
     ref, camera, info, document, _ = load_reference(PROJECT, prepared, evidence)
     controls = load(parameter)
+    if "native_preparation" in document and str(controls["source_evidence_sha256"]) != digest(evidence):
+        raise ValueError("Absolute motion and programme measurements refer to different preparations")
     geometry = document.get("runner_contact_refit", {}).get("shared_geometry")
     if geometry is not None:
         from dataclasses import asdict, replace
@@ -41,12 +43,16 @@ def bind(prepared, evidence, parameter):
             raise ValueError("Mounted blade evidence does not belong to this checkpoint")
         revised = replace(ref.binding.base_parameters,
                           runner_rear_extension_m=float(geometry["base"]["runner_rear_extension_m"]))
-        if asdict(revised) != geometry["base"] or not np.isfinite(revised.runner_rear_extension_m):
+        if not np.isfinite(revised.runner_rear_extension_m):
             raise ValueError("Inconsistent mounted runner geometry")
+        revised_identity = dict(ref.fixed_checkpoint_identity,
+            base_skate_parameters_json=np.array(json.dumps(asdict(revised))))
+        declared_identity = dict(revised_identity,
+            base_skate_parameters_json=np.array(json.dumps(geometry["base"])))
+        validate_checkpoint_identity(declared_identity, revised_identity)
         ref.binding.base_parameters = revised
         ref.binding._parameter_key = ref.binding._packet = None
-        ref.fixed_checkpoint_identity = dict(ref.fixed_checkpoint_identity,
-            base_skate_parameters_json=np.array(json.dumps(asdict(revised))))
+        ref.fixed_checkpoint_identity = revised_identity
     validate_checkpoint_identity(controls, ref.fixed_checkpoint_identity)
     ref = absolute_reference(ref, curve_from_packet(controls), root=prepared)
     if 'csk_seconds' in controls:
@@ -60,14 +66,8 @@ def bind(prepared, evidence, parameter):
             raise ValueError("Invalid shared rigid boot shape")
         ref.binding.rigid_upper_shape = fixed.copy()
     if "fitted_hand_pose_rotvec" in controls:
-        from scipy.spatial.transform import Rotation
-        from calibration.program_tracking.body_tracking.hand_state import hand_curves
-        samples=np.asarray(controls["fitted_hand_pose_rotvec"])
-        times=np.asarray(controls["fitted_hand_pose_seconds"])
-        if samples.shape!=(len(times),2,15,3) or not np.array_equal(times,ref.times):
-            raise ValueError("Fitted hand controls disagree with the source clock")
-        matrices=Rotation.from_rotvec(samples.reshape(-1,3)).as_matrix().reshape(len(times),2,15,3,3)
-        ref.hand_curves=hand_curves(times,matrices)
+        from calibration.program_tracking.body_tracking.hand_state import fitted_hand_curves
+        ref.hand_curves=fitted_hand_curves(controls,ref.times)
     if "fitted_upper_height_log" in controls:
         height = float(controls["fitted_upper_height_log"])
         if not np.isfinite(height):
@@ -75,14 +75,43 @@ def bind(prepared, evidence, parameter):
         ref.binding.fixed_upper_height_log = height
     ref.binding._parameter_key = ref.binding._packet = None
     ref.binding.reference = ref
+    if 'fitted_programme_body_scale' in controls:
+        from events.ankara_2026.programmes.okada_mei_sp.tools.identity_refit.shared_stature import apply_body_scale
+        apply_body_scale(ref, controls['fitted_programme_body_scale'])
     return ref, camera, info, document, controls
 
 
 def changed_support(previous, current, times):
+    """Conservative affected-time mask for the complete saved motion.
+
+    Base and axial B-spline controls retain their exact local support. The
+    detail/continuous-mount/hand interpolators do not share that control basis;
+    changing them marks the whole requested clock rather than claiming an
+    unchanged region from an incomplete comparison.
+    """
     before, after = curve_from_packet(previous), curve_from_packet(current)
     np.testing.assert_array_equal(before.knots, after.knots)
+    def same_field(key):
+        return ((key not in previous and key not in current) or
+                (key in previous and key in current and np.array_equal(previous[key], current[key])))
+    whole_fields = {'absolute_rotation_edge_reference_quaternion',
+                    'relative_skate_knots', 'relative_skate_rotation_controls',
+                    'relative_skate_rotation_edge_reference_quaternion',
+                    'fitted_programme_body_scale', 'fitted_upper_height_log', 'rigid_upper_shape',
+                    'fitted_hand_pose_seconds', 'fitted_hand_pose_rotvec'}
+    whole_fields.update(key for packet in (previous, current) for key in packet
+                        if key.startswith(('detail_', 'csk_')))
+    whole_fields.update(('axial_bone_chains', 'axial_bone_axes'))
+    shared_changed = (("x" in previous) != ("x" in current) or
+                      ("x" in previous and not np.array_equal(previous["x"][:17], current["x"][:17])))
+    if shared_changed or any(not same_field(key) for key in whole_fields):
+        # Validate the same requested clock as the local-support path.
+        after.basis_sparse(times)
+        return np.ones(len(np.atleast_1d(times)), dtype=bool)
     changed = np.any(before.position_controls != after.position_controls, axis=1)
     changed |= np.any(before.rotation_controls != after.rotation_controls, axis=(1, 2, 3))
+    if before.axial_rotation is not None and after.axial_rotation is not None:
+        changed |= np.any(before.axial_rotation.controls != after.axial_rotation.controls, axis=(1, 2))
     rows = np.flatnonzero(changed)
     return np.asarray(after.basis_sparse(times)[:, rows].getnnz(axis=1) > 0)
 

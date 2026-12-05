@@ -19,7 +19,7 @@ import numpy as np
 from .rebuild_prepare import load, digest
 from .absolute_motion_state import curve_from_packet
 from .sequence_skate_state import shoe_curve_from_packet
-from .skate_checkpoint import validate_checkpoint_identity
+from .skate_checkpoint import validate_checkpoint_identity, validate_curve_only_checkpoint
 from .skate_physics import fk_state
 from .rebuild_exposure_body import moving_projection
 from .skate_template import profile_height
@@ -220,6 +220,7 @@ def generate(project, prepared, parameter, result, output, *, variant=VARIANT, r
     hashes = {str(p): digest(p) for p in (prepared / 'input.npz', observations,
               prepared / 'initial.npz', prepared / 'fixed_binding.npz', source_evidence, parameter, result)}
     saved, exported = load(parameter), load(result)
+    validate_curve_only_checkpoint(saved)
     for field, path in (('prepared_input_sha256', prepared / 'input.npz'),
                         ('prepared_observations_sha256', observations)):
         if str(saved[field]) != hashes[str(path)]:

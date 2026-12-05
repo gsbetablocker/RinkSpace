@@ -40,7 +40,9 @@ def load_definitions(filename,names,namespace):
 
 
 def production_namespace():
-    ns=dict(np=np,Rotation=Rotation,Path=Path,json=json,time=time,
+    ns=dict(__package__='calibration.program_tracking.body_tracking',
+        __name__='calibration.program_tracking.body_tracking._fixture',
+        np=np,Rotation=Rotation,Path=Path,json=json,time=time,
         coo_matrix=coo_matrix,csr_matrix=csr_matrix,hstack=hstack,vstack=vstack,block_diag=block_diag,
         WindowState=object,OBSERVATION_LAYOUT=OBSERVATION_LAYOUT)
     load_definitions('fullbody_state.py',{'matrices'},ns)

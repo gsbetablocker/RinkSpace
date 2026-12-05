@@ -146,7 +146,7 @@ def blade_assets(loc,pts,defs,before):
     from calibration.program_tracking.body_tracking.skate_template import profile_height
     from calibration.program_tracking.body_tracking.blade_contact_modes import blade_axes_diagnostics
     from rinkspace.viewer3d.blade_review import BladeReview
-    os.environ.setdefault('RINKSPACE_BODY_NATIVE_LIBRARY',str(loc['store'].data/'runs/body_perf_1103/native_cpu/rinkspace_core.dll'))
+    os.environ.setdefault('RINKSPACE_BODY_NATIVE_LIBRARY',str(loc['store'].data/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll'))
     out=loc['out'];out.mkdir(parents=True,exist_ok=True)
     source_asset=Path(loc.get('source_asset') or before['blade_review_asset']);asset=read(source_asset);original_asset=copy.deepcopy(asset)
     old_arrays=load(source_asset.parent/asset['projection_npz']);arrays={k:v.copy() for k,v in old_arrays.items()};np.testing.assert_array_equal(arrays['pts'],pts)
@@ -402,7 +402,7 @@ def static_frames(loc,*,prepared=None):
     from PIL import Image,ImageDraw,ImageFont
     from rinkspace.viewer3d.source import SourceVideo
     from calibration.program_tracking.body_tracking.blade_projection import SavedBladeProjection
-    os.environ.setdefault('RINKSPACE_BODY_NATIVE_LIBRARY',str(loc['store'].data/'runs/body_perf_1103/native_cpu/rinkspace_core.dll'))
+    os.environ.setdefault('RINKSPACE_BODY_NATIVE_LIBRARY',str(loc['store'].data/'runtime_tools/native_core/body_perf_1103/rinkspace_core.dll'))
     cache=load(loc['sequence']/'source_roi_cache.npz');clock=read(loc['sequence']/'source_sequence.json')['clock'];reader=SourceVideo(before['source_video'],(1,12800))
     font=ImageFont.truetype('C:/Windows/Fonts/consola.ttf',17);outputs=[]
     contour_doc=(dict(rows=source_runner_rows(asset)) if loc['family']=='source_structure' else

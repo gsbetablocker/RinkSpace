@@ -30,7 +30,7 @@ LOCAL_NAMES = {"local.json", "credentials.json", "token.json", ".npmrc", ".pypir
 
 
 LOCAL_ONLY = {
-    "configs/storage.json", "START_HERE.html", "calibration/rinkfit/START_HERE.md", "calibration/rinkfit/CODEX_START.md",
+    "AGENTS.override.md", "configs/storage.json", "START_HERE.html", "calibration/rinkfit/START_HERE.md", "calibration/rinkfit/CODEX_START.md",
     "docs/REPOSITORY_GUIDE.md", "docs/PUBLIC_REPOSITORY_CONTENTS.md", "docs/PRIVACY_REVIEW.md",
     "docs/RUNTIME_DEPENDENCIES.md", "docs/rink_model/VALIDATION.md",
     "events/ankara_2026/diagnostics/external_review_20261007.html",
@@ -56,7 +56,7 @@ QUICKSTART_FILES = ("src/rinkspace/cli.py", "src/rinkspace/demo.py", "tests/test
 def local_publication_path(path: str) -> bool:
     path = path.replace("\\", "/")
     value = PurePosixPath(path)
-    return (inventory.local_handoff_path(path) or path in LOCAL_ONLY
+    return (inventory.local_handoff_path(path) or path in LOCAL_ONLY or value.parts[:1] == (".private",)
             or bool(re.fullmatch(r"(?:launchers/)?START_SHOT[2-9]_REVIEW\.cmd", path))
             or ("source_datasets" in value.parts and value.name in {"review.html", "whole_first_shot_review.html"}))
 

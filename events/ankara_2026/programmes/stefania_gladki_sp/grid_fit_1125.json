@@ -1,0 +1,2114 @@
+{
+  "schema": "rinkspace.programme_grid_fit.v1",
+  "event_id": "ankara_2026",
+  "programme_id": "stefania_gladki_sp",
+  "version_id": "grid_fit_1125",
+  "status": "full_programme_grid_fit_available_for_review",
+  "user_visual_acceptance": false,
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\aX1WpzuHJ4E.mp4",
+    "sha256": "ec4f087bc71f8b494461776636d702ee035fb425070f01cf49deb3c7db479fbe",
+    "width": 1920,
+    "height": 1080,
+    "fps": 50,
+    "time_base": "1/12800"
+  },
+  "full_broadcast": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\oxXu1avhrvs.mp4",
+    "sha256": "f685d27882e78f2446c734ceee4321dcb275a5ad1ebf81ea90bca68c2fcec891",
+    "clock": "1/15360",
+    "first_pts": 107810560,
+    "last_pts": 110473984
+  },
+  "geometry_binding": {
+    "version_id": "lane4_side_1118",
+    "snapshot": {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\lane4_side_1118.npz",
+      "sha256": "66f2fde7102b5a663d100bcfb95eb8aff111562d87738d6a8e4b28ca29e56a9f"
+    },
+    "structure": {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\crease_offset_1118.json",
+      "sha256": "bc7ce963b26e998f91056e6abfb63fc70ef5da4a64e7e62de290d42875144791"
+    },
+    "value_sha256": "e23d7c0fc0b0af7e69d3691ce2726537b9655b08c822b8feb94b26a752e6a050",
+    "layout_revision": "b0d3e47e39ceb8727edd71c5ac6350d9667c1300438af5346477740d0877f371",
+    "native_library": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\build\\ankara_lane_centres_1118\\rinkspace_core.dll",
+      "sha256": "a3f997d597aca7fd2476159ecedb6702300648dabb874e61679d0c8d1cb0bb0b"
+    },
+    "coordinate_scale": "rink length = 1",
+    "parameter_count": 404,
+    "path_count": 922,
+    "advertisement_count": 26,
+    "status": "frozen_for_this_programme",
+    "registration": {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\s14_boards_1118.json",
+      "sha256": "cc58b6b0a069ab21f17f7ac660442cf8ab7060e5fb9c08aaf88f0a9959b8c7eb"
+    },
+    "registration_version_id": "s14_boards_1118",
+    "scene_parameters_active": false
+  },
+  "camera": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\camera_grid_1125.npz",
+    "sha256": "1fcde749f93891364b1e2d8625662b168d25c7c17d3de83aa9348a46035ec8a9"
+  },
+  "shots": [
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10"
+  ],
+  "excluded_shots": [
+    "s01",
+    "s11"
+  ],
+  "scope": {
+    "first_pts": 415232,
+    "last_pts": 2633472,
+    "stop_pts_exclusive": 2633728,
+    "native_frame_count": 8666
+  },
+  "rig_bindings": {
+    "main": {
+      "rig_id": "main",
+      "camera_index": 0,
+      "physical_rig_alias": "main_long_side",
+      "installation_id": "ankara_2026/main_long_side/broadcast_session",
+      "label_zh": "长边主机位"
+    },
+    "secondary": {
+      "rig_id": "secondary",
+      "camera_index": 1,
+      "physical_rig_alias": "secondary_long_side",
+      "installation_id": "ankara_2026/secondary_long_side/broadcast_session",
+      "label_zh": "长边副机位"
+    },
+    "end": {
+      "rig_id": "end",
+      "camera_index": 2,
+      "physical_rig_alias": "low_end",
+      "installation_id": "ankara_2026/low_end/broadcast_session",
+      "label_zh": "低位端部"
+    }
+  },
+  "coverage": {
+    "native_frames": 8666,
+    "visible_grid_frames": 8666,
+    "frames_with_eligible_uv": 8629,
+    "eligible_uv": 1167844,
+    "per_frame": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\coverage.csv",
+      "sha256": "22de242728c3aa476f23280386876224949444240770ef6befb8b64f52ed4002"
+    }
+  },
+  "time_parameterisation": {
+    "shot_origin": "first native PTS of each shot",
+    "seconds": "(pts - pts[0]) / 12800",
+    "first_control_time_seconds": -0.06,
+    "control_dt_seconds": 0.02,
+    "arrays": "{shot}_pts, {shot}_controls, {shot}_rig",
+    "controls_are_spline_coefficients": true,
+    "hard_cut_motion_independent": true
+  },
+  "joint_fit": {
+    "selected": "joint_radial",
+    "implemented_by": "Project native joint camera / material and source-motion configuration, CUDA resident residuals and cuDSS",
+    "fit": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_radial\\fit.json",
+      "sha256": "c088f366256b02f6f79639490f2cc4814b2924f719001ca6e7330a55b4223fdb"
+    },
+    "solve_log": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_radial\\solve.jsonl",
+      "sha256": "666ddae375e8ef2626f6284a1350613f7d0f76229e8ea00f181c2dcdb37f0a78"
+    },
+    "stages": {
+      "joint_seed": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_seed\\fit.json",
+          "sha256": "080e4cda5141f33dd86f4193b7817732c474c43ef646fbfc790ecc49dfc686f7"
+        },
+        "active_rows": 34187,
+        "motion_pairs": null,
+        "accepted_trials": 5
+      },
+      "joint_coarse": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_coarse\\fit.json",
+          "sha256": "1a53b2fc1b4f225960746e9d53f0f9c42c92be6e8b97911a6cfdf79bf22abfb6"
+        },
+        "active_rows": 316050,
+        "motion_pairs": null,
+        "accepted_trials": 12
+      },
+      "joint_steady": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_steady\\fit.json",
+          "sha256": "29ac408fb58ce29906b58831a525e8ee53b03ce5d63c2acef6189e69d340ac6e"
+        },
+        "active_rows": 316050,
+        "motion_pairs": 78788,
+        "accepted_trials": 12
+      },
+      "joint_full": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_full\\fit.json",
+          "sha256": "9204d038a1f8898244176caa76fc05fbd4ab613a0d32cf7672f1252e97136307"
+        },
+        "active_rows": 768213,
+        "motion_pairs": 78788,
+        "accepted_trials": 14
+      },
+      "joint_refined": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_refined\\fit.json",
+          "sha256": "4b9e55ec4970771783dd48f464535eb302f6ee53859dd427073271e76768b2f8"
+        },
+        "active_rows": 890896,
+        "motion_pairs": 72122,
+        "accepted_trials": 11
+      },
+      "joint_balanced": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_balanced\\fit.json",
+          "sha256": "0bf04fb58639e2bd927bf9c4be7e1cfbbc2834a7536bb4f85c584aa7e056ca91"
+        },
+        "active_rows": 890896,
+        "motion_pairs": 72122,
+        "accepted_trials": 11
+      },
+      "joint_corner": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_corner\\fit.json",
+          "sha256": "3acfc417e236fe48214c6e9481fd76be40cabde2bdbc7c1d838be56d5e1902ad"
+        },
+        "active_rows": 901781,
+        "motion_pairs": 71794,
+        "accepted_trials": 8
+      },
+      "joint_borders": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_borders\\fit.json",
+          "sha256": "5d0dc1905b12272dd84d4cba0aa9b10741ceb5fd7a116be77876cc420ceca406"
+        },
+        "active_rows": 904604,
+        "motion_pairs": 71794,
+        "accepted_trials": 9
+      },
+      "joint_faces": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_faces\\fit.json",
+          "sha256": "a622806a952abf00974c2ee3045dfc939e1f176d9d8fca8bd5f3d9c627b0a071"
+        },
+        "active_rows": 907233,
+        "motion_pairs": 71767,
+        "accepted_trials": 17
+      },
+      "joint_lens": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_lens\\fit.json",
+          "sha256": "9b596f628a85d5a9f5b489c0e6c302ba92c907ec2179be493e33f16526f085c5"
+        },
+        "active_rows": 907233,
+        "motion_pairs": 71768,
+        "accepted_trials": 89
+      },
+      "joint_radial": {
+        "fit": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_radial\\fit.json",
+          "sha256": "c088f366256b02f6f79639490f2cc4814b2924f719001ca6e7330a55b4223fdb"
+        },
+        "active_rows": 907233,
+        "motion_pairs": 71768,
+        "accepted_trials": 95
+      }
+    },
+    "active_rows": 907233,
+    "temporal_pairs": 71768,
+    "source_triplet_groups": 50587,
+    "training_pixel_residual": {
+      "rows": 907233,
+      "invalid": 0,
+      "rms": 3.625894735330194,
+      "p50": 1.367829742930893,
+      "p90": 4.351029931460155,
+      "p95": 6.613654382489523,
+      "worst": 83.90314552979699
+    },
+    "accepted_trials": 95,
+    "stop_reason": "stopped_by_caller",
+    "numerically_converged": false,
+    "selected_shared_optics": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\guide_radial\\radial_seed.json",
+      "sha256": "9d25c0a470c44810c0c9635efbc3d0cf4191763bb840319f90d986e0d8304b56"
+    },
+    "source_guided_repair": "Reidentified successive physical advertising panels in the first 197 source frames of S08. Bound and reread physical material, restored canonical held folds. Corrected shared main-camera low-zoom radial calibration using training frames. All three rigs per installation and all nine cut-delimited trajectories use the frozen physical rink.",
+    "observations": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\input_faces\\inputs.json",
+      "sha256": "0f630fada2799ce98cf873ff109d14c34adbe00f7844cc6ca18b8873d430f229"
+    },
+    "tracks": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\tracks_faces\\inputs.json",
+      "sha256": "9bd68f06725569df776ddecef48f7eb86d26b319c784ac3764059b50011b9ce8"
+    },
+    "mattes": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\visibility_reviewed\\binding.json",
+      "sha256": "b008d419358758c26aa51bdca9b3de9f39ef9142ad03996b6eb1f6cfebfafe04"
+    },
+    "freeze": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_freeze.json",
+      "sha256": "c9fbe16e97bec7f30dfa388ba86f21d56ad948329d1fdd7e273c5b01258d81a9"
+    }
+  },
+  "pixel_review": {
+    "measure": "Original material UV to the closest point on the same named native projected curve, in source pixels",
+    "held_time_fold": 2,
+    "held_exposures": 579,
+    "aggregate": {
+      "all_before": {
+        "rows": 92977,
+        "invalid": 292,
+        "rms": 32.13844893358124,
+        "p50": 3.986322220738269,
+        "p90": 11.568139024488532,
+        "p95": 15.744468032641368,
+        "worst": 600.5976827368455
+      },
+      "all_after": {
+        "rows": 92977,
+        "invalid": 0,
+        "rms": 4.710177890054548,
+        "p50": 1.9413675220875584,
+        "p90": 5.973403294665769,
+        "p95": 8.84287194991684,
+        "worst": 72.35401164987222
+      },
+      "ice_before": {
+        "rows": 24024,
+        "invalid": 76,
+        "rms": 37.19738820938139,
+        "p50": 4.059949990953875,
+        "p90": 13.373279310615676,
+        "p95": 18.633847766134025,
+        "worst": 547.7048217079802
+      },
+      "ice_after": {
+        "rows": 24024,
+        "invalid": 0,
+        "rms": 5.717572071658133,
+        "p50": 1.990708040772128,
+        "p90": 7.22790442423254,
+        "p95": 11.398334184967117,
+        "worst": 72.35401164987222
+      },
+      "board_before": {
+        "rows": 30162,
+        "invalid": 0,
+        "rms": 7.945076446868336,
+        "p50": 4.537231328290561,
+        "p90": 11.836689621557696,
+        "p95": 15.640273624220555,
+        "worst": 170.11340720060912
+      },
+      "board_after": {
+        "rows": 30162,
+        "invalid": 0,
+        "rms": 3.5351242417780053,
+        "p50": 1.886709900611753,
+        "p90": 5.036462153039489,
+        "p95": 6.4432663341151,
+        "worst": 34.09634656551643
+      },
+      "ad_before": {
+        "rows": 38791,
+        "invalid": 216,
+        "rms": 39.66580195952304,
+        "p50": 3.534148636548363,
+        "p90": 9.969225031275332,
+        "p95": 13.428624000489833,
+        "worst": 600.5976827368455
+      },
+      "ad_after": {
+        "rows": 38791,
+        "invalid": 0,
+        "rms": 4.818024724728897,
+        "p50": 1.9594767622515872,
+        "p90": 6.279779886305942,
+        "p95": 9.081868874553198,
+        "worst": 69.77817667111356
+      }
+    },
+    "comparison": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\qa_delivery\\comparison.json",
+      "sha256": "451882780bf71a241e4cd1c06aa3bd140233b84302d6d991accb6fa2ecddfb3d"
+    },
+    "per_shot": {
+      "s02": {
+        "confirmed_rig": "end",
+        "original_clock": {
+          "first_pts": 415232,
+          "last_pts": 480000,
+          "stop_pts_exclusive": 480256,
+          "native_frame_count": 254
+        },
+        "full_broadcast": {
+          "first_full_pts": 107810560,
+          "last_full_pts": 107888128,
+          "stop_full_pts_exclusive": 107888384,
+          "full_display_frame_count": 304,
+          "full_time_base_num": 1,
+          "full_time_base_den": 15360,
+          "best_match_to_first_short_pts": 107810816,
+          "best_match_to_last_short_pts": 107888128
+        },
+        "native_frames": 254,
+        "eligible_source_rows": 33991,
+        "frames_with_eligible_uv": 254,
+        "direct_uv_gaps": [],
+        "training_source_rows": 25367,
+        "training_exposures": 187,
+        "held_source_exposures": 21,
+        "held_pixels": {
+          "rows": 3266,
+          "invalid": 0,
+          "rms": 4.817424699347016,
+          "p50": 3.3789305954777604,
+          "p90": 7.834041545031721,
+          "p95": 9.530261429786753,
+          "worst": 18.156859987269353
+        },
+        "held_baseline": {
+          "rows": 3266,
+          "invalid": 0,
+          "rms": 3.9756487544374,
+          "p50": 2.281916432860201,
+          "p90": 6.317576145621273,
+          "p95": 7.64561339615846,
+          "worst": 17.275229774469985
+        },
+        "by_surface": {
+          "ice": {
+            "before": {
+              "rows": 302,
+              "invalid": 0,
+              "rms": 6.583619001896954,
+              "p50": 2.090336239867539,
+              "p90": 13.968586831011356,
+              "p95": 15.74621252294108,
+              "worst": 17.275229774469985
+            },
+            "after": {
+              "rows": 302,
+              "invalid": 0,
+              "rms": 6.961916422949424,
+              "p50": 6.0252553303148035,
+              "p90": 9.624877442182838,
+              "p95": 11.206894794924297,
+              "worst": 18.156859987269353
+            }
+          },
+          "board": {
+            "before": {
+              "rows": 383,
+              "invalid": 0,
+              "rms": 6.088085420392784,
+              "p50": 5.978217933845729,
+              "p90": 8.088222397481676,
+              "p95": 8.44576304105026,
+              "worst": 9.909120917039711
+            },
+            "after": {
+              "rows": 383,
+              "invalid": 0,
+              "rms": 3.236964524246481,
+              "p50": 2.7540378461154895,
+              "p90": 4.9458441863677765,
+              "p95": 5.573737473115468,
+              "worst": 8.078213984872528
+            }
+          },
+          "ad": {
+            "before": {
+              "rows": 2581,
+              "invalid": 0,
+              "rms": 3.0706504066424736,
+              "p50": 1.9008744688238564,
+              "p90": 4.7685496949817034,
+              "p95": 5.905405179296739,
+              "worst": 11.260297616746005
+            },
+            "after": {
+              "rows": 2581,
+              "invalid": 0,
+              "rms": 4.705404547125182,
+              "p50": 3.2912101285402304,
+              "p90": 7.649080479647384,
+              "p95": 9.531545290309836,
+              "worst": 18.086880756691276
+            }
+          }
+        },
+        "worst_exposure_by_p95": {
+          "pts": 479744,
+          "rows": 219,
+          "before": {
+            "rows": 219,
+            "invalid": 0,
+            "rms": 4.327395813331058,
+            "p50": 2.2532022111772134,
+            "p90": 6.832885280469285,
+            "p95": 8.593622086648073,
+            "worst": 16.20208736710799
+          },
+          "after": {
+            "rows": 219,
+            "invalid": 0,
+            "rms": 6.137311913956569,
+            "p50": 3.976707455420186,
+            "p90": 10.729792360710512,
+            "p95": 12.04422025568237,
+            "worst": 18.086880756691276
+          }
+        },
+        "largest_point": {
+          "pts": 436224,
+          "original_seconds": 34.08,
+          "material": "source_verified_width_centre",
+          "family": "lane3",
+          "path": "d78_material_169/path0",
+          "uv": [
+            173.34830383195248,
+            971.2103075528927
+          ],
+          "error_px": 18.156859987269353
+        },
+        "two_axis_corners": {
+          "rows": 5,
+          "invalid": 0,
+          "rms": 3.708917497392384,
+          "p50": 3.445305029225867,
+          "p90": 4.420818168397105,
+          "p95": 4.540086295096124,
+          "worst": 4.659354421795143,
+          "frames": 5
+        },
+        "image_review": {
+          "sampled_frames": 11,
+          "observation_zh": "开场坐姿到抬臂，背景二维码、踢脚板和冰面斜线均入画。低角度下冰线很淡，lane3 局部的实测点与投影有间距。"
+        },
+        "image_samples": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\s02.jpg",
+          "sha256": "8180db018f01af4689690fce6507c92b38c355632e363be789298b6614a1a2fb"
+        }
+      },
+      "s03": {
+        "confirmed_rig": "main",
+        "original_clock": {
+          "first_pts": 480256,
+          "last_pts": 712960,
+          "stop_pts_exclusive": 713216,
+          "native_frame_count": 910
+        },
+        "full_broadcast": {
+          "first_full_pts": 107888384,
+          "last_full_pts": 108168192,
+          "stop_full_pts_exclusive": 108168448,
+          "full_display_frame_count": 1094,
+          "full_time_base_num": 1,
+          "full_time_base_den": 15360,
+          "best_match_to_first_short_pts": 107888640,
+          "best_match_to_last_short_pts": 108168192
+        },
+        "native_frames": 910,
+        "eligible_source_rows": 122858,
+        "frames_with_eligible_uv": 910,
+        "direct_uv_gaps": [],
+        "training_source_rows": 95424,
+        "training_exposures": 713,
+        "held_source_exposures": 66,
+        "held_pixels": {
+          "rows": 9881,
+          "invalid": 0,
+          "rms": 5.292117878351983,
+          "p50": 2.585836156788883,
+          "p90": 7.757280975586457,
+          "p95": 10.620640602842057,
+          "worst": 33.85975949639343
+        },
+        "held_baseline": {
+          "rows": 9881,
+          "invalid": 0,
+          "rms": 6.440727468389537,
+          "p50": 3.4614850901094893,
+          "p90": 10.683276476489606,
+          "p95": 14.768784368090225,
+          "worst": 26.736577829553593
+        },
+        "by_surface": {
+          "ice": {
+            "before": {
+              "rows": 2108,
+              "invalid": 0,
+              "rms": 6.225724145803279,
+              "p50": 3.37064330046522,
+              "p90": 10.406320013045065,
+              "p95": 13.237230448924116,
+              "worst": 26.736577829553593
+            },
+            "after": {
+              "rows": 2108,
+              "invalid": 0,
+              "rms": 5.751923647831222,
+              "p50": 2.460391411907989,
+              "p90": 7.165145591196505,
+              "p95": 12.21133576857489,
+              "worst": 33.85975949639343
+            }
+          },
+          "board": {
+            "before": {
+              "rows": 3698,
+              "invalid": 0,
+              "rms": 6.19126653072679,
+              "p50": 3.6745468438867244,
+              "p90": 10.106520667212674,
+              "p95": 14.28830644543,
+              "worst": 18.969681441006088
+            },
+            "after": {
+              "rows": 3698,
+              "invalid": 0,
+              "rms": 3.8275531458093157,
+              "p50": 2.459048309237926,
+              "p90": 6.280325485971612,
+              "p95": 7.701777837181543,
+              "worst": 11.494934345161882
+            }
+          },
+          "ad": {
+            "before": {
+              "rows": 4075,
+              "invalid": 0,
+              "rms": 6.763978557520068,
+              "p50": 3.332238715889624,
+              "p90": 11.71496589229578,
+              "p95": 16.48166465170177,
+              "worst": 21.056138439803213
+            },
+            "after": {
+              "rows": 4075,
+              "invalid": 0,
+              "rms": 6.12374734991806,
+              "p50": 2.821372784603187,
+              "p90": 9.653489483478076,
+              "p95": 13.788711573278361,
+              "worst": 25.98496459029662
+            }
+          }
+        },
+        "worst_exposure_by_p95": {
+          "pts": 496128,
+          "rows": 274,
+          "before": {
+            "rows": 274,
+            "invalid": 0,
+            "rms": 4.071423400999994,
+            "p50": 2.714686816995021,
+            "p90": 6.685826064141102,
+            "p95": 7.373265316999154,
+            "worst": 9.842003386785668
+          },
+          "after": {
+            "rows": 274,
+            "invalid": 0,
+            "rms": 9.592100930377221,
+            "p50": 4.477398516303262,
+            "p90": 19.92751642835307,
+            "p95": 22.538335569521298,
+            "worst": 25.98496459029662
+          }
+        },
+        "largest_point": {
+          "pts": 668672,
+          "original_seconds": 52.24,
+          "material": "source_verified_width_centre",
+          "family": "lane4",
+          "path": "d78_material_170/path0",
+          "uv": [
+            1726.011708600694,
+            915.9513678089165
+          ],
+          "error_px": 33.85975949639343
+        },
+        "two_axis_corners": {
+          "rows": 18,
+          "invalid": 0,
+          "rms": 10.164851782261156,
+          "p50": 7.130824783860432,
+          "p90": 17.043898747389385,
+          "p95": 18.003088927092463,
+          "worst": 18.97195983425367,
+          "frames": 6
+        },
+        "image_review": {
+          "sampled_frames": 11,
+          "observation_zh": "从明和地所广告前起身，经过横摇和变焦。斜向冰线能跟到远景，00:52.240 的 lane4 局部实测点在投影一侧。"
+        },
+        "image_samples": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\s03.jpg",
+          "sha256": "a2a5cdbff34935e65ebd03ff465e37a177e7bd28aa74e529a14e3967a555071c"
+        }
+      },
+      "s04": {
+        "confirmed_rig": "secondary",
+        "original_clock": {
+          "first_pts": 713216,
+          "last_pts": 868608,
+          "stop_pts_exclusive": 868864,
+          "native_frame_count": 608
+        },
+        "full_broadcast": {
+          "first_full_pts": 108168448,
+          "last_full_pts": 108354560,
+          "stop_full_pts_exclusive": 108354816,
+          "full_display_frame_count": 728,
+          "full_time_base_num": 1,
+          "full_time_base_den": 15360,
+          "best_match_to_first_short_pts": 108168448,
+          "best_match_to_last_short_pts": 108354560
+        },
+        "native_frames": 608,
+        "eligible_source_rows": 90792,
+        "frames_with_eligible_uv": 608,
+        "direct_uv_gaps": [],
+        "training_source_rows": 72029,
+        "training_exposures": 481,
+        "held_source_exposures": 44,
+        "held_pixels": {
+          "rows": 6968,
+          "invalid": 0,
+          "rms": 6.975447148947324,
+          "p50": 2.571654236668828,
+          "p90": 8.412285106291586,
+          "p95": 11.140567978138892,
+          "worst": 69.77817667111356
+        },
+        "held_baseline": {
+          "rows": 6968,
+          "invalid": 0,
+          "rms": 9.487038445268356,
+          "p50": 7.200774135258811,
+          "p90": 15.242830403185858,
+          "p95": 18.324074544149276,
+          "worst": 23.66772223516627
+        },
+        "by_surface": {
+          "ice": {
+            "before": {
+              "rows": 1413,
+              "invalid": 0,
+              "rms": 12.674638697198075,
+              "p50": 11.235359485701858,
+              "p90": 20.632472601910504,
+              "p95": 21.35396404989415,
+              "worst": 23.66772223516627
+            },
+            "after": {
+              "rows": 1413,
+              "invalid": 0,
+              "rms": 7.296179402255059,
+              "p50": 5.487363026740073,
+              "p90": 11.710419129325594,
+              "p95": 12.835295206530539,
+              "worst": 16.849379008075847
+            }
+          },
+          "board": {
+            "before": {
+              "rows": 2539,
+              "invalid": 0,
+              "rms": 8.656462109543655,
+              "p50": 6.457395491212736,
+              "p90": 14.19096068783799,
+              "p95": 16.99879276169888,
+              "worst": 19.37965730607678
+            },
+            "after": {
+              "rows": 2539,
+              "invalid": 0,
+              "rms": 2.8340477281904506,
+              "p50": 2.0854640656736425,
+              "p90": 4.579211326500259,
+              "p95": 5.637525782573268,
+              "worst": 7.642761942288064
+            }
+          },
+          "ad": {
+            "before": {
+              "rows": 3016,
+              "invalid": 0,
+              "rms": 8.342300332866305,
+              "p50": 5.672747413400987,
+              "p90": 13.302261635958942,
+              "p95": 16.944282044147734,
+              "worst": 20.961752070733798
+            },
+            "after": {
+              "rows": 3016,
+              "invalid": 0,
+              "rms": 8.984001416787017,
+              "p50": 2.5153321303880465,
+              "p90": 7.069578925822994,
+              "p95": 11.13278298841259,
+              "worst": 69.77817667111356
+            }
+          }
+        },
+        "worst_exposure_by_p95": {
+          "pts": 809216,
+          "rows": 177,
+          "before": {
+            "rows": 177,
+            "invalid": 0,
+            "rms": 11.560505095762771,
+            "p50": 10.178617823741153,
+            "p90": 17.63650454178357,
+            "p95": 18.664791654990488,
+            "worst": 20.415001783903364
+          },
+          "after": {
+            "rows": 177,
+            "invalid": 0,
+            "rms": 23.280827582020574,
+            "p50": 5.472803622581906,
+            "p90": 51.33933502489656,
+            "p95": 61.63846890365039,
+            "worst": 69.42724416254401
+          }
+        },
+        "largest_point": {
+          "pts": 808704,
+          "original_seconds": 63.18,
+          "material": "white_letter",
+          "family": "Ad2",
+          "path": "print_instance/Ad2::Ad2.print.SKATING_G",
+          "uv": [
+            1799.8285494607503,
+            614.5214476005018
+          ],
+          "error_px": 69.77817667111356
+        },
+        "two_axis_corners": {
+          "rows": 20,
+          "invalid": 0,
+          "rms": 7.130319681104635,
+          "p50": 5.893140820180207,
+          "p90": 11.341349464942777,
+          "p95": 11.75886644778717,
+          "worst": 13.281946963352828,
+          "frames": 10
+        },
+        "image_review": {
+          "sampled_frames": 11,
+          "observation_zh": "横摇经过 ISU-SKATING.COM 广告，广告的上下边可对照。01:03.180 可直接看到 Ad2 部分白色字形与绿色轮廓横向错开。"
+        },
+        "image_samples": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\s04.jpg",
+          "sha256": "192ec49d6b43b30b994e8965b10b8466a6880913803745fe96849e02344bc25a"
+        }
+      },
+      "s05": {
+        "confirmed_rig": "main",
+        "original_clock": {
+          "first_pts": 868864,
+          "last_pts": 1383936,
+          "stop_pts_exclusive": 1384192,
+          "native_frame_count": 2013
+        },
+        "full_broadcast": {
+          "first_full_pts": 108354816,
+          "last_full_pts": 108973312,
+          "stop_full_pts_exclusive": 108973568,
+          "full_display_frame_count": 2417,
+          "full_time_base_num": 1,
+          "full_time_base_den": 15360,
+          "best_match_to_first_short_pts": 108354816,
+          "best_match_to_last_short_pts": 108973312
+        },
+        "native_frames": 2013,
+        "eligible_source_rows": 314747,
+        "frames_with_eligible_uv": 2013,
+        "direct_uv_gaps": [],
+        "training_source_rows": 243435,
+        "training_exposures": 1581,
+        "held_source_exposures": 132,
+        "held_pixels": {
+          "rows": 25732,
+          "invalid": 0,
+          "rms": 3.415955221456421,
+          "p50": 1.4922077565912713,
+          "p90": 4.0895960316708875,
+          "p95": 5.038274236585953,
+          "worst": 35.14472874661244
+        },
+        "held_baseline": {
+          "rows": 25732,
+          "invalid": 0,
+          "rms": 5.164680508054698,
+          "p50": 3.269388850070043,
+          "p90": 8.290882952720452,
+          "p95": 10.024371377360579,
+          "worst": 30.33895324312376
+        },
+        "by_surface": {
+          "ice": {
+            "before": {
+              "rows": 6910,
+              "invalid": 0,
+              "rms": 6.198514330583947,
+              "p50": 3.588631725560358,
+              "p90": 9.936593967946246,
+              "p95": 12.533520507661668,
+              "worst": 30.33895324312376
+            },
+            "after": {
+              "rows": 6910,
+              "invalid": 0,
+              "rms": 4.666395198945297,
+              "p50": 1.1896652200943965,
+              "p90": 4.310956345324747,
+              "p95": 5.927615723225002,
+              "worst": 35.14472874661244
+            }
+          },
+          "board": {
+            "before": {
+              "rows": 9060,
+              "invalid": 0,
+              "rms": 5.245291632693579,
+              "p50": 3.4243810366228384,
+              "p90": 8.675462868646864,
+              "p95": 10.045630108582676,
+              "worst": 17.96919252904909
+            },
+            "after": {
+              "rows": 9060,
+              "invalid": 0,
+              "rms": 2.891479631075959,
+              "p50": 1.7733817502409492,
+              "p90": 4.158641036454266,
+              "p95": 4.843450757062187,
+              "worst": 16.218545694390407
+            }
+          },
+          "ad": {
+            "before": {
+              "rows": 9762,
+              "invalid": 0,
+              "rms": 4.192799882137626,
+              "p50": 2.988696804012099,
+              "p90": 6.6243551965709555,
+              "p95": 8.127286383431514,
+              "worst": 19.785560750051893
+            },
+            "after": {
+              "rows": 9762,
+              "invalid": 0,
+              "rms": 2.754107220518706,
+              "p50": 1.431339321824511,
+              "p90": 3.860512951952926,
+              "p95": 4.912088297229465,
+              "worst": 27.985534815059857
+            }
+          }
+        },
+        "worst_exposure_by_p95": {
+          "pts": 1047552,
+          "rows": 179,
+          "before": {
+            "rows": 179,
+            "invalid": 0,
+            "rms": 10.595453018821736,
+            "p50": 7.699766487867207,
+            "p90": 16.213055128398395,
+            "p95": 22.114681379269374,
+            "worst": 29.43179030971781
+          },
+          "after": {
+            "rows": 179,
+            "invalid": 0,
+            "rms": 10.191344223499406,
+            "p50": 2.6577179058232745,
+            "p90": 11.465503595410443,
+            "p95": 30.4350912484311,
+            "worst": 35.139158845872174
+          }
+        },
+        "largest_point": {
+          "pts": 1047040,
+          "original_seconds": 81.8,
+          "material": "source_verified_width_centre",
+          "family": "lane3",
+          "path": "d78_material_168/path0",
+          "uv": [
+            1435.4035853762864,
+            686.9192729261224
+          ],
+          "error_px": 35.14472874661244
+        },
+        "two_axis_corners": {
+          "rows": 39,
+          "invalid": 0,
+          "rms": 7.024943510971706,
+          "p50": 3.929952946400566,
+          "p90": 9.571119236285368,
+          "p95": 13.710062962322706,
+          "worst": 23.908515028075023,
+          "frames": 22
+        },
+        "image_review": {
+          "sampled_frames": 11,
+          "observation_zh": "从穿越冰面、跳跃到围挡前的旋转，远近景都有蓝线及广告参照。01:21.800 的淡冰线读数有局部偏离。"
+        },
+        "image_samples": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\s05.jpg",
+          "sha256": "6c67887c71ff11f6c187aac2783bbcc715fc2cfbbd28cf78d42326d9d0dbd37d"
+        }
+      },
+      "s06": {
+        "confirmed_rig": "secondary",
+        "original_clock": {
+          "first_pts": 1384192,
+          "last_pts": 1460736,
+          "stop_pts_exclusive": 1460992,
+          "native_frame_count": 300
+        },
+        "full_broadcast": {
+          "first_full_pts": 108973568,
+          "last_full_pts": 109065472,
+          "stop_full_pts_exclusive": 109065728,
+          "full_display_frame_count": 360,
+          "full_time_base_num": 1,
+          "full_time_base_den": 15360,
+          "best_match_to_first_short_pts": 108973568,
+          "best_match_to_last_short_pts": 109065472
+        },
+        "native_frames": 300,
+        "eligible_source_rows": 43153,
+        "frames_with_eligible_uv": 300,
+        "direct_uv_gaps": [],
+        "training_source_rows": 33209,
+        "training_exposures": 228,
+        "held_source_exposures": 22,
+        "held_pixels": {
+          "rows": 3288,
+          "invalid": 0,
+          "rms": 5.303944771072616,
+          "p50": 3.216207177557026,
+          "p90": 8.628883432825463,
+          "p95": 11.037145420167096,
+          "worst": 28.11185571827035
+        },
+        "held_baseline": {
+          "rows": 3288,
+          "invalid": 0,
+          "rms": 12.457074943560428,
+          "p50": 10.75331677271669,
+          "p90": 19.074093989006425,
+          "p95": 21.629439958643243,
+          "worst": 31.35484145771708
+        },
+        "by_surface": {
+          "ice": {
+            "before": {
+              "rows": 42,
+              "invalid": 0,
+              "rms": 22.668245237203966,
+              "p50": 22.926804588247663,
+              "p90": 28.322977661430144,
+              "p95": 30.110395942168175,
+              "worst": 31.35484145771708
+            },
+            "after": {
+              "rows": 42,
+              "invalid": 0,
+              "rms": 17.407186131266666,
+              "p50": 16.219431535769626,
+              "p90": 24.735889684509026,
+              "p95": 27.02728783102467,
+              "worst": 28.11185571827035
+            }
+          },
+          "board": {
+            "before": {
+              "rows": 1606,
+              "invalid": 0,
+              "rms": 13.470927289404788,
+              "p50": 12.2429593312974,
+              "p90": 20.567130637148406,
+              "p95": 23.421392135542174,
+              "worst": 27.490052723455157
+            },
+            "after": {
+              "rows": 1606,
+              "invalid": 0,
+              "rms": 5.231808645114767,
+              "p50": 2.9313494891566574,
+              "p90": 9.947052099264525,
+              "p95": 11.567035759314265,
+              "worst": 16.258345938346267
+            }
+          },
+          "ad": {
+            "before": {
+              "rows": 1640,
+              "invalid": 0,
+              "rms": 10.96590446981331,
+              "p50": 8.990658684041513,
+              "p90": 17.64911156371368,
+              "p95": 19.16643788939496,
+              "worst": 28.193340411295754
+            },
+            "after": {
+              "rows": 1640,
+              "invalid": 0,
+              "rms": 4.6729558212079665,
+              "p50": 3.3391465466325454,
+              "p90": 7.407348166776103,
+              "p95": 8.687043859432091,
+              "worst": 24.494847816451237
+            }
+          }
+        },
+        "worst_exposure_by_p95": {
+          "pts": 1458432,
+          "rows": 196,
+          "before": {
+            "rows": 196,
+            "invalid": 0,
+            "rms": 14.724990461679306,
+            "p50": 14.103844687060116,
+            "p90": 21.74416394337347,
+            "p95": 23.480009144591847,
+            "worst": 29.262602539698765
+          },
+          "after": {
+            "rows": 196,
+            "invalid": 0,
+            "rms": 6.511758178644154,
+            "p50": 2.225362407553364,
+            "p90": 9.562780674537805,
+            "p95": 13.806074556325596,
+            "worst": 27.070801244452248
+          }
+        },
+        "largest_point": {
+          "pts": 1457920,
+          "original_seconds": 113.9,
+          "material": "source_verified_width_centre",
+          "family": "goal_line_right",
+          "path": "demo_initial/goal_line_right:0",
+          "uv": [
+            1466.2225102680318,
+            1003.1220694350171
+          ],
+          "error_px": 28.11185571827035
+        },
+        "two_axis_corners": {
+          "rows": 0,
+          "invalid": 0,
+          "frames": 0
+        },
+        "image_review": {
+          "sampled_frames": 11,
+          "observation_zh": "从圆环附近跟至端部围挡，跳跃落冰和右侧球门线附近均有样本。01:53.900 在冰鞋附近的线与实测点有偏移，缺少可双边定位的广告角点。"
+        },
+        "image_samples": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\s06.jpg",
+          "sha256": "f5bac6820746a593148d2c96314fc8552fe49356f5ade91d9d7bf1ed4cc41fad"
+        }
+      },
+      "s07": {
+        "confirmed_rig": "end",
+        "original_clock": {
+          "first_pts": 1460992,
+          "last_pts": 1864448,
+          "stop_pts_exclusive": 1864704,
+          "native_frame_count": 1577
+        },
+        "full_broadcast": {
+          "first_full_pts": 109065728,
+          "last_full_pts": 109549824,
+          "stop_full_pts_exclusive": 109550080,
+          "full_display_frame_count": 1892,
+          "full_time_base_num": 1,
+          "full_time_base_den": 15360,
+          "best_match_to_first_short_pts": 109065728,
+          "best_match_to_last_short_pts": 109549824
+        },
+        "native_frames": 1577,
+        "eligible_source_rows": 99065,
+        "frames_with_eligible_uv": 1540,
+        "direct_uv_gaps": [
+          {
+            "first_pts": 1599744,
+            "last_pts": 1599744,
+            "frames": 1
+          },
+          {
+            "first_pts": 1601536,
+            "last_pts": 1601536,
+            "frames": 1
+          },
+          {
+            "first_pts": 1643008,
+            "last_pts": 1643008,
+            "frames": 1
+          },
+          {
+            "first_pts": 1651968,
+            "last_pts": 1651968,
+            "frames": 1
+          },
+          {
+            "first_pts": 1652736,
+            "last_pts": 1652736,
+            "frames": 1
+          },
+          {
+            "first_pts": 1653248,
+            "last_pts": 1653248,
+            "frames": 1
+          },
+          {
+            "first_pts": 1653760,
+            "last_pts": 1653760,
+            "frames": 1
+          },
+          {
+            "first_pts": 1654272,
+            "last_pts": 1654272,
+            "frames": 1
+          },
+          {
+            "first_pts": 1654784,
+            "last_pts": 1655040,
+            "frames": 2
+          },
+          {
+            "first_pts": 1655808,
+            "last_pts": 1655808,
+            "frames": 1
+          },
+          {
+            "first_pts": 1656576,
+            "last_pts": 1657344,
+            "frames": 4
+          },
+          {
+            "first_pts": 1658368,
+            "last_pts": 1658368,
+            "frames": 1
+          },
+          {
+            "first_pts": 1659392,
+            "last_pts": 1659392,
+            "frames": 1
+          },
+          {
+            "first_pts": 1660160,
+            "last_pts": 1660416,
+            "frames": 2
+          },
+          {
+            "first_pts": 1662464,
+            "last_pts": 1662464,
+            "frames": 1
+          },
+          {
+            "first_pts": 1663232,
+            "last_pts": 1663488,
+            "frames": 2
+          },
+          {
+            "first_pts": 1665280,
+            "last_pts": 1665280,
+            "frames": 1
+          },
+          {
+            "first_pts": 1670656,
+            "last_pts": 1670656,
+            "frames": 1
+          },
+          {
+            "first_pts": 1812736,
+            "last_pts": 1812736,
+            "frames": 1
+          },
+          {
+            "first_pts": 1813248,
+            "last_pts": 1813504,
+            "frames": 2
+          },
+          {
+            "first_pts": 1814016,
+            "last_pts": 1814016,
+            "frames": 1
+          },
+          {
+            "first_pts": 1820160,
+            "last_pts": 1820160,
+            "frames": 1
+          },
+          {
+            "first_pts": 1820672,
+            "last_pts": 1821184,
+            "frames": 3
+          },
+          {
+            "first_pts": 1821696,
+            "last_pts": 1821696,
+            "frames": 1
+          },
+          {
+            "first_pts": 1824000,
+            "last_pts": 1824000,
+            "frames": 1
+          },
+          {
+            "first_pts": 1829120,
+            "last_pts": 1829120,
+            "frames": 1
+          },
+          {
+            "first_pts": 1829888,
+            "last_pts": 1830144,
+            "frames": 2
+          }
+        ],
+        "training_source_rows": 75443,
+        "training_exposures": 1215,
+        "held_source_exposures": 96,
+        "held_pixels": {
+          "rows": 8362,
+          "invalid": 0,
+          "rms": 4.93665926531819,
+          "p50": 2.4439258945800013,
+          "p90": 7.370110828622079,
+          "p95": 10.811185870763234,
+          "worst": 24.918914042303378
+        },
+        "held_baseline": {
+          "rows": 8362,
+          "invalid": 0,
+          "rms": 7.335572670331619,
+          "p50": 4.680905432892556,
+          "p90": 11.854525776575235,
+          "p95": 14.103126600657957,
+          "worst": 32.08298932038843
+        },
+        "by_surface": {
+          "ice": {
+            "before": {
+              "rows": 2031,
+              "invalid": 0,
+              "rms": 9.432927698249399,
+              "p50": 5.610793069132742,
+              "p90": 15.144468743829295,
+              "p95": 20.422562799211413,
+              "worst": 32.08298932038843
+            },
+            "after": {
+              "rows": 2031,
+              "invalid": 0,
+              "rms": 6.378631063531533,
+              "p50": 3.387791927402078,
+              "p90": 11.31462768241407,
+              "p95": 14.489704231134205,
+              "worst": 22.894433872583797
+            }
+          },
+          "board": {
+            "before": {
+              "rows": 1843,
+              "invalid": 0,
+              "rms": 7.554352049470135,
+              "p50": 6.533485942191269,
+              "p90": 11.501608495907737,
+              "p95": 12.912136251915575,
+              "worst": 17.924922705477716
+            },
+            "after": {
+              "rows": 1843,
+              "invalid": 0,
+              "rms": 3.7225873801263765,
+              "p50": 2.2552403828115786,
+              "p90": 6.172788667136476,
+              "p95": 7.120624295076699,
+              "worst": 16.494105160737725
+            }
+          },
+          "ad": {
+            "before": {
+              "rows": 4488,
+              "invalid": 0,
+              "rms": 6.046261556162656,
+              "p50": 3.937013193976414,
+              "p90": 9.762688046788938,
+              "p95": 12.403885192512789,
+              "worst": 20.941326537763047
+            },
+            "after": {
+              "rows": 4488,
+              "invalid": 0,
+              "rms": 4.615621279867864,
+              "p50": 2.2092643495129742,
+              "p90": 6.569248591470592,
+              "p95": 9.515827015626925,
+              "worst": 24.918914042303378
+            }
+          }
+        },
+        "worst_exposure_by_p95": {
+          "pts": 1659904,
+          "rows": 7,
+          "before": {
+            "rows": 7,
+            "invalid": 0,
+            "rms": 12.111184615545156,
+            "p50": 11.533071433262755,
+            "p90": 13.659909533424184,
+            "p95": 14.467684641948498,
+            "worst": 15.27545975047282
+          },
+          "after": {
+            "rows": 7,
+            "invalid": 0,
+            "rms": 18.58735642258637,
+            "p50": 18.132501594820155,
+            "p90": 20.208332773568266,
+            "p95": 20.997826017981815,
+            "worst": 21.78731926239537
+          }
+        },
+        "largest_point": {
+          "pts": 1616640,
+          "original_seconds": 126.3,
+          "material": "white_letter",
+          "family": "Ad4",
+          "path": "print_instance/Ad4::Ad4.ANKARA.native440.boundary_4",
+          "uv": [
+            1259.1606211841922,
+            449.99100190190245
+          ],
+          "error_px": 24.918914042303378
+        },
+        "two_axis_corners": {
+          "rows": 11,
+          "invalid": 0,
+          "rms": 5.571914706655373,
+          "p50": 3.523242722061492,
+          "p90": 8.374479288860513,
+          "p95": 9.200347902159987,
+          "worst": 10.026216515459458,
+          "frames": 8
+        },
+        "image_review": {
+          "sampled_frames": 11,
+          "observation_zh": "低位端部横摇经过 WYNDHAM、长边看台和冰面圆环。远景和旋转段网格可见；37 帧缺少合格直接材料取点，最长连续 4 帧。"
+        },
+        "image_samples": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\s07.jpg",
+          "sha256": "0af52491ec678bd030db2976a4d0ce38e22ea81b121a21bf418192907c4bd705"
+        }
+      },
+      "s08": {
+        "confirmed_rig": "main",
+        "original_clock": {
+          "first_pts": 1864704,
+          "last_pts": 2161408,
+          "stop_pts_exclusive": 2161664,
+          "native_frame_count": 1160
+        },
+        "full_broadcast": {
+          "first_full_pts": 109550080,
+          "last_full_pts": 109907200,
+          "stop_full_pts_exclusive": 109907456,
+          "full_display_frame_count": 1396,
+          "full_time_base_num": 1,
+          "full_time_base_den": 15360,
+          "best_match_to_first_short_pts": 109550080,
+          "best_match_to_last_short_pts": 109907200
+        },
+        "native_frames": 1160,
+        "eligible_source_rows": 183092,
+        "frames_with_eligible_uv": 1160,
+        "direct_uv_gaps": [],
+        "training_source_rows": 142223,
+        "training_exposures": 908,
+        "held_source_exposures": 77,
+        "held_pixels": {
+          "rows": 14033,
+          "invalid": 0,
+          "rms": 3.880733506718596,
+          "p50": 1.9349057375838534,
+          "p90": 5.151225093330798,
+          "p95": 6.8475973962006185,
+          "worst": 72.35401164987222
+        },
+        "held_baseline": {
+          "rows": 14033,
+          "invalid": 292,
+          "rms": 81.76272522270783,
+          "p50": 4.364987823575183,
+          "p90": 10.97293673254672,
+          "p95": 47.383135297188076,
+          "worst": 600.5976827368455
+        },
+        "by_surface": {
+          "ice": {
+            "before": {
+              "rows": 5203,
+              "invalid": 76,
+              "rms": 79.05831931485802,
+              "p50": 5.176168545342081,
+              "p90": 18.24973566216197,
+              "p95": 151.0507893054131,
+              "worst": 547.7048217079802
+            },
+            "after": {
+              "rows": 5203,
+              "invalid": 0,
+              "rms": 4.287326821290451,
+              "p50": 2.089254863167828,
+              "p90": 4.8986811735780575,
+              "p95": 6.074917172991483,
+              "worst": 72.35401164987222
+            }
+          },
+          "board": {
+            "before": {
+              "rows": 4689,
+              "invalid": 0,
+              "rms": 9.830314311576675,
+              "p50": 4.1168502006837056,
+              "p90": 9.636616347927399,
+              "p95": 11.916401699678564,
+              "worst": 170.11340720060912
+            },
+            "after": {
+              "rows": 4689,
+              "invalid": 0,
+              "rms": 3.709324397015347,
+              "p50": 1.8576663515968825,
+              "p90": 5.365256979861369,
+              "p95": 7.685902862841238,
+              "worst": 16.95635366722687
+            }
+          },
+          "ad": {
+            "before": {
+              "rows": 4141,
+              "invalid": 216,
+              "rms": 122.98056848670791,
+              "p50": 3.5327267836396112,
+              "p90": 9.165974832031667,
+              "p95": 427.1585682660411,
+              "worst": 600.5976827368455
+            },
+            "after": {
+              "rows": 4141,
+              "invalid": 0,
+              "rms": 3.515745224306431,
+              "p50": 1.8234396232935333,
+              "p90": 5.374773547611656,
+              "p95": 7.328143889923538,
+              "worst": 20.55622259157398
+            }
+          }
+        },
+        "worst_exposure_by_p95": {
+          "pts": 1884672,
+          "rows": 97,
+          "before": {
+            "rows": 97,
+            "invalid": 16,
+            "rms": 290.39415134434677,
+            "p50": 170.11340720060912,
+            "p90": 455.71449289818884,
+            "p95": 480.7432349678631,
+            "worst": 483.00406614815194
+          },
+          "after": {
+            "rows": 97,
+            "invalid": 0,
+            "rms": 12.017861993625171,
+            "p50": 3.7204651059311455,
+            "p90": 13.893270361896166,
+            "p95": 19.245805266102103,
+            "worst": 72.35401164987222
+          }
+        },
+        "largest_point": {
+          "pts": 1884672,
+          "original_seconds": 147.24,
+          "material": "paired_annulus_middle",
+          "family": "F1",
+          "path": "demo_initial/F1:middle",
+          "uv": [
+            279.9197576631195,
+            509.3848681637159
+          ],
+          "error_px": 72.35401164987222
+        },
+        "two_axis_corners": {
+          "rows": 30,
+          "invalid": 0,
+          "rms": 6.955208018681106,
+          "p50": 4.671959909438709,
+          "p90": 12.192143595114576,
+          "p95": 14.183560408291344,
+          "worst": 15.905135456632566,
+          "frames": 17
+        },
+        "image_review": {
+          "sampled_frames": 11,
+          "observation_zh": "切入可见近侧台面、远端 Ad14 和冰面圆环；远端广告框已落回实体广告。02:27.240 的 F1 圆环仍有明显单点偏差；横摇后复查了中近景围挡和切出前的蓝线。"
+        },
+        "image_samples": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\s08.jpg",
+          "sha256": "d68a259945d1f2d668ca26cd24db741a4b1e64dcf13b21a942ce15bacd49ace1"
+        }
+      },
+      "s09": {
+        "confirmed_rig": "secondary",
+        "original_clock": {
+          "first_pts": 2161664,
+          "last_pts": 2384128,
+          "stop_pts_exclusive": 2384384,
+          "native_frame_count": 870
+        },
+        "full_broadcast": {
+          "first_full_pts": 109907456,
+          "last_full_pts": 110174464,
+          "stop_full_pts_exclusive": 110174720,
+          "full_display_frame_count": 1044,
+          "full_time_base_num": 1,
+          "full_time_base_den": 15360,
+          "best_match_to_first_short_pts": 109907456,
+          "best_match_to_last_short_pts": 110174464
+        },
+        "native_frames": 870,
+        "eligible_source_rows": 120109,
+        "frames_with_eligible_uv": 870,
+        "direct_uv_gaps": [],
+        "training_source_rows": 94517,
+        "training_exposures": 690,
+        "held_source_exposures": 55,
+        "held_pixels": {
+          "rows": 8249,
+          "invalid": 0,
+          "rms": 7.42245690360896,
+          "p50": 2.2174233716230294,
+          "p90": 11.571224225240831,
+          "p95": 17.493593908486655,
+          "worst": 37.669765008968604
+        },
+        "held_baseline": {
+          "rows": 8249,
+          "invalid": 0,
+          "rms": 10.391455201106606,
+          "p50": 6.707739925956181,
+          "p90": 18.25199761384626,
+          "p95": 20.370810548874445,
+          "worst": 25.123227415854064
+        },
+        "by_surface": {
+          "ice": {
+            "before": {
+              "rows": 948,
+              "invalid": 0,
+              "rms": 15.75538153406812,
+              "p50": 15.705323418652755,
+              "p90": 20.668119931185423,
+              "p95": 22.613981179076465,
+              "worst": 24.4099254878688
+            },
+            "after": {
+              "rows": 948,
+              "invalid": 0,
+              "rms": 15.998178545678556,
+              "p50": 9.58288527128856,
+              "p90": 28.269309199103663,
+              "p95": 33.77241416746814,
+              "worst": 35.585880574073386
+            }
+          },
+          "board": {
+            "before": {
+              "rows": 3306,
+              "invalid": 0,
+              "rms": 10.613211682974267,
+              "p50": 6.808779609756227,
+              "p90": 19.202568757554165,
+              "p95": 21.829389915355392,
+              "worst": 25.123227415854064
+            },
+            "after": {
+              "rows": 3306,
+              "invalid": 0,
+              "rms": 4.220082435061345,
+              "p50": 1.675297799969142,
+              "p90": 4.549589066662486,
+              "p95": 5.751453666785116,
+              "worst": 34.09634656551643
+            }
+          },
+          "ad": {
+            "before": {
+              "rows": 3995,
+              "invalid": 0,
+              "rms": 8.41706420954683,
+              "p50": 5.293405378522936,
+              "p90": 14.187802484697686,
+              "p95": 18.796118785214965,
+              "worst": 22.712484887367857
+            },
+            "after": {
+              "rows": 3995,
+              "invalid": 0,
+              "rms": 6.18754527538878,
+              "p50": 2.1887057006874056,
+              "p90": 10.589340894481388,
+              "p95": 14.614227927497467,
+              "worst": 37.669765008968604
+            }
+          }
+        },
+        "worst_exposure_by_p95": {
+          "pts": 2174976,
+          "rows": 116,
+          "before": {
+            "rows": 116,
+            "invalid": 0,
+            "rms": 16.43011033512115,
+            "p50": 16.12680957727951,
+            "p90": 22.268148370488994,
+            "p95": 22.895051591682346,
+            "worst": 23.975094728251314
+          },
+          "after": {
+            "rows": 116,
+            "invalid": 0,
+            "rms": 26.166326492286515,
+            "p50": 22.225892055888888,
+            "p90": 34.723868520866404,
+            "p95": 34.993372067243484,
+            "worst": 35.585880574073386
+          }
+        },
+        "largest_point": {
+          "pts": 2174720,
+          "original_seconds": 169.9,
+          "material": "white_letter",
+          "family": "Ad7",
+          "path": "print_instance/Ad7::Ad7.logo_part00",
+          "uv": [
+            1092.9536350768383,
+            314.24553606111044
+          ],
+          "error_px": 37.669765008968604
+        },
+        "two_axis_corners": {
+          "rows": 19,
+          "invalid": 0,
+          "rms": 8.147736975923959,
+          "p50": 5.865003188717428,
+          "p90": 15.122312345320857,
+          "p95": 17.805968003716476,
+          "worst": 17.852676769813005,
+          "frames": 16
+        },
+        "image_review": {
+          "sampled_frames": 11,
+          "observation_zh": "起段副机位跟拍时，运动模糊明显，Ad7 的左边和字形与画面有偏移。02:49.900–02:49.920 的广告及冰线值得优先看，后段横摇经过长边广告。"
+        },
+        "image_samples": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\s09.jpg",
+          "sha256": "1e56bd9196d28247bce5fb01c29b593e2e7172d2538fb0b5f1c761dda6a23443"
+        }
+      },
+      "s10": {
+        "confirmed_rig": "main",
+        "original_clock": {
+          "first_pts": 2384384,
+          "last_pts": 2633472,
+          "stop_pts_exclusive": 2633728,
+          "native_frame_count": 974
+        },
+        "full_broadcast": {
+          "first_full_pts": 110174720,
+          "last_full_pts": 110473984,
+          "stop_full_pts_exclusive": 110474240,
+          "full_display_frame_count": 1170,
+          "full_time_base_num": 1,
+          "full_time_base_den": 15360,
+          "best_match_to_first_short_pts": 110174720,
+          "best_match_to_last_short_pts": 110473984
+        },
+        "native_frames": 974,
+        "eligible_source_rows": 160037,
+        "frames_with_eligible_uv": 974,
+        "direct_uv_gaps": [],
+        "training_source_rows": 125586,
+        "training_exposures": 774,
+        "held_source_exposures": 66,
+        "held_pixels": {
+          "rows": 13198,
+          "invalid": 0,
+          "rms": 2.8718854213598717,
+          "p50": 1.5222307631602494,
+          "p90": 4.41670624302039,
+          "p95": 5.620687036257953,
+          "worst": 21.993725633828074
+        },
+        "held_baseline": {
+          "rows": 13198,
+          "invalid": 0,
+          "rms": 4.316842124610073,
+          "p50": 2.7761654241867886,
+          "p90": 6.9180071772864125,
+          "p95": 8.083708911076172,
+          "worst": 21.829977461286077
+        },
+        "by_surface": {
+          "ice": {
+            "before": {
+              "rows": 5067,
+              "invalid": 0,
+              "rms": 3.60289444256271,
+              "p50": 2.3911201842813017,
+              "p90": 5.859532842014471,
+              "p95": 7.587685060949737,
+              "worst": 16.48911503516897
+            },
+            "after": {
+              "rows": 5067,
+              "invalid": 0,
+              "rms": 2.867421555891389,
+              "p50": 1.6471385078808163,
+              "p90": 4.6903479195098505,
+              "p95": 6.00278502324471,
+              "worst": 10.203573040583366
+            }
+          },
+          "board": {
+            "before": {
+              "rows": 3038,
+              "invalid": 0,
+              "rms": 5.331604202850741,
+              "p50": 3.5333182563939474,
+              "p90": 7.466443983052441,
+              "p95": 8.828638903194017,
+              "worst": 21.829977461286077
+            },
+            "after": {
+              "rows": 3038,
+              "invalid": 0,
+              "rms": 3.1275235077688857,
+              "p50": 1.4564998120338584,
+              "p90": 3.9749555125960376,
+              "p95": 5.331589072971938,
+              "worst": 19.15340798654975
+            }
+          },
+          "ad": {
+            "before": {
+              "rows": 5093,
+              "invalid": 0,
+              "rms": 4.29187962630192,
+              "p50": 2.9498324436438303,
+              "p90": 7.136881907422514,
+              "p95": 8.126672643966362,
+              "worst": 20.598760003889844
+            },
+            "after": {
+              "rows": 5093,
+              "invalid": 0,
+              "rms": 2.7126312539761823,
+              "p50": 1.4531969185526166,
+              "p90": 4.176247468450076,
+              "p95": 5.279894319611732,
+              "worst": 21.993725633828074
+            }
+          }
+        },
+        "worst_exposure_by_p95": {
+          "pts": 2391552,
+          "rows": 296,
+          "before": {
+            "rows": 296,
+            "invalid": 0,
+            "rms": 5.186071712872843,
+            "p50": 3.966585418941496,
+            "p90": 8.406282003925597,
+            "p95": 9.180617434341517,
+            "worst": 11.776649470179507
+          },
+          "after": {
+            "rows": 296,
+            "invalid": 0,
+            "rms": 5.308135799503917,
+            "p50": 2.7258034980661914,
+            "p90": 9.674382339982042,
+            "p95": 11.463899391934502,
+            "worst": 16.43324531213237
+          }
+        },
+        "largest_point": {
+          "pts": 2435584,
+          "original_seconds": 190.28,
+          "material": "white_letter",
+          "family": "Ad4",
+          "path": "print_instance/Ad4::Ad4.ANKARA.native440.boundary_4",
+          "uv": [
+            1725.7740921961838,
+            404.1621060392453
+          ],
+          "error_px": 21.993725633828074
+        },
+        "two_axis_corners": {
+          "rows": 10,
+          "invalid": 0,
+          "rms": 6.798516127866993,
+          "p50": 3.4174904752756703,
+          "p90": 11.365421900609924,
+          "p95": 12.66991368047495,
+          "worst": 13.974405460339982,
+          "frames": 6
+        },
+        "image_review": {
+          "sampled_frames": 11,
+          "observation_zh": "最后一段从滑行进入中心附近的旋转、低姿和终姿，红线与 ANKARA 广告可对看。03:10.280 广告字样存在局部偏移；末帧可读转播计时 2:49。"
+        },
+        "image_samples": {
+          "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\s10.jpg",
+          "sha256": "165cba863d3b112d91d696c93226a37421f8130c1370fb7ff17f35375d529272"
+        }
+      }
+    },
+    "complete_support": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\qa_delivery\\support.json",
+      "sha256": "5f6e2aecbe75d9e69e335811effb324bbc1c6577e0bdf975fe104c0d92c6f727"
+    },
+    "corners": {
+      "method": "2D intersection of measured source panel sides against the corresponding native corner",
+      "aggregate": {
+        "rows": 152,
+        "invalid": 0,
+        "rms": 7.427885684948082,
+        "p50": 4.633701697503518,
+        "p90": 12.048719825791338,
+        "p95": 15.980578038503092,
+        "worst": 23.908515028075023
+      },
+      "represented_shots": 8,
+      "represented_frames": 90,
+      "protocol": {
+        "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\qa_delivery\\corner_protocol.json",
+        "sha256": "ab21fa0649b2e5f6be649b27d278e66104251439feff1460531e8a362afe7afc"
+      },
+      "points": {
+        "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\qa_delivery\\corners.json",
+        "sha256": "092abbf5423740e5eaa5d143bb5d7f0887fd7c79d0908596e3ac11e11a1e9c43"
+      }
+    },
+    "motion": {
+      "reserved": {
+        "board_adjacent": {
+          "frames": 4492,
+          "p50": 0.30882761568423645,
+          "p90": 1.0674288016200455,
+          "p95": 1.6406407316264247,
+          "max": 39.9950084856985
+        },
+        "board_lag8": {
+          "frames": 954,
+          "p50": 0.9051094428124489,
+          "p90": 4.563774271711235,
+          "p95": 7.240317754049652,
+          "max": 34.432119117010835
+        },
+        "board_jitter": {
+          "frames": 3403,
+          "p50": 0.28953490116625646,
+          "p90": 0.7362522420618265,
+          "p95": 1.0103244176036528,
+          "max": 25.149559549469622
+        },
+        "ice_adjacent": {
+          "frames": 59,
+          "p50": 0.5648786818623468,
+          "p90": 2.521487428384725,
+          "p95": 5.432440628927072,
+          "max": 6.6717838416712585
+        },
+        "ice_lag8": {
+          "frames": 9,
+          "p50": 1.4455550242121302,
+          "p90": 6.675337331093523,
+          "p95": 8.246830628305158,
+          "max": 9.818323925516795
+        },
+        "ice_jitter": {
+          "frames": 30,
+          "p50": 0.5232170820728927,
+          "p90": 1.3154603719621856,
+          "p95": 1.5910722689533114,
+          "max": 2.5554251106699013
+        }
+      },
+      "units": {
+        "adjacent": "20 ms model displacement minus static source displacement",
+        "jitter": "model three-frame second difference minus source second difference",
+        "lag8": "160 ms model displacement minus static source displacement"
+      },
+      "report": {
+        "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\motion_delivery\\motion.json",
+        "sha256": "7f2f18c1e05a122c153efe962ade56c554249a2d976b4387eede27b645686e83"
+      }
+    },
+    "opening_repair": {
+      "visible_print_border": {
+        "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\qa_delivery\\ad14_visible_border.json",
+        "sha256": "a825de5f83a7c5db943a43166707e98ee5f29ff5da268e7ce3a28215ce7eea17"
+      },
+      "unfitted_ice": {
+        "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\qa_delivery\\fresh_ice.json",
+        "sha256": "4eb3cc6b2c752a21471d18d231355d063269f5929ee4463237f4ab047c778be8"
+      },
+      "new_ice_protocol": {
+        "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\supplement_ice\\protocol.json",
+        "sha256": "00d041348652e2a443efbdbc7846fc417e8ecc8750f18569a4d98870fb1e37af"
+      },
+      "same_source_material_comparison": {
+        "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\qa_delivery\\repair_curve_check.json",
+        "sha256": "a736e23c303a3de6bb8735c4eae0211ceb33326b42411ed05d9df0b55c8b1462"
+      }
+    },
+    "limits": "Original footage used for navigation. Earlier holdout inspections triggered an S08 reread and wide-angle correction. Final material test rows were excluded from the fit. Pixels on one curve and frame are correlated. No independent metric survey.",
+    "per_exposure_summary": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\qa_delivery\\per_exposure.json",
+      "sha256": "aa54db34784ef0aa51083076fb9248efd0167d63836949bef407d968fcd04e2c"
+    },
+    "original_and_overlay_detail": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\largest_point_crops.jpg",
+      "sha256": "36cd504946b7c2a257a41602b7d6ceba3787705c7f6bf95c02b7e0028d4a37b9"
+    }
+  },
+  "full_review": {
+    "video": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\stefania_gladki_ankara_grid_1080p50.mp4",
+      "sha256": "1044d09965b2d525269e2b8958063de78d10256e5e385589a99e38baf8a4df6e",
+      "bytes": 192004300
+    },
+    "source_clock": "1/12800",
+    "first_source_pts": 415232,
+    "last_source_pts": 2633472,
+    "native_frame_count": 8666,
+    "source_canvas": [
+      1920,
+      1080
+    ],
+    "review_canvas": [
+      2560,
+      1144
+    ],
+    "native_paths": {
+      "ice": 68,
+      "board": 2,
+      "advertisement": 852
+    },
+    "audio": {
+      "original_source": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\aX1WpzuHJ4E.mp4",
+      "source_sha256": "ec4f087bc71f8b494461776636d702ee035fb425070f01cf49deb3c7db479fbe",
+      "source_sample_rate": 44100,
+      "first_sample_inclusive": 1430604,
+      "stop_sample_exclusive": 9074016,
+      "encoded_codec": "aac",
+      "duration_seconds": 173.32,
+      "range_source_seconds": [
+        32.44,
+        205.76
+      ],
+      "verification_mono_22050hz_2s_correlation": [
+        0.9998863049289453,
+        0.9999932180995588,
+        0.9999687544676833,
+        0.9999792859193847,
+        0.9999807203387886,
+        0.999976454436779,
+        0.9999879438218875,
+        0.9999754361289529,
+        0.9999718752855196
+      ],
+      "same_encoded_video_packets_with_pts_dts_sha256": "13c15f70a8132d1e4e9e7f5c753ddfff67db807bf5a8f0fe239d681fab243809"
+    },
+    "encoded_clock": {
+      "decoded_frames": 8666,
+      "native_PTS_equal": true,
+      "display_speed": 1
+    },
+    "render_receipt": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\review.json",
+      "sha256": "6977807252fbcffcba2a0a240e8b17a7762f9eef4118fe2a2d1e07fd53b59d6c"
+    },
+    "sample_clock": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\source_pts.json",
+      "sha256": "e3bf73d04bcaa3c4923fdd66a2af77c41c4392441d8407c8f352f514481c09a0"
+    },
+    "visual_review": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\delivery_review\\inspection\\reviewed.json",
+      "sha256": "3314b4c088a93a17e01f1e5f9bc0261d1be62d2b2d4e61038d9a540c80c7ac50"
+    }
+  },
+  "resume": {
+    "checkpoint": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\joint_radial\\camera.npz",
+      "sha256": "1fcde749f93891364b1e2d8625662b168d25c7c17d3de83aa9348a46035ec8a9"
+    },
+    "source_clock_and_camera_arrays": "Byte-identical OneDrive camera and native Data stage. load_camera(shot, stage) uses the original PTS. Requested shots in scope order.",
+    "environment": {
+      "RINKSPACE_ANKARA_PROGRAMME_SCOPE": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\rebuild_scope.json",
+      "RINKSPACE_ANKARA_PROGRAMME_OUTPUT": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125"
+    },
+    "working_directory": "D:\\OneDrive\\codex_projs\\RinkSpace",
+    "fit_script": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\tools\\stability_fit.py",
+    "example_arguments": [
+      "--previous",
+      "joint_radial",
+      "--observations",
+      "input_faces",
+      "--tracks",
+      "tracks_faces",
+      "--out",
+      "joint_continuation",
+      "--stride",
+      "28",
+      "--shot-strides",
+      "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\fit_1125\\guide_faces\\stride.json",
+      "--seed-stride",
+      "0",
+      "--trust",
+      ".67",
+      "--triplet-scale",
+      ".72",
+      "--preserve-track-holdouts",
+      "--protect-measurement-folds"
+    ]
+  }
+}

@@ -109,3 +109,33 @@ __global__ void lm_qp_conditional_active(LinearView l,SolverView s,const double*
     if(code!=int(s.applied[l.q+id]))atomicAdd(result,1);
     s.step[l.q+id]=x;s.blocked[id]=code!=0;s.active_delta[id]=code?x:0.;
 }
+__global__ void lm_qp_prior_endpoint_change(LinearView l,SolverView s,double* out){
+    int m=blockIdx.x*blockDim.x+threadIdx.x;double change=0.,scale=0.;
+    if(m<l.npriors){
+        const auto pr=l.priors[m];double x0=0.,d=0.;
+        for(int a=0;a<pr.col_count;++a){
+            const int col=l.prior_columns[pr.col_begin+a];const double j=l.prior_jac[pr.jac_offset+a];
+            x0+=j*s.applied[col];d+=j*(s.step[col]-s.applied[col]);
+        }
+        const double r=l.prior_stats[3*size_t(m)],gamma=l.prior_stats[3*size_t(m)+1];
+        const double la=gamma*(r+x0)*d,lb=gamma*d*d;
+        change=la+.5*lb;scale=fabs(la)+.5*fabs(lb);
+    }
+    change=block_reduce<0>(change);scale=block_reduce<0>(scale);
+    if(!threadIdx.x){atomicAdd(out,change);atomicAdd(out+1,scale);}
+}
+__global__ void lm_qp_prior_line(LinearView l,SolverView s,double alpha,double* out){
+    int m=blockIdx.x*blockDim.x+threadIdx.x;double slope=0.,curvature=0.,scale=0.;
+    if(m<l.npriors){
+        const auto pr=l.priors[m];double x=0.,d=0.;
+        for(int a=0;a<pr.col_count;++a){
+            const int col=l.prior_columns[pr.col_begin+a];const double j=l.prior_jac[pr.jac_offset+a];
+            const double dk=s.step[col]-s.applied[col];
+            x+=j*(s.applied[col]+alpha*dk);d+=j*dk;
+        }
+        const double r=l.prior_stats[3*size_t(m)],gamma=l.prior_stats[3*size_t(m)+1];
+        slope=gamma*(r+x)*d;curvature=gamma*d*d;scale=fabs(slope);
+    }
+    slope=block_reduce<0>(slope);curvature=block_reduce<0>(curvature);scale=block_reduce<0>(scale);
+    if(!threadIdx.x){atomicAdd(out,slope);atomicAdd(out+1,curvature);atomicAdd(out+2,scale);}
+}

@@ -11,7 +11,7 @@ from .body_clock import source_seconds, time_base
 from .programme_skate_evidence import programme_observation_path
 from .rebuild_prepare import digest, load
 from .sequence_skate_state import shoe_curve_from_packet
-from .skate_checkpoint import validate_checkpoint_identity
+from .skate_checkpoint import validate_checkpoint_identity, validate_curve_only_checkpoint
 from .skate_physics import fk_state
 from .trajectory_backend import load_reference
 
@@ -22,6 +22,7 @@ class ProgrammeBladeTrajectory:
     def __init__(self, project, prepared, source, parameter):
         prepared = Path(prepared)
         saved = load(parameter)
+        validate_curve_only_checkpoint(saved)
         camera_binding = json.loads(str(saved['camera_binding_json']))
         shared, _, camera, document, _ = load_reference(
             project, prepared, source, native_library=camera_binding.get('native_library'))

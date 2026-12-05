@@ -1,11 +1,9 @@
 """Bake existing articulated results to display meshes; never fit or infer poses."""
 from __future__ import annotations
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 import argparse
-import errno
 import json
-import os
 import shutil
 import time
 import numpy as np
@@ -13,6 +11,7 @@ from scipy.spatial import cKDTree
 from calibration.program_tracking.body_tracking.rebuild_body_geometry import CompactBody
 from calibration.program_tracking.body_tracking.footwear_geometry import extra_rotations,equipment_world,lowest_blade_world
 from .data import ResultCatalog,CachedSequence,load_npz,digest,source_support_state,_rotations,MESH_CACHE_SCHEMA
+from .cache_use import file_lock as _cache_writer_lock, share_unchanged_mesh_arrays
 
 
 def _body_parameters(packet):
@@ -78,13 +77,14 @@ class FullSurface:
         result=self.body.forward(pose,delta,additional_rotations=extra_rotations(leg),with_frames=True)
         return self._surface_from_compact(*result)
 
-    def forward_rotations(self,local_R,*,hand_local_R=None):
-        """Use actual body/hand rotations once, without adding a hand mean."""
+    def forward_rotations(self,local_R,*,hand_local_R=None,face_local_R=None):
+        """Use actual local rotations once; absent channels keep the historical defaults."""
         kwargs={} if hand_local_R is None else dict(hand_local_R=hand_local_R)
+        if face_local_R is not None:kwargs['face_local_R']=face_local_R
         result=self.body.forward_rotations(local_R,with_frames=True,**kwargs)
         return self._surface_from_compact(*result,**kwargs)
 
-    def sample_vertices(self,joints,frames,vertex_ids=None,*,hand_local_R=None,double_precision=False):
+    def sample_vertices(self,joints,frames,vertex_ids=None,*,hand_local_R=None,face_local_R=None,double_precision=False):
         """Skin full or selected SMPL-X vertices with the same FK/LBS core.
 
         joints/frames are CompactBody's body-local native22 outputs. The return
@@ -98,6 +98,9 @@ class FullSurface:
         rot[:,:22]=frames;position[:,:22]=joints/self.body.scale+self.body.J[0]
         for j in range(1,22):local[:,j]=np.swapaxes(frames[:,self.body.parents[j]],-1,-2)@frames[:,j]
         local[:,22:]=self.body.default
+        if face_local_R is not None:
+            from calibration.program_tracking.body_tracking.face_state import validate_face
+            local[:,22:25]=validate_face(face_local_R,n)
         if hand_local_R is not None:
             # Standard native55: face 22..24, left hand 25..39, right 40..54.
             hands=_rotations(hand_local_R,(n,2,15,3,3),'surface hand local rotations')
@@ -135,7 +138,7 @@ class FullSurface:
                 # calls may duplicate preparation; they share no work buffer.
                 self._sample_double_cache=entry
             shaped,posedirs,weights_T=entry[1]
-            if hand_local_R is None:
+            if hand_local_R is None and face_local_R is None:
                 # Preserve the legacy constant-tail arithmetic and geometry.
                 tail=(self.body.default-np.eye(3)).reshape(297)
                 default_shaped=shaped+(tail@posedirs[189:]).reshape(-1,3)
@@ -160,8 +163,9 @@ class FullSurface:
         vertices=np.einsum('nvab,nvb->nva',blend_r,posed)+blend_t
         return (vertices-self.body.J[0])*self.body.scale
 
-    def _surface_from_compact(self,coco,joints,proxy,frames,*,hand_local_R=None):
+    def _surface_from_compact(self,coco,joints,proxy,frames,*,hand_local_R=None,face_local_R=None):
         kwargs={} if hand_local_R is None else dict(hand_local_R=hand_local_R)
+        if face_local_R is not None:kwargs['face_local_R']=face_local_R
         vertices=self.sample_vertices(joints,frames,**kwargs)
         model_vertices=vertices[:,self.compact_vertex_ids]/self.body.scale+self.body.J[0]
         full_coco=(np.einsum('vj,nvc->njc',self.body.reg,model_vertices)-self.body.J[0])*self.body.scale
@@ -179,14 +183,38 @@ def _reconstruction_error(actual,expected,label):
     return error
 
 
-def prepare_variant(catalog,variant,surface=None):
-    path,identity=catalog.cache_path(variant)
-    if (path/'metadata.json').is_file():return path
+@contextmanager
+def prepared_variant(catalog,variant,surface=None):
+    """Pin the requested mesh across preparation and handoff to its reader."""
+    from rinkspace.review.body_storage import preview_scope
+    from rinkspace.viewer3d.cache_use import cache_use
     v=catalog.variant(variant) if isinstance(variant,str) else variant
     root = catalog.cache_root.resolve()
-    if path.parent.resolve() != root or path.resolve() != root / path.name:
-        raise ValueError(f'Invalid mesh cache path: {path}')
+    scope=preview_scope(catalog) if hasattr(catalog,'data_root') else None
     root.mkdir(parents=True, exist_ok=True)
+    with ExitStack() as leases:
+        published = getattr(catalog, 'registered_mesh', None)
+        pinned = published if (published is not None and published.parent == root and published.is_dir()
+                               and published.resolve() == published) else None
+        if pinned is not None:
+            leases.enter_context(cache_use(root, entry=pinned.name))
+        path, identity = catalog.cache_path(v)
+        if path.parent.resolve() != root or path.resolve() != root / path.name:
+            raise ValueError(f'Invalid mesh cache path: {path}')
+        if path != pinned:
+            leases.enter_context(cache_use(root, entry=path.name))
+        if not (path/'metadata.json').is_file():
+            _publish_variant(catalog,v,identity,path,surface,scope)
+        yield path
+
+
+def prepare_variant(catalog,variant,surface=None):
+    with prepared_variant(catalog,variant,surface) as path:
+        return path
+
+
+def _publish_variant(catalog,v,identity,path,surface,scope):
+    root=path.parent
     with _cache_writer_lock(root / f'.{path.name}.lock'):
         if (path / 'metadata.json').is_file():
             return path
@@ -196,45 +224,29 @@ def prepare_variant(catalog,variant,surface=None):
         if staging.resolve() != staging:
             raise ValueError(f'Invalid mesh staging path: {staging}')
         if staging.exists():
+            if scope:
+                from rinkspace.review.body_storage import STAGING_FILES, inside
+                if any(not inside(f,staging) or not f.is_file() or f.name not in STAGING_FILES
+                       for f in staging.iterdir()):
+                    raise FileExistsError(f'Unrecognized contents in mesh staging directory: {staging}')
             shutil.rmtree(staging)
         staging.mkdir()
         try:
-            frames, seconds = _write_variant_cache(catalog, v, identity, staging, surface)
+            if scope:
+                (staging/'preview-owner.json').write_text(json.dumps(dict(config=str(catalog.config_path.resolve()),
+                    result=str(catalog.result_path(v).resolve()),variant=v['id'])),encoding='utf8')
+            frames, seconds = _write_variant_cache(catalog, v, identity, staging, surface, scope)
+            if scope:
+                share_unchanged_mesh_arrays(staging, v['id'], identity['result'])
+            (staging/'preview-owner.json').unlink(missing_ok=True)
             staging.rename(path)
         finally:
             if staging.exists():
                 shutil.rmtree(staging)
-    print(json.dumps(dict(variant=v['id'], frames=frames, seconds=seconds, path=str(path))), flush=True)
-    return path
+    print(json.dumps(dict(variant=v['id'],frames=frames,seconds=seconds,path=str(path))),flush=True)
 
 
-@contextmanager
-def _cache_writer_lock(path):
-    with path.open('a+b') as lock:
-        if os.name != 'nt':
-            import fcntl
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-            yield
-            return
-
-        import msvcrt
-        while True:
-            try:
-                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-            except OSError as exc:
-                if exc.errno != errno.EACCES:
-                    raise
-                time.sleep(0.1)
-            else:
-                break
-        try:
-            yield
-        finally:
-            lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
-
-
-def _write_variant_cache(catalog, v, identity, staging, surface):
+def _write_variant_cache(catalog, v, identity, staging, surface, scope=None):
     source_flags,warning_identity=catalog.source_identity()
     if warning_identity!=identity['source_identity_sha256']:
         raise ValueError('Source identity warnings changed during cache preparation')
@@ -259,6 +271,8 @@ def _write_variant_cache(catalog, v, identity, staging, surface):
             if fullbody:
                 hand=state.get('hand_local_R')
                 kwargs={} if hand is None else dict(hand_local_R=hand[a:b])
+                face=state.get('face_local_R')
+                if face is not None:kwargs['face_local_R']=face[a:b]
                 local,coco,native,proxy,frames,error=surface.forward_rotations(state['local_R'][a:b],**kwargs)
             else:local,coco,native,proxy,frames,error=surface.forward(catalog.packet['pose_axis_angle'][a:b],state['delta'][a:b],state['leg'][a:b])
             if not np.isfinite(error) or error<0.:raise ValueError('Nonfinite or invalid full/compact surface error')
@@ -311,6 +325,9 @@ def _write_variant_cache(catalog, v, identity, staging, surface):
             cache_state['hand_local_R_mid']=state['hand_local_R']
             for key in ('hand_pose_schema_version','hand_pose_origin','hand_mean_convention','hand_prior_sha256'):
                 if key in state['saved']:cache_state[key]=state['saved'][key]
+        if state.get('face_local_R') is not None:
+            cache_state['face_local_R_mid']=state['face_local_R']
+            cache_state['quality_face_schema']=identity['face_pose']
         if fullbody:
             cache_state['window_mask']=state['saved']['window_mask']
             cache_state.update(state['footwear'])
@@ -319,7 +336,16 @@ def _write_variant_cache(catalog, v, identity, staging, surface):
         dynamic_surface=fullbody and 'boot_surface' in state['footwear']
         equipment_description='saved fixed-topology boot surface with local dynamic upper; rigid lower-boot and blade attachment' if dynamic_surface else ('saved rigid 14-vertex shell and lower-edge strip' if fullbody or state['geometry'] is not None else 'original five-point blade proxy; no fitted boot shell in this old variant')
         if versioned_skate:equipment_description='saved connected lower-skate solids, fixed-topology articulated upper and cavity, exact dual edges and contact witnesses; legacy landmarks are observation adapters only'
+        saved_assembly=fullbody and 'skate_mesh_local_m' in state['footwear']
+        if saved_assembly:
+            equipment_description='saved subject-fitted rigid upper, outsole, heel, posts and steel in both ankle frames'
         metadata=dict(schema=MESH_CACHE_SCHEMA,identity=identity,variant=v,frames=n,vertices_per_frame=len(surface.shaped),source_time_base=list(getattr(catalog,'time_base',(1,12800))),source_first_last_pts=[int(catalog.pts[0]),int(catalog.pts[-1])],world_up='Z',display_unit='metre',display_metres_per_scene_unit=catalog.scale,old_result_metres_per_scene_unit=catalog.legacy_scale,candidate_metres_per_scene_unit=state['metres_per_scene_unit'],body_length_ratio=state['length_ratio'],uniform_unit_reexpression_ratio=ratio,time_semantics='all body vertices, native joints and equipment evaluated at common source mid-exposure; rolling-shutter row samples are not mixed into a 3D pose',surface='full 10475-vertex SMPL-X model with effective local_R_mid' if fullbody else 'full 10475-vertex SMPL-X model with existing shared beta and pose corrections',equipment=equipment_description,source_result=str(catalog.result_path(v).resolve()),saved_coco_mid_maximum_reconstruction_error_m=max_saved_error,saved_native22_mid_maximum_reconstruction_error_m=max_native_error,full_vs_compact_coco_maximum_error_m=max_surface_error,saved_nominal_blade_minimum_maximum_error_m=max_blade_error,no_new_pose_or_root_fit=True,no_neural_inference=True,no_foot_lock_or_ground_snapping=True,accuracy_accepted=False,seconds=time.perf_counter()-start)
+        if hasattr(catalog,'config_path'):
+            metadata['source_config']=str(catalog.config_path.resolve())
+        if scope:
+            metadata['cache_role'] = 'derived_viewer_mesh'
+            if getattr(scope, 'programme', None):
+                metadata['programme_binding'] = dict(event=scope.event, programme=scope.programme)
         actual_surface_packet=getattr(surface,'packet',surface_packet)
         metadata.update(shared_betas=None if 'shared_betas' not in actual_surface_packet else np.asarray(actual_surface_packet['shared_betas']).tolist(),
             shared_body_scale=None if 'body_scale' not in actual_surface_packet else float(actual_surface_packet['body_scale']),
@@ -348,6 +374,8 @@ def _write_variant_cache(catalog, v, identity, staging, surface):
                                 footwear_binding_scope=catalog.config.get('display_footwear_binding_scope','shared across all S01 exposures' if binding_frames==n else 'saved application mask'))
             metadata['candidate_provenance']={k:value.tolist() for k,value in state['saved'].items() if ('reference' in k or 'ledger' in k) and k!='skate_reference_world_mid' and value.dtype.kind in 'USbiuf'}
             metadata['footwear_display']=dict(topology='saved' if versioned_skate else v.get('shell_topology','saved' if dynamic_surface else 'open_collar'),saved_dynamic_surface=dynamic_surface or versioned_skate,retriangulated=False,coordinates_modified=False)
+            if saved_assembly:
+                metadata['footwear_display'].update(topology='saved',ankle_attached_assembly=True)
             if versioned_skate:
                 metadata['footwear_display'].update(template_version=str(footwear['template_version']),binding_version=str(footwear['binding_version']),parameter_provenance=json.loads(str(footwear['parameter_provenance_json'])),contact_witness='moving minimum; not a material-point velocity',support_gap='eligible support-group minimum raw height; NaN means unknown',clearance='minimum height plus semantic allowed entry')
         (staging/'metadata.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding='utf8')
@@ -358,8 +386,6 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--project');p.add_argument('--data-root');p.add_argument('--config');p.add_argument('--variant');p.add_argument('--all',action='store_true');a=p.parse_args();catalog=ResultCatalog(a.project,a.data_root,a.config)
     variants=catalog.variants if a.all else [catalog.variant(a.variant or catalog.config['default_variant'])]
     for v in variants:
-        path,_=catalog.cache_path(v)
-        if (path/'metadata.json').is_file():continue
         prepare_variant(catalog,v)
     print(json.dumps(dict(ready=True,variants=[v['id'] for v in variants])),flush=True)
 

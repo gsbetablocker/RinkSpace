@@ -85,6 +85,10 @@ struct LinearView {
     const ComponentTile* tiles=nullptr;const int* tile_components=nullptr;int ntiles=0;
     bool unified_rows=false;
     const int *ice_relation_offsets=nullptr,*ice_relation_columns=nullptr;
+    const PriorSpec* priors=nullptr;
+    const int *prior_columns=nullptr,*prior_scatter=nullptr;
+    double *prior_jac=nullptr,*prior_stats=nullptr;
+    int npriors=0;
 };
 RS_HD inline LinearView camera_linear_view(LinearView l,size_t nr,size_t camera){
     if(l.rig_directions)l.rig_directions+=camera*(nr==43?31:27)*l.q;
@@ -121,7 +125,10 @@ RS_HD inline Status cached_scene_direction(const View& v,const LinearView& l,siz
     if(l.primitive_offsets&&v.scene_paths[v.codes[row]].type==1){int path=v.codes[row],begin=l.primitive_offsets[path],count=l.primitive_offsets[path+1]-begin;
         int k=column_position(l.primitive_columns,begin,count,q);
         if(k>=0){const auto& p=l.primitive_directions[begin+k];if(p.status!=Status::ok)return p.status;
-            auto value=sample_planar_primitive(p.kind,p.parameters,LocalJet(station));dx={value.x.v,value.y.v,value.z.v};
+            double s=station;
+            if(v.periodic_circles&&p.kind==1&&finite_scalar(s)&&std::abs((primal(p.parameters[5])-primal(p.parameters[4]))-2.*pi)<=1e-9)
+                s-=std::floor(s);
+            auto value=sample_planar_primitive(p.kind,p.parameters,LocalJet(s));dx={value.x.v,value.y.v,value.z.v};
             return finite(value)?Status::ok:Status::nonfinite;}}
     return scene_geometry_direction(v,row,l.scene_directions,l.q,q,l.scene_courses,dx,station);
 }
@@ -313,12 +320,79 @@ __global__ void shared_tiled_kernel(LinearView l,const double* h,const double* g
         else{int i=int(k-size_t(q)*q);if(lane<tile.count)value=gradient[c.g+i];destination=l.nnz+l.columns[tile.q_begin+i];}
         value=component_warp_sum(value);if(!lane)atomicAdd(shared+destination,value);}
 }
-__global__ void summary_kernel(size_t n,const int* statuses,int ng,const double* stats,double* summary){
+RS_HD inline double prior_value(const View& v,const PriorSpec& pr){
+    double sum=0.;
+    for(int t=0;t<8;++t){
+        const int idx=pr.indices[t];if(idx<0||pr.coeffs[t]==0.)continue;
+        const double x=pr.kind==0?v.controls[idx]:(pr.kind==1?v.rig[idx]:v.scene_values[idx]);
+        sum+=pr.coeffs[t]*x;
+    }
+    return pr.weight*(sum-pr.target);
+}
+RS_HD inline double prior_column_derivative(const View& v,const LinearView& l,const PriorSpec& pr,int col){
+    double sum=0.;
+    for(int t=0;t<8;++t){
+        const int idx=pr.indices[t];const double c=pr.coeffs[t];
+        if(idx<0||c==0.)continue;
+        double dx=0.;
+        if(pr.kind==0)dx=direction_value(l.directions,l.q,size_t(idx),col,l.motion_rows);
+        else if(pr.kind==1){
+            if(l.rig_directions){
+                const size_t camera=size_t(idx)/v.nr,slot=size_t(idx)%v.nr;
+                const auto cl=camera_linear_view(l,v.nr,camera);
+                if(slot<38)dx=cl.rig_tangents[slot*size_t(l.q)+col];
+                else if(slot>=39&&v.nr==43)dx=cl.rig_directions[size_t(27+slot-39)*l.q+col];
+            }
+        }else if(l.scene_directions)dx=l.scene_directions[size_t(idx)*l.q+col];
+        sum+=c*dx;
+    }
+    return pr.weight*sum;
+}
+RS_HD inline void prior_loss_eval(double r,double delta,double& gamma,double& loss){
+    const double a=fabs(r);
+    if(delta>0.&&a>delta){gamma=delta/a;loss=delta*a-.5*delta*delta;}
+    else{gamma=1.;loss=.5*r*r;}
+}
+RS_HD inline void prior_linearize_one(const View& v,const LinearView& l,int m){
+    const auto pr=l.priors[m];
+    const double r=prior_value(v,pr);
+    double gamma=1.,loss=0.;prior_loss_eval(r,pr.huber_delta,gamma,loss);
+    l.prior_stats[3*size_t(m)]=r;l.prior_stats[3*size_t(m)+1]=gamma;l.prior_stats[3*size_t(m)+2]=loss;
+    for(int a=0;a<pr.col_count;++a){
+        const int col=l.prior_columns[pr.col_begin+a];
+        l.prior_jac[pr.jac_offset+a]=prior_column_derivative(v,l,pr,col);
+    }
+}
+__global__ void prior_linearize_kernel(View v,LinearView l){
+    int m=int(size_t(blockIdx.x)*blockDim.x+threadIdx.x);
+    if(m<l.npriors)prior_linearize_one(v,l,m);
+}
+__global__ void prior_shared_kernel(LinearView l,double* shared){
+    int m=int(size_t(blockIdx.x)*blockDim.x+threadIdx.x);
+    if(m>=l.npriors)return;
+    const auto pr=l.priors[m];const int cnt=pr.col_count;
+    const double r=l.prior_stats[3*size_t(m)],gamma=l.prior_stats[3*size_t(m)+1];
+    for(int a=0;a<cnt;++a){
+        const double ja=l.prior_jac[pr.jac_offset+a];
+        atomicAdd(shared+l.nnz+l.prior_columns[pr.col_begin+a],gamma*ja*r);
+        for(int b=a;b<cnt;++b){
+            const double jb=l.prior_jac[pr.jac_offset+b];
+            atomicAdd(shared+l.prior_scatter[pr.scatter_offset+upper_index(cnt,a,b)],gamma*ja*jb);
+        }
+    }
+}
+__global__ void summary_kernel(size_t n,const int* statuses,int ng,const double* stats,int npriors,const double* prior_stats,double* summary){
     size_t i=size_t(blockIdx.x)*blockDim.x+threadIdx.x;
-    double a=block_reduce<0>(i<n&&statuses[i]?1.:0.);
-    double b=block_reduce<0>(i<size_t(ng)?.5*stats[3*i]:0.);
-    double c=block_reduce<0>(i<size_t(ng)?stats[3*i+2]:0.);
-    double d=block_reduce<0>(i<size_t(ng)&&stats[3*i+1]<1.?1.:0.);
+    double pr_bad=0.,pr_quad=0.,pr_loss=0.,pr_down=0.;
+    if(i<size_t(npriors)){
+        const double r=prior_stats[3*i],gamma=prior_stats[3*i+1],loss=prior_stats[3*i+2];
+        pr_bad=(!finite_scalar(r)||!finite_scalar(gamma)||!finite_scalar(loss))?1.:0.;
+        pr_quad=.5*r*r;pr_loss=loss;pr_down=gamma<1.?1.:0.;
+    }
+    double a=block_reduce<0>((i<n&&statuses[i]?1.:0.)+pr_bad);
+    double b=block_reduce<0>((i<size_t(ng)?.5*stats[3*i]:0.)+pr_quad);
+    double c=block_reduce<0>((i<size_t(ng)?stats[3*i+2]:0.)+pr_loss);
+    double d=block_reduce<0>((i<size_t(ng)&&stats[3*i+1]<1.?1.:0.)+pr_down);
     if(!threadIdx.x){atomicAdd(summary,a);atomicAdd(summary+1,b);atomicAdd(summary+2,c);atomicAdd(summary+3,d);}
 }
 struct Linearization {
@@ -333,6 +407,9 @@ struct Linearization {
     DirectionRowPlan motion_rows,rig_rows,scene_rows;
     std::vector<double> scene_directions,scene_lower,scene_upper;std::vector<BoardCourseValue<LocalJet>> scene_courses;std::vector<int> scene_active,scene_chart;DeviceBuffer<int> d_scene_active,d_scene_chart;std::vector<double> scene_effective;DeviceBuffer<double> d_scene_effective;
     std::vector<int> ice_relation_offsets,ice_relation_columns;DeviceBuffer<int> d_ice_relation_offsets,d_ice_relation_columns;
+    std::vector<PriorSpec> priors;std::vector<int> prior_columns,prior_scatter;std::vector<double> cpu_prior_jac,cpu_prior_stats;
+    DeviceBuffer<PriorSpec> d_priors;DeviceBuffer<int> d_prior_columns,d_prior_scatter;DeviceBuffer<double> d_prior_jac,d_prior_stats;
+    size_t prior_jac_count=0;
     DeviceBuffer<double> d_scene_directions,d_scene_lower,d_scene_upper;DeviceBuffer<BoardCourseValue<LocalJet>> d_scene_courses;
     std::vector<int> local_sides;DeviceBuffer<int> d_local_sides;
     std::vector<int> members,row_local,row_local_column,component_groups,component_locals,columns,scatter,csr_offsets,csr_columns;
@@ -351,7 +428,7 @@ struct Linearization {
     static int bounded(size_t n){if(n>size_t(std::numeric_limits<int>::max()))throw std::invalid_argument("sparse index count exceeds int32 identities");return int(n);}
     void prepare(const View& v,int q,const double* dirs,size_t ndirs,const int* ids,size_t nids,
         const double* scale,size_t nlocal,const int* offsets,int ng,const int* rows,size_t nrows,
-        const int* ranks,const int* woffsets,const double* w,size_t nw,double delta,cudaStream_t stream,const double* rig_dirs=nullptr,int rig_q=0,const double* rig_lo=nullptr,const double* rig_hi=nullptr,double readout_support=0.,const double* scene_dirs=nullptr,int scene_q=0,const double* scene_lo=nullptr,const double* scene_hi=nullptr,const int* charts=nullptr,int mount_side=0,bool pixels=false,const int* sparse_offsets=nullptr,size_t sparse_offset_count=0,const int* sparse_columns=nullptr,size_t sparse_column_count=0){
+        const int* ranks,const int* woffsets,const double* w,size_t nw,double delta,cudaStream_t stream,const double* rig_dirs=nullptr,int rig_q=0,const double* rig_lo=nullptr,const double* rig_hi=nullptr,double readout_support=0.,const double* scene_dirs=nullptr,int scene_q=0,const double* scene_lo=nullptr,const double* scene_hi=nullptr,const int* charts=nullptr,int mount_side=0,bool pixels=false,const int* sparse_offsets=nullptr,size_t sparse_offset_count=0,const int* sparse_columns=nullptr,size_t sparse_column_count=0,const std::vector<PriorSpec>& input_priors={}){
         if(q<=0||ng<=0||(!sparse_offsets&&ndirs!=checked_product(v.nc*3,size_t(q)))||nids!=v.n||nrows!=v.n||!ids||!offsets||!rows||!ranks||!woffsets||
            !finite_array(dirs,ndirs)||(nw&&!finite_array(w,nw))||(nlocal&&!finite_array(scale,nlocal))||!finite_scalar(delta)||(!pixels&&delta<=0)||(pixels&&(nw!=0||delta!=0)))
             throw std::invalid_argument("invalid G2 plan shape or finite inputs");
@@ -394,13 +471,13 @@ struct Linearization {
             rig_lower.assign(rig_lo,rig_lo+v.nr*v.nrig);rig_upper.assign(rig_hi,rig_hi+v.nr*v.nrig);
             for(size_t camera=0;camera<v.nrig;++camera)for(int j=0;j<q;++j){bool active=false;for(int k=0;k<(v.nr==43?31:27);++k)active|=rig_dirs[(camera*(v.nr==43?31:27)+size_t(k))*q+j]!=0.;if(active)rig_columns[camera].push_back(j);}
         }
-        std::vector<std::vector<int>> scene_columns(v.npaths);
+        std::vector<std::vector<int>> scene_columns(v.npaths),parameter_columns(v.nscene);
         if(scene_dirs){
             if(scene_q!=q||!v.scene_paths)throw std::invalid_argument("joint scene/trajectory column count mismatch");
             scene_directions.assign(scene_dirs,scene_dirs+v.nscene*size_t(q));scene_lower.assign(scene_lo,scene_lo+v.nscene);scene_upper.assign(scene_hi,scene_hi+v.nscene);
             scene_chart.assign(v.nscene,0);if(charts)std::copy_n(charts,v.nscene,scene_chart.data());scene_effective.resize(v.nscene*size_t(q));
             for(int j=0;j<q;++j)scene_chart_direction(v.scene_values,v.nscene,scene_chart.data(),scene_dirs,q,j,scene_effective.data());
-            std::vector<std::vector<int>> parameter_columns(v.nscene);scene_active.assign(q,0);
+            scene_active.assign(q,0);
             for(size_t k=0;k<v.nscene;++k)for(int j=0;j<q;++j){
                 const int type=scene_chart[k];bool active=false;
                 if(type>=3&&type<=5){size_t start=k-size_t(type-3);for(int a=0;a<3;++a)active|=scene_dirs[(start+a)*q+j]!=0.;}
@@ -482,11 +559,36 @@ struct Linearization {
         if(const char* oracle=std::getenv("RINKSPACE_UNIFIED_PIXEL_JAC"))if(!std::strcmp(oracle,"0"))unified_rows=false;
         if(unified_rows)for(const auto& c:components){const auto g=groups[component_groups[c.group_begin]];auto& rp=row_plan[members[g.begin]];
             rp.jac=g.white+1;rp.stride=c.dim+1;rp.stored=c.dim;}
+        priors=input_priors;prior_jac_count=0;
+        for(auto& pr:priors){
+            std::vector<int> cols;
+            for(int t=0;t<8;++t){
+                const int idx=pr.indices[t];if(idx<0||pr.coeffs[t]==0.)continue;
+                if(pr.kind==0)cols.insert(cols.end(),motion_rows.columns.begin()+motion_rows.offsets[idx],motion_rows.columns.begin()+motion_rows.offsets[idx+1]);
+                else if(pr.kind==1&&rig_dirs){
+                    const size_t camera=size_t(idx)/v.nr,slot=size_t(idx)%v.nr,chart_rows=v.nr==43?31:27;
+                    auto add_chart_row=[&](size_t r){for(int j=0;j<q;++j)if(rig_dirs[(camera*chart_rows+r)*size_t(q)+j]!=0.)cols.push_back(j);};
+                    if(slot<15){for(size_t r=0;r<6;++r)add_chart_row(r);}
+                    else if(slot>=15&&slot<24)add_chart_row(slot-9);
+                    else if(slot>=26&&slot<38)add_chart_row(slot-11);
+                    else if(slot>=39&&v.nr==43)add_chart_row(27+slot-39);
+                }else if(pr.kind==2&&scene_dirs){
+                    cols.insert(cols.end(),parameter_columns[idx].begin(),parameter_columns[idx].end());
+                }
+            }
+            std::sort(cols.begin(),cols.end());cols.erase(std::unique(cols.begin(),cols.end()),cols.end());
+            pr.col_begin=bounded(prior_columns.size());pr.col_count=bounded(cols.size());
+            pr.jac_offset=prior_jac_count;prior_jac_count+=cols.size();
+            prior_columns.insert(prior_columns.end(),cols.begin(),cols.end());
+        }
         std::vector<std::vector<int>> adjacency(q);for(int i=0;i<q;++i)adjacency[i].push_back(i);
         for(const auto& pat:patterns)for(int i=0;i<pat.count;++i){auto& a=adjacency[columns[pat.begin+i]];a.insert(a.end(),columns.begin()+pat.begin+i,columns.begin()+pat.begin+pat.count);}
+        for(const auto& pr:priors)for(int i=0;i<pr.col_count;++i){auto& a=adjacency[prior_columns[pr.col_begin+i]];a.insert(a.end(),prior_columns.begin()+pr.col_begin+i,prior_columns.begin()+pr.col_begin+pr.col_count);}
         csr_offsets.push_back(0);for(auto& a:adjacency){std::sort(a.begin(),a.end());a.erase(std::unique(a.begin(),a.end()),a.end());csr_columns.insert(csr_columns.end(),a.begin(),a.end());csr_offsets.push_back(bounded(csr_columns.size()));}
         for(auto& pat:patterns){pat.scatter=scatter.size();for(int i=0;i<pat.count;++i){int global=columns[pat.begin+i];auto first=csr_columns.begin()+csr_offsets[global],last=csr_columns.begin()+csr_offsets[global+1];
             for(int j=i;j<pat.count;++j)scatter.push_back(int(std::lower_bound(first,last,columns[pat.begin+j])-csr_columns.begin()));}}
+        for(auto& pr:priors){pr.scatter_offset=prior_scatter.size();for(int i=0;i<pr.col_count;++i){int global=prior_columns[pr.col_begin+i];auto first=csr_columns.begin()+csr_offsets[global],last=csr_columns.begin()+csr_offsets[global+1];
+            for(int j=i;j<pr.col_count;++j)prior_scatter.push_back(int(std::lower_bound(first,last,prior_columns[pr.col_begin+j])-csr_columns.begin()));}}
         for(size_t ci=0;ci<components.size();++ci)components[ci].scatter=patterns[component_patterns[ci]].scatter;
         if(rank2_white_storage&&std::all_of(components.begin(),components.end(),[](const auto& c){return c.local_count<=1;})){
             std::vector<std::vector<int>> buckets(patterns.size());
@@ -502,6 +604,7 @@ struct Linearization {
         planned+=8*(2*scene_directions.size()+scene_lower.size()+scene_upper.size()+rig_directions.size()+rig_tangents.size()+rig_lower.size()+rig_upper.size())+4*(scene_chart.size()+scene_active.size()+ice_relation_offsets.size()+ice_relation_columns.size())+sizeof(BoardCourseValue<LocalJet>)*scene_courses.size();
         planned+=sizeof(ScenePrimitive<double>)*primitives.size()+sizeof(ScenePrimitive<LocalJet>)*primitive_directions.size()+sizeof(int)*(primitive_offsets.size()+primitive_columns.size()+primitive_paths.size());
         planned+=sizeof(ComponentTile)*tiles.size()+sizeof(int)*tile_components.size();
+        planned+=sizeof(PriorSpec)*priors.size()+sizeof(int)*(prior_columns.size()+prior_scatter.size())+sizeof(double)*(prior_jac_count+3*priors.size());
         size_t free,total;cuda_check(cudaMemGetInfo(&free,&total));
         if(planned>free)throw std::runtime_error("sparse linearization needs "+std::to_string(planned)+" device bytes; available "+std::to_string(free)+"; original correlation components retained");
         host={groups.data(),components.data(),row_plan.data(),members.data(),component_groups.data(),row_local.data(),row_local_column.data(),columns.data(),scatter.data(),csr_offsets.data(),csr_columns.data(),directions.empty()?nullptr:directions.data(),scales.data(),weights.data(),q,ng,bounded(components.size()),csr_columns.size(),delta};
@@ -544,12 +647,21 @@ struct Linearization {
             d_primitive_offsets.upload(primitive_offsets,stream);d_primitive_columns.upload(primitive_columns,stream);d_primitive_paths.upload(primitive_paths,stream);
             host.primitive_offsets=primitive_offsets.data();host.primitive_columns=primitive_columns.data();host.primitive_paths=primitive_paths.data();host.primitive_directions=primitive_directions.data();
             device.primitive_offsets=d_primitive_offsets.data;device.primitive_columns=d_primitive_columns.data;device.primitive_paths=d_primitive_paths.data;device.primitive_directions=d_primitive_directions.data;}
+        if(!priors.empty()){
+            cpu_prior_jac.resize(prior_jac_count);cpu_prior_stats.resize(3*priors.size());
+            d_priors.upload(priors,stream);d_prior_columns.upload(prior_columns,stream);d_prior_scatter.upload(prior_scatter,stream);
+            d_prior_jac.allocate(prior_jac_count);d_prior_stats.allocate(3*priors.size());
+            host.priors=priors.data();host.prior_columns=prior_columns.data();host.prior_scatter=prior_scatter.data();
+            host.prior_jac=cpu_prior_jac.data();host.prior_stats=cpu_prior_stats.data();host.npriors=bounded(priors.size());
+            device.priors=d_priors.data;device.prior_columns=d_prior_columns.data;device.prior_scatter=d_prior_scatter.data;
+            device.prior_jac=d_prior_jac.data;device.prior_stats=d_prior_stats.data;device.npriors=bounded(priors.size());
+        }
         for(auto& e:event)cuda_check(cudaEventCreate(&e));
     }
     double* h_values()const{return rank2_white_storage?d_white.data:d_h.data;}
     double* jac_values()const{return unified_rows?d_white.data:d_jac.data;}
     size_t normal_storage_count()const{return rank2_white_storage?white_count:packed_h_count;}
-    size_t device_bytes()const{return d_ice_relation_offsets.bytes()+d_ice_relation_columns.bytes()+d_tiles.bytes()+d_tile_components.bytes()+d_primitives.bytes()+d_primitive_directions.bytes()+d_primitive_offsets.bytes()+d_primitive_columns.bytes()+d_primitive_paths.bytes()+motion_rows.bytes()+rig_rows.bytes()+scene_rows.bytes()+d_local_sides.bytes()+d_scene_chart.bytes()+d_scene_effective.bytes()+d_scene_active.bytes()+d_scene_directions.bytes()+d_scene_lower.bytes()+d_scene_upper.bytes()+d_scene_courses.bytes()+d_rig_directions.bytes()+d_rig_tangents.bytes()+d_rig_lower.bytes()+d_rig_upper.bytes()+d_directions.bytes()+d_weights.bytes()+d_scales.bytes()+d_members.bytes()+d_row_local.bytes()+d_row_local_column.bytes()+d_component_groups.bytes()+d_columns.bytes()+d_scatter.bytes()+d_csr_offsets.bytes()+d_csr_columns.bytes()+d_groups.bytes()+d_components.bytes()+d_row_plan.bytes()+d_jac.bytes()+d_white.bytes()+d_stats.bytes()+d_h.bytes()+d_g.bytes()+d_shared.bytes()+d_summary.bytes();}
+    size_t device_bytes()const{return d_priors.bytes()+d_prior_columns.bytes()+d_prior_scatter.bytes()+d_prior_jac.bytes()+d_prior_stats.bytes()+d_ice_relation_offsets.bytes()+d_ice_relation_columns.bytes()+d_tiles.bytes()+d_tile_components.bytes()+d_primitives.bytes()+d_primitive_directions.bytes()+d_primitive_offsets.bytes()+d_primitive_columns.bytes()+d_primitive_paths.bytes()+motion_rows.bytes()+rig_rows.bytes()+scene_rows.bytes()+d_local_sides.bytes()+d_scene_chart.bytes()+d_scene_effective.bytes()+d_scene_active.bytes()+d_scene_directions.bytes()+d_scene_lower.bytes()+d_scene_upper.bytes()+d_scene_courses.bytes()+d_rig_directions.bytes()+d_rig_tangents.bytes()+d_rig_lower.bytes()+d_rig_upper.bytes()+d_directions.bytes()+d_weights.bytes()+d_scales.bytes()+d_members.bytes()+d_row_local.bytes()+d_row_local_column.bytes()+d_component_groups.bytes()+d_columns.bytes()+d_scatter.bytes()+d_csr_offsets.bytes()+d_csr_columns.bytes()+d_groups.bytes()+d_components.bytes()+d_row_plan.bytes()+d_jac.bytes()+d_white.bytes()+d_stats.bytes()+d_h.bytes()+d_g.bytes()+d_shared.bytes()+d_summary.bytes();}
     void cpu(View v,double* summary){
         const auto& l=host;cpu_output.resize(v.n*11);cpu_status.resize(v.n);cpu_jac.resize(unified_rows?white_count:jac_count);cpu_white.resize(white_count);cpu_stats.resize(3*size_t(l.ng));cpu_h.resize(h_count);cpu_g.resize(g_count);cpu_shared.assign(l.nnz+l.q,0.);
         if(host.scene_directions)for(int q=0;q<host.q;++q)scene_chart_direction(v.scene_values,v.nscene,host.scene_chart,host.scene_steps,host.q,q,scene_effective.data());
@@ -563,7 +675,20 @@ struct Linearization {
         for(int gi=0;gi<l.ng;++gi){auto g=groups[gi];int d=components[g.component].dim;for(int k=0;k<g.rank;++k)for(int col=1;col<d+1;++col)cpu_white[g.white+size_t(k)*(d+1)+col]=whiten_element(l,gi,k,col,cpu_output.data(),cpu_jac.data());}
         for(int ci=0;ci<l.ncomponents;++ci){auto c=components[ci];for(int i=0;i<c.dim;++i){for(int j=0;j<c.dim;++j)cpu_h[c.h+size_t(i)*c.dim+j]=block_element(l,ci,i,j,false,cpu_white.data(),cpu_stats.data());cpu_g[c.g+i]=block_element(l,ci,i,0,true,cpu_white.data(),cpu_stats.data());}
             for(int i=0;i<c.q_count;++i){cpu_shared[l.nnz+columns[c.q_begin+i]]+=cpu_g[c.g+i];for(int j=i;j<c.q_count;++j)cpu_shared[scatter[c.scatter+upper_index(c.q_count,i,j)]]+=cpu_h[c.h+size_t(i)*c.dim+j];}}
+        for(int m=0;m<l.npriors;++m){
+            prior_linearize_one(v,l,m);
+            const auto pr=priors[m];const double r=cpu_prior_stats[3*size_t(m)],gamma=cpu_prior_stats[3*size_t(m)+1];
+            for(int a=0;a<pr.col_count;++a){
+                const double ja=cpu_prior_jac[pr.jac_offset+a];
+                cpu_shared[l.nnz+prior_columns[pr.col_begin+a]]+=gamma*ja*r;
+                for(int b=a;b<pr.col_count;++b)cpu_shared[prior_scatter[pr.scatter_offset+upper_index(pr.col_count,a,b)]]+=gamma*ja*cpu_prior_jac[pr.jac_offset+b];
+            }
+        }
         std::fill(summary,summary+4,0.);for(auto st:cpu_status)summary[0]+=st!=0;
-        for(int gi=0;gi<l.ng;++gi){summary[1]+=.5*cpu_stats[3*size_t(gi)];summary[2]+=cpu_stats[3*size_t(gi)+2];summary[3]+=cpu_stats[3*size_t(gi)+1]<1.;}cpu_ready=summary[0]==0&&finite_array(summary,4);
+        for(int gi=0;gi<l.ng;++gi){summary[1]+=.5*cpu_stats[3*size_t(gi)];summary[2]+=cpu_stats[3*size_t(gi)+2];summary[3]+=cpu_stats[3*size_t(gi)+1]<1.;}
+        for(int m=0;m<l.npriors;++m){const double r=cpu_prior_stats[3*size_t(m)],gamma=cpu_prior_stats[3*size_t(m)+1],loss=cpu_prior_stats[3*size_t(m)+2];
+            summary[0]+=(!finite_scalar(r)||!finite_scalar(gamma)||!finite_scalar(loss))?1.:0.;
+            summary[1]+=.5*r*r;summary[2]+=loss;summary[3]+=gamma<1.;}
+        cpu_ready=summary[0]==0&&finite_array(summary,4);
     }
 };

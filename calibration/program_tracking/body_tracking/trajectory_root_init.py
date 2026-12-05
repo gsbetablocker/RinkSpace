@@ -16,7 +16,7 @@ from .continuous_physics import ContinuousMassGeometry
 from .body_execution import BodyExecution,BodyExecutionConfig
 from .absolute_motion_state import curve_from_packet,absolute_reference
 from .sequence_skate_state import shoe_curve_from_packet
-from .skate_checkpoint import validate_checkpoint_identity
+from .skate_checkpoint import validate_checkpoint_identity,validate_curve_only_checkpoint
 from .skate_delivery import export_candidate
 from .ice_soft import IceSoftPolicy
 from .rebuild_prepare import load,digest
@@ -26,8 +26,10 @@ from .programme_action_factors import action_policy,record_action_factors
 
 
 def run(project,prepared,parent,output,cache_stage,wall_seconds=240.,*,protect_source_controls=False):
-    project,prepared,parent,output,cache_stage=map(Path,(project,prepared,parent,output,cache_stage));output.mkdir(parents=True,exist_ok=False);(output/'solve').mkdir()
-    started=time.perf_counter();saved=load(parent/'solve/candidate.npz');ref,camera,info,doc,seed=load_reference(project,prepared);validate_checkpoint_identity(saved,ref.fixed_checkpoint_identity)
+    project,prepared,parent,output,cache_stage=map(Path,(project,prepared,parent,output,cache_stage))
+    started=time.perf_counter();saved=load(parent/'solve/candidate.npz');validate_curve_only_checkpoint(saved)
+    output.mkdir(parents=True,exist_ok=False);(output/'solve').mkdir()
+    ref,camera,info,doc,seed=load_reference(project,prepared);validate_checkpoint_identity(saved,ref.fixed_checkpoint_identity)
     ref.absolute_curve=curve_from_packet(saved,seed=True);ref.relative_skate_curve=shoe_curve_from_packet(saved,seed=True)
     for field,name in(('prepared_input_sha256','input.npz'),('prepared_observations_sha256','observations.npz')):
         if str(saved[field])!=digest(prepared/name):raise ValueError('Prepared identity changed')

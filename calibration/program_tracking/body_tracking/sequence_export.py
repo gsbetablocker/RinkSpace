@@ -4,13 +4,13 @@ import argparse,copy,io,json,time
 import numpy as np
 from .rebuild_prepare import load,digest
 from .blade_current_reference import restore_current_reference
-from .absolute_motion_state import absolute_reference,curve_from_packet
+from .absolute_motion_state import absolute_reference,curve_from_packet,curve_checkpoint_fields
 from .sequence_skate_state import shoe_curve_from_packet
 from .body_execution import BodyExecution,BodyExecutionConfig
 from .spin_continuous_refit import ContinuousJoint
 from .blade_boot_refit import _mass
 from .exmr_integration import CASE_FIELD,case_identity,validate_case_identity,save_packet
-from .skate_checkpoint import validate_checkpoint_identity
+from .skate_checkpoint import validate_checkpoint_identity,validate_curve_only_checkpoint
 from .skate_integration import source_evidence
 from .support_image import SupportImageFactors
 from .fullbody_round import write_json
@@ -22,6 +22,7 @@ def export(project,geometry_stage,geometry_parameter,stage,checkpoint,parameter,
     guard_project_write(parameter,project_root=project)
     if parameter.exists() or (stage/'common/exmr_hand_nofoot/fitted/result.npz').exists():raise FileExistsError('Preserve existing sequence exports')
     saved=load(checkpoint);parent=load(geometry_parameter);case=stage/'common/exmr_hand_nofoot'
+    validate_curve_only_checkpoint(saved)
     ref,camera,info,_=restore_current_reference(project,geometry_stage,geometry_parameter,seed=False)
     validate_checkpoint_identity(saved,ref.fixed_checkpoint_identity)
     expected=case_identity(project,stage.parents[1],stage,'exmr_hand_nofoot',info,initial=case/'initial.npz')
@@ -48,6 +49,7 @@ def export(project,geometry_stage,geometry_parameter,stage,checkpoint,parameter,
         source_after=review.evaluate(np.zeros(problem.body.size))['metrics']
         packet=save_packet(problem,info,supports,source,case,status='joint_fit')
         metadata={k:v for k,v in saved.items() if k.startswith(('absolute_','relative_skate_','sequence_contact_')) or k in ('state_schema_version','state_kind','no_inherited_high_frequency_curve','body_parameter_count')}
+        metadata.update(curve_checkpoint_fields(saved))
         packet.update(metadata)
         mass,mass_path=_mass(final,stage);mid=final.at(final.times);C,R=mass.evaluate(mid,np.zeros((len(final.times),69)))
         packet.update(com_world_mid=mass.com(C),absolute_parameter_path=np.array(str(parameter)),sequence_pose_estimate_status=np.full((len(final.times),2),'inferred_joint_sequence'))

@@ -46,7 +46,7 @@ def _compile(tmp_path, source, *, core=False, asan=False):
 def _projection_source():
     code = (ROOT / "native/src/gpu_solver.cuh").read_text(encoding="utf-8")
     body = code[code.index("__device__ bool lm_halfspace"):
-                code.index("__global__ void lm_feasible_init")]
+                code.index("__global__ void lm_reduced_residual_stats")]
     return r'''
 #include "rinkspace/core_types.hpp"
 #include <algorithm>
@@ -147,11 +147,10 @@ def _station_source():
     """Use the actual board geometry, rolling projection and analytic tangent."""
     gpu = (ROOT / "native/src/core_gpu.cu").read_text(encoding="utf-8")
     station = (ROOT / "native/src/gpu_station_refinement.cuh").read_text(encoding="utf-8")
-    view = gpu[gpu.index("struct View {"):gpu.index("RS_HD bool valid_installation")]
-    geometry = gpu[gpu.index("RS_HD Status geometry_at"):
-                   gpu.index("RS_HD Status scene_geometry_direction")]
-    projection = gpu[gpu.index("RS_HD Status profile_projection"):
-                     gpu.index("RS_HD Status resolve_profile")]
+    # Keep the actual value helpers together: station refinement also uses
+    # station_piece and the optional evaluate_row output path.
+    values = gpu[gpu.index("template<class T> struct ScenePrimitive"):
+                 gpu.index("__global__ void profile_roots_kernel")]
     body = station[:station.index("struct StationRefinement")]
     return r'''
 #include "rinkspace/motion_derivatives.hpp"
@@ -163,7 +162,7 @@ struct { int x=0; } threadIdx,blockIdx;
 struct { int x=1; } blockDim;
 void atomicAdd(double* p,double x){*p+=x;}
 void atomic_max_nonnegative(double* p,double x){*p=std::max(*p,x);}
-''' + view + geometry + projection + body
+''' + values + body
 
 
 def test_periodic_station_refinement_keeps_the_original_unwrapped_support(tmp_path):
@@ -180,9 +179,11 @@ int main(){
     v.npaths=1;v.nc=8;v.n=1;v.nr=38;v.first=-2.;v.dt=1.;v.height=101;
     Vec2 target{};if(station_uv(v,0,.9*period,target)!=Status::ok)return 1;
     observed[0]=target.x;observed[1]=target.y;
+    StationFrame frame{0,times[0]};MotionProjectionContext context{};int frame_ids[1]{0};
+    station_frame_context_kernel(v,&frame,1,&context);
     constexpr int count=257;StationSample samples[count];Vec2 grid[count];
     for(int k=0;k<count;++k){samples[k]={0,1,double(k)/(count-1)};threadIdx.x=k;
-        station_sample_kernel(v,samples,count,grid);}
+        station_sample_kernel(v,samples,count,grid,frame_ids,&context);}
     threadIdx.x=0;
     for(int case_id=0;case_id<4;++case_id){
         StationSpan span{};span.begin=0;span.count=count;span.periodic=1;span.lo=0.;span.hi=1.;
@@ -192,7 +193,7 @@ int main(){
         const double original=offset+.45*period;stations[0]=original;
         Vec2 before{};if(station_uv(v,0,original,before)!=Status::ok)return 2;
         const double cost_before=station_cost(before,target);double stats[4]{};
-        station_refine_kernel(v,&span,samples,grid,stats);
+        station_refine_kernel(v,&span,samples,grid,frame_ids,&context,stats);
         Vec2 after{};if(station_uv(v,0,stations[0],after)!=Status::ok)return 3;
         if(stations[0]<span.lower||stations[0]>span.upper)return 4;
         if(!(station_cost(after,target)<cost_before)||stats[0]!=1.)return 5;
