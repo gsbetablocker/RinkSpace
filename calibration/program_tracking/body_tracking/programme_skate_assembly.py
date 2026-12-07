@@ -37,11 +37,9 @@ def deform_ankle_local(points, basis, coefficients):
     return points + np.einsum('nk,kvj->nvj', coefficients, basis)
 
 
-def assembly(original, dimensions, *, upper_profile=None, preserve_material=False):
-    """Bind a common pair of lasts and mounted steels to the existing ankle centres."""
-    length, width, rise, front_gap, back_extension, front_extension = dimensions
-    pars = SkateParameters(sole_length_m=length, sole_width_m=width, front_mount_height_m=front_gap,
-                           rear_mount_height_m=front_gap, heel_block_height_m=.016, render_step_m=.009)
+def unmounted_geometry(pars, rise, upper_profile=None):
+    """Build the open leather and solid lower template in its metric shoe frame."""
+    length = pars.sole_length_m
     base = build_skate(pars)
     fractions = np.unique(np.round(np.r_[[.22,.43,.5,.76,.9], base['upper_interface']['sole_top_stations'][:,0]/length],9))
     x = fractions * length
@@ -68,6 +66,16 @@ def assembly(original, dimensions, *, upper_profile=None, preserve_material=Fals
     triangles = np.vstack((faces,base['faces']+len(upper))).astype(np.int32)
     parts = np.r_[np.repeat('upper',len(faces)),base['face_parts']]
     region = np.r_[regions,np.full(len(base['faces']),-1)]
+    return base, fractions, x, h, cuff, upper, verts, triangles, parts, region
+
+
+def assembly(original, dimensions, *, upper_profile=None, preserve_material=False):
+    """Bind a common pair of lasts and mounted steels to the existing ankle centres."""
+    length, width, rise, front_gap, back_extension, front_extension = dimensions
+    pars = SkateParameters(sole_length_m=length, sole_width_m=width, front_mount_height_m=front_gap,
+                           rear_mount_height_m=front_gap, heel_block_height_m=.016, render_step_m=.009)
+    base, fractions, x, h, cuff, upper, verts, triangles, parts, region = unmounted_geometry(
+        pars, rise, upper_profile)
     materials=[]; meshes=[]; shells=[]
     for side in range(2):
         old=original['mount_local_m'][side]

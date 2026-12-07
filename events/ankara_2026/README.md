@@ -15,18 +15,18 @@
 | [Chen Xi Jin](programmes/chen_xi_jin_sp/s14_boards_1118.json) | S01–S20 | 00:27.040–03:18.120 | 8,555 |
 | [Nayeon Ko](programmes/nayeon_ko_sp/s14_boards_1118.json) | S02–S10 | 00:20.800–03:08.420 | 8,382 |
 
-本版工程复核覆盖 62 个镜头、33,688 个源曝光。各节目登记记录完整网格回放的覆盖范围。整片视觉验收待完成。[版本说明](scene/s14_boards_1118.md) · [冈田芽衣人体轨迹暂定最终版](programmes/okada_mei_sp/README.md#人体与足鞋结果) · [金书贤 1130 工作版](programmes/jin_shuxian_sp/README.md#人体与鞋刀) · [Chen Xi Jin 1130 工作版](programmes/chen_xi_jin_sp/README.md#人体与鞋刀) · [Nayeon Ko 1130 工作版](programmes/nayeon_ko_sp/README.md#人体与鞋刀)
+本版工程复核覆盖 62 个镜头、33,688 个源曝光。各节目登记记录完整网格回放的覆盖范围。整片视觉验收待完成。[版本说明](scene/s14_boards_1118.md) · [冈田芽衣人体轨迹暂定最终版](programmes/okada_mei_sp/README.md#人体与足鞋结果) · [金书贤 `v4_general_adaptive` 工作版](programmes/jin_shuxian_sp/README.md#人体与鞋刀) · [Chen Xi Jin `v4_general_adaptive` 工作版](programmes/chen_xi_jin_sp/README.md#人体与鞋刀) · [Nayeon Ko `v4_general_adaptive` 工作版](programmes/nayeon_ko_sp/README.md#人体与鞋刀)
 
 ### 短节目人体与鞋刀
 
-冈田芽衣短节目人体轨迹暂定最终版为 `a2257c1c`（2026-12-03 指定）。金书贤、金晨曦（Chen Xi Jin）和高娜妍（Nayeon Ko）当前均从干净的 **2026-11-30（`1130`）工作版**基线起算。[当前回放与参数登记](body_fit_continuation.json) · [冈田暂定最终版的原片核验](programmes/okada_mei_sp/fit_v11/local_review_a2257c1c.json) · [2026-11-30 四套节目复核记录](body_trajectory_review_1130.md)
+冈田芽衣短节目人体轨迹暂定最终版为 `a2257c1c`（2026-12-03 指定）。金书贤、高娜妍（Nayeon Ko）和金晨曦（Chen Xi Jin）当前均已完成零硬编码泛用连续人体与整鞋双刃耦合求解，统一升级至共同工作版本 **`v4_general_adaptive`**（2026-12-07 登记，历史 `1130` 固定回放入口 `START_BODY_3D.cmd` 继续保留）。[当前回放与参数登记](body_fit_continuation.json) · [冈田暂定最终版的原片核验](programmes/okada_mei_sp/fit_v11/local_review_a2257c1c.json) · [2026-11-30 四套节目复核记录](body_trajectory_review_1130.md)
 
 | 节目 | 当前指定/工作基线 | 登记入口与 3D 启动器 |
 |---|---|---|
 | 冈田芽衣 | `a2257c1c`（2026-12-03 暂定最终版） | [登记](programmes/okada_mei_sp/fit_v11/local_review_a2257c1c.json) · [3D 回放](programmes/okada_mei_sp/START_LATEST_3D.cmd) |
-| 金书贤 | `1b1f03346d3c`（2026-11-30 工作版） | [登记](programmes/jin_shuxian_sp/body_motion_pass_1130.json) · [3D 回放](programmes/jin_shuxian_sp/START_LATEST_3D.cmd) |
-| Chen Xi Jin | `454677be5963`（2026-11-30 工作版） | [登记](programmes/chen_xi_jin_sp/body_motion_pass_1130.json) · [3D 回放](programmes/chen_xi_jin_sp/START_LATEST_3D.cmd) |
-| Nayeon Ko | `6209ff70590c`（2026-11-30 工作版） | [登记](programmes/nayeon_ko_sp/body_motion_pass_1130.json) · [3D 回放](programmes/nayeon_ko_sp/START_LATEST_3D.cmd) |
+| 金书贤 | `f80f94702af4`（`v4_general_adaptive`，2026-12-07） | [登记](programmes/jin_shuxian_sp/body_coupled_v4_1207.json) · [3D 回放](programmes/jin_shuxian_sp/START_LATEST_3D.cmd) |
+| Nayeon Ko | `499dd839693b`（`v4_general_adaptive`，2026-12-07） | [登记](programmes/nayeon_ko_sp/body_coupled_v4_1207.json) · [3D 回放](programmes/nayeon_ko_sp/START_LATEST_3D.cmd) |
+| Chen Xi Jin | `ce8000595dbf`（`v4_general_adaptive`，2026-12-07） | [登记](programmes/chen_xi_jin_sp/body_coupled_v4_1207.json) · [3D 回放](programmes/chen_xi_jin_sp/START_LATEST_3D.cmd) |
 
 连续人体与随踝运动的刚性 `SkateBinding` 公共状态及回放接口见[公共人体与鞋刀拟合架构](../../docs/REBUILD.md#body-skate-fit)。
 

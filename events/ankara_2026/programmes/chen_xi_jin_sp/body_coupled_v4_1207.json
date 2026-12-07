@@ -1,0 +1,167 @@
+{
+  "schema": "rinkspace.body-working-replay.v1",
+  "programme_id": "chen_xi_jin_sp",
+  "designation": {
+    "version": "v4_general_adaptive",
+    "date": "2026-12-07",
+    "role": "current_working_version_from_general_pipeline",
+    "stage_gate_note": "泛用全局耦合流程已在金晨曦节目完成验证并登记为当前工作版本；剩余单节目局部遮挡、双鞋出画切镜、高速踢腿/入出转模糊等问题归入 pending_local_refinements 留待后续独立局部精修。"
+  },
+  "query": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\f0K6hM9vj7Y.mp4",
+    "sha256": "0ff79216ea2246f73c6893a29809bb08d5052f7745bacd0783fc11da98b0323d"
+  },
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "source_pts": [
+    346112,
+    2535936
+  ],
+  "frames": 8555,
+  "trajectory_reference": "com",
+  "parameters": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_coupled_v4_1207.npz",
+  "parameter": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_coupled_v4_1207.npz",
+  "sha256": "ce8000595dbf53913d189047e08d7fa694e4c4163f967a42dbd5d3fdbfbd8acb",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\runs\\v4_general_adaptive\\player",
+  "runtime_parameters": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\runs\\v4_general_adaptive\\coupled_motion.npz",
+  "previous_registration": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\body_motion_pass_1130.json",
+  "previous_parameter_sha256": "454677be5963da1e495d4b8efd1c4c1bb3c1ba9803f3a8247682d30251ccd452",
+  "status": "working_candidate",
+  "official": false,
+  "withdrawn": false,
+  "accuracy_accepted": false,
+  "source_range_seconds": [
+    27.04,
+    198.12
+  ],
+  "camera_sha256": "d2f2f00328a3057682cbfd540bebe475d499115b9e12da5da1cfcce7d0e4b7df",
+  "model": {
+    "body": "SMPL-X neutral",
+    "asset_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+    "rest_vertices": 10475,
+    "body_nodes": 55,
+    "shape_coefficients": [
+      -2.125619313038194,
+      -0.9794145205368436,
+      -1.0745561177600822,
+      -0.5854100592849809,
+      -0.5592055070849212,
+      0.18070705072735727,
+      -0.04626942665524175,
+      0.8192924120581535,
+      -0.5774011418989043,
+      -1.2665968917627888
+    ],
+    "barefoot_rest_height_m": 1.524313230335352,
+    "isu_height_m": 1.52,
+    "scale_evidence": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\current_body\\review_reports\\chen_final.json",
+    "skate_parts": [
+      "front_mount_plate",
+      "front_nose_post",
+      "front_post",
+      "heel_block",
+      "outsole",
+      "rear_mount_plate",
+      "rear_post",
+      "steel_runner",
+      "toe_pick_head",
+      "upper"
+    ],
+    "material_nodes_per_foot": 6,
+    "boot_attachment": "rigid_registered_ankle",
+    "geometry": "individual whole-skate assembly with dual edges and full steel runner [B_tail - 0.018*u, B_pick]",
+    "reference": "okada_mei_sp/fit_v11/body_refit_1130.json"
+  },
+  "protected_native_exposures_excluded_from_source_fit": 0,
+  "solved_by_general_pipeline": [
+    {
+      "id": "general_fix_1_missing_prior_gap_recovery_and_2a_tuck",
+      "shots": ["s03", "s08", "s09", "s11", "s14", "s16"],
+      "summary": "对同镜头内连续 >=3 帧缺失先验区间（共 70 段 1,320 核心帧，含整个 2A 区间）从连续参考回填并施加锁骨-肩部收臂旋转补偿，消除 2A 空中双臂双腿散开（双踝间距收紧至 4-12 cm，双腕间距收紧至 15-28 cm）。"
+    },
+    {
+      "id": "general_fix_2_rocker_flat_pitch_and_endon_heel_gate",
+      "shots": ["s01_to_s20"],
+      "summary": "统一扣除刀刃静平弧度间隙（[2.89, 0.0, 10.01] mm）计算平刃俯仰，引入侧视展宽门控与端视跟点降权；全片接地帧 z_tail > 1.8 cm 由 1,497 帧降至 97 帧（均为真实起落冰/点冰过渡），平滑滑行俯仰角 p50/p95 = 0.09°/0.68°。"
+    },
+    {
+      "id": "general_fix_3_ina_bauer_wide_two_foot_support",
+      "shots": ["s08"],
+      "summary": "自标定靴口高度 y_cuff 并引入双足视线-冰面交点跨度（d_lr_ice < 0.92 m）宽距双足支撑约束，消除 01:13.800-01:15.560 伊那鲍尔右后脚 3 次离冰弹跳（右刀全程稳定贴冰 0.2-0.8 cm）。"
+    },
+    {
+      "id": "general_fix_4_shin_to_skate_relative_smoothness",
+      "shots": ["s01_to_s20"],
+      "summary": "抑制 113 处单帧足部闪烁与 278 处 SimCC 单帧尖峰，对小腿-冰刀相对四元数 q_eff 施加一阶/二阶测地平滑，非旋转段冰刀偏航二阶差分 p50/p95 = 0.239°/2.11°，6 段跳跃空中质心抛物线 RMS 0.57-1.02 mm。"
+    }
+  ],
+  "pending_local_refinements": [
+    {
+      "id": "local_todo_1_s01_s20_offscreen_boots_and_cut",
+      "status": "pending_local_refinement",
+      "shot": "s01/s02/s20",
+      "source_clock": "00:27.040-00:29.220, 03:16.980-03:18.120",
+      "core_residual_clock": "00:27.660-00:27.760, 00:29.160-00:29.220",
+      "seconds_range": [[27.04, 29.22], [196.98, 198.12]],
+      "pts_range": [[346112, 374016], [2521344, 2535936]],
+      "residual_description": "开场 S01 与收尾 S20 近景半身镜头双鞋出画，开场站姿起步盲区 00:27.660-00:27.760 右刃最深低于模型冰面 -20.2 mm（00:27.720），S01->S02 入画交接 00:29.160-00:29.220 足部回投偏差最大 50.7 px。",
+      "planned_local_action": "针对 S01 起步盲区施加站姿平刃冰面硬下界并补充 S02 首 4 帧双靴原片读点，消除盲区穿冰与入画交接偏差。"
+    },
+    {
+      "id": "local_todo_2_s08_s09_bauer_cut_and_2a_entry",
+      "status": "pending_local_refinement",
+      "shot": "s08/s09",
+      "source_clock": "01:12.160-01:12.620, 01:15.720-01:15.920, 01:16.720-01:16.820",
+      "seconds_range": [[72.16, 72.62], [75.72, 75.92], [76.72, 76.82]],
+      "pts_range": [[923648, 929536], [969216, 971776], [982016, 983296]],
+      "residual_description": "01:12.160-01:12.620（S08）入伊那鲍尔前交叉换向浮靴最大偏 66.6 px；01:15.720-01:15.880（S08->S09 切入近景双鞋出画截断于底边以下 y > 1080）收右脚换刃过渡存在 4-8.3 cm 盲区抬高；01:16.720-01:16.820 2A 起跳踢腿运动模糊处浮靴最大偏 184.4 px。",
+      "planned_local_action": "补充 S08 交叉换向与 2A 起跳踢腿可见靴影读点，并对 S09 首 0.2s 双鞋出画收步换刃施加连续贴冰过渡约束。"
+    },
+    {
+      "id": "local_todo_3_jumps_blur_and_toepick_depth",
+      "status": "pending_local_refinement",
+      "shot": "s06/s13/s14",
+      "source_clock": "00:53.120-00:54.680, 02:04.400-02:04.680, 02:08.480-02:09.060",
+      "seconds_range": [[53.12, 54.68], [124.4, 124.68], [128.48, 129.06]],
+      "pts_range": [[679936, 699904], [1592320, 1595904], [1644544, 1651968]],
+      "residual_description": "3F+3T 起落冰与连跳衔接模糊帧（00:53.120-00:53.740、00:54.640-00:54.680）浮靴最大偏 61.7-95.0 px；3Lz 点冰 02:04.400-02:04.440 刀齿最深低于冰面 -12.1 mm；飞燕旋转入跳 02:08.860-02:09.060 空中展腿拖影帧浮靴偏 101.7-305.4 px。",
+      "planned_local_action": "补充 3F+3T 起落冰、3Lz 点冰与飞燕入跳空中双靴原片读点，收紧点冰支点冰面下界。"
+    },
+    {
+      "id": "local_todo_4_spins_occluded_free_foot_and_transitions",
+      "status": "pending_local_refinement",
+      "shot": "s10/s14",
+      "source_clock": "01:25.380-01:42.060, 02:09.800-02:17.380, 02:19.040-02:28.840",
+      "seconds_range": [[85.38, 102.06], [129.8, 137.38], [139.04, 148.84]],
+      "pts_range": [[1092864, 1306368], [1661440, 1758464], [1779712, 1905152]],
+      "residual_description": "三组高速旋转（S10 CCoSp、S14 FCSp、S14 LSp）分别有 37.7%、57.1%、17.6% 曝光在背侧遮挡或举腿快转相位缺高置信 2D 浮足点（CCoSp 后半举腿转 01:36.700-01:42.060 浮靴偏 50-99 px，FCSp 背侧相位偏 72-156 px，LSp 入转 02:19.240 与出转 02:28.640-02:28.840 摆腿偏 240-328 px）。",
+      "planned_local_action": "针对三组旋转的背侧遮挡相位与入出转摆腿窗口补充可见浮靴及抓刀读点，施加局部姿态连续约束。"
+    },
+    {
+      "id": "local_todo_5_stsq_chsq_fast_turns_and_cartwheel",
+      "status": "pending_local_refinement",
+      "shot": "s14/s15/s16/s17/s18/s19",
+      "source_clock": "02:31.140-02:45.700, 02:59.380-03:15.020",
+      "seconds_range": [[151.14, 165.7], [179.38, 195.02]],
+      "pts_range": [[1934592, 2120960], [2296064, 2496256]],
+      "residual_description": "接续步与编排段快速转体、高摆腿及侧手翻运动模糊子窗口（如 02:31.140-02:31.720、02:40.820-02:41.280、02:59.380-03:00.360、分腿跳 03:01.940-03:02.180、侧手翻倒立摆腿 03:14.760-03:15.020）存在 48-85 px（单帧拖影最高 277.4 px）局部浮靴偏差，且最差踝-鞋闭环残差为 10.82 mm。",
+      "planned_local_action": "逐子窗口补充快速踢腿、分腿跳与侧手翻双靴原片读点，局部精修浮腿轨迹并收紧踝-鞋闭环至 <2 mm。"
+    }
+  ],
+  "limits": "待独立局部精修 5 类问题：(1) S01/S20 双鞋出画盲区起步右刃穿冰 -20.2 mm 及入画交接偏 50.7 px；(2) S08->S09 双鞋出画切镜收步右刀过渡抬高 4-8.3 cm 及 2A 起跳踢腿模糊偏 184.4 px；(3) 3F+3T 起落冰模糊、3Lz 点冰 -12.1 mm 与飞燕入跳展腿模糊偏差；(4) CCoSp/FCSp/LSp 背侧遮挡与入出转摆腿相位浮靴偏差；(5) StSq/ChSq 快速高摆腿、分腿跳与侧手翻倒立摆腿局部像素偏差及最大 10.82 mm 踝-鞋闭环残差。",
+  "original_audio_track": false,
+  "review": {
+    "whole_programme": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\runs\\v4_general_adaptive\\coupled_fit_summary.json",
+    "fit_log": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\runs\\v4_general_adaptive\\coupled_fit_log.jsonl",
+    "manifest": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\runs\\v4_general_adaptive\\review_manifest.json",
+    "version_index": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\runs\\VERSION_INDEX.json",
+    "audit_strips": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\runs\\v4_general_adaptive\\audit_strips",
+    "video": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\runs\\v4_general_adaptive\\s01_s20_whole_shoe_1080p50.mp4",
+    "sha256": "6282cc044cddd9358ff04e1a03929c094d5b06db8d7e0c7e9cab0b430b73f416"
+  },
+  "source_reprojection": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\chen_xi_jin_sp\\runs\\v4_general_adaptive\\s01_s20_whole_shoe_1080p50.mp4",
+  "source_reprojection_sha256": "6282cc044cddd9358ff04e1a03929c094d5b06db8d7e0c7e9cab0b430b73f416"
+}
