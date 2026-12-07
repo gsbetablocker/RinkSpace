@@ -1,0 +1,169 @@
+{
+  "schema": "rinkspace.body-working-replay.v1",
+  "programme_id": "jin_shuxian_sp",
+  "designation": {
+    "version": "v4_general_adaptive",
+    "date": "2026-12-07",
+    "role": "current_working_version_from_general_pipeline",
+    "stage_gate_note": "泛用全局耦合流程基线已锁定；待其它节目（高娜妍、金晨曦）泛用流程验证完成后，再对 pending_local_refinements 中的 3 处单节目局部窗口做精修。"
+  },
+  "query": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\SW1IewLFUyI.mp4",
+    "sha256": "1c1742c3381369292570f98676ff99ee4ef9caff76f06399d847fc68966bcd27"
+  },
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "source_pts": [
+    413440,
+    2569216
+  ],
+  "frames": 8422,
+  "trajectory_reference": "com",
+  "parameters": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_coupled_v4_1207.npz",
+  "parameter": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_coupled_v4_1207.npz",
+  "sha256": "f80f94702af4cafc0c95a900cdfa34a322eb5667d9c758a6263a42fc22a700bf",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\v4_general_adaptive\\player",
+  "runtime_parameters": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\v4_general_adaptive\\coupled_motion.npz",
+  "previous_registration": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\body_motion_pass_1130.json",
+  "previous_parameter_sha256": "1b1f03346d3ccecc93cc8b606a4361cc69fd2d7d807d46f4e2786f730c777a57",
+  "clean_v2_baseline_parameter": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\v2_plus_3fixes\\coupled_motion.npz",
+  "clean_v2_baseline_sha256": "42e158e0b065549b124b8d17895ac2254c875e59a75277c9ca661cef3c79e312",
+  "status": "working_candidate",
+  "official": false,
+  "withdrawn": false,
+  "accuracy_accepted": false,
+  "source_range_seconds": [
+    32.3,
+    200.72
+  ],
+  "camera_sha256": "64443c58de4a60f57f6d7181d25376c210859cf48099a32ff38db15604016fbd",
+  "model": {
+    "body": "SMPL-X neutral",
+    "asset_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+    "rest_vertices": 10475,
+    "body_nodes": 55,
+    "shape_coefficients": [
+      -1.837283221627748,
+      -0.9701493265158208,
+      -0.9029743522755636,
+      -0.4806606522529922,
+      -0.17846504347554581,
+      -0.11737162500220363,
+      -0.025831023311520332,
+      0.746693666271639,
+      -0.5089123260092048,
+      -0.46451188249914965
+    ],
+    "barefoot_rest_height_m": 1.5530468660399155,
+    "isu_height_m": 1.55,
+    "scale_evidence": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\diagnostics\\body_stature_1130\\jin_final.json",
+    "skate_parts": [
+      "front_mount_plate",
+      "front_nose_post",
+      "front_post",
+      "heel_block",
+      "outsole",
+      "rear_mount_plate",
+      "rear_post",
+      "steel_runner",
+      "toe_pick_head",
+      "upper"
+    ],
+    "material_nodes_per_foot": 6,
+    "boot_attachment": "rigid_registered_ankle",
+    "geometry": "calibrated S02 whole-skate assembly with dual edges and cavity"
+  },
+  "protected_native_exposures_excluded_from_source_fit": 0,
+  "solved_by_general_pipeline_vs_v2": [
+    {
+      "id": "v2_issue_1",
+      "shot": "s12",
+      "source_clock": "01:43.800-01:44.800",
+      "pts_range": [1328640, 1341440],
+      "summary": "交叉步双踝近距粘连导致的左右脚互换由 21 帧降至 0 帧。"
+    },
+    {
+      "id": "v2_issue_3",
+      "shot": "s23",
+      "source_clock": "02:36.080-02:36.800",
+      "pts_range": [1997824, 2007040],
+      "summary": "消除 Stage 0 骨盆 360° 对跖拓扑缠绕，平滑倒滑弧线最大偏航角偏差由 179.1° 降至 0.3°，2D 刀长偏差中位数 3.4 px。"
+    },
+    {
+      "id": "v2_issue_4",
+      "shot": "s23",
+      "source_clock": "02:47.120-02:48.100",
+      "pts_range": [2139136, 2151680],
+      "summary": "消除远景低机位（d_hip_z≈-0.05）约 75 cm 初值拉近偏差，左支撑足 2D 误差中位数由 16.3 px 降至 7.4 px，单足括弧步按时变向。"
+    },
+    {
+      "id": "v2_issue_6",
+      "shot": "s24",
+      "source_clock": "03:17.800-03:19.500",
+      "pts_range": [2531840, 2553600],
+      "summary": "几何跪姿检测自动切换右膝贴冰支撑并约束靴壳防穿冰，右膝高度稳定在 [+3.7, +3.9] cm，消除 -11.1 cm 穿冰与 +33.3 cm 拧麻花弹起。"
+    },
+    {
+      "id": "v2_issue_7",
+      "shot": "s11",
+      "source_clock": "01:35.600-01:38.650",
+      "pts_range": [1223680, 1262720],
+      "summary": "FCSp 面包圈抓刀区间掌心至左刀身三维距离由 35-79 cm 收紧至中位 2.20 cm、最大 2.29 cm。"
+    }
+  ],
+  "pending_local_refinements": [
+    {
+      "id": "local_todo_1_s19_bauer_stepout",
+      "original_v2_issue": 2,
+      "status": "pending_local_refinement",
+      "shot": "s19",
+      "source_clock": "02:21.800-02:22.500",
+      "core_residual_clock": "02:21.980-02:22.100",
+      "seconds_range": [141.8, 142.5],
+      "pts_range": [1815040, 1824000],
+      "core_residual_pts_range": [1817344, 1818880],
+      "residual_description": "前后段已贴合（knL/ankL 中位误差 19.3/21.0 px），但 02:21.980-02:22.100（约 6 帧）鲍步极端外开收腿瞬间受裙摆遮挡髋折痕影响，左膝仍向内偏约 38-56 px，左鞋提前转角约 15°。",
+      "planned_local_action": "针对 S19 该 0.7s 窗口补充左膝与左鞋原片读点并局部放宽左髋外旋上限，保持窗口外 C2 零改动闭环。"
+    },
+    {
+      "id": "local_todo_2_s24_lsp_free_foot",
+      "original_v2_issue": 5,
+      "status": "pending_local_refinement",
+      "shot": "s24",
+      "source_clock": "03:08.600-03:17.300",
+      "core_residual_clock": "03:10.000-03:13.600",
+      "seconds_range": [188.6, 197.3],
+      "pts_range": [2414080, 2525440],
+      "core_residual_pts_range": [2432000, 2478080],
+      "residual_description": "后半程贝尔曼抓刀段（03:15.0-03:17.0）已贴合；前半程高速侧抬腿躬身转（约 4 rev/s）有 64.9% 帧缺乏高置信浮足关键点，右浮足转过身体背侧时出现下垂与内收。",
+      "planned_local_action": "在 03:10.0-03:13.6 补充可见右浮靴像素读点（free_boot_obs）并施加骨盆局部坐标系下的侧抬浮腿姿态平稳约束。"
+    },
+    {
+      "id": "local_todo_3_s24_ccosp_sit_spin",
+      "original_v2_issue": 8,
+      "status": "pending_local_refinement",
+      "shot": "s24",
+      "source_clock": "02:55.000-02:58.000",
+      "seconds_range": [175.0, 178.0],
+      "pts_range": [2240000, 2278400],
+      "residual_description": "联合旋转蹲姿段飞起裙摆抬高单目 2D 髋点（骨盆中位高度 43.9 cm），且每半圈右浮腿朝向/背向相机发生透视缩短时，3D 右膝出现周期性屈伸收回而非保持前伸。",
+      "planned_local_action": "针对 02:55.0-02:58.0 蹲转窗口施加骨盆局部前伸浮腿伸直保持与蹲姿髋高约束，消除 3D 回放浮腿周期性伸缩。"
+    }
+  ],
+  "limits": "待局部精修 3 项：(1) 02:21.980-02:22.100（S19）鲍步出步瞬间裙摆遮挡下左膝内偏 38-56 px、左鞋提前转角；(2) 03:10.000-03:13.600（S24 LSp）高速侧抬躬身转背侧遮挡帧右浮足下垂；(3) 02:55.000-02:58.000（S24 CCoSp）蹲转裙摆抬髋（43.9 cm）与透视缩短帧 3D 右浮腿周期性屈伸。",
+  "original_audio_track": false,
+  "review": {
+    "whole_programme": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\v4_general_adaptive\\coupled_fit_summary.json",
+    "fit_log": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\v4_general_adaptive\\coupled_fit_log.jsonl",
+    "manifest": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\v4_general_adaptive\\review_manifest.json",
+    "version_index": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\VERSION_INDEX.json",
+    "video": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\v4_general_adaptive\\s01_s24_whole_shoe_1080p50.mp4",
+    "sha256": "87ac9aa38d3c2a9981dc2dc4cc0b3ebbc594b8c53483841a17e004e3dd76def3",
+    "zoom_video": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\v4_general_adaptive\\s01_s24_foot_body_zoom_50fps.mp4"
+  },
+  "source_reprojection": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jin_shuxian_sp\\runs\\v4_general_adaptive\\s01_s24_whole_shoe_1080p50.mp4",
+  "source_reprojection_sha256": "87ac9aa38d3c2a9981dc2dc4cc0b3ebbc594b8c53483841a17e004e3dd76def3"
+}

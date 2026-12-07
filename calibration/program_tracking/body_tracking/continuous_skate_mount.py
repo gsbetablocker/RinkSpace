@@ -267,7 +267,13 @@ class ContinuousSkateMount:
                     self.jump_absolute.append(CubicSpline(times,p['jump_absolute_quat'][a:b],
                                                           bc_type=((1,v[0]),(1,v[1]))))
         if 'leg_frame_quat' in p:
-            self.leg_frames=CubicSpline(self.sec,p['leg_frame_quat'],bc_type='natural')
+            frames_clock=np.asarray(p.get('leg_frame_seconds',self.sec))
+            if ('leg_frame_seconds' in p and (frames_clock.ndim!=1 or len(frames_clock)<2
+                    or np.any(np.diff(frames_clock)<=0) or not np.isfinite(frames_clock).all()
+                    or not np.array_equal(frames_clock[[0,-1]],self.sec[[0,-1]])
+                    or np.shape(p['leg_frame_quat'])!=(len(frames_clock),2,2,4))):
+                raise ValueError('Invalid source clock for the anatomical leg-frame guides')
+            self.leg_frames=CubicSpline(frames_clock,p['leg_frame_quat'],bc_type='natural')
         if 'leg_fit_weight' in p:
             self.leg_weight=CubicSpline(self.sec,p['leg_fit_weight'],bc_type='natural')
             self.previous_pole=CubicSpline(self.sec,p['previous_pole'],bc_type='natural')

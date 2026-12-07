@@ -13,10 +13,14 @@
 | [mounted_programme_motion.py](mounted_programme_motion.py) | 刚性安装连续人体与双鞋刀轨迹（`MountedProgrammeMotion`）求值器，统一输出任意时刻人体蒙皮、双鞋刀实体与 24 质量段合成质心 |
 | [registered_motion.py](registered_motion.py) | 统一加载并按原片秒数查询已登记的 `ProgrammeMotion` 与 `MountedProgrammeMotion` 连续状态 |
 | [trajectory_backend.py](trajectory_backend.py) | 全节目轨迹数值后端（支持 CPU 导数装配、可选 `--gpu-linear` cuDSS 稀疏求解，以及单窗口 `--backend hybrid` GPU 兼容性扰动） |
+| [exposed_lower_mask.py](exposed_lower_mask.py) | 在原片逐帧提取整鞋可见下段轮廓掩码 `exposed_lower`（适配半包袜套与裸靴） |
+| [coupled_bundle_builder.py](coupled_bundle_builder.py) | 汇集标定相机、2D 人体/足部关键点、`exposed_lower` 轮廓与事件观测，生成零留出原生 `PTS` 耦合求解输入包 |
+| [coupled_body_skate_fit.py](coupled_body_skate_fit.py) | 零硬编码连续时间人体（SMPL-X）与双刚体整鞋（含双刀缘与刀齿支点）耦合 B 样条求解器（`v4_general_adaptive`） |
 
 ## 2. 回放导出与成片核验
 
 - **3D 播放器与原片回投导出**：
+  - [coupled_span_review.py](coupled_span_review.py)：耦合求解结果的同源 `1080p50` 整鞋 OpenGL 深度遮挡回投渲染与独立 3D 播放器资产导出。
   - [programme_world_player.py](programme_world_player.py) · [programme_motion_overlay.py](programme_motion_overlay.py)：`ProgrammeMotion` 的同源 3D 播放器资产与原片叠加回投导出。
   - [mounted_replay.py](mounted_replay.py) · [body_review_overlay.py](body_review_overlay.py)：`MountedProgrammeMotion` 的同源 3D 播放器资产与 OpenGL 深度遮挡原片回投导出。
   - [deliver_native_body_review.py](../../../events/ankara_2026/tools/deliver_native_body_review.py) · [check_body_review_video.py](../../../events/ankara_2026/tools/check_body_review_video.py)：安卡拉赛事同源时钟视频核验与播放器交付入口。

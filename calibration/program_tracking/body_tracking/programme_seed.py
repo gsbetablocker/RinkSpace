@@ -24,6 +24,8 @@ def write_packet(path, **arrays):
 
 def read_binding(path):
     record = json.loads(path.read_text(encoding='utf8'))
+    if 'path' not in record['source'] and 'registered_path' in record['source']:
+        record['source']['path'] = record['source']['registered_path']
     for entry in (record['camera'], record['source']):
         if _sha256(entry['path']) != entry['sha256']:
             raise ValueError('Input changed: ' + entry['path'])

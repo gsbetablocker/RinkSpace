@@ -1,0 +1,171 @@
+{
+  "schema": "rinkspace.body-working-replay.v1",
+  "programme_id": "nayeon_ko_sp",
+  "designation": {
+    "version": "v4_general_adaptive",
+    "date": "2026-12-07",
+    "role": "current_working_version_from_general_pipeline",
+    "stage_gate_note": "泛用全局耦合流程已在高娜妍节目完成跨节目验证并锁定为当前工作版本；pending_local_refinements 中已识别的 3 类单节目遮挡/高速入姿残差留待后续局部独立精修。"
+  },
+  "query": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
+  "source": {
+    "id": "4orLyh1JO3M",
+    "url": "https://www.youtube.com/watch?v=4orLyh1JO3M",
+    "title": "Nayeon KO (KOR) | Junior Women Short Program | Ankara 2026",
+    "channel": "Skating ISU",
+    "channel_id": "UCVZpqbnDjHyScSYGFPMUtYA",
+    "registered_path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\4orLyh1JO3M.mp4",
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\4orLyh1JO3M.mp4",
+    "sha256": "5741215b9b77a79866d938309d5a8ef01e5e7b64c6f191c97c9b5a118d0dac1a",
+    "bytes": 118075260,
+    "format_id": "299",
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080
+  },
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "source_pts": [
+    266240,
+    2411776
+  ],
+  "frames": 8382,
+  "trajectory_reference": "com",
+  "parameters": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_coupled_v4_1207.npz",
+  "parameter": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_coupled_v4_1207.npz",
+  "sha256": "499dd839693bd55781b253e714f4938ac5831729978d55958087a90b0d9d649f",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\runs\\v4_general_adaptive\\player",
+  "runtime_parameters": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\runs\\v4_general_adaptive\\coupled_motion.npz",
+  "previous_registration": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\body_motion_pass_1130.json",
+  "previous_parameter_sha256": "6209ff70590c35b7c8d7085a64ecb59464a7f9529d54e29f4f1ac2c50f68c06d",
+  "status": "working_candidate",
+  "official": false,
+  "withdrawn": false,
+  "accuracy_accepted": false,
+  "source_range_seconds": [
+    20.8,
+    188.42
+  ],
+  "camera_sha256": "cf2853271dda84d99040f74e91eb8ec9c54eb4ea9b9c16a70b0f4bede733ea14",
+  "model": {
+    "body": "SMPL-X neutral",
+    "asset_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+    "rest_vertices": 10475,
+    "body_nodes": 55,
+    "shape_coefficients": [
+      -1.7622989983196007,
+      -0.8844499946290336,
+      -0.5843439729353712,
+      -0.5782470077541133,
+      -0.20709754215546083,
+      0.081234261576221,
+      -0.13906169667658627,
+      0.5249353061467708,
+      -0.5479546326182785,
+      -0.8412785638053362
+    ],
+    "barefoot_rest_height_m": 1.56,
+    "isu_height_m": null,
+    "scale_evidence": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\current_body\\review_reports\\ko_release_control.json",
+    "scale_provenance": {
+      "type": "2025_photographic_estimate_used_at_user_request",
+      "working_interval_cm": [
+        155,
+        157
+      ],
+      "working_midpoint_cm": 156,
+      "conversation": "6b0d5e11-2d30-83e9-be39-2794484575c7",
+      "comparison_photos": "2025-04, 2025-09",
+      "official_height": false
+    },
+    "skate_parts": [
+      "front_mount_plate",
+      "front_nose_post",
+      "front_post",
+      "heel_block",
+      "outsole",
+      "rear_mount_plate",
+      "rear_post",
+      "steel_runner",
+      "toe_pick_head",
+      "upper"
+    ],
+    "material_nodes_per_foot": 6,
+    "boot_attachment": "rigid_registered_ankle",
+    "geometry": "individual whole-skate assembly with dual edges and full steel runner [B_tail - 0.018*u, B_pick]"
+  },
+  "protected_native_exposures_excluded_from_source_fit": 0,
+  "solved_by_general_pipeline": [
+    {
+      "id": "general_fix_1_unanchored_nose_outlier",
+      "shots": ["s02", "s06", "s07", "s10"],
+      "summary": "12 躯干/四肢点 + coco23 躯干跨度门控剔除背景观众面部误检鼻点（偏离 700-1300 px），消除模型突然整人脱离选手画面的失准帧（>40 px 躯干脱离帧由 106 帧降至 0 帧）。"
+    },
+    {
+      "id": "general_fix_2_calibrated_rtmw133_gap_recovery",
+      "shots": ["s02", "s06", "s07", "s10"],
+      "summary": "13 槽位相机标定辅助筛选 RTMW133 全画幅人体检测，在深色考斯滕与广告板背景分割漏检区间恢复连续 2D 躯干与足部观测。"
+    },
+    {
+      "id": "general_fix_3_crossover_lr_swap",
+      "shots": ["s02", "s05", "s08"],
+      "summary": "多帧交叠与单踝置信度交叉步左右脚互换纠偏，全片交叉压步与转身换脚左右鞋互换降至 0 帧。"
+    },
+    {
+      "id": "general_fix_4_runner_geometry_and_ballistic_jumps",
+      "shots": ["s02", "s03", "s04", "s06", "s09", "s10"],
+      "summary": "全片平滑滑行冰刀俯仰角 p50/p95 = 0.05°/0.31°；全部 6 段跳跃（3F、3T、2A、3Lz、飞燕入跳、劈叉跳）空中质心抛物线 RMS 0.57-1.14 mm；踝-鞋闭环最大残差 1.98 mm / 0.0°。"
+    }
+  ],
+  "pending_local_refinements": [
+    {
+      "id": "local_todo_1_s07_sit_twizzle_crouch",
+      "status": "pending_local_refinement",
+      "shot": "s07",
+      "source_clock": "02:19.500-02:19.900",
+      "core_residual_clock": "02:19.540-02:19.660",
+      "seconds_range": [139.5, 139.9],
+      "pts_range": [1785600, 1790720],
+      "core_residual_pts_range": [1786112, 1787648],
+      "residual_description": "接续步低蹲捻转深度下蹲瞬间双膝与裙摆交叠遮挡，右支撑刀在 02:19.540-02:19.660 短暂低于模型冰面（02:19.580 最深 -24.3 mm），出蹲瞬间浮足回投最大偏差 42.6 px。",
+      "planned_local_action": "针对 S07 该 0.4s 低蹲捻转窗口补充右支撑刃与浮靴原片读点，收紧支撑刃冰面硬下界并保持窗口外零改动闭环。"
+    },
+    {
+      "id": "local_todo_2_s10_hydroblade_entry",
+      "status": "pending_local_refinement",
+      "shot": "s10",
+      "source_clock": "02:48.760-02:49.000",
+      "core_residual_clock": "02:48.760-02:48.860",
+      "seconds_range": [168.76, 169.0],
+      "pts_range": [2160128, 2163200],
+      "core_residual_pts_range": [2160128, 2161408],
+      "residual_description": "编排段深蹲侧伸滑行（Hydroblade）急速下蹲入姿前 6 帧（02:48.760-02:48.860），左浮腿向画面左侧快速蹬直存在约 0.10s 展开滞后（左靴最大偏差 85.0 px），02:49.000 起已贴合。",
+      "planned_local_action": "补充 02:48.760-02:48.920 左浮靴原片读点并局部放宽快速伸腿角速度阻尼，消除 0.10s 展开滞后。"
+    },
+    {
+      "id": "local_todo_3_spins_occluded_free_foot",
+      "status": "pending_local_refinement",
+      "shot": "s04/s06/s10",
+      "source_clock": "01:14.920-01:25.380, 01:50.940-01:59.560, 02:55.040-03:05.900",
+      "seconds_range": [[74.92, 85.38], [110.94, 119.56], [175.04, 185.9]],
+      "pts_range": [[958976, 1092864], [1420032, 1530368], [2240512, 2379520]],
+      "residual_description": "三组高速旋转（S04 FCSp、S06 LSp、S10 CCoSp）各有 32.6%-51.6% 曝光处于背侧遮挡或端视运动模糊相位而缺乏高置信浮足 2D 关键点（如 01:19.040 换姿、01:23.500 抓刀相位、03:01.900 蹲转与 03:04.520-03:05.480 直立快转处浮靴偏差 66-172 px）。",
+      "planned_local_action": "对三组旋转遮挡/换姿子窗口补充可见浮靴与抓刀手原片读点，并施加骨盆局部坐标系下的旋转浮腿姿态平稳约束。"
+    }
+  ],
+  "limits": "待独立局部精修 3 项：(1) 02:19.500-02:19.900（S07 低蹲捻转）深度下蹲遮挡处右支撑刀最深低于模型冰面 24.3 mm、出蹲浮足最大偏 42.6 px；(2) 02:48.760-02:49.000（S10 Hydroblade 入姿）前 6 帧左浮腿蹬直存在约 0.10s 滞后（最大 85.0 px）；(3) S04 FCSp / S06 LSp / S10 CCoSp 高速旋转背侧遮挡与换姿相位缺高置信 2D 浮足点（局部相位浮靴偏 66-172 px）。",
+  "original_audio_track": false,
+  "review": {
+    "whole_programme": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\runs\\v4_general_adaptive\\coupled_fit_summary.json",
+    "fit_log": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\runs\\v4_general_adaptive\\coupled_fit_log.jsonl",
+    "manifest": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\runs\\v4_general_adaptive\\review_manifest.json",
+    "version_index": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\runs\\VERSION_INDEX.json",
+    "audit_strips": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\runs\\v4_general_adaptive\\audit_strips",
+    "video": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\runs\\v4_general_adaptive\\s02_s10_whole_shoe_1080p50.mp4",
+    "sha256": "a620bb74a49207ec803fd0d9a58012e64d71576a602a4eb5ad0df189bd61b811"
+  },
+  "source_reprojection": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\nayeon_ko_sp\\runs\\v4_general_adaptive\\s02_s10_whole_shoe_1080p50.mp4",
+  "source_reprojection_sha256": "a620bb74a49207ec803fd0d9a58012e64d71576a602a4eb5ad0df189bd61b811"
+}
