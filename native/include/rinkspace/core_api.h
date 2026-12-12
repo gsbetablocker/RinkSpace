@@ -460,6 +460,9 @@ RS_API int rs_gpu_set_projection_time_support(void* handle,double half_seconds);
  *    quadratic when huber_delta==0 or scalar Huber when huber_delta>0.
  *    Configure before attaching G2 linearization. */
 RS_API int rs_gpu_enable_periodic_circles(void* handle,int enabled);
+/* Explicit local IDs can share a physical perimeter station on board traces
+ * (kind 7) at different heights. All other path charts remain independent. */
+RS_API int rs_gpu_enable_shared_board_stations(void* handle,int enabled);
 RS_API int rs_gpu_attach_priors(void* handle,size_t count,const int* kinds,
     const int* indices,const double* coeffs,const double* targets,
     const double* weights,const double* huber_deltas);

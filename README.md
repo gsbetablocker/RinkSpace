@@ -1,5 +1,7 @@
 # RinkSpace
 
+> **公开网站**：[https://rinksciencelab.org](https://rinksciencelab.org)
+
 RinkSpace 从花样滑冰转播重建冰场、围挡、广告与时变相机的共同几何，并将选手的三维运动与原片曝光时间对齐。
 
 `rebuild` 是当前开发分支。[安卡拉赛事](events/ankara_2026/README.md)登记了四套用于联合建场的短节目，以及使用同一冻结冰场完成网格拟合的 [Stefania GLADKI 短节目](events/ankara_2026/programmes/stefania_gladki_sp/README.md)。各节目提供相机、原片时间和拟合状态。[冈田芽衣现用人体与鞋刀轨迹](events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)覆盖九个镜头、8,329 个原生曝光。整片视觉验收、独立相机与尺度标定、人体空间位置和接冰验证仍待完成。
@@ -21,6 +23,7 @@ python -m pytest tests/test_geometry.py tests/test_motion.py tests/test_mosaic.p
 
 | 内容 | 入口 |
 |---|---|
+| 公开网站 | [rinksciencelab.org](https://rinksciencelab.org) |
 | 当前赛事模型和节目数据 | [安卡拉 2026](events/ankara_2026/README.md) |
 | 本地三维回放与原片回投 | [播放器](docs/RESULTS_3D_PLAYER_ZH.md) |
 | 实现与开发 | [实现状态](docs/REBUILD.md)、[架构](docs/ARCHITECTURE.md)、[环境](environments/README.md)、[原生核心](native/README.md) |

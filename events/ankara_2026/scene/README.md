@@ -2,6 +2,8 @@
 
 [赛事指定记录](current_fit.json)选用 [`s14_boards_1118`](s14_boards_1118.json)。四套节目共用 404 项 `lane4_side_1118` 场地数值、922 条路径和 26 个已定位广告实例。加载[场地数值](field/lane4_side_1118.npz)时使用[配套结构](field/crease_offset_1118.json)，详见[坐标表](lane4_side_1118_coordinates.json)及[赛事入口](../README.md)。
 
+[1210 独立参考版](reference_1118_1210.json)已于 2026-12-10 登记在[赛事清单](../manifest.json)中，版本号为 `reference_1118_1210`。该版沿用 1118 的冰面、围挡和 26 块广告的安装参数，更新了有原片依据的印刷细节。加载[场景](field/reference_1118_1210/scene.json)和[配套参数](field/reference_1118_1210/state.json)后，取点时按[原片缺口记录](field/reference_1118_1210/gate.json)剔除远侧矮段上沿，保留近侧围挡。登记文件中的 `observation_admission.source_index` 给出五套节目的读点筛选表。原节目绑定保持不变。
+
 四条 LANE 右封口漆线各自拟合位置与斜率，[此前的共线记录](../model_constraints/geometry_relations_current.json)保留其原始适用范围。LANE4 上长边采用右封口与左侧内横线的可读漆边约束，中段缺少可独立读取的双沿。斜视围挡时，上沿取竖直广告面与顶面的交线。
 
 通用场景接入见[建模说明](../../../docs/rink_model/BUILD_SPEC.md)，完整镜头的判定见[验证说明](../../../docs/VALIDATION.md)。

@@ -55,6 +55,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("serve", help="Start the local source-frame and rink-plane workbench")
     p.add_argument("--root", default="."); p.add_argument("--port", type=int, default=8765)
     p.add_argument("--open", action="store_true")
+    p = sub.add_parser("point-editor", help="Start the local frame-by-frame calibration point editor")
+    p.add_argument("--dataset", required=True); p.add_argument("--port", type=int, default=48180)
+    p.add_argument("--open", action="store_true")
     p = sub.add_parser("probe", help="Audit metadata; packets are not decoded frames")
     p.add_argument("video"); p.add_argument("--packets", action="store_true"); p.add_argument("--out", required=True)
     p = sub.add_parser("index", help="Build complete decoded PTS index (may be slow)")
@@ -124,6 +127,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "serve":
             from .web import serve
             serve(args.root, args.port, args.open)
+            return 0
+        if args.command == "point-editor":
+            from .point_editor import serve_point_editor
+            serve_point_editor(args.dataset, args.port, args.open)
             return 0
         if args.command == "doctor":
             packages = {}

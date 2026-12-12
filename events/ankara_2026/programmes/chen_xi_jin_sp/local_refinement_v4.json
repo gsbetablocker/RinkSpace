@@ -1,0 +1,7168 @@
+{
+  "schema": "rinkspace.coupled-local-refinement.v1",
+  "programme_id": "chen_xi_jin_sp",
+  "source_sha256": "0ff79216ea2246f73c6893a29809bb08d5052f7745bacd0783fc11da98b0323d",
+  "time_base": [
+    1,
+    12800
+  ],
+  "base_version": "v4_general_adaptive",
+  "batches": [
+    {
+      "id": "batch1_open_and_close",
+      "summary": "S01-S02 开场半身盲区与入画交接精修 (27.04-29.85s) + S19-S20 侧手翻、右膝跪滑正立上翘左刀与近景收尾精修 (194.45-198.12s)",
+      "windows": [
+        {
+          "name": "open_s01_s02",
+          "core_range_s": [
+            27.04,
+            29.85
+          ],
+          "pad_s": 0.3
+        },
+        {
+          "name": "close_s19_s20",
+          "core_range_s": [
+            194.45,
+            198.12
+          ],
+          "pad_s": 0.3
+        }
+      ],
+      "enable_associated_face_shots": [
+        "s01",
+        "s20"
+      ],
+      "acrobatic_ranges_s": [
+        [
+          194.55,
+          195.55
+        ]
+      ],
+      "held_slide_ranges_s": [
+        [
+          196.76,
+          198.12
+        ]
+      ],
+      "anterior_arm_constraints": [
+        {
+          "range_s": [
+            27.04,
+            29.14
+          ],
+          "chest_rest_range_s": [
+            27.04,
+            28.0
+          ],
+          "side": "right",
+          "seed_from_s": 28.84,
+          "seed_apply_range_s": [
+            27.04,
+            28.5
+          ],
+          "min_skin_clear_m": 0.018,
+          "max_skin_clear_m": 0.048,
+          "min_elbow_fwd_m": 0.015
+        }
+      ],
+      "split_slide_constraints": [
+        {
+          "apply_range_s": [
+            196.68,
+            198.12
+          ],
+          "ref_range_s": [
+            196.36,
+            196.66
+          ],
+          "front_foot": "left"
+        }
+      ],
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            29.42,
+            29.76
+          ],
+          "target": "foot_L",
+          "reason": "S02 左浮腿抬起回摆时 RTMW 足关键点掉帧并在 29.58-29.68s 误吸至冰面右支撑白靴"
+        },
+        {
+          "range_s": [
+            196.0,
+            196.98
+          ],
+          "target": "foot_both",
+          "reason": "S19 跪滑左鞋底正对相机上翘，自动足关键点在 196.00-196.16s 左右互换并在 196.48s 后失检，改由同源实测驱动"
+        },
+        {
+          "range_s": [
+            196.0,
+            196.98
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            10,
+            11,
+            12
+          ],
+          "reason": "S19 跪滑双腿前后交叠遮挡，改由同源右膝与双鞋刀实测驱动"
+        },
+        {
+          "range_s": [
+            196.98,
+            198.12
+          ],
+          "target": "body_slots",
+          "slots": [
+            2
+          ],
+          "reason": "S20 特写右臂高举时 COCO 右肩自动点偏落至腋窝下褶，压迫胸椎外凸；改由右肘、右腕、左肩与面部三官驱动"
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [
+            27.04,
+            28.92
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            28.94,
+            29.12
+          ],
+          "cp": [
+            0.0,
+            0.25,
+            0.75,
+            0.0
+          ],
+          "heel_lift": [
+            0.55,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            29.14,
+            29.85
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            194.68,
+            195.18
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            195.2,
+            195.82
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            195.84,
+            196.04
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.7
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            196.06,
+            196.42
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "knee_down": [
+            0.0,
+            1.0
+          ],
+          "side_lying_boot": [
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            196.44,
+            198.12
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "knee_down": [
+            0.0,
+            1.0
+          ],
+          "side_lying_boot": [
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "palm_support_overrides": [
+        {
+          "side": "left",
+          "range_s": [
+            194.68,
+            195.12
+          ],
+          "contact_feature": "palm_heel"
+        },
+        {
+          "side": "right",
+          "range_s": [
+            194.68,
+            195.28
+          ],
+          "contact_feature": "fingertips"
+        },
+        {
+          "side": "left",
+          "range_s": [
+            196.56,
+            198.12
+          ],
+          "contact_feature": "palm_heel"
+        }
+      ],
+      "observation_files": [
+        "body_opening_1125.json",
+        "body_opening_arm_check_1128.json",
+        "body_opening_glide_ground_1128.json",
+        "body_portrait_1125.json",
+        "body_gap_check_1125.json",
+        "body_gap_detail_1125.json",
+        "body_pose_sample_1125.json",
+        "body_cartwheel_left_1127.json",
+        "body_cartwheel_right_1127.json",
+        "body_impulses_1125.json",
+        "body_wrist_arcs_1125.json",
+        "body_free_boot_route_1128.json",
+        "body_kneel_glide_1125.json",
+        "body_finish_1125.json",
+        {
+          "file": "body_finish_visible_1128.json",
+          "foot": "left"
+        },
+        "body_step_material_1127.json",
+        "body_head_outline_1127.json",
+        "body_blind_pairs_1127.json"
+      ],
+      "inline_observations": {
+        "provenance": "1920x1080 原生 PTS 曝光直接读取 (补充 S02 29.42-29.72s 左浮靴失检段与 S19 195.28-195.30s 侧手翻出翻左浮靴拖影段)",
+        "skate_points": [
+          {
+            "pts": 376576,
+            "foot": "left",
+            "heel_uv": [
+              1152,
+              622
+            ],
+            "toe_uv": [
+              1200,
+              602
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 376832,
+            "foot": "left",
+            "heel_uv": [
+              1148,
+              616
+            ],
+            "toe_uv": [
+              1196,
+              594
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 377088,
+            "foot": "left",
+            "heel_uv": [
+              1140,
+              614
+            ],
+            "toe_uv": [
+              1188,
+              592
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 377344,
+            "foot": "left",
+            "heel_uv": [
+              1132,
+              614
+            ],
+            "toe_uv": [
+              1180,
+              592
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 377600,
+            "foot": "left",
+            "heel_uv": [
+              1124,
+              615
+            ],
+            "toe_uv": [
+              1172,
+              592
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 377856,
+            "foot": "left",
+            "heel_uv": [
+              1112,
+              622
+            ],
+            "toe_uv": [
+              1160,
+              598
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 378112,
+            "foot": "left",
+            "heel_uv": [
+              1100,
+              632
+            ],
+            "toe_uv": [
+              1146,
+              608
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 378368,
+            "foot": "left",
+            "heel_uv": [
+              1092,
+              646
+            ],
+            "toe_uv": [
+              1138,
+              622
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 378624,
+            "foot": "left",
+            "heel_uv": [
+              1080,
+              662
+            ],
+            "toe_uv": [
+              1124,
+              640
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 378880,
+            "foot": "left",
+            "heel_uv": [
+              1066,
+              682
+            ],
+            "toe_uv": [
+              1108,
+              662
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 379136,
+            "foot": "left",
+            "heel_uv": [
+              1054,
+              702
+            ],
+            "toe_uv": [
+              1094,
+              684
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 379392,
+            "foot": "left",
+            "heel_uv": [
+              1042,
+              725
+            ],
+            "toe_uv": [
+              1080,
+              706
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 379648,
+            "foot": "left",
+            "heel_uv": [
+              1032,
+              748
+            ],
+            "toe_uv": [
+              1068,
+              730
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 379904,
+            "foot": "left",
+            "heel_uv": [
+              1024,
+              770
+            ],
+            "toe_uv": [
+              1058,
+              754
+            ],
+            "sigma_px": 6.5
+          },
+          {
+            "pts": 380160,
+            "foot": "left",
+            "heel_uv": [
+              1014,
+              792
+            ],
+            "toe_uv": [
+              1046,
+              776
+            ],
+            "sigma_px": 6.5
+          },
+          {
+            "pts": 380416,
+            "foot": "left",
+            "heel_uv": [
+              998,
+              814
+            ],
+            "toe_uv": [
+              1030,
+              800
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 2499584,
+            "foot": "left",
+            "boot_uv": [
+              1020,
+              480
+            ],
+            "sigma_px": 9.0
+          },
+          {
+            "pts": 2499840,
+            "foot": "left",
+            "boot_uv": [
+              1036,
+              525
+            ],
+            "sigma_px": 9.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch2_inabauer_cut_2a",
+      "summary": "S08-S09 交叉步入鲍步、75.70s 切镜双足交接、2A 阿克塞尔两周半起跳腾空落冰与高燕式滑出精修 (72.00-78.60s)",
+      "windows": [
+        {
+          "name": "inabauer_cut_2a_s08_s09",
+          "core_range_s": [
+            72.0,
+            78.6
+          ],
+          "pad_s": 0.3
+        }
+      ],
+      "cut_smooth_half_s": 0.24,
+      "spread_eagle_constraints": [
+        {
+          "range_s": [
+            73.84,
+            76.02
+          ],
+          "lead_foot": "left"
+        }
+      ],
+      "jump_bracket_overrides": [
+        {
+          "match_takeoff_near_s": 76.74,
+          "takeoff_s": [
+            76.68,
+            76.71
+          ],
+          "landing_s": [
+            77.21,
+            77.25
+          ],
+          "pre_impulse_s": 0.16,
+          "post_impulse_s": 0.12
+        }
+      ],
+      "anterior_arm_constraints": [
+        {
+          "range_s": [
+            76.8,
+            77.18
+          ],
+          "side": "left",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        },
+        {
+          "range_s": [
+            76.8,
+            77.18
+          ],
+          "side": "right",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        }
+      ],
+      "relax_prior_ranges": [
+        {
+          "range_s": [
+            72.26,
+            72.6
+          ],
+          "joints": [
+            2,
+            5,
+            8
+          ],
+          "scale": 0.08
+        },
+        {
+          "range_s": [
+            77.36,
+            77.54
+          ],
+          "joints": [
+            1,
+            4,
+            7
+          ],
+          "scale": 0.03
+        },
+        {
+          "range_s": [
+            77.88,
+            78.46
+          ],
+          "joints": [
+            1,
+            4,
+            7
+          ],
+          "scale": 0.02
+        }
+      ],
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            73.84,
+            75.32
+          ],
+          "target": "foot_R",
+          "reason": "S08 鲍步期间右后脚呈端视短缩且低置信度抖动，改由右踝位置与双足反向同心滑弧切线驱动"
+        },
+        {
+          "range_s": [
+            75.72,
+            76.08
+          ],
+          "target": "foot_L",
+          "reason": "S09 切镜后前景左白靴失检，改由切镜平滑过渡与 75.96s 后同源左靴读点驱动"
+        },
+        {
+          "range_s": [
+            75.72,
+            75.94
+          ],
+          "target": "foot_R",
+          "reason": "S09 切镜初段后景右白靴被前景左靴遮挡失检"
+        },
+        {
+          "range_s": [
+            75.72,
+            75.94
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ],
+          "reason": "S09 切镜后右踝被前景左小腿遮挡，COCO 自动右踝点偏高偏左"
+        },
+        {
+          "range_s": [
+            76.8,
+            76.8
+          ],
+          "target": "foot_L",
+          "reason": "2A 腾空初帧自动左足低置信度飘入冰面空白区"
+        },
+        {
+          "range_s": [
+            76.9,
+            77.14
+          ],
+          "target": "foot_both",
+          "reason": "2A 空中紧密交叉转体时自动足关键点在左右靴头靴跟间混淆，改由逐帧同源双刀实测驱动"
+        },
+        {
+          "range_s": [
+            77.4,
+            77.47
+          ],
+          "target": "foot_L",
+          "reason": "2A 落冰左浮腿摆过右支撑小腿时自动左足点误吸至冰面右靴"
+        },
+        {
+          "range_s": [
+            77.42,
+            77.47
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ],
+          "reason": "2A 落冰左浮踝摆过右小腿后侧时自动左踝点下坠"
+        },
+        {
+          "range_s": [
+            77.91,
+            78.45
+          ],
+          "target": "foot_L",
+          "reason": "2A 滑出高燕式左白靴经躯干后方遮挡并在 78.04-78.06s 误检裙摆、78.14-78.44s 失检，改由遮挡前后原生白靴读点驱动"
+        },
+        {
+          "range_s": [
+            77.96,
+            78.14
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ],
+          "reason": "高燕式左腿从上身背侧扫过期间左膝左踝被躯干遮挡"
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [
+            72.0,
+            72.24
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.26,
+            72.3
+          ],
+          "cp": [
+            0.0,
+            0.8,
+            0.0,
+            0.2
+          ],
+          "heel_lift": [
+            0.0,
+            0.85
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.32,
+            72.78
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.8,
+            72.88
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.9,
+            72.94
+          ],
+          "cp": [
+            0.0,
+            0.2,
+            0.8,
+            0.0
+          ],
+          "heel_lift": [
+            0.7,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.96,
+            73.72
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            73.74,
+            76.04
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            76.06,
+            76.08
+          ],
+          "cp": [
+            0.0,
+            0.8,
+            0.0,
+            0.2
+          ],
+          "heel_lift": [
+            0.0,
+            0.65
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            76.1,
+            76.64
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            76.66,
+            76.68
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.75,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            76.7,
+            76.7
+          ],
+          "cp": [
+            0.4,
+            0.6,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            1.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            76.72,
+            77.2
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            77.22,
+            77.22
+          ],
+          "cp": [
+            0.35,
+            0.0,
+            0.65,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            77.24,
+            77.26
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.65
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            77.28,
+            78.6
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "observation_files": [
+        "body_foreshortened_rails_1127.json",
+        "body_pair_validation_1127.json",
+        "body_glides_1125.json",
+        "body_step_and_runner_1128.json",
+        "body_axel_approach_1128.json",
+        "body_jump_edges_1125.json",
+        "body_jump_rails_1125.json",
+        "body_axel_shoulders_1128.json",
+        "body_axel_knee_turn_1128.json",
+        "body_axel_steel_pair_1128.json",
+        "body_axel_steel_profile_1128.json",
+        "body_axel_landing_trunk_1128.json",
+        "body_axel_exit_1128.json",
+        "body_clear_rails_1127.json",
+        "body_pose_sample_1125.json",
+        "body_gap_detail_1125.json",
+        "body_gap_check_1125.json"
+      ],
+      "inline_observations": {
+        "provenance": "1920x1080 原生 PTS 曝光直接读取 (补充 76.80s 2A 起跳初帧、77.40-77.46s 落冰左浮靴摆过段与 77.88-78.46s 高燕式滑出左白靴遮挡前后段)",
+        "skate_points": [
+          {
+            "pts": 983040,
+            "foot": "left",
+            "heel_uv": [
+              804,
+              720
+            ],
+            "boot_uv": [
+              786,
+              712
+            ],
+            "toe_uv": [
+              760,
+              736
+            ],
+            "sigma_px": 6.5
+          },
+          {
+            "pts": 983040,
+            "foot": "right",
+            "heel_uv": [
+              992,
+              578
+            ],
+            "boot_uv": [
+              972,
+              592
+            ],
+            "toe_uv": [
+              956,
+              616
+            ],
+            "sigma_px": 6.5
+          },
+          {
+            "pts": 990720,
+            "foot": "left",
+            "boot_uv": [
+              935,
+              745
+            ],
+            "sigma_px": 9.0
+          },
+          {
+            "pts": 990976,
+            "foot": "left",
+            "boot_uv": [
+              1005,
+              745
+            ],
+            "sigma_px": 9.0
+          },
+          {
+            "pts": 991232,
+            "foot": "left",
+            "boot_uv": [
+              1072,
+              740
+            ],
+            "sigma_px": 9.0
+          },
+          {
+            "pts": 991488,
+            "foot": "left",
+            "boot_uv": [
+              1122,
+              742
+            ],
+            "sigma_px": 8.5
+          },
+          {
+            "pts": 996864,
+            "foot": "left",
+            "heel_uv": [
+              1222,
+              514
+            ],
+            "boot_uv": [
+              1240,
+              526
+            ],
+            "toe_uv": [
+              1264,
+              526
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 997376,
+            "foot": "left",
+            "heel_uv": [
+              1174,
+              515
+            ],
+            "boot_uv": [
+              1190,
+              528
+            ],
+            "toe_uv": [
+              1214,
+              528
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 997888,
+            "foot": "left",
+            "heel_uv": [
+              1124,
+              522
+            ],
+            "boot_uv": [
+              1136,
+              534
+            ],
+            "toe_uv": [
+              1156,
+              534
+            ],
+            "sigma_px": 6.0
+          },
+          {
+            "pts": 1000192,
+            "foot": "left",
+            "boot_uv": [
+              884,
+              582
+            ],
+            "toe_uv": [
+              870,
+              588
+            ],
+            "sigma_px": 6.5
+          },
+          {
+            "pts": 1000704,
+            "foot": "left",
+            "heel_uv": [
+              855,
+              578
+            ],
+            "boot_uv": [
+              842,
+              590
+            ],
+            "toe_uv": [
+              824,
+              598
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 1001216,
+            "foot": "left",
+            "heel_uv": [
+              814,
+              588
+            ],
+            "boot_uv": [
+              800,
+              600
+            ],
+            "toe_uv": [
+              782,
+              608
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 1001728,
+            "foot": "left",
+            "heel_uv": [
+              782,
+              598
+            ],
+            "boot_uv": [
+              768,
+              612
+            ],
+            "toe_uv": [
+              750,
+              622
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 1002240,
+            "foot": "left",
+            "heel_uv": [
+              758,
+              610
+            ],
+            "boot_uv": [
+              744,
+              625
+            ],
+            "toe_uv": [
+              726,
+              636
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 1002752,
+            "foot": "left",
+            "heel_uv": [
+              740,
+              626
+            ],
+            "boot_uv": [
+              725,
+              641
+            ],
+            "toe_uv": [
+              708,
+              654
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 1003264,
+            "foot": "left",
+            "heel_uv": [
+              722,
+              642
+            ],
+            "boot_uv": [
+              708,
+              658
+            ],
+            "toe_uv": [
+              692,
+              672
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 1003776,
+            "foot": "left",
+            "heel_uv": [
+              710,
+              662
+            ],
+            "boot_uv": [
+              696,
+              678
+            ],
+            "toe_uv": [
+              680,
+              692
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 1004288,
+            "foot": "left",
+            "heel_uv": [
+              698,
+              684
+            ],
+            "boot_uv": [
+              684,
+              700
+            ],
+            "toe_uv": [
+              668,
+              715
+            ],
+            "sigma_px": 5.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch3_combo_3lz_flying_camel_entry",
+      "summary": "S06 3F+3T 完整进入转体、起落冰前侧绕腿打开与换足点冰 (52.10-55.40s) + S13 3Lz 倒滑进入弧线锁定、右刀齿点冰与落冰前侧绕腿打开 (123.36-125.56s) + S14 飞燕式旋转跳入空中交剪与水平落冰展腿精修 (128.34-129.36s)",
+      "windows": [
+        {
+          "name": "combo_3f_3t_s06",
+          "core_range_s": [
+            52.1,
+            55.4
+          ],
+          "pad_s": 0.3
+        },
+        {
+          "name": "lutz_3lz_s13",
+          "core_range_s": [
+            123.36,
+            125.56
+          ],
+          "pad_s": 0.3
+        },
+        {
+          "name": "flying_camel_entry_s14",
+          "core_range_s": [
+            128.34,
+            129.36
+          ],
+          "pad_s": 0.3
+        }
+      ],
+      "turn_cusp_ranges_s": [
+        [
+          52.6,
+          52.8
+        ]
+      ],
+      "directed_glide_constraints": [
+        {
+          "range_s": [
+            52.1,
+            52.58
+          ],
+          "foot": "left",
+          "direction": "forward",
+          "max_slip_deg": 10.0,
+          "seed_align": true
+        },
+        {
+          "range_s": [
+            52.8,
+            53.02
+          ],
+          "foot": "left",
+          "direction": "backward",
+          "max_slip_deg": 12.0,
+          "seed_align": true
+        },
+        {
+          "range_s": [
+            123.36,
+            124.36
+          ],
+          "foot": "left",
+          "direction": "backward",
+          "max_slip_deg": 10.0,
+          "seed_align": true
+        }
+      ],
+      "free_leg_uncross_constraints": [
+        {
+          "range_s": [
+            53.62,
+            53.86
+          ],
+          "support_foot": "right",
+          "min_ant_clear_m": 0.17,
+          "clear_medial_m": 0.25,
+          "seed_ik": true
+        },
+        {
+          "range_s": [
+            54.94,
+            55.1
+          ],
+          "support_foot": "right",
+          "min_ant_clear_m": 0.16,
+          "clear_medial_m": 0.22,
+          "seed_ik": true
+        },
+        {
+          "range_s": [
+            124.98,
+            125.1
+          ],
+          "support_foot": "right",
+          "min_ant_clear_m": 0.16,
+          "clear_medial_m": 0.2,
+          "seed_ik": true
+        }
+      ],
+      "jump_bracket_overrides": [
+        {
+          "match_takeoff_near_s": 53.12,
+          "takeoff_s": [
+            53.1,
+            53.13
+          ],
+          "landing_s": [
+            53.59,
+            53.63
+          ],
+          "pre_impulse_s": 0.14,
+          "post_impulse_s": 0.12
+        },
+        {
+          "match_takeoff_near_s": 54.44,
+          "takeoff_s": [
+            54.44,
+            54.47
+          ],
+          "landing_s": [
+            54.93,
+            54.97
+          ],
+          "pre_impulse_s": 0.14,
+          "post_impulse_s": 0.12
+        },
+        {
+          "match_takeoff_near_s": 124.48,
+          "takeoff_s": [
+            124.45,
+            124.48
+          ],
+          "landing_s": [
+            125.0,
+            125.04
+          ],
+          "pre_impulse_s": 0.16,
+          "post_impulse_s": 0.14
+        },
+        {
+          "match_takeoff_near_s": 128.64,
+          "takeoff_s": [
+            128.64,
+            128.67
+          ],
+          "landing_s": [
+            128.99,
+            129.02
+          ],
+          "pre_impulse_s": 0.14,
+          "post_impulse_s": 0.14
+        }
+      ],
+      "anterior_arm_constraints": [
+        {
+          "range_s": [
+            53.18,
+            53.56
+          ],
+          "side": "left",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        },
+        {
+          "range_s": [
+            53.18,
+            53.56
+          ],
+          "side": "right",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        },
+        {
+          "range_s": [
+            54.5,
+            54.9
+          ],
+          "side": "left",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        },
+        {
+          "range_s": [
+            54.5,
+            54.9
+          ],
+          "side": "right",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        },
+        {
+          "range_s": [
+            124.52,
+            124.94
+          ],
+          "side": "left",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        },
+        {
+          "range_s": [
+            124.52,
+            124.94
+          ],
+          "side": "right",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        }
+      ],
+      "relax_prior_ranges": [
+        {
+          "range_s": [
+            124.44,
+            125.16
+          ],
+          "joints": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            12
+          ],
+          "scale": 0.12,
+          "root_scale": 0.14
+        },
+        {
+          "range_s": [
+            125.06,
+            125.56
+          ],
+          "joints": [
+            1,
+            4,
+            7
+          ],
+          "scale": 0.05
+        },
+        {
+          "range_s": [
+            128.74,
+            129.26
+          ],
+          "joints": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            12,
+            15
+          ],
+          "scale": 0.04,
+          "root_scale": 0.08
+        }
+      ],
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            52.5,
+            53.05
+          ],
+          "target": "foot_toes_L",
+          "reason": "S06 3F 进入转三至左后内刃倒滑段白靴呈端视缩尺，仅屏蔽自动足尖横偏保留足跟位置与白靴轮廓"
+        },
+        {
+          "range_s": [
+            52.96,
+            53.05
+          ],
+          "target": "foot_toes_R",
+          "reason": "S06 3F 右足向后伸出准备点冰瞬间与左靴交叠端视，仅屏蔽自动足尖伪横偏保留足跟定位"
+        },
+        {
+          "range_s": [
+            53.16,
+            53.56
+          ],
+          "target": "foot_both",
+          "reason": "3F 空中高速交叉转体时自动足关键点在左右靴间跳变，改由逐帧双靴外廓包络、无序鞋口与同源钢刃实测驱动"
+        },
+        {
+          "range_s": [
+            54.52,
+            54.9
+          ],
+          "target": "foot_both",
+          "reason": "3T 空中高速交叉转体时自动足关键点在左右靴间跳变，改由逐帧双靴外廓包络、无序鞋口与同源钢刃实测驱动"
+        },
+        {
+          "range_s": [
+            123.62,
+            124.04
+          ],
+          "target": "foot_toes_L",
+          "reason": "S13 3Lz 倒滑弧顶左白靴端视缩尺段仅屏蔽自动足尖朝向，全程保留足跟与124.06s后清晰侧视足关键点定位"
+        },
+        {
+          "range_s": [
+            124.36,
+            125.08
+          ],
+          "target": "foot_both",
+          "reason": "S13 低机位 3Lz 点冰、腾空与触冰过渡段自动足关键点偏高落入靴帮中部且交叉模糊，改由逐帧点冰底尖、双靴外廓、无序鞋口与落冰钢刃实测驱动"
+        },
+        {
+          "range_s": [
+            128.76,
+            129.18
+          ],
+          "target": "foot_L",
+          "reason": "S14 飞燕入跳空中交剪至水平落冰段左浮足失检并在 129.00-129.08s 误吸至右落冰小腿（偏低近 300 px），改由同源左白靴连续读点驱动"
+        },
+        {
+          "range_s": [
+            128.98,
+            129.09
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ],
+          "reason": "飞燕入跳右足着冰瞬间自动左踝点误吸至右落冰小腿中部"
+        },
+        {
+          "range_s": [
+            128.96,
+            129.05
+          ],
+          "target": "body_slots",
+          "slots": [
+            0
+          ],
+          "reason": "飞燕入跳背对镜头俯身转体段面部被脑后遮挡"
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [
+            52.1,
+            53.02
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            53.04,
+            53.04
+          ],
+          "cp": [
+            0.0,
+            0.3,
+            0.7,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            53.06,
+            53.1
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            53.12,
+            53.12
+          ],
+          "cp": [
+            0.45,
+            0.0,
+            0.55,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            53.14,
+            53.58
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            53.6,
+            53.6
+          ],
+          "cp": [
+            0.3,
+            0.0,
+            0.7,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            53.62,
+            53.64
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.65
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            53.66,
+            54.08
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            54.1,
+            54.2
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.35
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            54.22,
+            54.28
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            54.3,
+            54.38
+          ],
+          "cp": [
+            0.0,
+            0.35,
+            0.0,
+            0.65
+          ],
+          "heel_lift": [
+            1.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            54.4,
+            54.44
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            1.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            54.46,
+            54.46
+          ],
+          "cp": [
+            0.5,
+            0.5,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            1.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            54.48,
+            54.92
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            54.94,
+            54.94
+          ],
+          "cp": [
+            0.3,
+            0.0,
+            0.7,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            54.96,
+            54.98
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.65
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            55.0,
+            55.4
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            123.36,
+            124.36
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            124.38,
+            124.44
+          ],
+          "cp": [
+            0.0,
+            0.2,
+            0.0,
+            0.8
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            124.46,
+            124.46
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            124.48,
+            124.48
+          ],
+          "cp": [
+            0.65,
+            0.0,
+            0.35,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            124.5,
+            124.98
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            125.0,
+            125.0
+          ],
+          "cp": [
+            0.45,
+            0.0,
+            0.55,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            125.02,
+            125.02
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.9
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            125.04,
+            125.04
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.5
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            125.06,
+            125.56
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            128.34,
+            128.58
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            128.6,
+            128.64
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.85,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            128.66,
+            128.66
+          ],
+          "cp": [
+            0.5,
+            0.5,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            1.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            128.68,
+            128.98
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            129.0,
+            129.0
+          ],
+          "cp": [
+            0.35,
+            0.0,
+            0.65,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            129.02,
+            129.04
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.6
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            129.06,
+            129.36
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "observation_files": [
+        "body_airborne_footprints_1128.json",
+        {
+          "file": "body_jump_shells_1128.json",
+          "landing_foot": "right"
+        },
+        "body_visible_skates_1128.json",
+        "body_jump_cuffs_1127.json",
+        "body_jump_cuffs_1128.json",
+        "body_jump_edges_1125.json",
+        "body_jump_rails_1125.json",
+        "body_jump_turn_1127.json",
+        "body_flight_pairs_1125.json",
+        "body_flight_shins_1127.json",
+        "body_flight_steel_detail_1127.json",
+        "body_combo_landings_1128.json",
+        "body_combo_exit_1127.json",
+        "body_combo_free_leg_1127.json",
+        {
+          "file": "body_combo_free_knee_1130.json",
+          "joint": "left_knee"
+        },
+        {
+          "file": "body_combo_support_knee_1129.json",
+          "support_foot": "right"
+        },
+        "body_combo_runner_1127.json",
+        "body_element_reads_1128.json",
+        "body_landing_contacts_1127.json",
+        "body_lutz_exit_1128.json",
+        {
+          "file": "body_lutz_free_axis_1129.json",
+          "foot": "left"
+        },
+        {
+          "file": "body_lutz_free_open_1129.json",
+          "foot": "left"
+        },
+        {
+          "file": "body_lutz_sole_axis_1129.json",
+          "foot": "left"
+        },
+        "body_foreshortened_rails_1127.json",
+        "body_clear_rails_1127.json",
+        "body_transitions_1125.json",
+        "body_pose_sample_1125.json",
+        "body_camel_leap_1127.json",
+        "body_visible_stance_1127.json",
+        "body_pair_validation_1127.json",
+        "body_foot_review_1127.json",
+        "body_skate_dimensions_1127.json"
+      ],
+      "inline_observations": {
+        "provenance": "1920x1080 原生 PTS 曝光直接读取 (补充 S14 飞燕入跳 128.88-129.14s 俯身水平躯干头顶/双肩、129.00-129.08s 右落冰靴及 129.04-129.08s 左浮靴背景接近过渡段)",
+        "body_points": [
+          {
+            "pts": 1649664,
+            "material": "crown",
+            "uv": [
+              1120,
+              290
+            ]
+          },
+          {
+            "pts": 1650432,
+            "material": "crown",
+            "uv": [
+              1056,
+              326
+            ]
+          },
+          {
+            "pts": 1651200,
+            "material": "crown",
+            "uv": [
+              998,
+              360
+            ]
+          },
+          {
+            "pts": 1651712,
+            "material": "left_shoulder",
+            "uv": [
+              904,
+              488
+            ],
+            "sigma_px": 9.0
+          },
+          {
+            "pts": 1651712,
+            "material": "right_shoulder",
+            "uv": [
+              988,
+              495
+            ],
+            "sigma_px": 9.0
+          },
+          {
+            "pts": 1652224,
+            "material": "crown",
+            "uv": [
+              902,
+              456
+            ]
+          },
+          {
+            "pts": 1652224,
+            "material": "left_shoulder",
+            "uv": [
+              878,
+              502
+            ],
+            "sigma_px": 8.5
+          },
+          {
+            "pts": 1652224,
+            "material": "right_shoulder",
+            "uv": [
+              956,
+              512
+            ],
+            "sigma_px": 8.5
+          },
+          {
+            "pts": 1652992,
+            "material": "crown",
+            "uv": [
+              825,
+              505
+            ]
+          }
+        ],
+        "skate_points": [
+          {
+            "pts": 1651200,
+            "foot": "right",
+            "heel_uv": [
+              1016,
+              804
+            ],
+            "boot_uv": [
+              1018,
+              828
+            ],
+            "toe_uv": [
+              1016,
+              862
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1651712,
+            "foot": "left",
+            "boot_uv": [
+              1052,
+              418
+            ],
+            "sigma_px": 9.5
+          },
+          {
+            "pts": 1651712,
+            "foot": "right",
+            "heel_uv": [
+              1004,
+              832
+            ],
+            "boot_uv": [
+              1016,
+              845
+            ],
+            "toe_uv": [
+              1032,
+              868
+            ],
+            "sigma_px": 6.5
+          },
+          {
+            "pts": 1652224,
+            "foot": "left",
+            "boot_uv": [
+              1155,
+              494
+            ],
+            "sigma_px": 9.5
+          },
+          {
+            "pts": 1652224,
+            "foot": "right",
+            "heel_uv": [
+              986,
+              855
+            ],
+            "boot_uv": [
+              1006,
+              854
+            ],
+            "toe_uv": [
+              1042,
+              872
+            ],
+            "sigma_px": 6.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch4_spins_ccosp_fcsp_lsp",
+      "summary": "S10 换足联合旋转 CCoSp (燕式/风车/左足蹲转握靴/换足/右足180度I-spin双手举刀贴冰, 84.90-102.66s) + S14 飞燕旋转 FCSp 衔接周数与收圈 (129.66-137.56s) + S14 躬身单手抓刀转双手头顶贝尔曼 LSp 与单足收腿跳出精修 (138.80-149.20s)",
+      "windows": [
+        {
+          "name": "ccosp_s10",
+          "core_range_s": [
+            84.9,
+            102.66
+          ],
+          "pad_s": 0.3
+        },
+        {
+          "name": "fcsp_s14",
+          "core_range_s": [
+            129.66,
+            137.56
+          ],
+          "pad_s": 0.28
+        },
+        {
+          "name": "lsp_s14",
+          "core_range_s": [
+            138.8,
+            149.2
+          ],
+          "pad_s": 0.28
+        }
+      ],
+      "spin_flexibility_ranges_s": [
+        [
+          85.1,
+          90.5
+        ],
+        [
+          95.4,
+          102.15
+        ],
+        [
+          129.4,
+          137.55
+        ],
+        [
+          139.7,
+          148.2
+        ]
+      ],
+      "sit_spin_fold_ranges_s": [
+        [
+          90.06,
+          94.18
+        ]
+      ],
+      "layback_flex_ranges_s": [
+        [
+          139.85,
+          145.4
+        ]
+      ],
+      "reference_pose_priors": [
+        {
+          "packet": "body_motion_pass_1130.npz",
+          "range_s": [
+            90.08,
+            94.18
+          ],
+          "taper_s": 0.26,
+          "seed_controls": true,
+          "seed_pelvis_pos": true,
+          "seed_skates": true,
+          "pose_prior_scale": 13.5,
+          "root_prior_scale": 6.5
+        }
+      ],
+      "canonical_spin_pose_guides": [
+        {
+          "range_s": [
+            139.92,
+            145.3
+          ],
+          "taper_s": 0.26,
+          "support_foot": "left",
+          "stabilize_corot_pelvis": true,
+          "center_pelvis_over_support": true,
+          "pose_prior_scale": 12.5,
+          "root_prior_scale": 6.0,
+          "min_free_ank_sep_px": 52.0,
+          "min_free_ank_lift_px": 48.0,
+          "min_free_knee_sep_px": 45.0,
+          "min_wrist_sep_px": 34.0,
+          "gate_arms_above_pelvis": true,
+          "keyframes": [
+            {
+              "t_s": 140.04,
+              "pelvis_rx_deg": -18.0,
+              "pelvis_rz_deg": 0.0,
+              "pelvis_weight": 1.0,
+              "sync_free_skate": 1.0,
+              "joints_deg": {
+                "1": [
+                  -14.0,
+                  -12.0,
+                  2.0
+                ],
+                "4": [
+                  18.0,
+                  0.0,
+                  0.0
+                ],
+                "2": [
+                  28.0,
+                  18.0,
+                  -30.0
+                ],
+                "5": [
+                  78.0,
+                  0.0,
+                  0.0
+                ],
+                "8": [
+                  20.0,
+                  0.0,
+                  0.0
+                ],
+                "3": [
+                  -30.0,
+                  0.0,
+                  3.0
+                ],
+                "6": [
+                  -22.0,
+                  0.0,
+                  2.0
+                ],
+                "9": [
+                  -18.0,
+                  0.0,
+                  2.0
+                ],
+                "12": [
+                  -20.0,
+                  0.0,
+                  0.0
+                ],
+                "15": [
+                  -10.0,
+                  0.0,
+                  0.0
+                ],
+                "13": [
+                  0.0,
+                  0.0,
+                  6.0
+                ],
+                "14": [
+                  0.0,
+                  0.0,
+                  -6.0
+                ],
+                "16": [
+                  0.0,
+                  8.0,
+                  35.0
+                ],
+                "18": [
+                  0.0,
+                  -12.0,
+                  0.0
+                ],
+                "17": [
+                  0.0,
+                  -8.0,
+                  -35.0
+                ],
+                "19": [
+                  0.0,
+                  12.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "t_s": 141.32,
+              "pelvis_rx_deg": -18.0,
+              "pelvis_rz_deg": 2.0,
+              "pelvis_weight": 1.0,
+              "sync_free_skate": 1.0,
+              "joints_deg": {
+                "1": [
+                  -14.0,
+                  -12.0,
+                  2.0
+                ],
+                "4": [
+                  18.0,
+                  0.0,
+                  0.0
+                ],
+                "2": [
+                  28.0,
+                  18.0,
+                  -30.0
+                ],
+                "5": [
+                  78.0,
+                  0.0,
+                  0.0
+                ],
+                "8": [
+                  20.0,
+                  0.0,
+                  0.0
+                ],
+                "3": [
+                  -29.0,
+                  0.0,
+                  5.0
+                ],
+                "6": [
+                  -21.0,
+                  0.0,
+                  4.0
+                ],
+                "9": [
+                  -18.0,
+                  0.0,
+                  3.0
+                ],
+                "12": [
+                  -20.0,
+                  0.0,
+                  2.0
+                ],
+                "15": [
+                  -10.0,
+                  0.0,
+                  1.0
+                ],
+                "13": [
+                  0.0,
+                  0.0,
+                  8.0
+                ],
+                "14": [
+                  0.0,
+                  0.0,
+                  -6.0
+                ],
+                "16": [
+                  -28.0,
+                  -2.0,
+                  32.0
+                ],
+                "18": [
+                  0.0,
+                  -38.0,
+                  0.0
+                ],
+                "17": [
+                  -16.0,
+                  10.0,
+                  -16.0
+                ],
+                "19": [
+                  0.0,
+                  52.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "t_s": 141.68,
+              "pelvis_rx_deg": -10.0,
+              "pelvis_rz_deg": 10.0,
+              "pelvis_weight": 1.0,
+              "sync_free_skate": 1.0,
+              "joints_deg": {
+                "1": [
+                  -12.0,
+                  -10.0,
+                  0.0
+                ],
+                "4": [
+                  18.0,
+                  0.0,
+                  0.0
+                ],
+                "2": [
+                  28.0,
+                  18.0,
+                  -32.0
+                ],
+                "5": [
+                  78.0,
+                  0.0,
+                  0.0
+                ],
+                "8": [
+                  20.0,
+                  0.0,
+                  0.0
+                ],
+                "3": [
+                  -14.0,
+                  0.0,
+                  26.0
+                ],
+                "6": [
+                  -12.0,
+                  0.0,
+                  22.0
+                ],
+                "9": [
+                  -10.0,
+                  0.0,
+                  18.0
+                ],
+                "12": [
+                  -12.0,
+                  -6.0,
+                  10.0
+                ],
+                "15": [
+                  -8.0,
+                  -4.0,
+                  6.0
+                ],
+                "13": [
+                  0.0,
+                  0.0,
+                  12.0
+                ],
+                "14": [
+                  0.0,
+                  0.0,
+                  -6.0
+                ],
+                "16": [
+                  -72.0,
+                  -10.0,
+                  26.0
+                ],
+                "18": [
+                  0.0,
+                  -82.0,
+                  0.0
+                ],
+                "17": [
+                  -35.0,
+                  24.0,
+                  6.0
+                ],
+                "19": [
+                  0.0,
+                  108.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "t_s": 142.84,
+              "pelvis_rx_deg": -10.0,
+              "pelvis_rz_deg": 10.0,
+              "pelvis_weight": 1.0,
+              "sync_free_skate": 1.0,
+              "joints_deg": {
+                "1": [
+                  -12.0,
+                  -10.0,
+                  0.0
+                ],
+                "4": [
+                  18.0,
+                  0.0,
+                  0.0
+                ],
+                "2": [
+                  28.0,
+                  18.0,
+                  -32.0
+                ],
+                "5": [
+                  78.0,
+                  0.0,
+                  0.0
+                ],
+                "8": [
+                  20.0,
+                  0.0,
+                  0.0
+                ],
+                "3": [
+                  -14.0,
+                  0.0,
+                  26.0
+                ],
+                "6": [
+                  -12.0,
+                  0.0,
+                  22.0
+                ],
+                "9": [
+                  -10.0,
+                  0.0,
+                  18.0
+                ],
+                "12": [
+                  -12.0,
+                  -6.0,
+                  10.0
+                ],
+                "15": [
+                  -8.0,
+                  -4.0,
+                  6.0
+                ],
+                "13": [
+                  0.0,
+                  0.0,
+                  12.0
+                ],
+                "14": [
+                  0.0,
+                  0.0,
+                  -6.0
+                ],
+                "16": [
+                  -72.0,
+                  -10.0,
+                  26.0
+                ],
+                "18": [
+                  0.0,
+                  -82.0,
+                  0.0
+                ],
+                "17": [
+                  -35.0,
+                  24.0,
+                  6.0
+                ],
+                "19": [
+                  0.0,
+                  108.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "t_s": 143.16,
+              "pelvis_rx_deg": -12.0,
+              "pelvis_rz_deg": 3.0,
+              "pelvis_weight": 0.8,
+              "sync_free_skate": 0.0,
+              "joints_deg": {
+                "3": [
+                  -24.0,
+                  0.0,
+                  8.0
+                ],
+                "6": [
+                  -22.0,
+                  0.0,
+                  6.0
+                ],
+                "9": [
+                  -20.0,
+                  0.0,
+                  4.0
+                ],
+                "12": [
+                  -18.0,
+                  0.0,
+                  0.0
+                ],
+                "15": [
+                  -10.0,
+                  0.0,
+                  0.0
+                ],
+                "13": [
+                  0.0,
+                  0.0,
+                  18.0
+                ],
+                "16": [
+                  -64.0,
+                  -15.0,
+                  52.0
+                ],
+                "18": [
+                  0.0,
+                  -68.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "t_s": 145.06,
+              "pelvis_rx_deg": -12.0,
+              "pelvis_rz_deg": 2.0,
+              "pelvis_weight": 0.65,
+              "sync_free_skate": 0.0,
+              "joints_deg": {
+                "3": [
+                  -24.0,
+                  0.0,
+                  6.0
+                ],
+                "6": [
+                  -22.0,
+                  0.0,
+                  5.0
+                ],
+                "9": [
+                  -20.0,
+                  0.0,
+                  4.0
+                ],
+                "12": [
+                  -18.0,
+                  0.0,
+                  0.0
+                ],
+                "15": [
+                  -10.0,
+                  0.0,
+                  0.0
+                ],
+                "13": [
+                  0.0,
+                  0.0,
+                  18.0
+                ],
+                "16": [
+                  -58.0,
+                  -16.0,
+                  62.0
+                ],
+                "18": [
+                  0.0,
+                  -56.0,
+                  0.0
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "anterior_arm_constraints": [
+        {
+          "range_s": [
+            141.65,
+            142.82
+          ],
+          "side": "right",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.016,
+          "min_elbow_fwd_m": 0.015
+        }
+      ],
+      "corotating_spin_holds": [
+        {
+          "range_s": [
+            90.72,
+            93.82
+          ],
+          "support_foot": "left",
+          "pos_weight": 1.15,
+          "rot_weight": 1.15
+        },
+        {
+          "range_s": [
+            139.96,
+            143.02
+          ],
+          "support_foot": "left",
+          "pos_weight": 1.5,
+          "rot_weight": 1.5
+        },
+        {
+          "range_s": [
+            143.08,
+            145.26
+          ],
+          "support_foot": "left",
+          "pos_weight": 1.3,
+          "rot_weight": 1.3
+        }
+      ],
+      "soft_ground_z_ranges": [
+        {
+          "range_s": [
+            95.1,
+            102.66
+          ],
+          "taper_s": 0.35,
+          "band_tol_cm": 0.55,
+          "target_z_keyframes_cm": [
+            [
+              95.1,
+              0.2
+            ],
+            [
+              96.36,
+              5.8
+            ],
+            [
+              97.5,
+              7.4
+            ],
+            [
+              98.6,
+              8.6
+            ],
+            [
+              101.96,
+              8.6
+            ],
+            [
+              102.66,
+              0.2
+            ]
+          ]
+        }
+      ],
+      "spin_hold_ranges_s": [
+        {
+          "range_s": [
+            85.5,
+            88.0
+          ],
+          "local_omega_scale": 0.58,
+          "world_tilt_scale": 0.62
+        },
+        {
+          "range_s": [
+            90.75,
+            93.8
+          ],
+          "local_omega_scale": 0.42,
+          "world_tilt_scale": 0.5,
+          "square_torso": true,
+          "zero_axial_twist": true,
+          "de_wring_seed": false
+        },
+        {
+          "range_s": [
+            96.52,
+            101.98
+          ],
+          "local_omega_scale": 0.46,
+          "world_tilt_scale": 0.52
+        },
+        {
+          "range_s": [
+            129.85,
+            134.8
+          ],
+          "local_omega_scale": 0.58,
+          "world_tilt_scale": 0.62
+        },
+        {
+          "range_s": [
+            135.42,
+            136.12
+          ],
+          "local_omega_scale": 0.44,
+          "world_tilt_scale": 0.52
+        },
+        {
+          "range_s": [
+            136.32,
+            137.18
+          ],
+          "local_omega_scale": 0.44,
+          "world_tilt_scale": 0.52
+        },
+        {
+          "range_s": [
+            140.02,
+            143.0
+          ],
+          "local_omega_scale": 0.3,
+          "world_tilt_scale": 0.45,
+          "zero_axial_twist": true,
+          "unordered_hips": true,
+          "de_wring_seed": false
+        },
+        {
+          "range_s": [
+            143.1,
+            145.28
+          ],
+          "local_omega_scale": 0.3,
+          "world_tilt_scale": 0.45,
+          "zero_axial_twist": true,
+          "unordered_hips": true,
+          "de_wring_seed": false
+        },
+        {
+          "range_s": [
+            145.58,
+            147.86
+          ],
+          "local_omega_scale": 0.42,
+          "world_tilt_scale": 0.48,
+          "zero_axial_twist": true
+        }
+      ],
+      "upright_spin_ranges_s": [
+        {
+          "range_s": [
+            96.2,
+            102.06
+          ],
+          "support_foot": "right",
+          "split_180": true,
+          "center_spin_rocker": true
+        }
+      ],
+      "layback_head_ranges_s": [
+        {
+          "range_s": [
+            140.06,
+            145.32
+          ],
+          "support_foot": "left",
+          "min_thorax_tilt_deg": 56.0,
+          "seed_pure_back_arch": false,
+          "relax_spine_prior": false
+        }
+      ],
+      "spin_grasp_constraints": [
+        {
+          "range_s": [
+            90.7,
+            93.46
+          ],
+          "foot": "right",
+          "hands": "left",
+          "target": "boot_blade",
+          "tol_m": 0.02,
+          "seed_ik": true,
+          "arm_prior_scale": 0.35
+        },
+        {
+          "range_s": [
+            96.44,
+            102.0
+          ],
+          "foot": "left",
+          "hands": "both",
+          "target": "full_blade",
+          "split_ends": true,
+          "tol_m": 0.026,
+          "arm_prior_scale": 0.05
+        },
+        {
+          "range_s": [
+            135.42,
+            137.2
+          ],
+          "foot": "left",
+          "hands": "left",
+          "target": "rear_blade",
+          "tol_m": 0.012,
+          "seed_ik": true,
+          "arm_prior_scale": 0.02
+        },
+        {
+          "range_s": [
+            143.08,
+            145.26
+          ],
+          "foot": "right",
+          "hands": "right",
+          "target": "rear_blade",
+          "tol_m": 0.016,
+          "seed_ik": true,
+          "arm_prior_scale": 0.04
+        },
+        {
+          "range_s": [
+            145.56,
+            147.88
+          ],
+          "foot": "right",
+          "hands": "both",
+          "target": "collar_heel",
+          "tol_m": 0.026,
+          "arm_prior_scale": 0.05
+        }
+      ],
+      "jump_bracket_overrides": [
+        {
+          "add": true,
+          "takeoff_s": [
+            148.53,
+            148.57
+          ],
+          "landing_s": [
+            148.84,
+            148.87
+          ],
+          "pre_impulse_s": 0.1,
+          "post_impulse_s": 0.1
+        }
+      ],
+      "relax_prior_ranges": [
+        {
+          "range_s": [
+            88.1,
+            90.2
+          ],
+          "joints": [
+            1,
+            2,
+            4,
+            5,
+            7,
+            8,
+            13,
+            14,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "scale": 0.15
+        },
+        {
+          "range_s": [
+            90.55,
+            93.96
+          ],
+          "joints": [
+            2,
+            5,
+            8,
+            13,
+            14,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "scale": 0.12,
+          "root_scale": 0.22
+        },
+        {
+          "range_s": [
+            95.6,
+            102.15
+          ],
+          "joints": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "scale": 0.05,
+          "root_scale": 0.08
+        },
+        {
+          "range_s": [
+            135.1,
+            137.45
+          ],
+          "joints": [
+            1,
+            2,
+            4,
+            5,
+            7,
+            8,
+            13,
+            16,
+            18,
+            20
+          ],
+          "scale": 0.06,
+          "root_scale": 0.25
+        },
+        {
+          "range_s": [
+            139.85,
+            145.45
+          ],
+          "joints": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "scale": 0.02,
+          "root_scale": 0.04
+        },
+        {
+          "range_s": [
+            145.46,
+            148.15
+          ],
+          "joints": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "scale": 0.1,
+          "root_scale": 0.2
+        },
+        {
+          "range_s": [
+            148.5,
+            148.95
+          ],
+          "joints": [
+            1,
+            2,
+            4,
+            5,
+            7,
+            8
+          ],
+          "scale": 0.1
+        }
+      ],
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            88.02,
+            88.14
+          ],
+          "target": "foot_R",
+          "reason": "S10 燕式入风车过渡 5 帧自动右足关键点短暂误落至下侧"
+        },
+        {
+          "range_s": [
+            88.02,
+            88.14
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ],
+          "reason": "S10 燕式入风车过渡 4 帧自动右踝关键点短暂下偏"
+        },
+        {
+          "range_s": [
+            91.08,
+            93.94
+          ],
+          "target": "foot_R",
+          "reason": "S10 左足蹲转握右靴期间双白靴近距离交叠，自动右足关键点在 64 帧误吸至冰面左支撑靴，改由逐圈同源右靴皮面/鞋口/刀尖实测与左手握靴闭合驱动"
+        },
+        {
+          "range_s": [
+            91.08,
+            93.94
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            10,
+            12
+          ],
+          "reason": "S10 左足蹲转握右靴期间双膝双踝近距离交叠，自动左右膝(46帧坍缩<28px且每半周互换)与右踝(33帧误吸至左踝)造成假性夹腿与旋转卡顿，改由同源双膝包络与握靴实测驱动"
+        },
+        {
+          "range_s": [
+            96.2,
+            102.1
+          ],
+          "target": "foot_mask_R",
+          "reason": "S10 I-spin 白靴在冰面的镜面反光使 SAM2 右鞋掩膜下沿向下膨胀 25-30px，改由逐圈原片右钢刃与白靴实测点精准定位冰面支撑高度"
+        },
+        {
+          "range_s": [
+            96.24,
+            102.06
+          ],
+          "target": "foot_R",
+          "reason": "S10 I-spin 期间 COCO 运动鞋关键点将双脚趾压在靴底中前段(较冰刀刀齿后退约5cm、较钢刃底沿偏高15-20px，且101.88s误跳至头顶左鞋v=286)，导致支撑右靴每半周向鞋跟侧往返摆动约30px并向上浮离钢刃，改由原片右钢刃逐4帧实测与前旋转弧支点驱动"
+        },
+        {
+          "range_s": [
+            98.58,
+            102.06
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ],
+          "reason": "S10 I-spin 后半段白靴高速旋转时 COCO 自动右踝点随鞋舌朝向发生横向相位偏摆，改由每4帧原片右钢刃与鞋口实测驱动"
+        },
+        {
+          "range_s": [
+            136.16,
+            137.2
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S14 FCSp 提刀燕式后半段右手高举过顶(v=152-174)而左手在腰后抓左钢刃(v=399-429)，COCO 自动左右肘腕完全反向互换，改由原生 PTS 高举右腕实测与左手握刃闭合驱动"
+        },
+        {
+          "range_s": [
+            139.96,
+            143.06
+          ],
+          "target": "foot_R",
+          "reason": "S14 躬身转提刀前右浮足在臀背侧高速屈膝旋转，自动右足关键点在23帧坍缩误吸至冰面左支撑靴，改由侧视未遮挡右踝与共转系三维平滑驱动"
+        },
+        {
+          "range_s": [
+            139.96,
+            143.06
+          ],
+          "target": "body_slots",
+          "slots": [
+            10
+          ],
+          "reason": "S14 躬身转提刀前深色裙摆遮挡大腿根与右膝，自动右膝在50帧坍缩误落至左支撑腿前侧造成假性并腿，改由侧视未遮挡右踝与共转系姿态驱动"
+        },
+        {
+          "range_s": [
+            140.04,
+            141.52
+          ],
+          "target": "body_slots",
+          "slots": [
+            5,
+            6
+          ],
+          "reason": "S14 正躬身双臂过头后伸运动模糊段自动双腕60%帧漏检且34帧左右坍缩，改由双肩双肘与共转系平滑驱动"
+        },
+        {
+          "range_s": [
+            143.7,
+            143.96
+          ],
+          "target": "body_slots",
+          "slots": [
+            0
+          ],
+          "reason": "S14 单手抓刀躬身转背对相位 COCO 自动鼻尖点误落至颈口高处 55px，改由原生 PTS 头部中心实测驱动"
+        },
+        {
+          "range_s": [
+            144.2,
+            144.44
+          ],
+          "target": "body_slots",
+          "slots": [
+            1,
+            2,
+            4
+          ],
+          "reason": "S14 单手抓刀躬身转左袖高举过顶期间 COCO 自动双肩与右肘误吸至头顶左袖 (v=256-274)"
+        }
+      ],
+      "inline_observations": {
+        "provenance": "1920x1080 原生 PTS 曝光直接读取 (S10 I-spin 右支撑钢刃/白靴高度锚点 + S14 LSp 侧躬身与单手抓刀背对相位头部/高举左臂/右浮靴实测)",
+        "body_points": [
+          {
+            "pts": 1743360,
+            "material": "right_wrist",
+            "uv": [
+              803,
+              173
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1746432,
+            "material": "right_wrist",
+            "uv": [
+              881,
+              159
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1749504,
+            "material": "right_wrist",
+            "uv": [
+              750,
+              152
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1754112,
+            "material": "right_wrist",
+            "uv": [
+              864,
+              170
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1794560,
+            "material": "head",
+            "uv": [
+              886,
+              354
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1796608,
+            "material": "head",
+            "uv": [
+              928,
+              402
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1798656,
+            "material": "head",
+            "uv": [
+              802,
+              404
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1800192,
+            "material": "head",
+            "uv": [
+              895,
+              420
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1802752,
+            "material": "head",
+            "uv": [
+              876,
+              386
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1840128,
+            "material": "head",
+            "uv": [
+              852,
+              392
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1840128,
+            "material": "left_elbow",
+            "uv": [
+              916,
+              256
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1840128,
+            "material": "left_wrist",
+            "uv": [
+              988,
+              276
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1840128,
+            "material": "right_wrist",
+            "uv": [
+              806,
+              468
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1843200,
+            "material": "head",
+            "uv": [
+              982,
+              352
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1843200,
+            "material": "left_elbow",
+            "uv": [
+              968,
+              256
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1843200,
+            "material": "left_wrist",
+            "uv": [
+              892,
+              272
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1846272,
+            "material": "head",
+            "uv": [
+              934,
+              370
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1846272,
+            "material": "left_elbow",
+            "uv": [
+              862,
+              256
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1846272,
+            "material": "left_wrist",
+            "uv": [
+              924,
+              270
+            ],
+            "sigma_px": 7.5
+          }
+        ],
+        "skate_points": [
+          {
+            "pts": 1231872,
+            "foot": "right",
+            "pick_uv": [
+              904,
+              896
+            ],
+            "mid_uv": [
+              940,
+              900
+            ],
+            "tail_uv": [
+              978,
+              898
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1232896,
+            "foot": "right",
+            "pick_uv": [
+              935,
+              901
+            ],
+            "mid_uv": [
+              986,
+              902
+            ],
+            "tail_uv": [
+              1042,
+              895
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1233920,
+            "foot": "right",
+            "pick_uv": [
+              964,
+              903
+            ],
+            "mid_uv": [
+              995,
+              901
+            ],
+            "tail_uv": [
+              1030,
+              892
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1234944,
+            "foot": "right",
+            "pick_uv": [
+              992,
+              902
+            ],
+            "mid_uv": [
+              989,
+              899
+            ],
+            "collar_uv": [
+              980,
+              832
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1235968,
+            "foot": "right",
+            "tail_uv": [
+              892,
+              896
+            ],
+            "mid_uv": [
+              944,
+              901
+            ],
+            "pick_uv": [
+              993,
+              900
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1236992,
+            "foot": "right",
+            "tail_uv": [
+              875,
+              899
+            ],
+            "mid_uv": [
+              918,
+              899
+            ],
+            "pick_uv": [
+              956,
+              895
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1238016,
+            "foot": "right",
+            "tail_uv": [
+              932,
+              905
+            ],
+            "mid_uv": [
+              930,
+              904
+            ],
+            "collar_uv": [
+              928,
+              832
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1239040,
+            "foot": "right",
+            "pick_uv": [
+              914,
+              905
+            ],
+            "mid_uv": [
+              966,
+              905
+            ],
+            "tail_uv": [
+              1022,
+              899
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1240064,
+            "foot": "right",
+            "pick_uv": [
+              945,
+              905
+            ],
+            "mid_uv": [
+              982,
+              903
+            ],
+            "tail_uv": [
+              1021,
+              895
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1256448,
+            "foot": "right",
+            "pick_uv": [
+              978,
+              932
+            ],
+            "tail_uv": [
+              1067,
+              922
+            ],
+            "boot_uv": [
+              1024,
+              898
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1259520,
+            "foot": "right",
+            "tail_uv": [
+              932,
+              931
+            ],
+            "pick_uv": [
+              1011,
+              934
+            ],
+            "boot_uv": [
+              969,
+              898
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1262080,
+            "foot": "right",
+            "pick_uv": [
+              998,
+              938
+            ],
+            "mid_uv": [
+              1050,
+              938
+            ],
+            "tail_uv": [
+              1105,
+              930
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1263104,
+            "foot": "right",
+            "pick_uv": [
+              1029,
+              941
+            ],
+            "mid_uv": [
+              1050,
+              938
+            ],
+            "tail_uv": [
+              1072,
+              930
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1264128,
+            "foot": "right",
+            "tail_uv": [
+              994,
+              932
+            ],
+            "mid_uv": [
+              1024,
+              940
+            ],
+            "pick_uv": [
+              1055,
+              943
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1265152,
+            "foot": "right",
+            "tail_uv": [
+              956,
+              937
+            ],
+            "mid_uv": [
+              1008,
+              940
+            ],
+            "pick_uv": [
+              1058,
+              941
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1266176,
+            "foot": "right",
+            "pick_uv": [
+              1002,
+              937
+            ],
+            "mid_uv": [
+              1018,
+              942
+            ],
+            "tail_uv": [
+              1032,
+              943
+            ],
+            "collar_uv": [
+              1018,
+              868
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1267200,
+            "foot": "right",
+            "pick_uv": [
+              1012,
+              940
+            ],
+            "mid_uv": [
+              1052,
+              945
+            ],
+            "tail_uv": [
+              1095,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1268224,
+            "foot": "right",
+            "pick_uv": [
+              1036,
+              948
+            ],
+            "mid_uv": [
+              1088,
+              946
+            ],
+            "tail_uv": [
+              1144,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1269248,
+            "foot": "right",
+            "pick_uv": [
+              1068,
+              949
+            ],
+            "mid_uv": [
+              1082,
+              944
+            ],
+            "tail_uv": [
+              1096,
+              935
+            ],
+            "collar_uv": [
+              1082,
+              868
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1270272,
+            "foot": "right",
+            "tail_uv": [
+              1020,
+              938
+            ],
+            "mid_uv": [
+              1052,
+              944
+            ],
+            "pick_uv": [
+              1083,
+              949
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1271296,
+            "foot": "right",
+            "tail_uv": [
+              963,
+              942
+            ],
+            "mid_uv": [
+              1015,
+              946
+            ],
+            "pick_uv": [
+              1066,
+              947
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1272320,
+            "foot": "right",
+            "tail_uv": [
+              988,
+              947
+            ],
+            "mid_uv": [
+              1006,
+              946
+            ],
+            "pick_uv": [
+              1024,
+              942
+            ],
+            "collar_uv": [
+              1002,
+              870
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1273344,
+            "foot": "right",
+            "pick_uv": [
+              1012,
+              943
+            ],
+            "mid_uv": [
+              1038,
+              948
+            ],
+            "tail_uv": [
+              1064,
+              948
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1274368,
+            "foot": "right",
+            "pick_uv": [
+              1008,
+              950
+            ],
+            "mid_uv": [
+              1062,
+              949
+            ],
+            "tail_uv": [
+              1116,
+              942
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1275392,
+            "foot": "right",
+            "pick_uv": [
+              1031,
+              952
+            ],
+            "mid_uv": [
+              1068,
+              947
+            ],
+            "tail_uv": [
+              1106,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1276416,
+            "foot": "right",
+            "pick_uv": [
+              1054,
+              951
+            ],
+            "mid_uv": [
+              1050,
+              946
+            ],
+            "collar_uv": [
+              1046,
+              870
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1277440,
+            "foot": "right",
+            "tail_uv": [
+              963,
+              941
+            ],
+            "mid_uv": [
+              1014,
+              947
+            ],
+            "pick_uv": [
+              1064,
+              951
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1278464,
+            "foot": "right",
+            "tail_uv": [
+              948,
+              947
+            ],
+            "mid_uv": [
+              994,
+              948
+            ],
+            "pick_uv": [
+              1040,
+              945
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1279488,
+            "foot": "right",
+            "tail_uv": [
+              1004,
+              949
+            ],
+            "mid_uv": [
+              1003,
+              948
+            ],
+            "collar_uv": [
+              1000,
+              872
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1280512,
+            "foot": "right",
+            "pick_uv": [
+              992,
+              946
+            ],
+            "mid_uv": [
+              1032,
+              950
+            ],
+            "tail_uv": [
+              1072,
+              948
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1281536,
+            "foot": "right",
+            "pick_uv": [
+              1001,
+              952
+            ],
+            "mid_uv": [
+              1055,
+              949
+            ],
+            "tail_uv": [
+              1110,
+              940
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1282560,
+            "foot": "right",
+            "pick_uv": [
+              1033,
+              952
+            ],
+            "mid_uv": [
+              1060,
+              947
+            ],
+            "tail_uv": [
+              1088,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1283584,
+            "foot": "right",
+            "tail_uv": [
+              1010,
+              939
+            ],
+            "mid_uv": [
+              1032,
+              946
+            ],
+            "pick_uv": [
+              1055,
+              952
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1284608,
+            "foot": "right",
+            "tail_uv": [
+              936,
+              942
+            ],
+            "mid_uv": [
+              987,
+              947
+            ],
+            "pick_uv": [
+              1038,
+              949
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1285632,
+            "foot": "right",
+            "tail_uv": [
+              912,
+              947
+            ],
+            "mid_uv": [
+              958,
+              947
+            ],
+            "pick_uv": [
+              1004,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1286656,
+            "foot": "right",
+            "tail_uv": [
+              962,
+              949
+            ],
+            "mid_uv": [
+              960,
+              948
+            ],
+            "collar_uv": [
+              958,
+              872
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1287680,
+            "foot": "right",
+            "pick_uv": [
+              939,
+              945
+            ],
+            "mid_uv": [
+              978,
+              949
+            ],
+            "tail_uv": [
+              1019,
+              946
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1288704,
+            "foot": "right",
+            "pick_uv": [
+              936,
+              950
+            ],
+            "mid_uv": [
+              988,
+              948
+            ],
+            "tail_uv": [
+              1042,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1289728,
+            "foot": "right",
+            "pick_uv": [
+              961,
+              951
+            ],
+            "mid_uv": [
+              990,
+              946
+            ],
+            "tail_uv": [
+              1018,
+              936
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1290752,
+            "foot": "right",
+            "tail_uv": [
+              948,
+              938
+            ],
+            "mid_uv": [
+              966,
+              945
+            ],
+            "pick_uv": [
+              983,
+              951
+            ],
+            "collar_uv": [
+              962,
+              870
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1291776,
+            "foot": "right",
+            "tail_uv": [
+              869,
+              940
+            ],
+            "mid_uv": [
+              920,
+              946
+            ],
+            "pick_uv": [
+              971,
+              949
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1292800,
+            "foot": "right",
+            "tail_uv": [
+              842,
+              945
+            ],
+            "mid_uv": [
+              890,
+              946
+            ],
+            "pick_uv": [
+              938,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1293824,
+            "foot": "right",
+            "tail_uv": [
+              886,
+              948
+            ],
+            "mid_uv": [
+              890,
+              947
+            ],
+            "collar_uv": [
+              888,
+              871
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1294848,
+            "foot": "right",
+            "pick_uv": [
+              889,
+              944
+            ],
+            "mid_uv": [
+              914,
+              948
+            ],
+            "tail_uv": [
+              938,
+              947
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1295872,
+            "foot": "right",
+            "pick_uv": [
+              876,
+              949
+            ],
+            "mid_uv": [
+              928,
+              947
+            ],
+            "tail_uv": [
+              980,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1296896,
+            "foot": "right",
+            "pick_uv": [
+              891,
+              949
+            ],
+            "mid_uv": [
+              935,
+              944
+            ],
+            "tail_uv": [
+              980,
+              934
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1297920,
+            "foot": "right",
+            "pick_uv": [
+              925,
+              949
+            ],
+            "mid_uv": [
+              926,
+              944
+            ],
+            "collar_uv": [
+              926,
+              868
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1298944,
+            "foot": "right",
+            "tail_uv": [
+              865,
+              936
+            ],
+            "mid_uv": [
+              898,
+              944
+            ],
+            "pick_uv": [
+              929,
+              948
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1299968,
+            "foot": "right",
+            "tail_uv": [
+              803,
+              941
+            ],
+            "mid_uv": [
+              848,
+              944
+            ],
+            "pick_uv": [
+              900,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1300992,
+            "foot": "right",
+            "tail_uv": [
+              768,
+              942
+            ],
+            "mid_uv": [
+              814,
+              942
+            ],
+            "pick_uv": [
+              860,
+              939
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1302016,
+            "foot": "right",
+            "tail_uv": [
+              824,
+              944
+            ],
+            "mid_uv": [
+              822,
+              943
+            ],
+            "collar_uv": [
+              822,
+              868
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1303040,
+            "foot": "right",
+            "pick_uv": [
+              832,
+              941
+            ],
+            "mid_uv": [
+              860,
+              945
+            ],
+            "tail_uv": [
+              888,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1304064,
+            "foot": "right",
+            "pick_uv": [
+              842,
+              946
+            ],
+            "mid_uv": [
+              892,
+              944
+            ],
+            "tail_uv": [
+              942,
+              935
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1305088,
+            "foot": "right",
+            "pick_uv": [
+              887,
+              945
+            ],
+            "mid_uv": [
+              926,
+              940
+            ],
+            "tail_uv": [
+              966,
+              930
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1306112,
+            "foot": "right",
+            "pick_uv": [
+              916,
+              942
+            ],
+            "mid_uv": [
+              921,
+              938
+            ],
+            "collar_uv": [
+              920,
+              865
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1840128,
+            "foot": "right",
+            "heel_uv": [
+              832,
+              496
+            ],
+            "boot_uv": [
+              820,
+              516
+            ],
+            "toe_uv": [
+              804,
+              536
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1843200,
+            "foot": "right",
+            "boot_uv": [
+              1024,
+              516
+            ],
+            "sigma_px": 8.0
+          }
+        ]
+      },
+      "contact_overrides": [
+        {
+          "range_s": [
+            85.36,
+            93.94
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            93.96,
+            94.02
+          ],
+          "cp": [
+            0.0,
+            0.5,
+            0.5,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            94.04,
+            102.56
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            129.66,
+            137.44
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            139.88,
+            148.5
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.52,
+            148.54
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.85,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.56,
+            148.56
+          ],
+          "cp": [
+            0.55,
+            0.45,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            1.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.58,
+            148.84
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.86,
+            148.86
+          ],
+          "cp": [
+            0.25,
+            0.75,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.8,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.88,
+            149.2
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "observation_files": [
+        "body_boot_outlines_1127.json",
+        "body_kick_entry_1127.json",
+        "body_camel_sleeve_1127.json",
+        "body_camel_free_1127.json",
+        "body_camel_stance_1127.json",
+        "body_camel_early_sleeve_1127.json",
+        "body_camel_rotating_boot_1127.json",
+        "body_camel_crossarm_1127.json",
+        "body_camel_glove_1127.json",
+        "body_camel_arm_turns_1127.json",
+        "body_camel_revolutions_1128.json",
+        "body_camel_runner_span_1128.json",
+        {
+          "file": "body_camel_blade_heights_1128.json",
+          "side": "right"
+        },
+        "body_camel_pivot_1128.json",
+        "body_element_reads_1128.json",
+        "body_free_leg_arcs_1128.json",
+        "body_windmill_1125.json",
+        "body_leg_overlap_1125.json",
+        "body_spin_depth_1125.json",
+        "body_sit_runner_1127.json",
+        "body_sit_grasp_1127.json",
+        "body_landing_contacts_1127.json",
+        "body_sit_turns_1128.json",
+        "body_gathered_arms_1128.json",
+        "body_sit_exit_1125.json",
+        "body_crouch_shafts_1127.json",
+        "body_crouch_release_1126.json",
+        "body_transitions_1125.json",
+        "body_held_split_1127.json",
+        "body_split_support_1127.json",
+        "body_sit_right_runner_span_1128.json",
+        "body_sit_right_steel_height_1128.json",
+        "body_profile_steel_1128.json",
+        "body_revolving_leg_1127.json",
+        "body_spin_return_1127.json",
+        "body_late_spin_1125.json",
+        "body_spin_arc_1125.json",
+        "body_glide_runner_axes_1127.json",
+        "body_spin_exit_steel_1128.json",
+        "body_native_steel_1127.json",
+        {
+          "file": "body_layback_folded_arm_1128.json",
+          "catch_side": "right"
+        },
+        "body_layback_one_hand_1128.json",
+        {
+          "file": "body_layback_grip_transition_1128.json",
+          "catch_side": "right"
+        },
+        "body_layback_runner_span_1128.json",
+        "body_overhead_catch_1127.json",
+        "body_spin_1125.json",
+        "body_spin_detail_1125.json",
+        "body_spin_close_1126.json",
+        "body_spin_plants_1125.json",
+        "body_support_rails_1127.json",
+        "body_support_turn_1127.json",
+        "body_step_and_runner_1128.json",
+        "body_visible_stance_1127.json",
+        "body_clear_rails_1127.json",
+        "body_foreshortened_rails_1127.json",
+        "body_foot_review_1127.json",
+        "body_read_audit_1125.json",
+        "body_skate_dimensions_1127.json",
+        "body_impulses_1125.json",
+        "body_pose_sample_1125.json"
+      ]
+    },
+    {
+      "id": "batch5_stsq_chsq_and_residual_clearances",
+      "summary": "S14-S18 StSq/ChSq 接续步与编排步法（屈膝换脚跳、扶冰单手滑、扇踢过头、分腿跳、风车扶冰、双靴快转、跨切镜连续性）及全片剩余交叉步双胫间隙与深刃触冰精修",
+      "cut_smooth_half_s": 0.16,
+      "enable_associated_face_shots": [
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18"
+      ],
+      "turnout_relax_ranges_s": [
+        [
+          38.2,
+          39.14
+        ]
+      ],
+      "spin_flexibility_ranges_s": [
+        [
+          173.08,
+          174.06
+        ],
+        [
+          179.14,
+          179.86
+        ],
+        [
+          181.72,
+          182.3
+        ],
+        [
+          183.36,
+          183.74
+        ]
+      ],
+      "windows": [
+        {
+          "name": "s02_crossovers",
+          "core_range_s": [
+            30.38,
+            33.1
+          ],
+          "pad_s": 0.22
+        },
+        {
+          "name": "s03_s04_besti_and_kick",
+          "core_range_s": [
+            38.24,
+            41.75
+          ],
+          "pad_s": 0.24
+        },
+        {
+          "name": "s08_left_turn",
+          "core_range_s": [
+            64.3,
+            65.8
+          ],
+          "pad_s": 0.24
+        },
+        {
+          "name": "s10_entry_crossover",
+          "core_range_s": [
+            80.9,
+            82.05
+          ],
+          "pad_s": 0.24
+        },
+        {
+          "name": "s11_s12_hop_and_cut",
+          "core_range_s": [
+            103.85,
+            107.88
+          ],
+          "pad_s": 0.24
+        },
+        {
+          "name": "stsq_s14_s16",
+          "core_range_s": [
+            150.25,
+            166.35
+          ],
+          "pad_s": 0.26
+        },
+        {
+          "name": "chsq_s17_fan_kick",
+          "core_range_s": [
+            172.15,
+            174.25
+          ],
+          "pad_s": 0.26
+        },
+        {
+          "name": "chsq_s17_s18_split_windmill",
+          "core_range_s": [
+            179.0,
+            189.05
+          ],
+          "pad_s": 0.26
+        }
+      ],
+      "jump_bracket_overrides": [
+        {
+          "add": true,
+          "takeoff_s": [
+            104.1,
+            104.18
+          ],
+          "landing_s": [
+            104.26,
+            104.34
+          ],
+          "pre_impulse_s": 0.1,
+          "post_impulse_s": 0.1
+        },
+        {
+          "add": true,
+          "takeoff_s": [
+            151.44,
+            151.5
+          ],
+          "landing_s": [
+            151.74,
+            151.82
+          ],
+          "pre_impulse_s": 0.12,
+          "post_impulse_s": 0.1
+        },
+        {
+          "add": true,
+          "takeoff_s": [
+            155.48,
+            155.52
+          ],
+          "landing_s": [
+            155.62,
+            155.66
+          ],
+          "pre_impulse_s": 0.1,
+          "post_impulse_s": 0.1
+        },
+        {
+          "add": true,
+          "takeoff_s": [
+            160.2,
+            160.28
+          ],
+          "landing_s": [
+            160.36,
+            160.44
+          ],
+          "pre_impulse_s": 0.1,
+          "post_impulse_s": 0.1
+        },
+        {
+          "match_takeoff_near_s": 181.76,
+          "takeoff_s": [
+            181.74,
+            181.8
+          ],
+          "landing_s": [
+            182.16,
+            182.22
+          ],
+          "pre_impulse_s": 0.14,
+          "post_impulse_s": 0.12
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [
+            31.02,
+            31.34
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            38.52,
+            39.04
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            104.18,
+            104.26
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            151.5,
+            151.74
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            151.78,
+            151.94
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            152.02,
+            152.26
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            155.52,
+            155.62
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            160.28,
+            160.36
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            163.26,
+            163.6
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            173.12,
+            173.98
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            179.16,
+            179.82
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            181.8,
+            182.16
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "acrobatic_ranges_s": [
+        [
+          151.4,
+          151.96
+        ],
+        [
+          173.06,
+          174.08
+        ],
+        [
+          179.14,
+          179.86
+        ],
+        [
+          181.7,
+          182.34
+        ],
+        [
+          183.36,
+          183.74
+        ]
+      ],
+      "turn_cusp_ranges_s": [
+        [
+          64.44,
+          65.12
+        ],
+        [
+          153.25,
+          154.35
+        ],
+        [
+          160.35,
+          162.15
+        ],
+        [
+          172.35,
+          173.1
+        ],
+        [
+          179.8,
+          180.35
+        ],
+        [
+          186.1,
+          186.7
+        ],
+        [
+          188.3,
+          188.85
+        ]
+      ],
+      "anterior_arm_constraints": [
+        {
+          "range_s": [
+            165.44,
+            165.76
+          ],
+          "side": "left",
+          "min_skin_clear_m": 0.02,
+          "max_skin_clear_m": 0.16,
+          "min_elbow_fwd_m": 0.024
+        }
+      ],
+      "relax_prior_ranges": [
+        {
+          "range_s": [
+            31.1,
+            31.38
+          ],
+          "joints": [
+            1,
+            4,
+            7
+          ],
+          "scale": 0.1
+        },
+        {
+          "range_s": [
+            38.24,
+            39.58
+          ],
+          "joints": [
+            1,
+            2,
+            4,
+            5,
+            7,
+            8
+          ],
+          "scale": 0.03,
+          "root_scale": 0.25
+        },
+        {
+          "range_s": [
+            41.2,
+            41.7
+          ],
+          "joints": [
+            2,
+            5,
+            8
+          ],
+          "scale": 0.06
+        },
+        {
+          "range_s": [
+            64.46,
+            65.45
+          ],
+          "joints": [
+            1,
+            4,
+            7
+          ],
+          "scale": 0.05,
+          "root_scale": 0.25
+        },
+        {
+          "range_s": [
+            151.38,
+            151.96
+          ],
+          "joints": [
+            1,
+            2,
+            4,
+            5,
+            7,
+            8,
+            16,
+            17,
+            18,
+            19
+          ],
+          "scale": 0.08
+        },
+        {
+          "range_s": [
+            163.2,
+            163.62
+          ],
+          "joints": [
+            1,
+            4,
+            7
+          ],
+          "scale": 0.08
+        },
+        {
+          "range_s": [
+            165.42,
+            166.1
+          ],
+          "joints": [
+            1,
+            4,
+            7,
+            13,
+            16,
+            18,
+            20
+          ],
+          "scale": 0.08
+        },
+        {
+          "range_s": [
+            173.06,
+            174.08
+          ],
+          "joints": [
+            1,
+            4,
+            7,
+            2,
+            5,
+            3,
+            6
+          ],
+          "scale": 0.04,
+          "root_scale": 0.18
+        },
+        {
+          "range_s": [
+            179.14,
+            179.88
+          ],
+          "joints": [
+            2,
+            5,
+            8,
+            1,
+            4,
+            3,
+            6,
+            13,
+            16,
+            18,
+            20
+          ],
+          "scale": 0.04,
+          "root_scale": 0.18
+        },
+        {
+          "range_s": [
+            181.7,
+            182.34
+          ],
+          "joints": [
+            1,
+            2,
+            4,
+            5,
+            7,
+            8,
+            3,
+            6,
+            13,
+            14,
+            16,
+            17,
+            18,
+            19
+          ],
+          "scale": 0.04,
+          "root_scale": 0.2
+        }
+      ],
+      "slerp_prior_ranges": [
+        {
+          "range_s": [
+            179.2,
+            179.82
+          ],
+          "joints": [
+            14,
+            17,
+            19,
+            21
+          ],
+          "prior_scale": 3.5
+        }
+      ],
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            38.52,
+            38.98
+          ],
+          "target": "foot_both",
+          "reason": "S04 大一字蟹步蹲滑期间高跟冰靴解剖跟骨高于大趾导致单目自动足关键点向镜头方向内扣，改由原片可见双钢刃首尾端点实测驱动"
+        },
+        {
+          "range_s": [
+            64.69,
+            64.92
+          ],
+          "target": "foot_kp_L",
+          "reason": "S08 64.70-64.92s 左后内刃向远端斜滑期间自动左跟点落在高帮踝侧导致垂直斜率反相，改由原片可见钢刃首尾实测驱动"
+        },
+        {
+          "range_s": [
+            65.24,
+            65.38
+          ],
+          "target": "foot_kp_L",
+          "reason": "S08 65.24-65.38s 近底边快速横滑及 65.30s 丢帧处自动左跟点偏高至小腿下端，改由原片可见钢刃首尾实测驱动"
+        },
+        {
+          "range_s": [
+            65.06,
+            65.1
+          ],
+          "target": "foot_R",
+          "reason": "S08 65.08s 右浮足空中摆动时单帧自动右足横向跳变"
+        },
+        {
+          "range_s": [
+            153.32,
+            153.4
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ],
+          "reason": "S14 153.36s 单帧自动右踝 201.7px 离群误检"
+        },
+        {
+          "range_s": [
+            163.34,
+            163.54
+          ],
+          "target": "foot_L",
+          "reason": "S15 163.44s 左浮靴抬起时自动足关键点误吸至冰面右支撑靴"
+        },
+        {
+          "range_s": [
+            163.34,
+            163.54
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ],
+          "reason": "S15 163.44s 左浮靴在右膝前抬起时自动左踝误吸至后侧右支撑小腿，改由 body_free_boot_route_1128 同源白靴实测驱动"
+        },
+        {
+          "range_s": [
+            165.46,
+            165.72
+          ],
+          "target": "body_slots",
+          "slots": [
+            3
+          ],
+          "reason": "S16 背向镜头左臂绕过胸前时自动左肘误落在裸露后背正中导致穿胸"
+        },
+        {
+          "range_s": [
+            173.4,
+            173.86
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ],
+          "reason": "S17 左腿高扇踢越过肩头时自动左踝间歇滞后于白靴真值，改由同源白靴与刀刃实测驱动"
+        },
+        {
+          "range_s": [
+            179.18,
+            179.7
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S17 左手扶冰燕式期间右前臂在后背裙摆后方水平后伸，自动右肘右腕误吸附至左支撑大腿小腿导致 3D 右臂异常下甩跳动"
+        },
+        {
+          "range_s": [
+            179.22,
+            179.82
+          ],
+          "target": "foot_R",
+          "reason": "S17 左手扶冰右浮腿后上高举经过广告牌时自动右足误坍缩至左支撑冰刀"
+        },
+        {
+          "range_s": [
+            179.22,
+            179.82
+          ],
+          "target": "body_slots",
+          "slots": [
+            10,
+            12
+          ],
+          "reason": "S17 右浮腿高举时自动右膝右踝误吸至左支撑腿，改由 body_s17_raised_1127 同源实测驱动"
+        },
+        {
+          "range_s": [
+            179.9,
+            179.94
+          ],
+          "target": "foot_R",
+          "reason": "S17 179.92s 右浮腿落回途中单帧自动右足跳变"
+        }
+      ],
+      "observation_files": [
+        "body_blind_pairs_1127.json",
+        "body_boot_outlines_1127.json",
+        "body_change_boots_1127.json",
+        "body_check_1125.json",
+        "body_clear_rails_1127.json",
+        "body_foot_review_1127.json",
+        "body_foreshortened_rails_1127.json",
+        "body_free_boot_route_1128.json",
+        "body_gap_check_1125.json",
+        "body_gap_detail_1125.json",
+        "body_glide_runner_axes_1127.json",
+        "body_glides_1125.json",
+        "body_kick_boot_outline_1127.json",
+        "body_kick_cross_1127.json",
+        "body_kick_entry_1127.json",
+        "body_kick_pole_1127.json",
+        "body_kick_support_pose_1127.json",
+        "body_landing_contacts_1127.json",
+        "body_left_brush_s15_1127.json",
+        "body_left_brush_s17_1127.json",
+        "body_leg_overlap_1125.json",
+        "body_native_steel_1127.json",
+        "body_opening_glide_1128.json",
+        "body_opening_glide_ground_1128.json",
+        "body_pair_validation_1127.json",
+        "body_pose_detail_1125.json",
+        "body_pose_sample_1125.json",
+        "body_profile_steel_1128.json",
+        "body_right_boot_near_view_1128.json",
+        "body_right_boot_turn_1128.json",
+        "body_right_turn_material_1128.json",
+        "body_s15_crossing_1128.json",
+        "body_s17_raised_1127.json",
+        "body_skate_dimensions_1127.json",
+        "body_spin_exit_steel_1128.json",
+        "body_steel_1125.json",
+        "body_steel_passages_1128.json",
+        "body_step_edges_1125.json",
+        "body_step_material_1127.json",
+        "body_two_boot_turns_1128.json",
+        "body_visible_stance_1127.json",
+        "body_windmill_hand_1127.json",
+        "body_wrist_arcs_1125.json"
+      ],
+      "inline_observations": {
+        "provenance": "1920x1080 原生 PTS 曝光坐标标尺直接读取 (S03-S04 38.36-38.96s 屈膝大一字双钢刃首尾端点、S08 64.52-64.88s 左足转三向远端变刃与 65.24-65.36s 丢帧段可见左钢刃首尾端点)",
+        "skate_points": [
+          {
+            "pts": 491008,
+            "foot": "right",
+            "tail_uv": [
+              833,
+              938
+            ],
+            "pick_uv": [
+              784,
+              907
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 491008,
+            "foot": "left",
+            "tail_uv": [
+              998,
+              944
+            ],
+            "pick_uv": [
+              1071,
+              937
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 492032,
+            "foot": "right",
+            "tail_uv": [
+              851,
+              945
+            ],
+            "pick_uv": [
+              776,
+              915
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 492032,
+            "foot": "left",
+            "tail_uv": [
+              1012,
+              946
+            ],
+            "pick_uv": [
+              1092,
+              943
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 493056,
+            "foot": "right",
+            "tail_uv": [
+              558,
+              892
+            ],
+            "pick_uv": [
+              441,
+              885
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 493056,
+            "foot": "left",
+            "tail_uv": [
+              671,
+              907
+            ],
+            "pick_uv": [
+              791,
+              905
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 494592,
+            "foot": "right",
+            "tail_uv": [
+              559,
+              895
+            ],
+            "pick_uv": [
+              445,
+              891
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 494592,
+            "foot": "left",
+            "tail_uv": [
+              659,
+              907
+            ],
+            "pick_uv": [
+              777,
+              907
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 496128,
+            "foot": "right",
+            "tail_uv": [
+              551,
+              898
+            ],
+            "pick_uv": [
+              442,
+              896
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 496128,
+            "foot": "left",
+            "tail_uv": [
+              652,
+              909
+            ],
+            "pick_uv": [
+              766,
+              908
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 496640,
+            "foot": "right",
+            "tail_uv": [
+              550,
+              900
+            ],
+            "pick_uv": [
+              443,
+              898
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 496640,
+            "foot": "left",
+            "tail_uv": [
+              649,
+              909
+            ],
+            "pick_uv": [
+              762,
+              908
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 497664,
+            "foot": "right",
+            "tail_uv": [
+              557,
+              902
+            ],
+            "pick_uv": [
+              453,
+              900
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 497664,
+            "foot": "left",
+            "tail_uv": [
+              632,
+              910
+            ],
+            "pick_uv": [
+              742,
+              908
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 498688,
+            "foot": "right",
+            "tail_uv": [
+              588,
+              903
+            ],
+            "pick_uv": [
+              488,
+              901
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 498688,
+            "foot": "left",
+            "tail_uv": [
+              625,
+              910
+            ],
+            "pick_uv": [
+              731,
+              909
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 825856,
+            "foot": "left",
+            "tail_uv": [
+              960,
+              886
+            ],
+            "pick_uv": [
+              972,
+              914
+            ],
+            "collar_uv": [
+              972,
+              855
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 826112,
+            "foot": "left",
+            "tail_uv": [
+              928,
+              885
+            ],
+            "pick_uv": [
+              988,
+              915
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 826368,
+            "foot": "left",
+            "tail_uv": [
+              918,
+              892
+            ],
+            "pick_uv": [
+              1004,
+              907
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 826624,
+            "foot": "left",
+            "tail_uv": [
+              920,
+              895
+            ],
+            "pick_uv": [
+              1011,
+              903
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 826880,
+            "foot": "left",
+            "tail_uv": [
+              925,
+              899
+            ],
+            "pick_uv": [
+              1012,
+              897
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 828416,
+            "foot": "left",
+            "tail_uv": [
+              963,
+              911
+            ],
+            "pick_uv": [
+              1033,
+              892
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 828928,
+            "foot": "left",
+            "tail_uv": [
+              982,
+              924
+            ],
+            "pick_uv": [
+              1048,
+              903
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 829440,
+            "foot": "left",
+            "tail_uv": [
+              998,
+              935
+            ],
+            "pick_uv": [
+              1062,
+              913
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 829952,
+            "foot": "left",
+            "tail_uv": [
+              1009,
+              948
+            ],
+            "pick_uv": [
+              1077,
+              925
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 830464,
+            "foot": "left",
+            "tail_uv": [
+              1017,
+              962
+            ],
+            "pick_uv": [
+              1090,
+              940
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 835072,
+            "foot": "left",
+            "tail_uv": [
+              758,
+              1043
+            ],
+            "pick_uv": [
+              876,
+              1045
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 835584,
+            "foot": "left",
+            "tail_uv": [
+              730,
+              1028
+            ],
+            "pick_uv": [
+              843,
+              1036
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 835840,
+            "foot": "left",
+            "tail_uv": [
+              717,
+              1004
+            ],
+            "pick_uv": [
+              824,
+              1013
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 836096,
+            "foot": "left",
+            "tail_uv": [
+              714,
+              995
+            ],
+            "pick_uv": [
+              815,
+              1007
+            ],
+            "sigma_px": 4.0
+          },
+          {
+            "pts": 836608,
+            "foot": "left",
+            "tail_uv": [
+              713,
+              976
+            ],
+            "pick_uv": [
+              808,
+              990
+            ],
+            "sigma_px": 4.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch6_final_pre_release_polish",
+      "summary": "定版前全片终检局部微修：消除未精修间隙的 6 处直播丢帧三维/二维跳变 (47.12s, 59.92s, 76.42s, 76.78s, 79.50s, 118.40s)、全片剩余交叉步与 2A 空中双鞋/双胫刚体网格穿模，以及 163.80s S15->S16 切镜左臂穿胸",
+      "cut_smooth_half_s": 0.16,
+      "enable_associated_face_shots": [
+        "s15",
+        "s16",
+        "s17"
+      ],
+      "windows": [
+        {
+          "name": "w01_s02_s03_crossover_cut",
+          "core_range_s": [
+            35.6,
+            36.2
+          ],
+          "pad_s": 0.22
+        },
+        {
+          "name": "w02_s05_drop_and_crossovers",
+          "core_range_s": [
+            46.56,
+            49.32
+          ],
+          "pad_s": 0.22
+        },
+        {
+          "name": "w03_s06_pre_crossover",
+          "core_range_s": [
+            50.5,
+            50.98
+          ],
+          "pad_s": 0.2
+        },
+        {
+          "name": "w04_s07_drop_and_crossovers",
+          "core_range_s": [
+            59.56,
+            62.08
+          ],
+          "pad_s": 0.22
+        },
+        {
+          "name": "w05_s08_mid_crossovers",
+          "core_range_s": [
+            66.54,
+            67.84
+          ],
+          "pad_s": 0.22
+        },
+        {
+          "name": "w06_s08_pre_inabauer_crossovers",
+          "core_range_s": [
+            71.58,
+            73.96
+          ],
+          "pad_s": 0.22
+        },
+        {
+          "name": "w07_s09_2a_drops_and_air_wrap",
+          "core_range_s": [
+            76.18,
+            77.38
+          ],
+          "pad_s": 0.2
+        },
+        {
+          "name": "w08_s10_entry_drop",
+          "core_range_s": [
+            79.22,
+            79.8
+          ],
+          "pad_s": 0.2
+        },
+        {
+          "name": "w09_s12_crossover1",
+          "core_range_s": [
+            109.14,
+            109.8
+          ],
+          "pad_s": 0.22
+        },
+        {
+          "name": "w10_s12_glide_and_crossover2",
+          "core_range_s": [
+            114.96,
+            115.94
+          ],
+          "pad_s": 0.22
+        },
+        {
+          "name": "w11_s13_entry_drop",
+          "core_range_s": [
+            118.14,
+            118.66
+          ],
+          "pad_s": 0.2
+        },
+        {
+          "name": "w12_s13_pre_3lz_crossover",
+          "core_range_s": [
+            121.92,
+            122.5
+          ],
+          "pad_s": 0.22
+        },
+        {
+          "name": "w13_s16_cut_left_arm_chest",
+          "core_range_s": [
+            163.56,
+            164.14
+          ],
+          "pad_s": 0.18
+        },
+        {
+          "name": "w14_s17_entry_crossovers",
+          "core_range_s": [
+            168.0,
+            170.24
+          ],
+          "pad_s": 0.22
+        }
+      ],
+      "spread_eagle_constraints": [
+        {
+          "range_s": [
+            73.84,
+            74.18
+          ],
+          "lead_foot": "left"
+        }
+      ],
+      "jump_bracket_overrides": [
+        {
+          "match_takeoff_near_s": 76.74,
+          "takeoff_s": [
+            76.68,
+            76.71
+          ],
+          "landing_s": [
+            77.21,
+            77.25
+          ],
+          "pre_impulse_s": 0.16,
+          "post_impulse_s": 0.12
+        }
+      ],
+      "anterior_arm_constraints": [
+        {
+          "range_s": [
+            76.8,
+            77.18
+          ],
+          "side": "left",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        },
+        {
+          "range_s": [
+            76.8,
+            77.18
+          ],
+          "side": "right",
+          "seed_ik": false,
+          "prior_scale": 1.0,
+          "min_skin_clear_m": 0.014,
+          "min_elbow_fwd_m": -0.06
+        }
+      ],
+      "relax_prior_ranges": [
+        {
+          "range_s": [
+            72.26,
+            72.6
+          ],
+          "joints": [
+            2,
+            5,
+            8
+          ],
+          "scale": 0.08
+        },
+        {
+          "range_s": [
+            163.5,
+            163.64
+          ],
+          "joints": [
+            1,
+            4,
+            7
+          ],
+          "scale": 0.08
+        }
+      ],
+      "slerp_prior_ranges": [
+        {
+          "range_s": [
+            163.68,
+            163.94
+          ],
+          "joints": [
+            13,
+            16,
+            18,
+            20
+          ],
+          "prior_scale": 3.2
+        }
+      ],
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            73.84,
+            74.18
+          ],
+          "target": "foot_R",
+          "reason": "S08 鲍步入口右后脚呈端视短缩且低置信度抖动"
+        },
+        {
+          "range_s": [
+            76.8,
+            76.8
+          ],
+          "target": "foot_L",
+          "reason": "2A 腾空初帧自动左足低置信度飘入冰面空白区"
+        },
+        {
+          "range_s": [
+            76.9,
+            77.14
+          ],
+          "target": "foot_both",
+          "reason": "2A 空中紧密交叉转体时自动足关键点混淆，改由逐帧同源双刀实测与三维双鞋防穿模驱动"
+        },
+        {
+          "range_s": [
+            109.38,
+            109.55
+          ],
+          "target": "foot_both",
+          "reason": "S12 109.40-109.54s 右前支撑腿遮挡后方左交叉推冰靴期间自动左右足关键点互换，改由原片标尺前后双靴实测驱动"
+        },
+        {
+          "range_s": [
+            163.74,
+            163.86
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            5
+          ],
+          "reason": "S15->S16 163.74s 切镜后左腕被腰侧遮挡(cf=0)且自动左肘误落在胸腹中线导致左臂三维穿胸 80mm"
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [
+            109.34,
+            109.44
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.35,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            109.46,
+            109.68
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.0,
+            72.24
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.26,
+            72.3
+          ],
+          "cp": [
+            0.0,
+            0.8,
+            0.0,
+            0.2
+          ],
+          "heel_lift": [
+            0.0,
+            0.85
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.32,
+            72.78
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.8,
+            72.88
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.9,
+            72.94
+          ],
+          "cp": [
+            0.0,
+            0.2,
+            0.8,
+            0.0
+          ],
+          "heel_lift": [
+            0.7,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            72.96,
+            73.72
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            73.74,
+            74.18
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            76.1,
+            76.64
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            76.66,
+            76.68
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.75,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            76.7,
+            76.7
+          ],
+          "cp": [
+            0.4,
+            0.6,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            1.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            76.72,
+            77.2
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            77.22,
+            77.22
+          ],
+          "cp": [
+            0.35,
+            0.0,
+            0.65,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            1.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            77.24,
+            77.26
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.65
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            77.28,
+            77.6
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            163.48,
+            163.6
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "observation_files": [
+        "body_axel_approach_1128.json",
+        "body_axel_exit_1128.json",
+        "body_axel_knee_turn_1128.json",
+        "body_axel_landing_trunk_1128.json",
+        "body_axel_shoulders_1128.json",
+        "body_axel_steel_pair_1128.json",
+        "body_axel_steel_profile_1128.json",
+        "body_blind_pairs_1127.json",
+        "body_boot_outlines_1127.json",
+        "body_change_boots_1127.json",
+        "body_check_1125.json",
+        "body_clear_rails_1127.json",
+        "body_foot_review_1127.json",
+        "body_foreshortened_rails_1127.json",
+        "body_free_boot_route_1128.json",
+        "body_gap_check_1125.json",
+        "body_gap_detail_1125.json",
+        "body_glide_runner_axes_1127.json",
+        "body_glides_1125.json",
+        "body_jump_edges_1125.json",
+        "body_jump_rails_1125.json",
+        "body_kick_boot_outline_1127.json",
+        "body_kick_cross_1127.json",
+        "body_kick_entry_1127.json",
+        "body_kick_pole_1127.json",
+        "body_kick_support_pose_1127.json",
+        "body_landing_contacts_1127.json",
+        "body_left_brush_s15_1127.json",
+        "body_left_brush_s17_1127.json",
+        "body_leg_overlap_1125.json",
+        "body_native_steel_1127.json",
+        "body_opening_glide_1128.json",
+        "body_opening_glide_ground_1128.json",
+        "body_pair_validation_1127.json",
+        "body_pose_detail_1125.json",
+        "body_pose_sample_1125.json",
+        "body_profile_steel_1128.json",
+        "body_right_boot_near_view_1128.json",
+        "body_right_boot_turn_1128.json",
+        "body_right_turn_material_1128.json",
+        "body_s15_crossing_1128.json",
+        "body_s17_raised_1127.json",
+        "body_skate_dimensions_1127.json",
+        "body_spin_exit_steel_1128.json",
+        "body_steel_1125.json",
+        "body_steel_passages_1128.json",
+        "body_step_and_runner_1128.json",
+        "body_step_edges_1125.json",
+        "body_step_material_1127.json",
+        "body_two_boot_turns_1128.json",
+        "body_visible_stance_1127.json",
+        "body_windmill_hand_1127.json",
+        "body_wrist_arcs_1125.json"
+      ],
+      "inline_observations": {
+        "provenance": "继承第 2 批 76.80s 2A 起跳初帧同源双靴读点，并补充 S12 109.34-109.58s 右前支撑/左后交叉双白靴 1920x1080 原片标尺实测",
+        "skate_points": [
+          {
+            "pts": 983040,
+            "foot": "left",
+            "heel_uv": [
+              804,
+              720
+            ],
+            "boot_uv": [
+              786,
+              712
+            ],
+            "toe_uv": [
+              760,
+              736
+            ],
+            "sigma_px": 6.5
+          },
+          {
+            "pts": 983040,
+            "foot": "right",
+            "heel_uv": [
+              992,
+              578
+            ],
+            "boot_uv": [
+              972,
+              592
+            ],
+            "toe_uv": [
+              956,
+              616
+            ],
+            "sigma_px": 6.5
+          },
+          {
+            "pts": 990720,
+            "foot": "left",
+            "boot_uv": [
+              935,
+              745
+            ],
+            "sigma_px": 9.0
+          },
+          {
+            "pts": 990976,
+            "foot": "left",
+            "boot_uv": [
+              1005,
+              745
+            ],
+            "sigma_px": 9.0
+          },
+          {
+            "pts": 991232,
+            "foot": "left",
+            "boot_uv": [
+              1072,
+              740
+            ],
+            "sigma_px": 9.0
+          },
+          {
+            "pts": 991488,
+            "foot": "left",
+            "boot_uv": [
+              1122,
+              742
+            ],
+            "sigma_px": 8.5
+          },
+          {
+            "pts": 1399552,
+            "foot": "right",
+            "tail_uv": [
+              984,
+              750
+            ],
+            "pick_uv": [
+              934,
+              751
+            ],
+            "collar_uv": [
+              974,
+              706
+            ],
+            "sigma_px": 4.5
+          },
+          {
+            "pts": 1399552,
+            "foot": "left",
+            "tail_uv": [
+              1033,
+              726
+            ],
+            "pick_uv": [
+              996,
+              742
+            ],
+            "collar_uv": [
+              1032,
+              697
+            ],
+            "sigma_px": 5.0
+          },
+          {
+            "pts": 1400320,
+            "foot": "right",
+            "tail_uv": [
+              1015,
+              754
+            ],
+            "pick_uv": [
+              972,
+              764
+            ],
+            "collar_uv": [
+              1004,
+              706
+            ],
+            "sigma_px": 4.5
+          },
+          {
+            "pts": 1400320,
+            "foot": "left",
+            "collar_uv": [
+              1024,
+              698
+            ],
+            "boot_uv": [
+              1008,
+              732
+            ],
+            "sigma_px": 5.5
+          },
+          {
+            "pts": 1401088,
+            "foot": "right",
+            "tail_uv": [
+              1038,
+              751
+            ],
+            "pick_uv": [
+              993,
+              764
+            ],
+            "collar_uv": [
+              1026,
+              703
+            ],
+            "sigma_px": 4.5
+          },
+          {
+            "pts": 1401088,
+            "foot": "left",
+            "pick_uv": [
+              973,
+              739
+            ],
+            "boot_uv": [
+              996,
+              726
+            ],
+            "sigma_px": 5.0
+          },
+          {
+            "pts": 1401856,
+            "foot": "right",
+            "tail_uv": [
+              1026,
+              753
+            ],
+            "pick_uv": [
+              982,
+              766
+            ],
+            "collar_uv": [
+              1014,
+              705
+            ],
+            "sigma_px": 4.5
+          },
+          {
+            "pts": 1401856,
+            "foot": "left",
+            "pick_uv": [
+              969,
+              739
+            ],
+            "boot_uv": [
+              992,
+              724
+            ],
+            "sigma_px": 5.0
+          },
+          {
+            "pts": 1402624,
+            "foot": "right",
+            "tail_uv": [
+              1009,
+              754
+            ],
+            "pick_uv": [
+              965,
+              767
+            ],
+            "collar_uv": [
+              998,
+              706
+            ],
+            "sigma_px": 4.5
+          },
+          {
+            "pts": 1402624,
+            "foot": "left",
+            "boot_uv": [
+              1036,
+              705
+            ],
+            "collar_uv": [
+              1038,
+              686
+            ],
+            "sigma_px": 5.5
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -65,6 +65,7 @@ struct View {
     size_t nrig=1;const int* camera_ids=nullptr;
     const ScenePrimitive<double>* primitives=nullptr;
     bool periodic_circles=false;
+    bool shared_board_stations=false;
 };
 // Select only the physical camera. Geometry, source row and spline clock stay shared.
 RS_HD inline View camera_view(View v,size_t camera){v.rig+=camera*v.nr;v.nrig=1;v.camera_ids=nullptr;return v;}
@@ -639,6 +640,11 @@ RS_API int rs_gpu_enable_periodic_circles(void* handle,int enabled){
     auto* p=static_cast<Problem*>(handle);last_error.clear();
     if(!p||p->linearization||(enabled!=0&&enabled!=1)){last_error="periodic circle mode must be 0 or 1 and precede linearization";return 1;}
     p->host.periodic_circles=p->device.periodic_circles=enabled!=0;return 0;
+}
+RS_API int rs_gpu_enable_shared_board_stations(void* handle,int enabled){
+    auto* p=static_cast<Problem*>(handle);last_error.clear();
+    if(!p||p->linearization||(enabled!=0&&enabled!=1)){last_error="shared board station mode must be 0 or 1 and precede linearization";return 1;}
+    p->host.shared_board_stations=p->device.shared_board_stations=enabled!=0;return 0;
 }
 RS_API int rs_gpu_attach_priors(void* handle,size_t count,const int* kinds,
     const int* indices,const double* coeffs,const double* targets,

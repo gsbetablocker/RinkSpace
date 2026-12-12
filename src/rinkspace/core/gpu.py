@@ -95,6 +95,15 @@ class ResidentResidualProblem:
         self._check(fn(self._handle, int(bool(enabled))))
         self._periodic_circles=bool(enabled)
 
+    def enable_shared_board_stations(self, enabled: bool = True):
+        """Let explicit local IDs bind the same perimeter position at different board heights."""
+        fn = getattr(self._lib, "rs_gpu_enable_shared_board_stations", None)
+        if fn is None:
+            raise RuntimeError("Native library lacks shared board station support")
+        fn.argtypes = [c.c_void_p, c.c_int]
+        fn.restype = c.c_int
+        self._check(fn(self._handle, int(enabled)))
+
     def configure_priors(self, *, kinds, indices, coeffs, targets, weights, huber_deltas=None):
         """Attach quadratic/Huber linear-stencil priors before G2 linearization.
 

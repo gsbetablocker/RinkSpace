@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>逐帧取点审校台</title>
+  <link rel="stylesheet" href="/static/point_editor.css">
+  <script src="/static/point_editor.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brandBlock">
+      <button id="toggleLeftBtn" class="ghostBtn" title="收起/展开左侧帧列表">☰ 帧栏</button>
+      <h1 id="pageTitle">逐帧取点审校台</h1>
+      <span id="frameHeadline" class="headlineMeta">正在连接本地数据集…</span>
+    </div>
+
+    <div class="mainToolbar">
+      <button id="prevFrameBtn" title="上一帧（[ 或 PageUp）">← 上一帧</button>
+      <button id="nextFrameBtn" title="下一帧（] 或 PageDown）">下一帧 →</button>
+      <span class="sep"></span>
+
+      <div class="segGroup" role="group" aria-label="编辑模式">
+        <button data-mode="select" class="modeBtn active" title="点选、直接拖拽微调点位、框选多点；方向键 0.25px 微调（快捷键 S）">选择/挪点 [S]</button>
+        <button data-mode="add" class="modeBtn" title="在右侧选好标准物后，左键点击画面加点（快捷键 A）">加点 [A]</button>
+        <button data-mode="delete" class="modeBtn" title="点击单点或拖框快速删点（快捷键 D）">删点 [D]</button>
+        <button data-mode="pick" class="modeBtn" title="点击任意已有点或 1118 参考线吸取其标准物（快捷键 I，或任意模式下 Alt+左键）">吸取标准物 [I]</button>
+      </div>
+      <span class="sep"></span>
+
+      <div class="segGroup" role="group" aria-label="缩放">
+        <button id="zoomFitBtn" title="适应窗口（快捷键 F）">适应 [F]</button>
+        <button data-zoom="1" class="zoomPresetBtn" title="100% 原生比例（快捷键 1）">1×</button>
+        <button data-zoom="4" class="zoomPresetBtn" title="400% 像素级放大（快捷键 4）">4×</button>
+        <button data-zoom="10" class="zoomPresetBtn" title="1000% 亚像素级放大（快捷键 0）">10×</button>
+        <span id="zoomReadout" class="badgeMono">100%</span>
+      </div>
+      <button id="blinkRawBtn" class="accentWarnBtn" title="按住不放瞬间隐藏全部点线与遮罩，只看裸原图（快捷键：按住 V）">按住看裸原图 [V]</button>
+      <span class="sep"></span>
+
+      <button id="undoBtn" title="撤销本帧操作（Ctrl+Z）" disabled>撤销</button>
+      <button id="redoBtn" title="重做本帧操作（Ctrl+Y）" disabled>重做</button>
+      <button id="saveBtn" class="primaryBtn" title="保存本帧修改（Ctrl+S）" disabled>保存 [Ctrl+S]</button>
+      <button id="reviewDoneBtn" class="successBtn" title="保存并切换本帧“已人工审毕”状态（Ctrl+Enter）">标为已审 ✓</button>
+      <button id="toggleRightBtn" class="ghostBtn" title="收起/展开右侧工具栏">工具栏 ☰</button>
+    </div>
+  </header>
+
+  <div id="workspace" class="workspace">
+    <!-- Left Sidebar: Frame List & Rig/Feature Coverage Filter -->
+    <aside id="leftSidebar" class="leftSidebar">
+      <div class="sideSection compact">
+        <div class="progressRow">
+          <span id="datasetStats">共 0 帧 · 已审 0 帧</span>
+          <span id="rigStats" class="mutedSmall"></span>
+        </div>
+        <div class="filterGrid">
+          <label>机位
+            <select id="rigFilter">
+              <option value="all">全部机位</option>
+              <option value="main">main 主机位</option>
+              <option value="secondary">secondary 副机位</option>
+              <option value="end">end 端机位</option>
+            </select>
+          </label>
+          <label>状态
+            <select id="statusFilter">
+              <option value="all">全部状态</option>
+              <option value="unreviewed">待人工审阅</option>
+              <option value="reviewed">已审毕 ✓</option>
+              <option value="in_mask">含遮罩内可疑点</option>
+              <option value="draft">有未存草稿</option>
+            </select>
+          </label>
+        </div>
+        <label class="fullLabel">按特征/广告查帧（显示三机位帧数）
+          <select id="unitFilter">
+            <option value="all">全部特征单元</option>
+          </select>
+        </label>
+      </div>
+      <div id="frameList" class="frameList" role="listbox" aria-label="标定帧列表"></div>
+    </aside>
+
+    <!-- Center Canvas Viewport -->
+    <main class="canvasColumn">
+      <div id="statusBar" class="statusBar">
+        <span id="statusText">正在初始化…</span>
+        <span id="cursorReadout" class="monoText">UV: —</span>
+      </div>
+      <div id="canvasWrap" class="canvasWrap">
+        <canvas id="mainCanvas"></canvas>
+        <div id="loadingBanner" class="loadingBanner">正在读取原图…</div>
+      </div>
+      <div class="bottomHintBar">
+        <span>滚轮：在光标处无级缩放（≥2.5× 自动切原生清晰像素格）｜中键/右键拖拽或 <b>空格+左键拖拽</b>：平移画布｜按住 <b>V</b>：只看裸原图｜<b>Alt+左键</b>：直接点画面上的点或参考线吸取标准物｜选中点后 <b>方向键</b>：0.25px 微调</span>
+      </div>
+    </main>
+
+    <!-- Right Sidebar: Magnifier Loupe + Point Inspector + Layer Controls + Target Selector -->
+    <aside id="rightSidebar" class="rightSidebar">
+      <section class="sideSection loupeSection">
+        <div class="sectionHeader">
+          <h2>实时像素放大镜</h2>
+          <div class="inlineControls">
+            <select id="loupeZoomSelect" title="放大镜倍率">
+              <option value="6">6×</option>
+              <option value="10" selected>10×</option>
+              <option value="16">16×</option>
+            </select>
+            <label class="miniCheck" title="放大镜内是否叠加画点与参考线"><input id="loupeShowOverlay" type="checkbox"> 叠点线</label>
+          </div>
+        </div>
+        <canvas id="loupeCanvas" width="284" height="176"></canvas>
+        <div id="loupeMeta" class="monoSmall">光标移入画布查看原生像素与 RGB</div>
+      </section>
+
+      <section class="sideSection">
+        <div class="sectionHeader">
+          <h2>当前选中点 / 批处理</h2>
+          <span id="framePointCounter" class="badgeMono">0 点</span>
+        </div>
+        <div id="selectionInfo" class="detailBox">未选中点。可在 [选择/挪点] 模式下点击单点、拖拽挪位，或拉框多选。</div>
+        <div class="actionBtnGrid">
+          <button id="reassignSelectedBtn" title="将当前选中的点改绑到下方选中的标准物（快捷键 R）" disabled>改绑到当前标准物 [R]</button>
+          <button id="deleteSelectedBtn" class="dangerBtn" title="删除当前选中的点（Delete）" disabled>删除选中点 [Del]</button>
+        </div>
+        <div class="actionBtnGrid singleRow">
+          <button id="selectMaskPointsBtn" class="ghostBtn" title="一键选中本帧所有落在 SAM2 人物遮罩内的点，方便你检查和删除">选中落入 SAM2 遮罩的点</button>
+          <button id="undoSavedBtn" class="ghostBtn" title="回退本帧上一次保存到磁盘的版本" disabled>回退上次保存</button>
+        </div>
+      </section>
+
+      <section class="sideSection">
+        <div class="sectionHeader">
+          <h2>图层与显示</h2>
+          <select id="markerStyleSelect" title="标点符号样式（空心样式不遮挡中心像素）">
+            <option value="ring" selected>空心细环（不挡边）</option>
+            <option value="cross">中空十字准星</option>
+            <option value="dot">小实心圆点</option>
+          </select>
+        </div>
+        <div class="toggleGrid">
+          <label class="miniCheck"><input id="showRefGrid" type="checkbox" checked> 参考网格 [G]</label>
+          <input id="refOpacity" type="range" min="10" max="100" value="55" title="参考网格透明度">
+
+          <label class="miniCheck"><input id="showSamMask" type="checkbox" checked> SAM2 遮罩 [M]</label>
+          <input id="maskOpacity" type="range" min="10" max="95" value="48" title="SAM2 遮罩透明度">
+        </div>
+        <div class="checkRowWrap">
+          <label class="miniCheck" title="只高亮当前右侧选中的那一条标准物，其余点自动压暗"><input id="focusTargetOnly" type="checkbox"> 聚焦当前标准物 [H]</label>
+          <label class="miniCheck"><input id="showPointLines" type="checkbox" checked> 同路径连线 [L]</label>
+          <label class="miniCheck"><input id="showLabels" type="checkbox" checked> 名称标签 [T]</label>
+          <label class="miniCheck" title="给落在 SAM2 遮罩内的点画橙红警示外框"><input id="warnMaskPoints" type="checkbox" checked> 遮罩内点警示</label>
+        </div>
+        <div class="checkRowWrap layerFilterRow">
+          <span class="mutedSmall">可见层：</span>
+          <label class="miniCheck"><input type="checkbox" class="layerVisCheck" value="ice" checked> 冰面</label>
+          <label class="miniCheck"><input type="checkbox" class="layerVisCheck" value="board" checked> 围挡</label>
+          <label class="miniCheck"><input type="checkbox" class="layerVisCheck" value="advertisement" checked> 广告</label>
+          <label class="miniCheck" title="放大时是否保持锋利像素格（关闭双线性模糊）"><input id="pixelatedToggle" type="checkbox" checked> 原生像素格</label>
+        </div>
+      </section>
+
+      <section class="sideSection targetSection">
+        <div class="sectionHeader">
+          <h2>模型标准物（加点 / 改配属）</h2>
+          <span id="targetCountLabel" class="mutedSmall">0 项</span>
+        </div>
+        <div id="activeTargetBanner" class="activeTargetBanner">尚未选择标准物（可在下方点选，或按住 Alt 点击画面上的线/点）</div>
+        <div class="targetFilterBar">
+          <label class="miniCheck"><input id="onlyVisibleTargets" type="checkbox" checked> 仅本帧可见/已标</label>
+          <select id="targetLayerFilter">
+            <option value="all">全部层</option>
+            <option value="ice">冰面</option>
+            <option value="board">围挡</option>
+            <option value="advertisement">广告</option>
+          </select>
+        </div>
+        <input id="targetSearchInput" type="search" placeholder="搜索：Ad1、ALL_A、R3、C0、梯形、lane2…">
+        <div id="targetList" class="targetList" role="listbox" aria-label="模型标准物列表"></div>
+      </section>
+    </aside>
+  </div>
+</body>
+</html>

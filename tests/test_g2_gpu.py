@@ -53,6 +53,20 @@ class G2GPU(unittest.TestCase):
             self.assertAlmostEqual(ar["summary"]["huber_cost"],br["summary"]["huber_cost"],places=11)
             for key in ab:np.testing.assert_allclose(ab[key],bb[key],rtol=1e-11,atol=1e-11)
 
+    def test_single_weighted_pixel_with_shared_station_neighbors(self):
+        matrix = np.array([[.4, .9], [-.6, 1.3]])
+        plan = {**self.plan, "group_offsets": np.arange(5), "members": np.arange(4),
+                "ranks": np.array([2, 1, 2, 2]), "weight_offsets": np.array([0, 4, 6, 10, 14]),
+                "weights": np.r_[matrix.ravel(), [.7, .4], matrix.T.ravel(), matrix.ravel()],
+                "huber_delta": .25}
+        with self.run_problem(plan) as problem:
+            summary = problem.linearize()["summary"]
+            self.assertLess(summary["huber_cost"], summary["whitened_quadratic_cost"])
+            problem.linearize("cpu")
+            cpu, gpu = problem.export_blocks("cpu"), problem.export_blocks()
+            for key in cpu:
+                np.testing.assert_allclose(gpu[key], cpu[key], rtol=1e-11, atol=1e-11)
+
     def test_dropped_rows_and_conflicting_shared_station_are_rejected(self):
         with ResidentResidualProblem(self.core,**self.kw) as p:
             with self.assertRaisesRegex(RuntimeError,"overlap"):
@@ -68,5 +82,29 @@ class G2GPU(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,"invalid rows retained"):
                 p.linearize()
             with self.assertRaises(RuntimeError):p.export_blocks()
+
+    def test_board_cross_section_shares_only_its_perimeter_coordinate(self):
+        paths = [dict(kind=7, parameters=[h], vertices=[]) for h in (0., 1.)]
+        kw = {**self.kw, "codes": np.array([0, 0, 1, 1], np.int32)}
+        with ResidentResidualProblem(self.core, **kw) as problem:
+            problem.configure_geometry(paths)
+            with self.assertRaisesRegex(RuntimeError, "conflicting"):
+                problem.configure_linearization(**self.plan)
+            problem.enable_shared_board_stations()
+            problem.configure_linearization(**self.plan)
+            xyz = problem.evaluate("cpu")["values"][:, :3]
+            np.testing.assert_allclose(xyz[1, :2], xyz[2, :2], atol=1e-12)
+            self.assertAlmostEqual(xyz[2, 2] - xyz[1, 2], kw["board"][5])
+            for backend in ("cuda", "cpu"):
+                problem.linearize(backend)
+            cpu, cuda = problem.export_blocks("cpu"), problem.export_blocks()
+            for key in cpu:
+                np.testing.assert_allclose(cpu[key], cuda[key], rtol=1e-11, atol=1e-11)
+        segment = dict(kind=0, parameters=[0., 0., 0., 1., 0., 0.], vertices=[])
+        with ResidentResidualProblem(self.core, **kw) as problem:
+            problem.configure_geometry([paths[0], segment])
+            problem.enable_shared_board_stations()
+            with self.assertRaisesRegex(RuntimeError, "conflicting"):
+                problem.configure_linearization(**self.plan)
 
 if __name__=="__main__":unittest.main()

@@ -5,6 +5,7 @@ Source pixels and historical evidence are separate; old ice names remain invalid
 """
 from __future__ import annotations
 from dataclasses import dataclass
+import math
 import re
 from typing import Mapping
 from .contracts import ContractError
@@ -41,8 +42,14 @@ def _name(label: str) -> str:
 
 
 def measurement_rule(label: str, feature_kind: str = 'finite_curve', *,
-                     surface: str | None = None, print_binding: PrintCurveBinding | None = None) -> MeasurementRule:
+                     surface: str | None = None, print_binding: PrintCurveBinding | None = None,
+                     material_shape: str | None = None) -> MeasurementRule:
     """Use an identified print boundary's own meaning, never its label spelling."""
+    if material_shape is not None:
+        if (material_shape != 'filled_disk' or surface != 'ice' or
+                feature_kind != 'finite_curve' or print_binding is not None):
+            raise ContractError('A filled ice disk requires a finite ice material boundary')
+        return MeasurementRule('contour', ('contour',), None)
     if print_binding is not None:
         if not isinstance(print_binding, PrintCurveBinding):
             raise ContractError('Print measurement requires a resolved current template/path binding')
@@ -62,8 +69,10 @@ def measurement_rule(label: str, feature_kind: str = 'finite_curve', *,
 
 
 def required_measurement(label: str, feature_kind: str = 'finite_curve', *,
-                         surface: str | None = None, print_binding: PrintCurveBinding | None = None) -> str:
-    return measurement_rule(label, feature_kind, surface=surface, print_binding=print_binding).mode
+                         surface: str | None = None, print_binding: PrintCurveBinding | None = None,
+                         material_shape: str | None = None) -> str:
+    return measurement_rule(label, feature_kind, surface=surface, print_binding=print_binding,
+                            material_shape=material_shape).mode
 
 
 def _source_evidence_error(evidence, required):
@@ -84,13 +93,14 @@ def _source_evidence_error(evidence, required):
 
 def assess_measurement_binding(label: str, measurement: str, source_measurement_evidence=None,
                                *, feature_kind: str = 'finite_curve', surface: str | None = None,
-                               print_binding: PrintCurveBinding | None = None) -> dict:
+                               print_binding: PrintCurveBinding | None = None, material_shape: str | None = None) -> dict:
     """Reject incompatible current meaning or incompatible source evidence.
 
     This function does not change pixels, source time, IDs, row activity or W.
     Evidence is diagnostic input only, never a second valid feature definition.
     """
-    rule = measurement_rule(label, feature_kind, surface=surface, print_binding=print_binding)
+    rule = measurement_rule(label, feature_kind, surface=surface, print_binding=print_binding,
+                            material_shape=material_shape)
     current_valid = measurement == rule.mode
     evidence_error = _source_evidence_error(source_measurement_evidence, rule.mode)
     compatible = current_valid and evidence_error is None
@@ -142,7 +152,7 @@ def validate_feature_bindings(features, active_feature_ids, policy_id=POLICY_ID,
             continue
         assessment=assess_measurement_binding(label,feature.get('measurement',''),
             feature.get('source_measurement_evidence'),feature_kind=feature.get('kind','finite_curve'),
-            surface=feature.get('surface'), print_binding=binding)
+            surface=feature.get('surface'), print_binding=binding, material_shape=feature.get('material_shape'))
         if not assessment['measurement_compatible']:
             conflicts.append({'feature_id':identity,'label':label,**assessment})
     if conflicts:
@@ -168,7 +178,19 @@ def validate_scene_measurements(scene, policy_id=POLICY_ID) -> dict:
         features.append({**path, 'kind':feature_kind})
     report = validate_feature_bindings(features, [], policy_id)
     for path, feature in zip(paths, features):
-        if required_measurement(feature['label'], feature['kind']) == 'centreline':
+        shape = path.get('material_shape')
+        if shape == 'filled_disk':
+            params = path.get('parameters', [])
+            valid_circle = (isinstance(params, (list, tuple)) and len(params) == 6
+                            and all(type(x) in (float, int) and math.isfinite(x) for x in params)
+                            and params[2] == 0 and params[3] > 0
+                            and math.isclose(abs(params[5] - params[4]), math.tau, rel_tol=0., abs_tol=1e-10))
+            if (path.get('layer') != 'ice' or path.get('kind') != 'ice_circle' or not path.get('closed')
+                    or not valid_circle or path.get('support', path.get('finite_support', [0., 1.])) != [0., 1.]):
+                raise MeasurementPolicyError('A filled disk must have a closed circular ice boundary',
+                                            {'path_id': path['id']})
+        if required_measurement(feature['label'], feature['kind'], surface=feature.get('surface'),
+                                material_shape=shape) == 'centreline':
             if path.get('model_line_width', 0.) != 0.:
                 raise MeasurementPolicyError('Current centreline geometry must have zero model width',
                                              {'path_id':path['id']})
@@ -193,7 +215,7 @@ def validate_observation_binding(record, feature, row_index, *, print_binding=No
             raise MeasurementPolicyError('Observation print boundary lacks a current resolved binding', context)
     assessment = assess_measurement_binding(feature['label'], record.get('measurement', ''),
         record.get('source_measurement_evidence'), feature_kind=feature.get('kind', 'finite_curve'),
-        surface=feature.get('surface'), print_binding=print_binding)
+        surface=feature.get('surface'), print_binding=print_binding, material_shape=feature.get('material_shape'))
     if not assessment['measurement_compatible']:
         raise MeasurementPolicyError('Current row contains an invalid measurement definition',
                                      {**context, **assessment})

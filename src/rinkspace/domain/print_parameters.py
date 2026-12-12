@@ -561,16 +561,24 @@ def print_parameter_dependencies(assets, instance_id, path_id):
     """Static dependencies include unlocalized identities without inventing values."""
     from .print_assets import resolve_instance
     _,template,size,placement=resolve_instance(assets,instance_id)
-    paths=validate_template_topology(template)
+    paths=_registry(template['paths'])
     if path_id not in paths:
         raise PrintBindingError('unknown_print_template_path',path_id=path_id)
     validate_print_parameters(assets)
-    result=[placement['id'],size['id']]
+    return [placement['id'],size['id'],*internal_path_blocks(template, [path_id])]
+
+
+def internal_path_blocks(template, path_ids):
+    """Return the deformation blocks used by the selected installed contours."""
     internal=template.get('internal_geometry')
-    if internal is not None:
-        binding=internal['path_bindings'][path_id]
-        if binding['kind'] in ('shape_group','rectangle_side'):
-            group=next(g for g in internal['groups'] if g['id']==binding['group_id'])
-            result.append(group['parameter_block_id'])
-        elif binding['kind']=='unfolded_square':result.append(binding['parameter_block_id'])
+    if internal is None:
+        return set()
+    groups = {group['id']: group['parameter_block_id'] for group in internal['groups']}
+    result = set()
+    for key in path_ids:
+        binding = internal['path_bindings'][key]
+        if binding['kind'] in ('shape_group', 'rectangle_side'):
+            result.add(groups[binding['group_id']])
+        elif binding['kind'] == 'unfolded_square':
+            result.add(binding['parameter_block_id'])
     return result

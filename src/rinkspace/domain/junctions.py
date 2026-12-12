@@ -72,7 +72,7 @@ def validate_junction_records(scene, records, arrays, rows, *, core=None, print_
         features[identity] = Feature(identity, r.get('kind'), r.get('surface'),
             r.get('identity'), r.get('measurement'), tuple(r.get('parents', ())),
             branch, r.get('has_station_parameter', False), r.get('label'),
-            (print_bindings or {}).get(identity), r.get('junction_relation'))
+            (print_bindings or {}).get(identity), r.get('junction_relation'), r.get('material_shape'))
     validate_feature_registry(features)
     crossed = 0
     for r in junctions:

@@ -66,6 +66,7 @@ class Feature:
     label: str | None = None
     print_binding: PrintCurveBinding | None = None
     junction_relation: str | None = None  # None=same surface; ice_board_bottom=z=0 boundary
+    material_shape: str | None = None
 
     def __post_init__(self) -> None:
         _require(bool(self.feature_id), "feature_id is required")
@@ -76,7 +77,7 @@ class Feature:
         _require(self.measurement in {"centreline", "contour", "material_point"}, "measurement semantics are required")
         from .measurement import required_measurement
         _require(self.measurement == required_measurement(self.label or self.feature_id, self.kind,
-                     surface=self.surface, print_binding=self.print_binding),
+                     surface=self.surface, print_binding=self.print_binding, material_shape=self.material_shape),
                  "only the canonical measurement definition is allowed for this entity")
         if self.kind == "fixed_junction":
             _require(len(self.parents) == 2 and self.parents[0] != self.parents[1], "junction needs two distinct parent entities")

@@ -1,0 +1,145 @@
+{
+  "schema": "rinkspace.event_reference_geometry.v1",
+  "event_id": "ankara_2026",
+  "version_id": "reference_1118_1210",
+  "created_on": "2026-12-10",
+  "status": "registered_reference",
+  "registered_on": "2026-12-10",
+  "registration_authority": "explicit_user_instruction",
+  "designation_changed": false,
+  "user_visual_acceptance": false,
+  "name": "安卡拉 1210 参考几何",
+  "basis": "沿用 1118 暂定最终版的冰面、围挡和全部广告安装参数。只更新有原片依据的印刷细节，并排除低矮缺口的远侧上沿观测。",
+  "base_registration": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\s14_boards_1118.json",
+    "sha256": "cc58b6b0a069ab21f17f7ac660442cf8ab7060e5fb9c08aaf88f0a9959b8c7eb"
+  },
+  "base_geometry_id": "lane4_side_1118",
+  "geometry_binding": {
+    "version_id": "reference_1118_1210",
+    "snapshot": {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\reference_1118_1210\\geometry.npz",
+      "sha256": "63659b6e3a1d056e2c8533ebbdd68a01600bf202bdaf6a9d8495fd4b914a9ec0"
+    },
+    "structure": {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\reference_1118_1210\\scene.json",
+      "sha256": "c5a42cfd756ceb6b1d361ef34150f1686492f9b1e97e22dabd3fde4feaaa416f"
+    },
+    "value_sha256": "86a02e1f717ee1a4b9088aa08b4e854f4120639e2a750b7e0d77f78d7b6365f4",
+    "layout_revision": "115951003984b687f9708353d9abf6e4b992578903dcc6508b0047a434847ad9",
+    "native_library": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\runtime_tools\\native_core\\weighted_rows\\rinkspace_core.dll",
+      "sha256": "d20444544b6d93bac10b788d99982a72e0a8b758e397494f9e0d6038d29e1801"
+    },
+    "coordinate_scale": "rink length = 1",
+    "parameter_count": 404,
+    "path_count": 1009,
+    "advertisement_count": 26
+  },
+  "parameter_state": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\reference_1118_1210\\state.json",
+    "sha256": "c885ae8e59f336223f2a4b1780420eee745757bad01cc1612081b7a901720aba"
+  },
+  "parameter_layout": {
+    "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\reference_1118_1210\\layout.json",
+    "sha256": "cb24e9dffad577a43ec3b019de5f905073ea7bc1d266f6fa37bf0bfd5b39783e"
+  },
+  "geometry_check": {
+    "unchanged_ice_paths": 68,
+    "unchanged_board_paths": 2,
+    "unchanged_installations": 26,
+    "unchanged_size_blocks": true,
+    "print_templates": 13,
+    "print_paths": 939,
+    "added_print_paths": 101,
+    "modified_print_paths": 160,
+    "disabled_print_paths": 14,
+    "non_print_motion": false
+  },
+  "material_detail": [
+    {
+      "ads": [
+        1,
+        14
+      ],
+      "action": "根据 F034、F036、F103、F114 中同时可见的广告纸四角与白框四角确定共用正方形。补入 ISU、协会字样与手机外形。Ad14 无直接读点的三个字母内孔未启用。",
+      "white_square_center_uv": [
+        0.11511735306478674,
+        0.4961252707986219
+      ],
+      "side_over_panel_height": 0.8429097484879691
+    },
+    {
+      "ads": [
+        4,
+        17
+      ],
+      "action": "更新 JUNIOR GRAND PRIX 字形，补入中间徽标的彩条。"
+    },
+    {
+      "ads": [
+        5,
+        18
+      ],
+      "action": "保留两条独立色带和 1118 的明和地所字形，停用穿过空白的虚拟边和两段残缺的 M。完整 M、th 和 anniversary 仅在有直接证据的 Ad5 启用。"
+    },
+    {
+      "ads": [
+        6,
+        19
+      ],
+      "action": "按印刷面重建片假名轮廓，包含左端的オ。"
+    },
+    {
+      "ads": [
+        7,
+        20
+      ],
+      "action": "更新 ISU 标志与协会字样，移除与 S 新轮廓重复的旧内弧。"
+    }
+  ],
+  "observation_admission": {
+    "board_top_masks": {
+      "path": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\scene\\field\\reference_1118_1210\\gate.json",
+      "sha256": "6c00c51bf0f160d972ca9d7687531c9d96c098bb378d2f2b24470c8c9006116f"
+    },
+    "source_index": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\scene\\reference_1118_1210\\source_index.json",
+      "sha256": "3e929656d6daf3d5ebff5603bb004045310e8d20b43772ef2b8e968ffd678c68"
+    },
+    "exposure_count": 289,
+    "programme_packets": 71,
+    "excluded_programme_gate_rows": 9,
+    "known_foreground_exceptions": 2,
+    "usage": "按原片哈希、原生 PTS、时基及解码图像识别曝光。低矮缺口只排除远侧围挡上沿。五套节目对应的行号筛选表在 source_index 中，轮廓改变的点需重新求曲线位置。"
+  },
+  "source_evidence": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\scene\\reference_1118_1210\\evidence.json",
+    "sha256": "04b12ff936f62b15518f777ea6394bed53fb24a7aa481ce81b0ac86f7a112387"
+  },
+  "previews": {
+    "overview": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\scene\\reference_1118_1210\\overview.png",
+      "sha256": "4b1ba9cb3ab51495dfe0f0cb7006f9498422eee5a3c2c6c82d96c497d0782f45"
+    },
+    "review": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\scene\\reference_1118_1210\\review.png",
+      "sha256": "73478621c7c575c7c596656417a78ccdcaaa7f1dae6659f8490c61785871740c"
+    },
+    "review_extra": {
+      "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\scene\\reference_1118_1210\\review_extra.png",
+      "sha256": "da33969387695a2d5ca83b63728469ee6d978c34c9455257bdb6df7d12a21cf1"
+    }
+  },
+  "programmes_checked": [
+    "okada_mei_sp",
+    "jin_shuxian_sp",
+    "chen_xi_jin_sp",
+    "nayeon_ko_sp",
+    "stefania_gladki_sp"
+  ],
+  "programme_bindings_changed": false,
+  "cameras_refitted": false,
+  "body_tracks_changed": false,
+  "review_scope": "用原节目相机回投了对照图所列原片局部。A002 的 Ad14 二维码右边、ISU 小标及 Ad6 左端仍有可见错位。"
+}

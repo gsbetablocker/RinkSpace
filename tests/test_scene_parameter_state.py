@@ -15,13 +15,22 @@ from rinkspace.domain.parameters import (
     ParameterState, SceneParameterModel, compile_scene_parameters,
     load_parameter_state, write_parameter_state,
 )
-from rinkspace.domain.print_assets import resolve_instance
+from rinkspace.domain.print_assets import print_stations_from_arc_fractions, resolve_instance
 from rinkspace.domain.scene_assets import read_scene_assets, snapshot_scene
 from rinkspace.review.render import load_state
 from rinkspace.review.scene import common_print_stations, sample_review_scene
 from rinkspace.session.dataset import load_prepared, read_json
 from rinkspace.session.prepare import prepare
 from test_print_measurement import FIELD, INNER, OUTER, make_print_input
+
+
+def test_ink_length_fractions_recover_native_vertex_locations():
+    corners = [[0, 0], [0, 0], [8, 0], [8, 1], [8, 1]]
+    fractions = np.array([0, 4 / 9, 8 / 9, 8.5 / 9, 1])
+    actual = print_stations_from_arc_fractions(corners, fractions)
+    np.testing.assert_allclose(actual, [0, 1.5 / 4, 2 / 4, 2.5 / 4, 1])
+    with pytest.raises(ValueError):
+        print_stations_from_arc_fractions([[2, 3], [2, 3]], [0.5])
 
 
 @pytest.fixture
@@ -42,6 +51,45 @@ def changed(state, identity, column, delta=.13):
     values = state[identity].copy()
     values[column] += delta
     return state.with_blocks({identity: values})
+
+
+@pytest.mark.parametrize('partner_uses_qr', [False, True])
+def test_only_observed_installed_contours_reach_the_native_solver(model, core, partner_uses_qr):
+    from rinkspace.domain.print_assets import PrintBindingError, resolve_print_curve
+    from rinkspace.session.gpu_geometry import compile_geometry, compile_joint_scene_records
+
+    primary, partner = 'print_instance/Ad1', 'print_instance/Ad14'
+    hole, outer, qr = 'Ad1.print.ALL_A_inner1', 'Ad1.print.ALL_A', 'Ad1.print.QR_white_frame'
+    ref, asset = next((r, a) for r, a in read_scene_assets(model.scene, model.scene_path)
+                      if primary in r['instance_ids'])
+    for instance in asset['instances']:
+        instance['installed_path_ids'] = [hole] if instance['id'] == primary else ([qr] if partner_uses_qr else [])
+    asset_file = model.scene_path.parent/'observed_contours.json'
+    raw = json.dumps(asset).encode('utf-8')
+    asset_file.write_bytes(raw)
+    reference = {**ref, 'path': asset_file.name, 'sha256': hashlib.sha256(raw).hexdigest()}
+    scene = {**model.scene, 'advertisement_assets': [reference]}
+    limited = SceneParameterModel(scene, model.scene_path, optimize_scene=True)
+    state = limited.initial_state
+    expected = {primary+'::'+hole}
+    if partner_uses_qr:
+        expected.add(partner+'::'+qr)
+    assert set(limited.paths) == expected
+    assert resolve_print_curve(asset, primary, hole).parent_contour_key == outer
+    with pytest.raises(PrintBindingError, match='unknown_print_template_path'):
+        resolve_print_curve(asset, primary, outer)
+
+    _, template, size, placement = resolve_instance(asset, partner)
+    square_block = template['internal_geometry']['path_bindings'][qr]['parameter_block_id']
+    assert bool(state.active_columns([square_block]).size) is partner_uses_qr
+    assert bool(state.active_columns([placement['id']]).size) is partner_uses_qr
+    assert state.active_columns([size['id']]).size
+    current, paths = compile_geometry(scene, model.scene_path, core, parameter_state=state)
+    assert {k for k in paths if '::' in k} == expected
+    records, _ = compile_joint_scene_records(current, model.scene_path, state, sorted(expected), core=core)
+    assert len(records) == len(expected)
+    with pytest.raises(ValueError, match='explicit dynamic parents'):
+        compile_joint_scene_records(current, model.scene_path, state, [primary+'::'+outer], core=core)
 
 
 def shape_block(model, canonical_path):

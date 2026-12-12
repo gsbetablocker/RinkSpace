@@ -81,3 +81,21 @@ def test_fixed_nodes_and_known_policy():
     with pytest.raises(MeasurementPolicyError):validate_feature_bindings(features,[],policy_id='v2')
     with pytest.raises(MeasurementPolicyError):validate_feature_bindings([{'id':'opaque','measurement':'centreline'}],[])
     with pytest.raises(ContractError):measurement_rule('ice.F1','guessed_entity')
+
+
+def test_filled_ice_disk_binds_the_photographed_outer_boundary():
+    from math import tau
+    from rinkspace.domain.measurement import validate_observation_binding, validate_scene_measurements
+
+    path = dict(id='spot', label='painted disk', layer='ice', surface='ice', kind='ice_circle',
+                material_shape='filled_disk', measurement='contour', closed=True,
+                parameters=[.1, -.1, 0, .005, 0, tau])
+    validate_scene_measurements({'paths': [path]})
+    feature = {**path, 'kind': 'finite_curve'}
+    validate_observation_binding({'feature_id': 'spot', 'measurement': 'contour'}, feature, 0)
+    with pytest.raises(MeasurementPolicyError):
+        validate_observation_binding({'feature_id': 'spot', 'measurement': 'centreline'}, feature, 0)
+    with pytest.raises(MeasurementPolicyError):
+        validate_scene_measurements({'paths': [{**path, 'parameters': [.1, -.1, 0, .005, 0, 1.]}]})
+    with pytest.raises(ContractError):
+        required_measurement('painted disk', surface='board', material_shape='filled_disk')

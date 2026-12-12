@@ -55,7 +55,16 @@ def resolve_instance(assets,instance_id):
         placement=blocks[instance['placement_block_id']]
     except KeyError as exc:
         raise PrintBindingError('missing_print_parameter_reference',instance_id=instance_id,reference=str(exc)) from exc
-    validate_template_topology(template)
+    paths = validate_template_topology(template)
+    if 'installed_path_ids' in instance:
+        selected = instance['installed_path_ids']
+        if (not isinstance(selected, list) or any(not isinstance(key, str) for key in selected)
+                or len(selected) != len(set(selected)) or not set(selected) <= paths.keys()):
+            raise PrintBindingError('invalid_installed_print_paths', instance_id=instance_id)
+        selected = set(selected)
+        # The printed material template can be shared by several installations.
+        # Each installation can have its own observed contour inventory.
+        template = {**template, 'paths': [path for key, path in paths.items() if key in selected]}
     policy=instance.get('size_binding_policy','shared_template')
     if policy not in ('shared_template','independent_instance'):
         raise PrintBindingError('unknown_print_size_policy',instance_id=instance_id)
@@ -123,7 +132,9 @@ def resolve_print_curve(assets, instance_id, template_path_id):
     instance, template, _, _ = resolve_instance(assets, instance_id)
     if instance.get('scene_surface_id') != 'entity/board.continuous':
         raise PrintBindingError('print_curve_requires_board_surface', instance_id=instance_id)
-    paths = validate_template_topology(template)
+    # resolve_instance already validated the master template, including the
+    # physical parent of a hole whose outer ink contour may be unmeasured here.
+    paths = _registry(template['paths'])
     if template_path_id not in paths:
         raise PrintBindingError('unknown_print_template_path', instance_id=instance_id,
                                 path_id=template_path_id)
@@ -291,6 +302,34 @@ def _positive_bounds(vertices):
             padding=max(float(np.max(span)),1.)/2
             lo[axis]-=padding;hi[axis]+=padding
     return [*lo,*hi]
+
+
+def print_stations_from_arc_fractions(vertices, fractions):
+    """Map measured fractions of a seed polyline's length to native vertex-index stations.
+
+    Pass the same ordered seed vertices used by the source reader, including
+    the closing vertex when it measured the closing segment.
+    """
+    import numpy as np
+
+    vertices = np.asarray(vertices, dtype=float)
+    fractions = np.asarray(fractions, dtype=float)
+    if (vertices.ndim != 2 or vertices.shape[1] != 2 or len(vertices) < 2
+            or not np.isfinite(vertices).all()):
+        raise ValueError("Expected a finite 2D seed polyline")
+    if not np.isfinite(fractions).all() or np.any((fractions < 0) | (fractions > 1)):
+        raise ValueError("Arc fractions must be in [0, 1]")
+    distances = np.linalg.norm(np.diff(vertices, axis=0), axis=1)
+    ends = np.cumsum(distances)
+    if ends[-1] == 0:
+        raise ValueError("A point has no arc-length parameter")
+    distance = fractions * ends[-1]
+    segments = np.minimum(np.searchsorted(ends, distance, side="right"), len(distances) - 1)
+    starts = np.r_[0.0, ends[:-1]]
+    within = np.divide(distance - starts[segments], distances[segments],
+                       out=np.zeros_like(distance), where=distances[segments] > 0)
+    stations = (segments + within) / len(distances)
+    return np.where(fractions == 0, 0.0, np.where(fractions == 1, 1.0, stations))
 
 
 def evaluate_print_path(assets,instance_id,path_id,board,core,stations,*,

@@ -310,6 +310,14 @@ class CoupledBodySkateSolver:
         self.thigh_axis_R_t = _t(thigh_vec[1] / thigh_len[1], device=device)
         self.shin_axis_L_t = _t(shank_vec[0] / shank_len[0], device=device)
         self.shin_axis_R_t = _t(shank_vec[1] / shank_len[1], device=device)
+        arm_vec = self.rest[[18, 19]] - self.rest[[16, 17]]
+        arm_len = np.linalg.norm(arm_vec, axis=-1)
+        self.arm_axis_L_t = _t(arm_vec[0] / arm_len[0], device=device)
+        self.arm_axis_R_t = _t(arm_vec[1] / arm_len[1], device=device)
+        fa_vec = self.rest[[20, 21]] - self.rest[[18, 19]]
+        fa_len = np.linalg.norm(fa_vec, axis=-1)
+        self.forearm_axis_L_t = _t(fa_vec[0] / fa_len[0], device=device)
+        self.forearm_axis_R_t = _t(fa_vec[1] / fa_len[1], device=device)
         self.max_leg_reach_t = _t(0.997 * (thigh_len + shank_len), device=device)
         self.min_leg_reach_t = _t(np.abs(thigh_len - shank_len) + 0.018, device=device)
 
@@ -1349,18 +1357,20 @@ class CoupledBodySkateSolver:
         w_geom = np.where(self.transition_unsure[:, None], 0.35, 0.95)
         moving_both_pen = 0.15 * np.clip((speed_xy - 2.2) / 2.0, 0.0, 1.0) * (1.0 - np.clip((stance_span - 0.34) / 0.12, 0.0, 1.0))
         any_kd_np = np.max(self.knee_down_np, axis=1)
+        any_palm_np = np.max(self.palm_support_np, axis=1) if self.palm_support_np.size else np.zeros(self.n, dtype=np.float32)
+        any_body_sup_np = np.maximum(any_kd_np, any_palm_np)
 
         costs = []
         for s_idx, s_bits in enumerate(([0, 0], [1, 0], [0, 1], [1, 1])):
             on = np.asarray(s_bits, dtype=np.float64)
             c = (w_geom * (on_cost * on + off_cost * (1.0 - on))).sum(axis=1)
             if s_idx == 1:
-                c += np.where(self.transition_unsure, 0.0, (1.0 - any_kd_np) * 1.8 * np.maximum(0.0, d_zmp_L - 0.28) / 0.18)
+                c += np.where(self.transition_unsure, 0.0, (1.0 - any_body_sup_np) * 1.8 * np.maximum(0.0, d_zmp_L - 0.28) / 0.18)
                 c += 2.8 * self.toe_pick_mask_np[:, 1]
                 c[self.spin_support_foot == 1] += 8.0
                 c[self.standing_lock] += 3.5
             elif s_idx == 2:
-                c += np.where(self.transition_unsure, 0.0, (1.0 - any_kd_np) * 1.8 * np.maximum(0.0, d_zmp_R - 0.28) / 0.18)
+                c += np.where(self.transition_unsure, 0.0, (1.0 - any_body_sup_np) * 1.8 * np.maximum(0.0, d_zmp_R - 0.28) / 0.18)
                 c += 2.8 * self.toe_pick_mask_np[:, 0]
                 c[self.spin_support_foot == 0] += 8.0
                 c[self.standing_lock] += 3.5
@@ -1378,7 +1388,7 @@ class CoupledBodySkateSolver:
             else:
                 ballistic_err = np.linalg.norm(acc - np.array([0.0, 0.0, -GRAVITY_M_S2]), axis=-1)
                 true_hop = (low[:, 0] > 0.045) & (low[:, 1] > 0.045) & (acc[:, 2] < -6.5)
-                base_air_pen = (1.0 - any_kd_np) * np.where(self.transition_unsure, 0.35 + 0.25 * ballistic_err, 6.5 + 0.70 * ballistic_err)
+                base_air_pen = (1.0 - any_body_sup_np) * np.where(self.transition_unsure, 0.35 + 0.25 * ballistic_err, 6.5 + 0.70 * ballistic_err)
                 c += np.where(self.flight_lock | self.hand_support, 0.0, np.where(true_hop, 0.30 * ballistic_err, base_air_pen))
             costs.append(c)
 
@@ -1403,6 +1413,7 @@ class CoupledBodySkateSolver:
         sw = torch.stack([w * y - x * z, w * z + x * y], dim=-1) * (angle / (length * proj))[..., None]
         flex = torch.atan2(2.0 * w * x, w.square() - x.square())
 
+        is_sp_flex = getattr(self, "spin_flexibility_t", None)
         vals = []
         for i, (lims, grid, axes, scale) in enumerate(self.envelopes):
             f = flex[:, i]
@@ -1412,18 +1423,29 @@ class CoupledBodySkateSolver:
             radius = (sw[:, i] / radii).norm(dim=-1).clamp_min(1e-8)
             violation = sw[:, i] * (1.0 - 1.0 / radius).clamp_min(0.0)[:, None]
             term = ((f - f.clamp(lims[0], lims[1])) / scale[0]).square() + (violation / scale[1]).square().sum(-1)
+            if i in (4, 5) and is_sp_flex is not None:
+                sw_sp_excess = (sw[:, i].norm(dim=-1) - float(np.deg2rad(145.0))).clamp_min(0.0)
+                term_sp = (
+                    ((f - f.clamp(float(np.deg2rad(-112.0)), float(np.deg2rad(178.0)))) / scale[0]).square()
+                    + (sw_sp_excess / scale[1]).square()
+                )
+                term = torch.where(is_sp_flex, term_sp, term)
             if i in (0, 1):
                 sw_norm = sw[:, i].norm(dim=-1)
                 term = term + (sw[:, i] / np.deg2rad(3.2)).square().sum(-1) + (
                     (sw_norm - np.deg2rad(6.5)).clamp_min(0.0) / np.deg2rad(1.8)
                 ).square() * 4.0 + ((f + np.deg2rad(0.5)).clamp_max(0.0) / np.deg2rad(1.5)).square() * 3.0
+            elif i in (2, 3):
+                sw_norm_e = sw[:, i].norm(dim=-1)
+                term = term + ((f + np.deg2rad(2.0)).clamp_max(0.0) / np.deg2rad(2.2)).square() * 3.5 + (
+                    (sw_norm_e - np.deg2rad(22.0)).clamp_min(0.0) / np.deg2rad(3.2)
+                ).square() * 3.5
             elif i in (6, 7):
                 term = term + (sw[:, i] / np.deg2rad(4.0)).square().sum(-1) * 1.35
             vals.append(term)
         limb_loss = torch.stack(vals, dim=-1).sum(dim=-1).mean()
 
-        # Exact bone-axis swing-twist limits on femoral shaft (hips 1, 2) and tibial shaft (effective ankles 7, 8):
-        # Prevents any +-90..180 deg femoral or ankle shaft spin on straight or bent legs!
+        # Exact bone-axis swing-twist limits on femoral shaft (hips 1, 2), tibial shaft (ankles 7, 8), and humeral shaft (shoulders 16, 17):
         def _bone_twist_rad(q_j: torch.Tensor, ax_u: torch.Tensor) -> torch.Tensor:
             q_c = torch.where(q_j[..., 3:4] < 0.0, -q_j, q_j)
             return 2.0 * torch.atan2((q_c[..., :3] * ax_u).sum(dim=-1), q_c[..., 3].clamp_min(1e-7))
@@ -1432,30 +1454,104 @@ class CoupledBodySkateSolver:
         tau_hip_R = _bone_twist_rad(local_q[:, 2], self.thigh_axis_R_t)
         tau_ank_L = _bone_twist_rad(local_q[:, 7], self.shin_axis_L_t)
         tau_ank_R = _bone_twist_rad(local_q[:, 8], self.shin_axis_R_t)
-        axial_twist_loss = (
-            soft_box_hinge(tau_hip_L, -60.0, 26.0, 2.4) * 3.8
-            + soft_box_hinge(tau_hip_R, -26.0, 60.0, 2.4) * 3.8
-            + soft_box_hinge(tau_ank_L, -13.0, 13.0, 2.0) * 4.2
-            + soft_box_hinge(tau_ank_R, -13.0, 13.0, 2.0) * 4.2
-        ).mean()
+        tau_sh_L = _bone_twist_rad(local_q[:, 16], self.arm_axis_L_t)
+        tau_sh_R = _bone_twist_rad(local_q[:, 17], self.arm_axis_R_t)
+        sh_ang_rad = qlog(local_q[:, [16, 17]]).norm(dim=-1)
+        sh_pen = (
+            soft_box_hinge(tau_sh_L, -82.0, 82.0, 3.8)
+            + soft_box_hinge(tau_sh_R, -82.0, 82.0, 3.8)
+            + soft_box_hinge(sh_ang_rad, -148.0, 148.0, 4.5).sum(dim=-1)
+        ) * 2.2
+        tau_fa_L = _bone_twist_rad(local_q[:, 18], self.forearm_axis_L_t)
+        tau_fa_R = _bone_twist_rad(local_q[:, 19], self.forearm_axis_R_t)
+        el_ang_rad = qlog(local_q[:, [18, 19]]).norm(dim=-1)
+        fa_pen = (
+            soft_box_hinge(tau_fa_L, -72.0, 72.0, 3.5)
+            + soft_box_hinge(tau_fa_R, -72.0, 72.0, 3.5)
+            + soft_box_hinge(el_ang_rad, -138.0, 138.0, 4.2).sum(dim=-1)
+        ) * 2.2
+        is_se = getattr(self, "spread_eagle_turnout_t", None)
+        hl_pen = soft_box_hinge(tau_hip_L, -60.0, 26.0, 2.4)
+        hr_pen = soft_box_hinge(tau_hip_R, -26.0, 60.0, 2.4)
+        al_pen = soft_box_hinge(tau_ank_L, -13.0, 13.0, 2.0)
+        ar_pen = soft_box_hinge(tau_ank_R, -13.0, 13.0, 2.0)
+        if is_se is not None:
+            hl_pen = torch.where(is_se, soft_box_hinge(tau_hip_L, -94.0, 26.0, 2.6), hl_pen)
+            hr_pen = torch.where(is_se, soft_box_hinge(tau_hip_R, -26.0, 94.0, 2.6), hr_pen)
+            al_pen = torch.where(is_se, soft_box_hinge(tau_ank_L, -23.0, 15.0, 2.2), al_pen)
+            ar_pen = torch.where(is_se, soft_box_hinge(tau_ank_R, -15.0, 23.0, 2.2), ar_pen)
+        if is_sp_flex is not None:
+            hl_pen = torch.where(is_sp_flex, soft_box_hinge(tau_hip_L, -92.0, 58.0, 2.8), hl_pen)
+            hr_pen = torch.where(is_sp_flex, soft_box_hinge(tau_hip_R, -58.0, 92.0, 2.8), hr_pen)
+            al_pen = torch.where(is_sp_flex, soft_box_hinge(tau_ank_L, -18.0, 18.0, 2.2), al_pen)
+            ar_pen = torch.where(is_sp_flex, soft_box_hinge(tau_ank_R, -18.0, 18.0, 2.2), ar_pen)
+        axial_twist_loss = (hl_pen * 3.8 + hr_pen * 3.8 + al_pen * 4.2 + ar_pen * 4.2 + sh_pen + fa_pen).mean()
         limb_loss = limb_loss + axial_twist_loss
 
         # Explicit human physiological envelopes on lumbar/thoracic spine (3,6,9), neck (12), collars (13,14), and head (15):
         # - On ice: supports full elite figure-skating layback/Biellmann/sit flexibility while `sp_smooth_dist` forbids single-vertebra kinking!
         # - Airborne (`flight_lock`): enforces tight upright jump posture so head/neck/spine never arch backward in flight!
         is_air = self.flight_lock_t
+        is_sit_fold = getattr(self, "sit_spin_fold_t", None)
+        is_lb_flex = getattr(self, "layback_flex_t", None)
         rv_sp = qlog(local_q[:, [3, 6, 9]])
         sp_x_ice = soft_box_hinge(rv_sp[..., 0], -23.5, 28.0, 2.6)
+        sp_y_ice = soft_box_hinge(rv_sp[..., 1], -12.5, 12.5, 2.4)
+        sp_z_ice = soft_box_hinge(rv_sp[..., 2], -15.0, 15.0, 2.5)
+        if is_sp_flex is not None:
+            sp_x_ice = torch.where(is_sp_flex[:, None], soft_box_hinge(rv_sp[..., 0], -31.5, 30.0, 2.8), sp_x_ice)
+            sp_y_ice = torch.where(is_sp_flex[:, None], soft_box_hinge(rv_sp[..., 1], -12.0, 12.0, 2.4), sp_y_ice)
+            sp_z_ice = torch.where(is_sp_flex[:, None], soft_box_hinge(rv_sp[..., 2], -16.0, 16.0, 2.5), sp_z_ice)
+        if is_sit_fold is not None:
+            # Pancake/cannonball sit-spin folds primarily at lumbo-sacral sp1 (+70..80 deg) while thoracic sp2,sp3 stay flat/open
+            sit_sp_x = torch.cat([
+                soft_box_hinge(rv_sp[:, 0:1, 0], -20.0, 82.0, 3.0),
+                soft_box_hinge(rv_sp[:, 1:, 0], -24.0, 26.0, 2.8),
+            ], dim=1)
+            sp_x_ice = torch.where(is_sit_fold[:, None], sit_sp_x, sp_x_ice)
+            sp_z_ice = torch.where(is_sit_fold[:, None], soft_box_hinge(rv_sp[..., 2], -18.0, 18.0, 2.5), sp_z_ice)
+        if is_lb_flex is not None:
+            # Classic & sideways layback: lumbar sp1 arches (-46 deg X) and bends laterally (+-42 deg Z) into thoracic sp2,sp3
+            lb_sp_x = torch.cat([
+                soft_box_hinge(rv_sp[:, 0:1, 0], -46.0, 18.0, 3.0),
+                soft_box_hinge(rv_sp[:, 1:, 0], -35.0, 18.0, 2.8),
+            ], dim=1)
+            lb_sp_z = torch.cat([
+                soft_box_hinge(rv_sp[:, 0:1, 2], -42.0, 42.0, 3.0),
+                soft_box_hinge(rv_sp[:, 1:, 2], -32.0, 32.0, 2.8),
+            ], dim=1)
+            sp_x_ice = torch.where(is_lb_flex[:, None], lb_sp_x, sp_x_ice)
+            sp_z_ice = torch.where(is_lb_flex[:, None], lb_sp_z, sp_z_ice)
         sp_x_air = soft_box_hinge(rv_sp[..., 0], -14.5, 25.0, 2.4)
         sp_pen = (
             torch.where(is_air[:, None], sp_x_air, sp_x_ice)
-            + soft_box_hinge(rv_sp[..., 1], -14.5, 14.5, 2.5)
-            + soft_box_hinge(rv_sp[..., 2], -15.0, 15.0, 2.5)
+            + torch.where(is_air[:, None], soft_box_hinge(rv_sp[..., 1], -12.5, 12.5, 2.4), sp_y_ice)
+            + torch.where(is_air[:, None], soft_box_hinge(rv_sp[..., 2], -15.0, 15.0, 2.5), sp_z_ice)
         ).sum(dim=-1)
-        sp_smooth_dist = ((rv_sp[:, 1] - 0.5 * (rv_sp[:, 0] + rv_sp[:, 2])) / np.deg2rad(6.5)).square().sum(dim=-1)
+        sp_step_sc = _t(np.deg2rad([10.5, 6.0, 7.0]), device=local_q.device)[None, None, :]
+        sp_smooth_std = (
+            ((rv_sp[:, 1] - 0.5 * (rv_sp[:, 0] + rv_sp[:, 2])) / np.deg2rad(6.0)).square().sum(dim=-1)
+            + ((rv_sp[:, 1:] - rv_sp[:, :-1]) / sp_step_sc).square().sum(dim=(-1, -2))
+        )
+        sp_smooth_dist = sp_smooth_std
+        if is_sit_fold is not None:
+            th_pair_sc = _t(np.deg2rad([22.0, 7.5, 10.0]), device=local_q.device)[None, :]
+            sp_smooth_sit = ((rv_sp[:, 2] - rv_sp[:, 1]) / th_pair_sc).square().sum(dim=-1)
+            sp_smooth_dist = torch.where(is_sit_fold, sp_smooth_sit, sp_smooth_dist)
+        if is_lb_flex is not None:
+            lb_th_sc = _t(np.deg2rad([16.0, 7.0, 14.0]), device=local_q.device)[None, :]
+            lb_lum_sc = _t(np.deg2rad([28.0, 8.0, 22.0]), device=local_q.device)[None, :]
+            sp_smooth_lb = (
+                ((rv_sp[:, 2] - rv_sp[:, 1]) / lb_th_sc).square().sum(dim=-1)
+                + ((rv_sp[:, 1] - rv_sp[:, 0]) / lb_lum_sc).square().sum(dim=-1) * 0.5
+            )
+            sp_smooth_dist = torch.where(is_lb_flex, sp_smooth_lb, sp_smooth_dist)
 
         rv_nk = qlog(local_q[:, 12])
-        nk_x = torch.where(is_air, soft_box_hinge(rv_nk[:, 0], -18.0, 24.0, 3.0), soft_box_hinge(rv_nk[:, 0], -32.0, 28.0, 3.2))
+        nk_x_ice = soft_box_hinge(rv_nk[:, 0], -32.0, 28.0, 3.2)
+        if is_sp_flex is not None:
+            nk_x_ice = torch.where(is_sp_flex, soft_box_hinge(rv_nk[:, 0], -38.0, 28.0, 3.4), nk_x_ice)
+        nk_x = torch.where(is_air, soft_box_hinge(rv_nk[:, 0], -18.0, 24.0, 3.0), nk_x_ice)
         nk_pen = nk_x + soft_box_hinge(rv_nk[:, 1], -28.0, 28.0, 3.2) + soft_box_hinge(rv_nk[:, 2], -17.0, 17.0, 3.0)
 
         rv_hd = qlog(local_q[:, 15])
@@ -1463,17 +1559,45 @@ class CoupledBodySkateSolver:
         hd_pen = hd_x + soft_box_hinge(rv_hd[:, 1], -34.0, 34.0, 3.5) + soft_box_hinge(rv_hd[:, 2], -18.0, 18.0, 3.2)
 
         rv_col = qlog(local_q[:, [13, 14]])
-        col_pen = soft_box_hinge(rv_col, -16.0, 16.0, 3.0).sum(dim=(-1, -2))
+        col_pen_std = soft_box_hinge(rv_col, -16.0, 16.0, 3.0).sum(dim=(-1, -2))
+        if is_sp_flex is not None:
+            col_sp_L = (
+                soft_box_hinge(rv_col[:, 0, :2], -24.0, 24.0, 3.2).sum(dim=-1)
+                + soft_box_hinge(rv_col[:, 0, 2], -16.0, 38.0, 3.4)
+            )
+            col_sp_R = (
+                soft_box_hinge(rv_col[:, 1, :2], -24.0, 24.0, 3.2).sum(dim=-1)
+                + soft_box_hinge(rv_col[:, 1, 2], -38.0, 16.0, 3.4)
+            )
+            col_pen = torch.where(is_sp_flex, col_sp_L + col_sp_R, col_pen_std)
+        else:
+            col_pen = col_pen_std
 
         q_nh = qmul(local_q[:, 12], local_q[:, 15])
         rv_nh = qlog(q_nh)
-        nh_x = torch.where(is_air, soft_box_hinge(rv_nh[:, 0], -29.0, 42.0, 3.2), soft_box_hinge(rv_nh[:, 0], -62.0, 48.0, 3.6))
+        nh_x_ice = soft_box_hinge(rv_nh[:, 0], -62.0, 48.0, 3.6)
+        if is_sp_flex is not None:
+            nh_x_ice = torch.where(is_sp_flex, soft_box_hinge(rv_nh[:, 0], -72.0, 48.0, 3.8), nh_x_ice)
+        nh_x = torch.where(is_air, soft_box_hinge(rv_nh[:, 0], -29.0, 42.0, 3.2), nh_x_ice)
         nh_pen = nh_x + soft_box_hinge(rv_nh[:, 1], -56.0, 56.0, 4.0) + soft_box_hinge(rv_nh[:, 2], -26.0, 26.0, 3.2)
 
-        q_trunk_hd = qmul(local_q[:, 3], qmul(local_q[:, 6], qmul(local_q[:, 9], q_nh)))
+        q_trunk = qmul(local_q[:, 3], qmul(local_q[:, 6], local_q[:, 9]))
+        rv_tr = qlog(q_trunk)
+        tr_corkscrew_pen = soft_box_hinge(rv_tr[:, 1], -28.0, 28.0, 3.2) * 2.5
+
+        q_trunk_hd = qmul(q_trunk, q_nh)
         rv_th = qlog(q_trunk_hd)
-        th_x = torch.where(is_air, soft_box_hinge(rv_th[:, 0], -44.0, 78.0, 4.0), soft_box_hinge(rv_th[:, 0], -128.0, 92.0, 4.5))
-        th_pen = th_x + soft_box_hinge(rv_th[:, 1], -74.0, 74.0, 4.5) + soft_box_hinge(rv_th[:, 2], -44.0, 44.0, 4.0)
+        th_x_ice = soft_box_hinge(rv_th[:, 0], -128.0, 92.0, 4.5)
+        th_z_ice = soft_box_hinge(rv_th[:, 2], -44.0, 44.0, 4.0)
+        if is_sp_flex is not None:
+            th_x_ice = torch.where(is_sp_flex, soft_box_hinge(rv_th[:, 0], -148.0, 96.0, 4.8), th_x_ice)
+        if is_sit_fold is not None:
+            th_x_ice = torch.where(is_sit_fold, soft_box_hinge(rv_th[:, 0], -128.0, 118.0, 4.8), th_x_ice)
+        if is_lb_flex is not None:
+            th_z_ice = torch.where(is_lb_flex, soft_box_hinge(rv_th[:, 2], -94.0, 94.0, 4.5), th_z_ice)
+        th_x = torch.where(is_air, soft_box_hinge(rv_th[:, 0], -44.0, 78.0, 4.0), th_x_ice)
+        th_z = torch.where(is_air, soft_box_hinge(rv_th[:, 2], -44.0, 44.0, 4.0), th_z_ice)
+        th_pen = th_x + soft_box_hinge(rv_th[:, 1], -62.0, 62.0, 4.0) + th_z + tr_corkscrew_pen
 
         spine_head_loss = (sp_pen + sp_smooth_dist + nk_pen + hd_pen + col_pen + nh_pen + th_pen).mean()
         return limb_loss + spine_head_loss
@@ -1602,6 +1726,8 @@ class CoupledBodySkateSolver:
         on_foot = cp @ self.bits_t
         kd_w = self.knee_down_t
         any_kd = kd_w.amax(dim=-1)
+        any_palm = self.palm_support_t.amax(dim=-1) if self.palm_support_t is not None else torch.zeros_like(any_kd)
+        any_body_sup = torch.maximum(any_kd, any_palm)
         ground_w = on_foot.pow(1.35) * (1.0 - kd_w)
         flat_frac = (1.0 - self.heel_lift_gate - self.toe_lift_gate).clamp_min(0.0)
         flat_w = ground_w * flat_frac
@@ -1714,7 +1840,7 @@ class CoupledBodySkateSolver:
         acc_P = (P_pos[2:] - 2.0 * P_pos[1:-1] + P_pos[:-2]) / (DT_S ** 2)
         a_xy_norm = torch.linalg.vector_norm(acc_com[:, :2], dim=-1)
         a_P_xy_norm = torch.linalg.vector_norm(acc_P[:, :2], dim=-1)
-        on_ice_any = (1.0 - cp[1:-1, 0] + any_kd[1:-1]).clamp(0.0, 1.0)
+        on_ice_any = (1.0 - cp[1:-1, 0] + any_body_sup[1:-1]).clamp(0.0, 1.0)
         gw_acc = self.grounded_acc_w_t * on_ice_any
         hw_acc = self.horiz_acc_w_t * on_ice_any
         loss_com_acc = (
@@ -1740,9 +1866,9 @@ class CoupledBodySkateSolver:
             + (st["J"][1:-1, [4, 5], :2] * w_sup_kn[:, :, None]).sum(dim=1)
         ) / w_sup_sum.clamp_min(0.10)
         z_com_mid = com[1:-1, 2].clamp_min(0.45)
-        z_com_mid = torch.where(any_kd[1:-1] > 0.1, com[1:-1, 2].clamp_min(0.32), z_com_mid)
+        z_com_mid = torch.where(any_body_sup[1:-1] > 0.1, com[1:-1, 2].clamp_min(0.32), z_com_mid)
         a_lean_xy = GRAVITY_M_S2 * (com[1:-1, :2] - c_sup_xy) / z_com_mid[:, None]
-        lean_w = gw_acc * (w_sup_sum[:, 0] > 0.55).float() * (1.0 - 0.65 * any_kd[1:-1])
+        lean_w = gw_acc * (w_sup_sum[:, 0] > 0.55).float() * (1.0 - 0.65 * any_body_sup[1:-1])
         loss_balance = mean_weighted(charbonnier((acc_com[:, :2] - a_lean_xy) / 2.4, 1.6).sum(-1), lean_w)
 
         dt3 = 3.0 * DT_S
@@ -1760,7 +1886,7 @@ class CoupledBodySkateSolver:
         )
 
         # 4d. Airborne Free-Flight Exact Parabola + Internal Pelvis/Thorax Whip Prevention + Angular Momentum Conservation
-        air_w = cp[:, 0].square() * (1.0 - any_kd).square()
+        air_w = cp[:, 0].square() * (1.0 - any_body_sup).square()
         air_d2_w = air_w[1:-1] * self.valid_d2_t
         g_vec = _t([0.0, 0.0, -GRAVITY_M_S2], device=self.device)
         thorax = st["J"][:, 9]

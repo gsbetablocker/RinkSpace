@@ -121,7 +121,8 @@ def bind_fixed_junctions(native_scene, features):
             f=records[identity]
             values[identity]=Feature(f['id'],f['kind'],f['surface'],f['identity'],f['measurement'],
                 tuple(f.get('parents',())),str(f['branch']) if 'branch' in f else None,
-                f.get('has_station_parameter',False),f['label'],junction_relation=f.get('junction_relation'))
+                f.get('has_station_parameter',False),f['label'],junction_relation=f.get('junction_relation'),
+                material_shape=f.get('material_shape'))
         if record.get('junction_relation')=='ice_board_bottom':
             value=evaluate_ice_board_junction(values[record['id']],values,native_scene.scene,native_scene.core,
                 path_ids={k:records[k].get('path_id',k) for k in wanted})

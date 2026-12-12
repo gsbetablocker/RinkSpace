@@ -14,8 +14,10 @@
 | [registered_motion.py](registered_motion.py) | 统一加载并按原片秒数查询已登记的 `ProgrammeMotion` 与 `MountedProgrammeMotion` 连续状态 |
 | [trajectory_backend.py](trajectory_backend.py) | 全节目轨迹数值后端（支持 CPU 导数装配、可选 `--gpu-linear` cuDSS 稀疏求解，以及单窗口 `--backend hybrid` GPU 兼容性扰动） |
 | [exposed_lower_mask.py](exposed_lower_mask.py) | 在原片逐帧提取整鞋可见下段轮廓掩码 `exposed_lower`（适配半包袜套与裸靴） |
+| [coupled_seed_inputs.py](coupled_seed_inputs.py) | 从单节目分镜 SMPL-X 种子拟合构建身高受约束的 `v4` 初始状态输入 |
 | [coupled_bundle_builder.py](coupled_bundle_builder.py) | 汇集标定相机、2D 人体/足部关键点、`exposed_lower` 轮廓与事件观测，生成零留出原生 `PTS` 耦合求解输入包 |
 | [coupled_body_skate_fit.py](coupled_body_skate_fit.py) | 零硬编码连续时间人体（SMPL-X）与双刚体整鞋（含双刀缘与刀齿支点）耦合 B 样条求解器（`v4_general_adaptive`） |
+| [coupled_local_refiner.py](coupled_local_refiner.py) | 局部 C2 端点锁定 B 样条窗口精修求解器，窗口外轨迹逐比特保持不变 |
 
 ## 2. 回放导出与成片核验
 

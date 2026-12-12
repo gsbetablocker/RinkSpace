@@ -14,6 +14,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import sys
 
 _SRC_DIR = str(Path(__file__).resolve().parents[3] / "src")
@@ -22,7 +23,6 @@ if _SRC_DIR not in sys.path:
 
 import cv2
 import numpy as np
-import onnxruntime as ort
 from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.spatial.transform import Rotation, Slerp
 
@@ -41,6 +41,92 @@ FLIP_PAIRS_23 = [
     (11, 12), (13, 14), (15, 16),
     (17, 20), (18, 21), (19, 22),
 ]
+
+_ISU_JUMP_RE = re.compile(r"^\s*([1-4])\s*(Lz|Lo|A|T|S|F)(?:\b|$|[^A-Za-z])", re.IGNORECASE)
+_CHOREO_LEAP_TOKENS = ("旋转", "分腿", "劈叉", "小跳", "split", "leap", "hop", "stag", "waltz", "bunny")
+_EDGE_JUMP_TOKENS = ("axel", "salchow", "loop")
+
+
+def _parse_isu_jump(name: str) -> tuple[int, str] | None:
+    """Parse a standard ISU jump code (e.g. '3Lz', '2A', '3F', '3T', '3Lo', '3S')."""
+    m = _ISU_JUMP_RE.match(str(name).strip())
+    if not m:
+        return None
+    return int(m.group(1)), m.group(2).lower()
+
+
+def _is_edge_or_choreo_flight(name: str) -> bool:
+    """Return True if a flight is an edge jump (A/S/Lo) or non-toe-pick choreographic leap/hop."""
+    parsed = _parse_isu_jump(name)
+    if parsed is not None:
+        _, kind = parsed
+        return kind in ("a", "s", "lo")
+    low = str(name).lower()
+    return any(tok in low for tok in _EDGE_JUMP_TOKENS) or any(tok in low for tok in _CHOREO_LEAP_TOKENS)
+
+
+def _isotonic_nondecreasing(y: np.ndarray) -> np.ndarray:
+    """Exact O(N) Pool Adjacent Violators Algorithm (L2-optimal non-decreasing projection, zero cumulative drift)."""
+    arr = np.asarray(y, dtype=np.float64)
+    n = len(arr)
+    if n <= 1:
+        return arr.copy()
+    sums: list[float] = []
+    counts: list[int] = []
+    for val in arr:
+        s = float(val)
+        c = 1
+        while sums and (sums[-1] / counts[-1]) > (s / c):
+            s += sums.pop()
+            c += counts.pop()
+        sums.append(s)
+        counts.append(c)
+    out = np.empty(n, dtype=np.float64)
+    pos = 0
+    for s, c in zip(sums, counts):
+        out[pos : pos + c] = s / c
+        pos += c
+    return out
+
+
+def auto_skate_geom_from_smplx(betas: np.ndarray, rest: np.ndarray) -> dict:
+    """Derive anatomically proportioned standard figure-skate geometry from neutral SMPL-X foot dimensions."""
+    with np.load(SMPLX_MODEL, allow_pickle=False) as sm:
+        skin = sm["v_template"] + sm["shapedirs"][:, :, :10] @ np.asarray(betas, dtype=np.float64)
+        nj = sm["J_regressor"] @ skin
+        owners = sm["weights"].argmax(1)
+    pred = nj[1:] - nj[0]
+    act = np.asarray(rest, dtype=np.float64)[1:] - np.asarray(rest, dtype=np.float64)[0]
+    scale = float(np.sum(pred * act) / np.sum(pred * pred))
+    flens, fwids = [], []
+    for side in (0, 1):
+        foot = (skin[np.isin(owners, [7 + side, 10 + side])] - nj[7 + side]) * scale
+        sole = foot[foot[:, 1] < -0.020 * scale]
+        heel_skin = sole[sole[:, 2] <= np.quantile(sole[:, 2], 0.18)].mean(0)
+        ball_skin = sole[sole[:, 2] >= np.quantile(sole[:, 2], 0.75)].mean(0)
+        fwd = ball_skin - heel_skin
+        fwd[1] = 0.0
+        fwd /= np.linalg.norm(fwd)
+        up = np.array([0.0, 1.0, 0.0])
+        basis = np.stack((fwd, np.cross(up, fwd), up), axis=1)
+        loc = sole @ basis
+        flens.append(float(np.quantile(loc[:, 0], 0.995) - np.quantile(loc[:, 0], 0.005)))
+        fwids.append(float(np.quantile(loc[:, 1], 0.98) - np.quantile(loc[:, 1], 0.02)))
+    return dict(
+        sole_length_mm=round((float(np.mean(flens)) + 0.014) * 1000.0, 2),
+        sole_width_mm=round((float(np.mean(fwids)) + 0.012) * 1000.0, 2),
+        front_mount_height_mm=46.0,
+        rear_mount_height_mm=46.0,
+        heel_block_height_mm=20.0,
+        runner_rear_extension_mm=15.0,
+        toe_head_length_mm=24.0,
+        blade_web_height_mm=12.0,
+        main_rocker_ft=7.0,
+        upper_height_scale=1.0,
+        cuff_width_mm=-4.0,
+        cuff_rear_mm=4.0,
+        cuff_front_mm=0.0,
+    )
 
 
 def build_whole_skate_from_rig(betas: np.ndarray, rest: np.ndarray, geom: dict) -> dict:
@@ -481,7 +567,8 @@ def extract_dehazed_rtmwx_auto(
                 print(f"  Loaded cached dehazed RTMW-X ({len(target_idx)} frames) from {cache_path.name}")
                 return target_idx, cz["kps23"].astype(np.float32)
 
-    sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    from .programme_seed import _open_rtmw_session
+    sess = _open_rtmw_session(onnx_path)
     mean = np.array([123.675, 116.28, 103.53], dtype=np.float32)
     std = np.array([58.395, 57.12, 57.375], dtype=np.float32)
 
@@ -613,7 +700,7 @@ def detect_refined_flights_and_toepicks(
             if pitch_L > 14.0 and np.max(toe_L_v[win_tp]) > v_ice_pre - 28.0:
                 cands_tp.append((disp_L - 0.8 * pitch_L, 0, pitch_L, disp_L))
             if pitch_R > 14.0 and np.max(toe_R_v[win_tp]) > v_ice_pre - 28.0:
-                cands_tp.append((disp_R - 0.8 * pitch_R, 1, pitch_L, disp_L))
+                cands_tp.append((disp_R - 0.8 * pitch_R, 1, pitch_R, disp_R))
             if cands_tp:
                 cands_tp.sort(key=lambda x: x[0])
                 _, pick_f, p_val, d_val = cands_tp[0]
@@ -721,8 +808,162 @@ def sanitize_legs_anatomically(
         rv_a[:, 0] = np.clip(rv_a[:, 0], np.radians(-20.0), np.radians(28.0))
         rv_a[:, 1] = np.clip(rv_a[:, 1], np.radians(-6.0), np.radians(6.0))
         rv_a[:, 2] = np.clip(rv_a[:, 2], np.radians(-8.0), np.radians(8.0))
+        for c_a in range(3):
+            rv_a[:, c_a] = gaussian_filter1d(rv_a[:, c_a], sigma=1.1)
         out[:, j_a - 1] = Rotation.from_rotvec(rv_a).as_matrix()
 
+    return out
+
+
+def denoise_per_frame_pose_priors(
+    raw_root: np.ndarray,
+    raw_prior: np.ndarray,
+    good_mask: np.ndarray,
+    shot_ids: np.ndarray,
+    times_s: np.ndarray,
+    jump_brackets_s: np.ndarray,
+    spin_zone_mask: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Suppress uncorrelated 50Hz frame-to-frame jitter when pose priors originate from
+    per-frame single-image estimators (e.g. ExMR) rather than temporal sequence models (GVHMR).
+    Leaves already-smooth sequence priors (median 1-frame angular acceleration <= 35 rad/s^2) untouched.
+    """
+    n = len(times_s)
+    if n < 6 or good_mask.sum() < 6:
+        return raw_root, raw_prior
+
+    ok2 = good_mask[:-2] & good_mask[1:-1] & good_mask[2:] & (shot_ids[:-2] == shot_ids[2:])
+    if not ok2.any():
+        return raw_root, raw_prior
+
+    dR = np.matmul(raw_prior[:-1].swapaxes(-1, -2), raw_prior[1:])
+    om = Rotation.from_matrix(dR.reshape(-1, 3, 3)).as_rotvec().reshape(n - 1, 21, 3) / 0.02
+    al = np.linalg.norm(np.diff(om, axis=0) / 0.02, axis=-1)
+    med_alpha = float(np.median(al[ok2]))
+    if med_alpha <= 35.0:
+        return raw_root, raw_prior
+
+    in_jump = np.zeros(n, dtype=bool)
+    for br in jump_brackets_s:
+        in_jump |= (times_s >= float(br[0, 0]) - 0.08) & (times_s <= float(br[1, 1]) + 0.08)
+
+    q_loc = Rotation.from_matrix(raw_prior.reshape(-1, 3, 3)).as_quat().reshape(n, 21, 4)
+    q_root = Rotation.from_matrix(raw_root).as_quat()
+    for k in range(1, n):
+        flip = (q_loc[k - 1] * q_loc[k]).sum(-1) < 0.0
+        q_loc[k, flip] *= -1.0
+        if np.dot(q_root[k - 1], q_root[k]) < 0.0:
+            q_root[k] *= -1.0
+
+    q_loc_sm = q_loc.copy()
+    q_root_sm = q_root.copy()
+    for sh in np.unique(shot_ids):
+        sel = np.flatnonzero(shot_ids == sh)
+        val = sel[good_mask[sel]]
+        if len(val) < 5:
+            continue
+        q_l_sh = np.empty((len(sel), 21, 4), dtype=np.float64)
+        for j in range(21):
+            for c in range(4):
+                col = np.interp(sel, val, q_loc[val, j, c])
+                col_med = median_filter(col, size=3)
+                c_slow = gaussian_filter1d(col_med, sigma=1.85)
+                c_fast = gaussian_filter1d(col_med, sigma=0.80)
+                q_l_sh[:, j, c] = np.where(in_jump[sel], c_fast, c_slow)
+        q_l_sh /= np.linalg.norm(q_l_sh, axis=-1, keepdims=True).clip(1e-8)
+        q_loc_sm[sel] = q_l_sh
+
+        q_r_sh = np.empty((len(sel), 4), dtype=np.float64)
+        for c in range(4):
+            col = np.interp(sel, val, q_root[val, c])
+            col_med = median_filter(col, size=3)
+            c_slow = gaussian_filter1d(col_med, sigma=1.70)
+            c_fast = gaussian_filter1d(col_med, sigma=0.65)
+            q_r_sh[:, c] = np.where(in_jump[sel] | spin_zone_mask[sel], c_fast, c_slow)
+        q_r_sh /= np.linalg.norm(q_r_sh, axis=-1, keepdims=True).clip(1e-8)
+        q_root_sm[sel] = q_r_sh
+
+    sm_prior = Rotation.from_quat(q_loc_sm.reshape(-1, 4)).as_matrix().reshape(n, 21, 3, 3)
+    sm_root = Rotation.from_quat(q_root_sm).as_matrix()
+    dR_after = np.matmul(sm_prior[:-1].swapaxes(-1, -2), sm_prior[1:])
+    om_after = Rotation.from_matrix(dR_after.reshape(-1, 3, 3)).as_rotvec().reshape(n - 1, 21, 3) / 0.02
+    al_after = np.linalg.norm(np.diff(om_after, axis=0) / 0.02, axis=-1)
+    print(
+        f"  Denoised per-frame pose prior chatter: median valid angular acc "
+        f"{med_alpha:.1f} -> {float(np.median(al_after[ok2])):.1f} rad/s^2 "
+        f"(p95 {float(np.percentile(al[ok2], 95)):.1f} -> {float(np.percentile(al_after[ok2], 95)):.1f} rad/s^2)."
+    )
+    return sm_root, sm_prior
+
+
+def unswap_leg_priors_2bone(
+    r_root: np.ndarray,
+    r_prior: np.ndarray,
+    rest: np.ndarray,
+    parents: np.ndarray,
+    sel_mask: np.ndarray,
+) -> np.ndarray:
+    """Closed-form 2-bone analytical IK swap of L/R 3D SMPL-X lower-limb rotations on inverted windows."""
+    out = r_prior.copy()
+    idx_s = np.flatnonzero(sel_mask)
+    if len(idx_s) == 0:
+        return out
+    loc22 = np.broadcast_to(np.eye(3), (len(idx_s), 22, 3, 3)).copy()
+    loc22[:, 0] = r_root[idx_s]
+    loc22[:, 1:22] = r_prior[idx_s]
+    J = np.zeros((len(idx_s), 22, 3), dtype=np.float64)
+    Rw = np.zeros((len(idx_s), 22, 3, 3), dtype=np.float64)
+    Rw[:, 0] = loc22[:, 0]
+    for j in range(1, 22):
+        p = int(parents[j])
+        J[:, j] = J[:, p] + np.einsum("nij,j->ni", Rw[:, p], rest[j] - rest[p])
+        Rw[:, j] = np.einsum("nij,njk->nik", Rw[:, p], loc22[:, j])
+    for side, oth in ((0, 1), (1, 0)):
+        jh, jk, ja = 1 + side, 4 + side, 7 + side
+        jko, jao = 4 + oth, 7 + oth
+        d1 = rest[jk] - rest[jh]
+        d2 = rest[ja] - rest[jk]
+        L1, L2 = float(np.linalg.norm(d1)), float(np.linalg.norm(d2))
+        v_tgt_p = np.einsum("nji,nj->ni", Rw[:, 0], J[:, jao] - J[:, jh])
+        kn_tgt_p = np.einsum("nji,nj->ni", Rw[:, 0], J[:, jko] - J[:, jh])
+        dist = np.linalg.norm(v_tgt_p, axis=-1).clip(abs(L1 - L2) + 1e-4, 0.996 * (L1 + L2))
+        A = d1[1] * d2[1] + d1[2] * d2[2]
+        B = d1[2] * d2[1] - d1[1] * d2[2]
+        C = 0.5 * (dist ** 2 - L1 ** 2 - L2 ** 2) - d1[0] * d2[0]
+        amp = float(np.hypot(A, B))
+        phi = float(np.arctan2(B, A))
+        delta = np.arccos(np.clip(C / max(amp, 1e-8), -1.0, 1.0))
+        th1, th2 = phi + delta, phi - delta
+        th = np.where(np.abs(th1 - 1.0) <= np.abs(th2 - 1.0), th1, th2)
+        th = np.clip(th, 0.02, 2.55)
+        R_kn = Rotation.from_rotvec(np.column_stack([th, np.zeros_like(th), np.zeros_like(th)])).as_matrix()
+        u_leg = d1[None, :] + np.einsum("nij,j->ni", R_kn, d2)
+        a_dir = u_leg / np.linalg.norm(u_leg, axis=-1, keepdims=True).clip(1e-8)
+        b_dir = v_tgt_p / np.linalg.norm(v_tgt_p, axis=-1, keepdims=True).clip(1e-8)
+        v_cr = np.cross(a_dir, b_dir)
+        s_cr = np.linalg.norm(v_cr, axis=-1, keepdims=True)
+        c_cr = (a_dir * b_dir).sum(-1, keepdims=True)
+        rv_align = v_cr * np.arctan2(s_cr, c_cr) / np.maximum(s_cr, 1e-8)
+        R_hip0 = Rotation.from_rotvec(rv_align).as_matrix()
+        k_cur = np.einsum("nij,j->ni", R_hip0, d1)
+        k_cur_p = k_cur - (k_cur * b_dir).sum(-1, keepdims=True) * b_dir
+        k_tgt_p = kn_tgt_p - (kn_tgt_p * b_dir).sum(-1, keepdims=True) * b_dir
+        n_cur = np.linalg.norm(k_cur_p, axis=-1, keepdims=True)
+        n_tgt = np.linalg.norm(k_tgt_p, axis=-1, keepdims=True)
+        ok_tw = (n_cur[:, 0] > 0.03) & (n_tgt[:, 0] > 0.03)
+        tw = np.zeros(len(idx_s), dtype=np.float64)
+        if ok_tw.any():
+            kc_u = k_cur_p[ok_tw] / n_cur[ok_tw]
+            kt_u = k_tgt_p[ok_tw] / n_tgt[ok_tw]
+            tw[ok_tw] = np.arctan2((np.cross(kc_u, kt_u) * b_dir[ok_tw]).sum(-1), (kc_u * kt_u).sum(-1))
+        tw = np.clip(tw, -1.05, 1.05)
+        R_tw = Rotation.from_rotvec(b_dir * tw[:, None]).as_matrix()
+        R_hip = np.einsum("nij,njk->nik", R_tw, R_hip0)
+        Rw_shin = np.einsum("nij,njk,nkl->nil", Rw[:, 0], R_hip, R_kn)
+        R_ank = np.einsum("nji,njk->nik", Rw_shin, Rw[:, jao])
+        out[idx_s, jh - 1] = R_hip
+        out[idx_s, jk - 1] = R_kn
+        out[idx_s, ja - 1] = R_ank
     return out
 
 
@@ -853,7 +1094,18 @@ def fuse_and_unwrap_priors(
         if gap_repaired_segs:
             print(f"  Recovered {gap_repaired_segs} multi-frame missing-prior spans ({gap_repaired_frames} core frames) from continuous reference.")
 
-    # 1) Repair airborne jump revolutions intrinsically (cross-checked with static_root & 2D shoulder crossings!)
+    # Determine the skater's natural spin direction from on-ice spins if available (falls back to +1 CCW).
+    prog_spin_dir = 0.0
+    for t_s0, t_s1, _ in spin_ranges_s:
+        if t_s1 < times_s[0] or t_s0 > times_s[-1]:
+            continue
+        si0 = max(0, int(np.searchsorted(times_s, t_s0)))
+        si1 = min(n - 1, int(np.searchsorted(times_s, t_s1)))
+        if si1 > si0 + 4:
+            prog_spin_dir += float(yaw_st[si1] - yaw_st[si0])
+    default_spin_sign = -1.0 if prog_spin_dir < -np.pi else 1.0
+
+    # 1) Repair airborne jump revolutions intrinsically (cross-checked with static_root, 2D shoulder crossings & ISU code!)
     for j_k, br in enumerate(jump_brackets_s):
         t0, t1 = float(br[0, 0]), float(br[1, 1])
         if t1 < times_s[0] or t0 > times_s[-1]:
@@ -867,7 +1119,8 @@ def fuse_and_unwrap_priors(
         st_delta = yaw_st[i1] - yaw_st[i0]
         gv_delta = yaw[i1] - yaw[i0]
         j_nm = jump_names[j_k] if (jump_names is not None and j_k < len(jump_names)) else ""
-        is_choreo_leap = any(tok in j_nm for tok in ("旋转", "分腿", "劈叉", "split", "leap"))
+        isu_jump = _parse_isu_jump(j_nm)
+        is_choreo_leap = (isu_jump is None) and any(tok in j_nm.lower() for tok in _CHOREO_LEAP_TOKENS)
 
         sig = median_filter(sh_diff_x[i0 : i1 + 1], size=3)
         amp = max(np.percentile(np.abs(sig), 90), 25.0)
@@ -881,25 +1134,57 @@ def fuse_and_unwrap_priors(
             elif state == -1 and val > 0.22:
                 state = 1
                 half_turns += 1
-        spin_sign = 1.0 if st_delta >= 0.0 else -1.0
-        approx_expected = st_delta if (is_choreo_leap or abs(st_delta) > np.deg2rad(150.0)) else (spin_sign * half_turns * np.pi)
+        if abs(st_delta) > np.deg2rad(60.0):
+            spin_sign = 1.0 if st_delta >= 0.0 else -1.0
+        elif abs(gv_delta) > np.deg2rad(60.0):
+            spin_sign = 1.0 if gv_delta >= 0.0 else -1.0
+        else:
+            spin_sign = default_spin_sign
+
+        if isu_jump is not None:
+            n_rev, j_kind = isu_jump
+            isu_expected_mag = np.deg2rad(360.0 * ((n_rev + 0.15) if j_kind == "a" else (n_rev - 0.35)))
+            # Use measured st_delta when it captured the full revolutions; if 25 Hz prior aliased and dropped >=1 rev,
+            # restore the missing integer 2*pi multiple(s) while keeping exact observed takeoff/landing orientations!
+            if abs(abs(st_delta) - isu_expected_mag) <= np.deg2rad(220.0) and st_delta * spin_sign > 0.0:
+                approx_expected = st_delta
+            else:
+                approx_expected = spin_sign * isu_expected_mag
+        elif is_choreo_leap or abs(st_delta) > np.deg2rad(150.0):
+            approx_expected = st_delta
+        else:
+            approx_expected = spin_sign * half_turns * np.pi
+
         k_2pi = int(np.round((approx_expected - gv_delta) / (2.0 * np.pi)))
         target_end_yaw = yaw[i1] + k_2pi * 2.0 * np.pi
+        target_delta = target_end_yaw - yaw[i0]
+        dir_j = 1.0 if target_delta >= 0.0 else -1.0
+        need_monotonic_unwrap = (k_2pi != 0) or (
+            (not is_choreo_leap)
+            and (abs(target_delta) > np.deg2rad(150.0))
+            and bool(np.any(np.diff(yaw[i0 : i1 + 1]) * dir_j < -0.10))
+        )
 
-        if k_2pi != 0 or np.any(np.diff(yaw[i0 : i1 + 1]) * spin_sign < -0.10):
-            # Use smooth monotonic phase profile from static_root scaled to exact [yaw[i0], target_end_yaw]
-            st_seg = yaw_st[i0 : i1 + 1].copy()
-            st_seg = gaussian_filter1d(st_seg, sigma=1.1)
-            denom = st_seg[-1] - st_seg[0]
-            if abs(denom) > 0.5:
-                u = (st_seg - st_seg[0]) / denom
+        if need_monotonic_unwrap:
+            # Build strictly monotonic u in [0, 1] without amplifying noisy/oscillating st_seg!
+            st_seg = gaussian_filter1d(yaw_st[i0 : i1 + 1].copy(), sigma=1.1, mode="nearest")
+            st_mono = dir_j * _isotonic_nondecreasing(dir_j * st_seg)
+            st_mono = gaussian_filter1d(st_mono, sigma=0.7, mode="nearest")
+            mono_span = float((st_mono[-1] - st_mono[0]) * dir_j)
+            u_lin = (times_s[i0 : i1 + 1] - times_s[i0]) / max(times_s[i1] - times_s[i0], 1e-4)
+            u_scurve = 0.85 * u_lin + 0.15 * (0.5 - 0.5 * np.cos(np.pi * u_lin))
+            if mono_span >= max(0.55 * abs(target_delta), np.deg2rad(120.0)):
+                u_raw = np.clip((st_mono - st_mono[0]) / (st_mono[-1] - st_mono[0]), 0.0, 1.0)
+                max_step = float(np.max(np.diff(u_raw))) if len(u_raw) > 1 else 0.0
+                avg_step = 1.0 / max(len(u_raw) - 1, 1)
+                u = (0.75 * u_raw + 0.25 * u_scurve) if max_step <= 2.6 * avg_step else u_scurve
             else:
-                u = (times_s[i0 : i1 + 1] - times_s[i0]) / max(times_s[i1] - times_s[i0], 1e-4)
-            yaw_mono = yaw[i0] + u * (target_end_yaw - yaw[i0])
+                u = u_scurve
+            yaw_mono = yaw[i0] + u * target_delta
             yaw[i0 : i1 + 1] = yaw_mono
             yaw[i1 + 1 :] += k_2pi * 2.0 * np.pi
-            print(f"  Jump [{times_s[i0]:.2f}..{times_s[i1]:.2f}s] spin unwrapped: "
-                  f"{np.degrees(gv_delta):+.1f}° -> {np.degrees(target_end_yaw - yaw[i0]):+.1f}° (k_2pi={k_2pi})")
+            print(f"  Jump '{j_nm}' [{times_s[i0]:.2f}..{times_s[i1]:.2f}s] spin unwrapped: "
+                  f"{np.degrees(gv_delta):+.1f}° -> {np.degrees(target_delta):+.1f}° (k_2pi={k_2pi})")
         else:
             seg = yaw[i0 : i1 + 1].copy()
             sm = gaussian_filter1d(seg, sigma=1.15)
@@ -928,13 +1213,12 @@ def fuse_and_unwrap_priors(
         if ic1 <= ic0 + 4:
             continue
 
-        # Smooth monotonic yaw from static_root across the spin, aligned mod 2pi at ia and ib!
-        st_yaw_win = gaussian_filter1d(yaw_st[ia : ib + 1].copy(), sigma=1.2)
-        # Ensure strictly monotonic spin velocity inside core [ic0..ic1]
+        # Smooth monotonic yaw from static_root across the spin via PAVA isotonic regression
+        # (L2-closest monotonic curve: zero cumulative jitter drift, exact entry/exit phase lock!).
+        st_yaw_win = gaussian_filter1d(yaw_st[ia : ib + 1].copy(), sigma=1.2, mode="nearest")
         spin_dir = 1.0 if (st_yaw_win[-1] - st_yaw_win[0]) >= 0.0 else -1.0
-        dy_st = np.diff(st_yaw_win) * spin_dir
-        dy_st = np.maximum(dy_st, 0.0)
-        st_yaw_mono = st_yaw_win[0] + spin_dir * np.concatenate([[0.0], np.cumsum(dy_st)])
+        st_yaw_mono = spin_dir * _isotonic_nondecreasing(spin_dir * st_yaw_win)
+        st_yaw_mono = gaussian_filter1d(st_yaw_mono, sigma=0.9, mode="nearest")
 
         off_start = np.round((yaw[ia] - st_yaw_mono[0]) / (2.0 * np.pi)) * (2.0 * np.pi)
         st_yaw_aligned = st_yaw_mono + off_start
@@ -1198,6 +1482,14 @@ def build_bundle(
 
     rig = json.loads(user_rig_path.read_text("utf8")) if (user_rig_path and user_rig_path.is_file()) else None
     with np.load(static_path, allow_pickle=False) as st:
+        if "source_sha256" in st and str(st["source_sha256"]) != record["source"]["sha256"]:
+            raise ValueError(f"Static reference has a different source: {static_path}")
+        if "camera_sha256" in st and str(st["camera_sha256"]) != record["camera"]["sha256"]:
+            print(f"  Note: upgrading static reference from historical camera {str(st['camera_sha256'])[:12]} to {record['camera']['sha256'][:12]}.")
+        if "pts" in st:
+            np.testing.assert_array_equal(st["pts"][idx], pts)
+        if "time_base" in st:
+            np.testing.assert_array_equal(st["time_base"], [1, 12800])
         st_pkt = {k: st[k] for k in st.files}
         betas = st["betas"].astype(np.float64)
         rest = st["rest"].astype(np.float64)
@@ -1218,22 +1510,40 @@ def build_bundle(
         static_root = static_loc55[:, 0]
         static_local = static_loc55[:, 1:22]
 
-    skate_geom = build_whole_skate_from_rig(betas, rest, rig["geom"]) if (rig is not None and "geom" in rig) else build_whole_skate_from_static(st_pkt)
+    if rig is not None and "geom" in rig:
+        skate_geom = build_whole_skate_from_rig(betas, rest, rig["geom"])
+    elif ("skate_mesh_local_m" not in st_pkt) and (np.max(np.abs(np.asarray(st_pkt["mount_local_m"])[:, 4, 0])) < 1e-4):
+        auto_g = auto_skate_geom_from_smplx(betas, rest)
+        skate_geom = build_whole_skate_from_rig(betas, rest, auto_g)
+        print(f"  Built anatomical figure-skate geometry from neutral SMPL-X feet "
+              f"(sole {auto_g['sole_length_mm']:.1f}x{auto_g['sole_width_mm']:.1f} mm).")
+    else:
+        skate_geom = build_whole_skate_from_static(st_pkt)
 
     # Parse optional zero-holdout programme events JSON
     events = json.loads(events_json_path.read_text("utf8")) if (events_json_path and events_json_path.is_file()) else {}
+    if "source_sha256" in events and events["source_sha256"] != record["source"]["sha256"]:
+        raise ValueError("Programme events belong to a different source")
+
+    sel_st_swap = np.zeros(n, dtype=bool)
+    for sw_r in events.get("static_lr_swap_ranges", []):
+        sel_st_swap |= (times_s >= float(sw_r[0]) - 1e-4) & (times_s <= float(sw_r[1]) + 1e-4)
+    if sel_st_swap.any():
+        static_local = unswap_leg_priors_2bone(static_root, static_local, rest, parents, sel_st_swap)
+        static_loc55[:, 1:22] = static_local
+        print(f"  Un-swapped 3D static reference L/R legs across {int(sel_st_swap.sum())} frames.")
 
     # Build unified flight list (incorporating any flying spin entry or choreographic jump from events["flights"]!)
     jump_names = list(st_jump_names)
     raw_brackets_list = [row.copy() for row in st_jump_brackets]
     takeoff_feet: list[int | None] = [None] * len(jump_names)
-    edge_only_flags: list[bool] = [("2A" in nm or "Axel" in nm) for nm in jump_names]
+    edge_only_flags: list[bool] = [_is_edge_or_choreo_flight(nm) for nm in jump_names]
 
     for fl in events.get("flights", []):
         nm = str(fl["name"])
         tf_str = fl.get("takeoff_foot")
         tf_id = (0 if tf_str == "left" else 1) if tf_str in ("left", "right") else None
-        is_edge = ("2A" in nm) or ("Axel" in nm) or ("旋转" in nm) or ("分腿" in nm) or ("劈叉" in nm)
+        is_edge = _is_edge_or_choreo_flight(nm)
         if nm in jump_names:
             k_j = jump_names.index(nm)
             takeoff_feet[k_j] = tf_id
@@ -1295,6 +1605,8 @@ def build_bundle(
     contours_list, mask_valid_list, area_list, rtm_list = [], [], [], []
     for s in shots:
         with np.load(masks_dir / f"shots/{s}/{s}_exposed_lower.npz", allow_pickle=False) as mz:
+            np.testing.assert_array_equal(mz["pts"], pts[shot_ids == s])
+            np.testing.assert_array_equal(mz["time_base"], [1, 12800])
             c = mz["contours_uv"].astype(np.float32)
             v = mz["valid"].astype(bool)
             packed = mz["masks"]
@@ -1414,6 +1726,47 @@ def build_bundle(
     if iso_swap_indices:
         print(f"  Un-swapped {len(iso_swap_indices)} isolated 1-frame L/R swaps in body_observations.")
 
+    # 1a-temp) Repair 2-4 frame transient L/R lower-limb swaps & sudden duplicate-collapse spikes in body_uv
+    #          outside fast spins/jumps using a per-shot 9-frame temporal median BEFORE mask/RTMW un-swapping.
+    in_fast_bo = spin_zone_mask.copy()
+    for br in raw_jump_brackets_s:
+        in_fast_bo |= (times_s >= float(br[0, 0]) - 0.10) & (times_s <= float(br[1, 1]) + 0.14)
+    temp_swap_cnt, temp_spike_cnt = 0, 0
+    for s in shots:
+        sel = np.flatnonzero((shot_ids == s) & (~in_fast_bo))
+        if len(sel) < 9:
+            continue
+        med_lb = np.full((len(sel), 6, 2), np.nan, dtype=np.float64)
+        for k_j, sl_j in enumerate((7, 8, 9, 10, 11, 12)):
+            v_loc = np.flatnonzero((body_conf[sel, sl_j] > 0.30) & np.isfinite(body_uv[sel, sl_j]).all(-1))
+            if len(v_loc) >= 5:
+                for c in (0, 1):
+                    interp_c = np.interp(np.arange(len(sel)), v_loc, body_uv[sel[v_loc], sl_j, c])
+                    med_lb[:, k_j, c] = median_filter(interp_c, size=9)
+        if not np.isfinite(med_lb[:, 4:6]).all():
+            continue
+        sep_med = np.linalg.norm(med_lb[:, 4] - med_lb[:, 5], axis=-1)
+        for loc_i, gi in enumerate(sel):
+            if sep_med[loc_i] > 30.0 and body_conf[gi, 11] > 0.25 and body_conf[gi, 12] > 0.25 and np.isfinite(body_uv[gi, 11:13]).all():
+                d_same = np.linalg.norm(body_uv[gi, 11] - med_lb[loc_i, 4]) + np.linalg.norm(body_uv[gi, 12] - med_lb[loc_i, 5])
+                d_swap = np.linalg.norm(body_uv[gi, 12] - med_lb[loc_i, 4]) + np.linalg.norm(body_uv[gi, 11] - med_lb[loc_i, 5])
+                if body_conf[gi, 9] > 0.25 and body_conf[gi, 10] > 0.25 and np.isfinite(body_uv[gi, 9:11]).all():
+                    d_same += 0.5 * (np.linalg.norm(body_uv[gi, 9] - med_lb[loc_i, 2]) + np.linalg.norm(body_uv[gi, 10] - med_lb[loc_i, 3]))
+                    d_swap += 0.5 * (np.linalg.norm(body_uv[gi, 10] - med_lb[loc_i, 2]) + np.linalg.norm(body_uv[gi, 9] - med_lb[loc_i, 3]))
+                if (d_swap + max(42.0, 0.14 * float(px_per_m[gi])) < d_same) and (d_swap < 0.36 * float(px_per_m[gi]) + 45.0):
+                    for s_a, s_b in [(7, 8), (9, 10), (11, 12)]:
+                        body_uv[gi, [s_a, s_b]] = body_uv[gi, [s_b, s_a]]
+                        body_conf[gi, [s_a, s_b]] = body_conf[gi, [s_b, s_a]]
+                    temp_swap_cnt += 1
+            thr_sp = max(92.0, 0.25 * float(px_per_m[gi]))
+            for k_j, sl_j in ((2, 9), (3, 10), (4, 11), (5, 12)):
+                if body_conf[gi, sl_j] > 0.25 and np.isfinite(body_uv[gi, sl_j]).all() and np.isfinite(med_lb[loc_i, k_j]).all():
+                    if np.linalg.norm(body_uv[gi, sl_j] - med_lb[loc_i, k_j]) > thr_sp:
+                        body_conf[gi, sl_j] = 0.0
+                        temp_spike_cnt += 1
+    if temp_swap_cnt or temp_spike_cnt:
+        print(f"  Temporal lower-limb guard fixed {temp_swap_cnt} multi-frame L/R swaps and suppressed {temp_spike_cnt} transient spikes in body_observations.")
+
     # Project 3D static reference skeleton to 2D to repair multi-frame L/R leg swaps & guide multi-frame dropout recovery
     j_st_world, _, _, _ = evaluate_fk(
         pelv_ref, static_loc55,
@@ -1421,19 +1774,26 @@ def build_bundle(
         skate_geom["mount_local_m"],
     )
     uv_static_22 = optical(j_st_world[:, :22], camera_nodes(cam)[1], idx, scale_scene)
-    uv_static_slots = uv_static_22[:, native_joint_ids]
+    uv_static_slots = uv_static_22[:, native_joint_ids].copy()
 
     # 1a-ext) Un-swap multi-frame L/R lower-limb inversions in body_uv outside spins relative to 3D static reference
+    bo_both_kn = (body_conf[:, 9] > 0.20) & (body_conf[:, 10] > 0.20) & np.isfinite(body_uv[:, 9:11]).all(axis=(1, 2))
+    bo_sep_ok = (
+        (np.linalg.norm(body_uv[:, 11] - body_uv[:, 12], axis=-1) > 32.0)
+        & (np.linalg.norm(uv_static_slots[:, 11] - uv_static_slots[:, 12], axis=-1) > 32.0)
+    ) | (
+        bo_both_kn
+        & (np.linalg.norm(body_uv[:, 9] - body_uv[:, 10], axis=-1) > 36.0)
+        & (np.linalg.norm(uv_static_slots[:, 9] - uv_static_slots[:, 10], axis=-1) > 36.0)
+    )
     bo_both_ank = (
         (~spin_zone_mask)
         & (body_conf[:, 11] > 0.20) & (body_conf[:, 12] > 0.20)
         & np.isfinite(body_uv[:, 11:13]).all(axis=(1, 2))
-        & (np.linalg.norm(body_uv[:, 11] - body_uv[:, 12], axis=-1) > 32.0)
-        & (np.linalg.norm(uv_static_slots[:, 11] - uv_static_slots[:, 12], axis=-1) > 32.0)
+        & bo_sep_ok
     )
     d_bo_same = np.linalg.norm(body_uv[:, 11] - uv_static_slots[:, 11], axis=-1) + np.linalg.norm(body_uv[:, 12] - uv_static_slots[:, 12], axis=-1)
     d_bo_swap = np.linalg.norm(body_uv[:, 12] - uv_static_slots[:, 11], axis=-1) + np.linalg.norm(body_uv[:, 11] - uv_static_slots[:, 12], axis=-1)
-    bo_both_kn = (body_conf[:, 9] > 0.20) & (body_conf[:, 10] > 0.20) & np.isfinite(body_uv[:, 9:11]).all(axis=(1, 2))
     d_bo_same = np.where(bo_both_kn, d_bo_same + 0.5 * (np.linalg.norm(body_uv[:, 9] - uv_static_slots[:, 9], axis=-1) + np.linalg.norm(body_uv[:, 10] - uv_static_slots[:, 10], axis=-1)), d_bo_same)
     d_bo_swap = np.where(bo_both_kn, d_bo_swap + 0.5 * (np.linalg.norm(body_uv[:, 10] - uv_static_slots[:, 9], axis=-1) + np.linalg.norm(body_uv[:, 9] - uv_static_slots[:, 10], axis=-1)), d_bo_swap)
     bo_multi_swap = np.flatnonzero(
@@ -1490,14 +1850,17 @@ def build_bundle(
     spin_both_bo = spin_zone_mask & (body_conf[:, 11] > 0.35) & (body_conf[:, 12] > 0.35) & np.isfinite(body_uv[:, 11:13]).all(axis=(1, 2))
     guide_ank_ready |= spin_both_bo
 
+    both_kn = guide_ank_ready & (rtm_kps[:, 13, 2] > 1.2) & (rtm_kps[:, 14, 2] > 1.2)
+    rtm_sep_ok = (np.linalg.norm(guide_ank_uv[:, 0] - guide_ank_uv[:, 1], axis=-1) > 22.0) | (
+        both_kn & (np.linalg.norm(guide_kn_uv[:, 0] - guide_kn_uv[:, 1], axis=-1) > 32.0)
+    )
     both_bo_ank = (
         guide_ank_ready
-        & (np.linalg.norm(guide_ank_uv[:, 0] - guide_ank_uv[:, 1], axis=-1) > 22.0)
+        & rtm_sep_ok
         & (rtm_kps[:, 15, 2] > 1.2) & (rtm_kps[:, 16, 2] > 1.2)
     )
     d_rtm_same = np.linalg.norm(rtm_kps[:, 15, :2] - guide_ank_uv[:, 0], axis=-1) + np.linalg.norm(rtm_kps[:, 16, :2] - guide_ank_uv[:, 1], axis=-1)
     d_rtm_swap = np.linalg.norm(rtm_kps[:, 16, :2] - guide_ank_uv[:, 0], axis=-1) + np.linalg.norm(rtm_kps[:, 15, :2] - guide_ank_uv[:, 1], axis=-1)
-    both_kn = guide_ank_ready & (rtm_kps[:, 13, 2] > 1.2) & (rtm_kps[:, 14, 2] > 1.2)
     d_rtm_same = np.where(both_kn, d_rtm_same + 0.5 * (np.linalg.norm(rtm_kps[:, 13, :2] - guide_kn_uv[:, 0], axis=-1) + np.linalg.norm(rtm_kps[:, 14, :2] - guide_kn_uv[:, 1], axis=-1)), d_rtm_same)
     d_rtm_swap = np.where(both_kn, d_rtm_swap + 0.5 * (np.linalg.norm(rtm_kps[:, 14, :2] - guide_kn_uv[:, 0], axis=-1) + np.linalg.norm(rtm_kps[:, 13, :2] - guide_kn_uv[:, 1], axis=-1)), d_rtm_swap)
     both_ft = (rtm_kps[:, 17, 2] > 1.2) & (rtm_kps[:, 19, 2] > 1.2) & (rtm_kps[:, 20, 2] > 1.2) & (rtm_kps[:, 22, 2] > 1.2)
@@ -1697,7 +2060,19 @@ def build_bundle(
         if gv_in_rink.any():
             pelvis_init[gv_in_rink] = 0.5 * raw_pelvis[gv_in_rink] + 0.5 * static_pelvis[gv_in_rink]
 
+    jump_brackets_s, toe_pick_brackets = detect_refined_flights_and_toepicks(
+        times_s, jump_names, raw_jump_brackets_s, takeoff_feet, edge_only_flags, rtm_kps
+    )
     good = crop_valid & (np.isfinite(raw_pelvis).all(1) if raw_pelvis is not None else np.isfinite(raw_root).all((1, 2)))
+    sel_pr_swap = np.zeros(n, dtype=bool)
+    for sw_r in events.get("prior_lr_swap_ranges", []):
+        sel_pr_swap |= good & (times_s >= float(sw_r[0]) - 1e-4) & (times_s <= float(sw_r[1]) + 1e-4)
+    if sel_pr_swap.any():
+        raw_prior = unswap_leg_priors_2bone(raw_root, raw_prior, rest, parents, sel_pr_swap)
+        print(f"  Un-swapped 3D pose prior L/R legs across {int(sel_pr_swap.sum())} frames.")
+    raw_root, raw_prior = denoise_per_frame_pose_priors(
+        raw_root, raw_prior, good, shot_ids, times_s, jump_brackets_s, spin_zone_mask
+    )
     good_idx = np.flatnonzero(good)
     t_good = np.clip(times_s, times_s[good_idx[0]], times_s[good_idx[-1]])
     prior_root_gv = Slerp(times_s[good_idx], Rotation.from_matrix(raw_root[good_idx]))(t_good).as_matrix()
@@ -1705,9 +2080,6 @@ def build_bundle(
     for j in range(21):
         prior_local_gv[:, j] = Slerp(times_s[good_idx], Rotation.from_matrix(raw_prior[good_idx, j]))(t_good).as_matrix()
 
-    jump_brackets_s, toe_pick_brackets = detect_refined_flights_and_toepicks(
-        times_s, jump_names, raw_jump_brackets_s, takeoff_feet, edge_only_flags, rtm_kps
-    )
     sh_diff_x = rtm_kps[:, 5, 0] - rtm_kps[:, 6, 0]
     prior_root, prior_local = fuse_and_unwrap_priors(
         times_s, prior_root_gv, prior_local_gv, static_root, static_local,

@@ -90,11 +90,11 @@ def refine(output, camera, pts, ids, shots, record, samples, shoe_tracks, review
     body_binding = dict(body_scale_status='uncalibrated',
                         body_shape_source='network_beta_median' if shared_betas is None else 'provided_shared_betas')
     skeleton = model.get_skeleton(tensor(beta))
-    # A starting rigid mount in SMPL-X rest axes, sized from this subject's foot bones.
-    proportions = tensor([[0,.42,0],[0,-.52,1.30],[0,-.52,-.42],
-                          [0,-.88,-.67],[0,-.94,.37],[0,-.85,1.44]])
-    bones = (skeleton[[10,11]] - skeleton[[7,8]]).norm(dim=-1)
-    mount = bones[:,None,None]*proportions
+    # Build an anatomically seated rigid figure-skate mount from this subject's neutral SMPL-X foot surface.
+    from .coupled_bundle_builder import auto_skate_geom_from_smplx, build_whole_skate_from_rig
+    from .programme_world_motion import shaped_body
+    rest_neutral = shaped_body(beta)['rest']
+    mount = tensor(build_whole_skate_from_rig(beta, rest_neutral, auto_skate_geom_from_smplx(beta, rest_neutral))['mount_local_m'])
     scale = camera.info['metres_per_scene_unit']
     for name, prior in priors.items():
         frames = np.flatnonzero(ids == name)

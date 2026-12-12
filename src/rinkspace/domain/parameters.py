@@ -33,7 +33,8 @@ def compile_scene_parameters(scene, scene_path, *, local_charts=None, optimize_s
     dependent coordinates remain fixed; prints share their existing blocks.
     Unlocalized blocks retain None and allocate no invented numeric values.
     """
-    from .print_parameters import validate_print_parameters
+    from .print_parameters import internal_path_blocks, validate_print_parameters
+    from .print_assets import resolve_instance
     blocks, values, identities = [], [], set()
 
     def add(record, initial, target, *, active=False):
@@ -95,9 +96,18 @@ def compile_scene_parameters(scene, scene_path, *, local_charts=None, optimize_s
     for assets, selected in shared_assets.values():
         validate_print_parameters(assets)
         allowed_placements = {i['placement_block_id'] for i in assets['instances'] if i['id'] in selected}
+        supported = None
+        if any('installed_path_ids' in i for i in assets['instances'] if i['id'] in selected):
+            supported = set()
+            for identity in selected:
+                _, template, size, placement = resolve_instance(assets, identity)
+                if template['paths'] and size['values'] is not None and placement['values'] is not None:
+                    supported.update([size['id'], placement['id']])
+                    supported.update(internal_path_blocks(template, (p['id'] for p in template['paths'])))
         for record in assets.get('parameter_blocks', []):
             descriptor = record
-            if record['kind'] == 'print_placement' and record['id'] not in allowed_placements:
+            if ((record['kind'] == 'print_placement' and record['id'] not in allowed_placements)
+                    or (supported is not None and record['id'] not in supported)):
                 # An asset's complete values contract remains readable in an
                 # instance subset. Omitted placements retain existing values
                 # (or None), but acquire no active optimization coordinates.
@@ -382,17 +392,16 @@ def write_parameter_state(root, parameter_state, *, scene_ref='scene.json', prep
 class SceneParameterModel:
     """Present scene topology plus one common parameter layout for all prints."""
     def __init__(self, scene, scene_path, *, local_charts=None, optimize_scene=False):
+        from .print_assets import resolve_instance
         self.scene, self.scene_path = deepcopy(scene), Path(scene_path).resolve()
         self.initial_state = compile_scene_parameters(scene, scene_path, local_charts=local_charts, optimize_scene=optimize_scene)
         self.assets = read_scene_assets(scene, scene_path)
         self.paths = {}
         for reference, assets in self.assets:
-            templates = {t['id']:t for t in assets['templates']}
             selected = reference.get('instance_ids', [reference.get('instance_id')])
-            for instance in assets['instances']:
-                if instance['id'] not in selected:
-                    continue
-                for path in templates[instance['template_id']]['paths']:
+            for instance_id in selected:
+                instance, template, _, _ = resolve_instance(assets, instance_id)
+                for path in template['paths']:
                     identity = instance['id']+'::'+path['id']
                     if identity in self.paths:
                         raise ValueError('Duplicate compiled print feature path')

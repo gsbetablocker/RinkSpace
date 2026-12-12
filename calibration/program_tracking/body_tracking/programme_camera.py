@@ -14,6 +14,7 @@ from .source_visible_model import camera_centres
 SHARED_SNAPSHOT_SCHEMAS = (
     'rinkspace.ankara_shared_trapezoid_programme_fit.v1',
     'rinkspace.programme_joint_refinement.v1',
+    'rinkspace.provisional_final_programme_fit.v1',
 )
 
 
@@ -57,6 +58,15 @@ def registered_camera_binding(record_path, record, packet, shot_ids, *, native_l
     from .rebuild_body_fit import FixedNativeProjector
 
     camera = record['camera']
+    if record.get('schema') == 'rinkspace.provisional_final_programme_fit.v1':
+        binding = record['binding']
+        payload = Path(binding['path']).read_bytes()
+        if sha256(payload).hexdigest() != binding['sha256']:
+            raise ValueError('Designated grid fit has changed')
+        fit = json.loads(payload)
+        for key in ('event_id', 'programme_id', 'version_id', 'camera', 'geometry_binding', 'source', 'scope', 'shots'):
+            if fit[key] != record[key]:
+                raise ValueError('Designated grid fit disagrees with programme registration: '+key)
     if record.get('schema') in SHARED_SNAPSHOT_SCHEMAS:
         bound = record['geometry_binding']
         geometry = dict(bound['snapshot'], structure=bound['structure'],

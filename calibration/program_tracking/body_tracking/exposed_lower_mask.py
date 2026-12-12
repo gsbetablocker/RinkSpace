@@ -618,7 +618,10 @@ def run_programme_shots(
     shot_ids: list[str],
     attire_mode: str = "half_covered_tights",
     skip_videos: bool = False,
+    sam_batch_size: int = 24,
 ) -> dict:
+    if sam_batch_size < 1:
+        raise ValueError("SAM batch size must be positive")
     t_start = time.perf_counter()
     scope = json.loads(scope_json.read_text(encoding="utf-8"))
     video_path = Path(scope["source"]["registered_path"])
@@ -736,8 +739,8 @@ def run_programme_shots(
 
                 with torch.inference_mode():
                     for _, t_list in groups.items():
-                        for b0 in range(0, len(t_list), 24):
-                            sub_t = t_list[b0 : b0 + 24]
+                        for b0 in range(0, len(t_list), sam_batch_size):
+                            sub_t = t_list[b0 : b0 + sam_batch_size]
                             inp = sam_proc(
                                 images=[crops_rgb[t] for t in sub_t],
                                 input_boxes=[[infos[t]["ps_w_box"]] for t in sub_t],
@@ -930,10 +933,11 @@ def main():
     ap.add_argument("--shots", nargs="+", required=True)
     ap.add_argument("--attire-mode", default="half_covered_tights", choices=["half_covered_tights", "bare_boot"])
     ap.add_argument("--skip-videos", action="store_true")
+    ap.add_argument("--sam-batch-size", type=int, default=24)
     args = ap.parse_args()
     res = run_programme_shots(
         args.scope_json, args.pretrained_dir, args.out_dir, args.shots,
-        attire_mode=args.attire_mode, skip_videos=args.skip_videos,
+        attire_mode=args.attire_mode, skip_videos=args.skip_videos, sam_batch_size=args.sam_batch_size,
     )
     print("DONE:", json.dumps(res, ensure_ascii=False))
 

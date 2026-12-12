@@ -104,9 +104,8 @@ RS_HD inline int column_position(const int* columns,int begin,int count,int valu
     return lo<count&&columns[begin+lo]==value?lo:-1;
 }
 RS_HD inline size_t upper_index(int n,int i,int j){return size_t(i)*n-size_t(i)*(i-1)/2+j-i;}
-// A single unweighted pixel factor has exactly two Jacobian rows. Store those
-// rows rather than its quadratic-size outer product. Correlated/multi-row
-// components retain packed symmetric storage. Public diagnostics stay dense.
+// A single two-dimensional observation contributes two whitened Jacobian rows.
+// Their outer products, after robust weighting, give its entire normal matrix.
 RS_HD inline double component_h(const double* h,const ComponentPlan& c,int i,int j){
     if(c.normal_rank==2){const double* a=h+c.packed_h;const int stride=c.normal_stride?c.normal_stride:c.dim;return a[i]*a[j]+a[stride+i]*a[stride+j];}
     return h[c.packed_h+(i<=j?upper_index(c.dim,i,j):upper_index(c.dim,j,i))];
@@ -290,9 +289,10 @@ __global__ void whiten_corner_locals_kernel(LinearView l,const double* output,co
 __global__ void loss_kernel(LinearView l,const double* white,double* stats){int gi=blockIdx.x*blockDim.x+threadIdx.x;if(gi<l.ng)group_loss(l,gi,white,stats+3*size_t(gi));}
 __global__ void block_kernel(LinearView l,const double* white,const double* stats,double* h,double* gradient){
     int ci=blockIdx.x;auto c=l.components[ci];size_t square=size_t(c.dim)*c.dim;
-    if(c.normal_rank==2){auto g=l.groups[l.component_groups[c.group_begin]];
+    if(c.normal_rank==2){int gi=l.component_groups[c.group_begin];auto g=l.groups[gi];
+        double scale=std::sqrt(stats[3*size_t(gi)+1]);
         for(int i=threadIdx.x;i<c.dim;i+=blockDim.x){
-            if(!c.normal_stride){h[c.packed_h+i]=white[g.white+1+i];h[c.packed_h+c.dim+i]=white[g.white+c.dim+2+i];}
+            if(!c.normal_stride){h[c.packed_h+i]=scale*white[g.white+1+i];h[c.packed_h+c.dim+i]=scale*white[g.white+c.dim+2+i];}
             gradient[c.g+i]=block_element(l,ci,i,0,true,white,stats);}
         return;}
     for(size_t i=threadIdx.x;i<square+c.dim;i+=blockDim.x){
@@ -445,10 +445,24 @@ struct Linearization {
         row_local.assign(ids,ids+nids);members.assign(rows,rows+nrows);
         std::vector<int> parent(nlocal),claimed(v.n,0),local_seen(nlocal,-1);std::iota(parent.begin(),parent.end(),0);
         auto root=[&](int i){while(parent[i]!=i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
+        auto board_station=[&](int code){
+            return v.paths&&code>=0&&size_t(code)<v.npaths&&v.paths[7*code]==7&&
+                   (!v.scene_paths||v.scene_paths[code].type==0);
+        };
         for(size_t row=0;row<v.n;++row){int local=ids[row];
             if(v.profile_enabled&&v.profile_ids&&v.profile_ids[row]>=0&&local>=0)throw std::invalid_argument("query station is an implicit intersection, not a free local unknown");
             if(local< -1||local>=int(nlocal))throw std::invalid_argument("station identity out of range");
-            if(local>=0){int old=local_seen[local];if(old>=0&&(v.codes[old]!=v.codes[row]||v.stations[old]!=v.stations[row]))throw std::invalid_argument("shared material station has conflicting entity/value");local_seen[local]=int(row);}}
+            if(local>=0){
+                int old=local_seen[local];
+                if(old>=0){
+                    bool same_chart=v.codes[old]==v.codes[row]||
+                        (v.shared_board_stations&&board_station(v.codes[old])&&board_station(v.codes[row]));
+                    if(!same_chart||v.stations[old]!=v.stations[row])
+                        throw std::invalid_argument("shared material station has conflicting entity/value");
+                }
+                local_seen[local]=int(row);
+            }
+        }
         for(int seen:local_seen)if(seen<0)throw std::invalid_argument("unreferenced local variable");
         groups.reserve(ng);
         for(int gi=0;gi<ng;++gi){int begin=offsets[gi],end=offsets[gi+1],rank=ranks[gi];
@@ -539,7 +553,7 @@ struct Linearization {
             int id=intern(cols);auto pat=patterns[id];int dim=bounded(size_t(pat.count)+ll.size());component_patterns.push_back(id);
             components.push_back({bounded(component_locals.size()),bounded(ll.size()),bounded(component_groups.size()),bounded(gg.size()),dim,h_count,g_count,pat.begin,pat.count,0,packed_h_count});
             auto& component=components.back();
-            if(pixels&&gg.size()==1&&groups[gg[0]].count==1&&groups[gg[0]].rank==2)component.normal_rank=2;
+            if(gg.size()==1&&groups[gg[0]].count==1&&groups[gg[0]].rank==2)component.normal_rank=2;
             h_count+=checked_product(size_t(dim),size_t(dim));
             packed_h_count+=component.normal_rank==2?2*size_t(dim):checked_product(size_t(dim),size_t(dim)+1)/2;
             g_count+=dim;max_component_q=std::max(max_component_q,pat.count);
@@ -551,7 +565,7 @@ struct Linearization {
         // rows in white. Read that immutable linearization directly instead
         // of keeping a second multi-GB rank-two copy. Mixed/shared/correlated
         // components retain their existing packed normal storage.
-        rank2_white_storage=!components.empty()&&std::all_of(components.begin(),components.end(),[](const auto& c){return c.normal_rank==2;});
+        rank2_white_storage=pixels&&!components.empty()&&std::all_of(components.begin(),components.end(),[](const auto& c){return c.normal_rank==2;});
         if(rank2_white_storage)for(auto& c:components){
             const auto& g=groups[component_groups[c.group_begin]];c.packed_h=g.white+1;c.normal_stride=c.dim+1;
         }
