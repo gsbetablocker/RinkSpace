@@ -1,0 +1,1615 @@
+{
+  "schema": "rinkspace.coupled-local-refinement.v1",
+  "programme": "okada_mei_sp",
+  "programme_id": "okada_mei_sp",
+  "source_sha256": "e8b53966d56e72f3842d92c3ecbe6e9cc7e4670b7d0c9bd12f58fd2cff5ad57d",
+  "time_base": [1, 12800],
+  "base_version": "v4_general_adaptive",
+  "stream_drop_pts": [
+    { "pts": 582400, "mult": 2 },
+    { "pts": 1315072, "mult": 2 },
+    { "pts": 1319936, "mult": 2 },
+    { "pts": 1426432, "mult": 2 },
+    { "pts": 1744128, "mult": 2 }
+  ],
+  "description": "C2-clamped local physical refinement for Mei Okada SP (S01-S09, PTS 283136..2415104, barefoot stature 1.5267m, calibrated SkateBinding): (b1) S01 opening stationary hold (22.12-22.92s) & push-off, S09 ending lunge hold, and 4 scored jumps (3F+3T, 2A, 3Lz) camera-ray depth ordering & ice-contact polish; (b2) 3 spins (FCSp4, LSp4, CCoSp4) exact CCW monotonic winding & grasp closure; (b3) whole-programme crossovers, S01 opening turn & push-off, shot cuts, PTS-clock stream-drop transitions, 16 raw-frame pixel observation files, and zero rigid skate-mesh intersection polish; (b4) surgical spin free-leg phase & change-of-foot depth polish; (b5) CCoSp4 sit free-leg bridge & S09 flat perpendicular drag lunge; (b6) S01 19.960s stereo-matched opening standing pose & monotonic CCW turn; (b7) surgical final whole-programme local twitch & 3D penetration polish.",
+  "batches": [
+    {
+      "id": "b1_opening_ending_and_jumps",
+      "pts_clock_at_stream_drops": true,
+      "enable_associated_face_shots": ["s01", "s09"],
+      "cut_smooth_half_s": 0.09,
+      "skate_pair_pad_m": 0.008,
+      "skate_leg_pad_m": 0.008,
+      "leg_pair_rad_scale": 0.80,
+      "arm_tor_rad_scale": 1.02,
+      "arm_capsule_clearance_scale": 1.02,
+      "min_trans_clearance_alpha": 0.03,
+      "windows": [
+        { "name": "w01_s01_opening_stationary_and_push", "core_range_s": [22.12, 25.15], "pad_s": 0.24 },
+        { "name": "w02_s02_3F_3T_combo", "core_range_s": [47.90, 50.36], "pad_s": 0.24 },
+        { "name": "w03_s05_2A", "core_range_s": [77.46, 78.82], "pad_s": 0.24 },
+        { "name": "w04_s07_3Lz", "core_range_s": [116.94, 118.04], "pad_s": 0.24 },
+        { "name": "w05_s09_ending_lunge_hold", "core_range_s": [188.00, 188.68], "pad_s": 0.24 }
+      ],
+      "restore_rtmw_lower_body_ranges": [
+        {
+          "shot": "s01",
+          "range_s": [24.02, 24.30],
+          "min_score": 2.0,
+          "min_foot_score": 1.8,
+          "max_v": 1058.0,
+          "include_feet": true,
+          "reject_duplicate_collapse": true
+        }
+      ],
+      "suppress_auto_obs": [
+        { "range_s": [48.11, 48.13], "target": "body_slots", "slots": [12] },
+        { "range_s": [48.11, 48.13], "target": "foot_R" },
+        { "range_s": [48.63, 48.65], "target": "foot_both" },
+        { "range_s": [48.75, 48.77], "target": "body_slots", "slots": [11] },
+        { "range_s": [48.75, 48.77], "target": "foot_L" },
+        { "range_s": [78.39, 78.43], "target": "body_slots", "slots": [11] },
+        { "range_s": [78.39, 78.43], "target": "foot_L" }
+      ],
+      "slerp_bridge_ranges": [
+        { "range_s": [22.98, 23.58], "joints": [3, 6, 9], "sync_skates_to_fk": false, "update_prior": true }
+      ],
+      "grounded_stance_tracks": [
+        {
+          "range_s": [22.12, 24.04],
+          "suppress_ankles_until_s": 24.00,
+          "suppress_knees_until_s": 23.78,
+          "suppress_hips_range_s": [22.12, 23.40],
+          "move_xy_sigma_m": 0.024,
+          "hold_xy_sigma_m": 0.005,
+          "pelvis_x_sigma_m": 0.022,
+          "pelvis_y_sigma_m": 0.028,
+          "pelvis_z_sigma_m": 0.018,
+          "tether_pelvis_rot": true,
+          "pelvis_rot_sigma_deg": 7.0,
+          "heading_sigma_deg": 4.5,
+          "left_keyframes": [
+            { "range_s": [22.12, 23.02], "xy_m": [6.93, -3.79], "heading_deg": -64.0, "pitch_deg": 48.0 },
+            { "range_s": [23.22, 23.24], "xy_m": [7.22, -3.60], "heading_deg": -14.0, "pitch_deg": 10.0 },
+            { "range_s": [23.38, 23.40], "xy_m": [7.44, -3.43], "heading_deg": 28.0, "pitch_deg": 0.0 },
+            { "range_s": [23.54, 23.58], "xy_m": [7.62, -3.28], "heading_deg": 62.0, "pitch_deg": 0.0 },
+            { "range_s": [23.80, 23.82], "xy_m": [7.96, -2.98], "heading_deg": 146.0, "pitch_deg": 0.0 },
+            { "range_s": [24.00, 24.04], "xy_m": [8.17, -2.92], "heading_deg": 228.0, "pitch_deg": 0.0 }
+          ],
+          "right_keyframes": [
+            { "range_s": [22.12, 23.02], "xy_m": [7.28, -3.87], "heading_deg": -84.0, "pitch_deg": 0.0 },
+            { "range_s": [23.22, 23.24], "xy_m": [7.52, -3.72], "heading_deg": -30.0, "pitch_deg": 0.0 },
+            { "range_s": [23.38, 23.40], "xy_m": [7.73, -3.58], "heading_deg": 14.0, "pitch_deg": 0.0 },
+            { "range_s": [23.54, 23.58], "xy_m": [7.92, -3.42], "heading_deg": 52.0, "pitch_deg": 0.0 },
+            { "range_s": [23.80, 23.82], "xy_m": [8.18, -2.84], "heading_deg": 140.0, "pitch_deg": 0.0 },
+            { "range_s": [24.00, 24.04], "xy_m": [8.31, -2.60], "heading_deg": 228.0, "pitch_deg": 12.0 }
+          ],
+          "pelvis_keyframes": [
+            { "range_s": [22.12, 23.02], "x_m": 7.26, "y_m": -3.88, "z_m": 0.906, "heading_deg": -53.0 },
+            { "range_s": [23.22, 23.24], "x_m": 7.42, "y_m": -3.68, "z_m": 0.892, "heading_deg": -6.0 },
+            { "range_s": [23.54, 23.58], "x_m": 7.77, "y_m": -3.35, "z_m": 0.888, "heading_deg": 65.0 },
+            { "range_s": [23.80, 23.82], "x_m": 8.06, "y_m": -2.93, "z_m": 0.890, "heading_deg": 150.0 },
+            { "range_s": [24.00, 24.04], "x_m": 8.19, "y_m": -2.87, "z_m": 0.885, "heading_deg": 235.0 }
+          ]
+        }
+      ],
+      "stationary_holds": [
+        {
+          "range_s": [22.12, 23.00],
+          "skates": ["left", "right"],
+          "knees": ["left", "right"],
+          "freeze_skate_pose": true,
+          "freeze_pelvis": true,
+          "freeze_pelvis_rot": true,
+          "freeze_body_joints": [0, 1, 2, 4, 5, 7, 8],
+          "sigma_mm": 1.8,
+          "sigma_deg": 0.45
+        },
+        {
+          "range_s": [188.50, 188.68],
+          "skates": ["left", "right"],
+          "freeze_skate_pose": true,
+          "freeze_pelvis": true,
+          "sigma_mm": 1.8,
+          "sigma_deg": 0.55
+        },
+        {
+          "range_s": [188.56, 188.68],
+          "skates": ["left", "right"],
+          "freeze_skate_pose": true,
+          "freeze_pelvis": true,
+          "freeze_body_pose": true,
+          "sigma_mm": 1.6,
+          "sigma_deg": 0.45
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [22.12, 23.02],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.95, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.95, 0.0],
+          "standing_lock": true
+        },
+        {
+          "range_s": [23.04, 23.34],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.45, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.35, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [23.36, 24.00],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.0, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.0, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [24.02, 24.10],
+          "cp": [0.0, 0.85, 0.0, 0.15],
+          "heel_lift": [0.0, 0.65],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.0, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [188.42, 188.68],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.0, 0.65],
+          "toe_pick": [0.0, 0.72]
+        }
+      ],
+      "camera_depth_order_constraints": [],
+      "relax_prior_ranges": [
+        { "range_s": [48.00, 49.00], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.12 },
+        { "range_s": [49.50, 50.16], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.12 },
+        { "range_s": [77.66, 78.75], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.12 },
+        { "range_s": [117.14, 117.86], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.12 },
+        { "range_s": [188.36, 188.68], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.06 }
+      ],
+      "observation_files": [
+        "fit_v11/acceleration_pixels_1119.json",
+        "fit_v11/action_glides_1119.json",
+        "fit_v11/continuity_steel_1119.json",
+        "fit_v11/crossing_169_1119.json",
+        "fit_v11/limb_support_1119.json",
+        "fit_v11/overlap_bearing_1119.json",
+        "fit_v11/overlap_blades_1119.json",
+        "fit_v11/pose_observations_1120.json",
+        "fit_v11/sitspin_pixels_1119.json",
+        "fit_v11/sitspin_turn_ends_1119.json",
+        "fit_v11/spin_pair_pixels_1119.json",
+        "fit_v11/support_runner_1119.json",
+        "fit_v11/support_turn_pixels_1119.json",
+        "fit_v11/transfer_blades_1119.json",
+        "fit_v11/transfer_rims_1119.json",
+        "fit_v11/turn_boot_1119.json"
+      ]
+    },
+    {
+      "id": "b2_three_spins_monotonic_and_grasp",
+      "pts_clock_at_stream_drops": true,
+      "skate_pair_pad_m": 0.008,
+      "skate_leg_pad_m": 0.008,
+      "leg_pair_rad_scale": 0.80,
+      "arm_tor_rad_scale": 1.02,
+      "arm_capsule_clearance_scale": 1.03,
+      "min_trans_clearance_alpha": 0.03,
+      "windows": [
+        { "name": "w01_s05_fcsp_fly_catch_and_kneel_exit", "core_range_s": [81.08, 94.24], "pad_s": 0.26 },
+        { "name": "w02_s09_lsp_layback_catch_biellmann", "core_range_s": [156.26, 165.76], "pad_s": 0.26 },
+        { "name": "w03_s09_ccosp_combo_spin", "core_range_s": [171.56, 184.86], "pad_s": 0.26 }
+      ],
+      "suppress_auto_obs": [
+        { "range_s": [48.63, 48.65], "target": "foot_both" },
+        { "range_s": [48.75, 48.77], "target": "body_slots", "slots": [11] },
+        { "range_s": [48.75, 48.77], "target": "foot_L" },
+        { "range_s": [81.51, 81.53], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [81.51, 81.53], "target": "foot_L" },
+        { "range_s": [81.61, 81.63], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [81.61, 81.63], "target": "foot_L" },
+        { "range_s": [82.33, 82.37], "target": "body_slots", "slots": [11] },
+        { "range_s": [82.33, 82.37], "target": "foot_L" },
+        { "range_s": [82.41, 82.51], "target": "body_slots", "slots": [11] },
+        { "range_s": [82.41, 82.51], "target": "foot_L" },
+        { "range_s": [85.35, 85.41], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [85.35, 85.41], "target": "foot_L" },
+        { "range_s": [85.47, 85.53], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [85.47, 85.53], "target": "foot_L" },
+        { "range_s": [85.59, 85.61], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [85.59, 85.61], "target": "foot_L" },
+        { "range_s": [93.99, 94.01], "target": "body_slots", "slots": [11] },
+        { "range_s": [93.99, 94.01], "target": "foot_L" },
+        { "range_s": [158.13, 158.17], "target": "body_slots", "slots": [11, 12] },
+        { "range_s": [158.13, 158.17], "target": "foot_both" },
+        { "range_s": [162.95, 163.05], "target": "body_slots", "slots": [12] },
+        { "range_s": [162.95, 163.05], "target": "foot_R" },
+        { "range_s": [177.21, 177.23], "target": "body_slots", "slots": [11] },
+        { "range_s": [177.21, 177.23], "target": "foot_L" },
+        { "range_s": [178.65, 178.71], "target": "body_slots", "slots": [12] },
+        { "range_s": [178.65, 178.71], "target": "foot_R" }
+      ],
+      "spin_rotation_ranges": [
+        {
+          "range_s": [85.38, 86.02],
+          "enforce_range_s": [81.62, 92.52],
+          "support_foot": "right",
+          "direction": "ccw",
+          "reseed_winding": true,
+          "extra_turns": 1,
+          "turn_keyframes_s": [85.58, 85.82],
+          "min_rate_rev_s": 1.05,
+          "min_thorax_rate_rev_s": 0.92,
+          "min_head_rate_rev_s": 0.80,
+          "max_alpha_rev_s2": 6.0
+        },
+        {
+          "range_s": [157.66, 158.12],
+          "enforce_range_s": [156.56, 160.34],
+          "support_foot": "left",
+          "direction": "ccw",
+          "reseed_winding": true,
+          "extra_turns": 1,
+          "turn_keyframes_s": [157.78, 157.94],
+          "min_rate_rev_s": 1.30,
+          "min_thorax_rate_rev_s": 1.10,
+          "min_head_rate_rev_s": 0.92,
+          "max_alpha_rev_s2": 6.2
+        },
+        {
+          "range_s": [160.38, 160.84],
+          "enforce_range_s": [160.34, 165.30],
+          "support_foot": "left",
+          "direction": "ccw",
+          "reseed_winding": true,
+          "extra_turns": 1,
+          "turn_keyframes_s": [160.52, 160.68],
+          "min_rate_rev_s": 1.30,
+          "min_thorax_rate_rev_s": 1.10,
+          "min_head_rate_rev_s": 0.92,
+          "max_alpha_rev_s2": 6.2
+        },
+        {
+          "range_s": [176.20, 176.68],
+          "enforce_range_s": [171.88, 178.96],
+          "support_foot": "left",
+          "direction": "ccw",
+          "reseed_winding": true,
+          "extra_turns": 1,
+          "turn_keyframes_s": [176.34, 176.50],
+          "min_rate_rev_s": 1.25,
+          "min_thorax_rate_rev_s": 1.05,
+          "min_head_rate_rev_s": 0.90,
+          "max_alpha_rev_s2": 6.2
+        },
+        {
+          "range_s": [175.32, 178.88],
+          "enforce_range_s": [174.80, 178.96],
+          "support_foot": "left",
+          "direction": "ccw",
+          "reseed_winding": true,
+          "extra_turns": 0,
+          "min_rate_rev_s": 1.25,
+          "min_thorax_rate_rev_s": 1.05,
+          "min_head_rate_rev_s": 0.90,
+          "max_alpha_rev_s2": 6.2
+        },
+        {
+          "range_s": [179.30, 184.46],
+          "enforce_range_s": [179.30, 184.46],
+          "support_foot": "right",
+          "direction": "ccw",
+          "reseed_winding": false,
+          "min_rate_rev_s": 1.25,
+          "min_thorax_rate_rev_s": 1.10,
+          "min_head_rate_rev_s": 0.95,
+          "max_alpha_rev_s2": 6.2
+        }
+      ],
+      "spin_rocker_ranges_s": [
+        { "range_s": [81.80, 92.42], "support_foot": "right", "pivot_vel_tol_m_s": 0.22, "pivot_acc_tol_m_s2": 2.4 },
+        { "range_s": [156.75, 165.20], "support_foot": "left", "pivot_vel_tol_m_s": 0.20, "pivot_acc_tol_m_s2": 2.2 },
+        { "range_s": [172.00, 178.98], "support_foot": "left", "pivot_vel_tol_m_s": 0.22, "pivot_acc_tol_m_s2": 2.4 },
+        { "range_s": [179.22, 184.40], "support_foot": "right", "pivot_vel_tol_m_s": 0.22, "pivot_acc_tol_m_s2": 2.4 }
+      ],
+      "spin_flexibility_ranges_s": [
+        [85.80, 92.60],
+        [156.52, 165.38],
+        [174.80, 178.96],
+        [180.66, 184.50]
+      ],
+      "layback_flex_ranges_s": [
+        [156.56, 165.34]
+      ],
+      "layback_head_ranges_s": [
+        {
+          "range_s": [160.16, 161.16],
+          "support_foot": "left",
+          "min_thorax_tilt_deg": 43.0,
+          "seed_pure_back_arch": false,
+          "relax_spine_prior": true
+        }
+      ],
+      "sit_spin_fold_ranges_s": [
+        [174.80, 178.96],
+        [179.28, 180.52]
+      ],
+      "gate_elevated_free_foot_ranges": [
+        {
+          "range_s": [81.64, 92.50],
+          "support_foot": "right",
+          "min_lift_px": 52.0,
+          "min_ankle_lift_px": 40.0,
+          "auto_unswap_vertical": true,
+          "recover_collapsed_support_obs": true,
+          "restore_free_ankle": true
+        },
+        {
+          "range_s": [156.58, 161.78],
+          "support_foot": "left",
+          "min_lift_px": 12.0,
+          "min_ankle_lift_px": 8.0,
+          "auto_unswap_vertical": true,
+          "recover_collapsed_support_obs": true,
+          "restore_free_ankle": true
+        },
+        {
+          "range_s": [161.80, 165.05],
+          "support_foot": "left",
+          "min_lift_px": 175.0,
+          "min_ankle_lift_px": 155.0,
+          "auto_unswap_vertical": true,
+          "recover_collapsed_support_obs": true,
+          "restore_free_ankle": true
+        },
+        {
+          "range_s": [165.06, 165.32],
+          "support_foot": "left",
+          "min_lift_px": 50.0,
+          "min_ankle_lift_px": 38.0,
+          "auto_unswap_vertical": true,
+          "recover_collapsed_support_obs": true,
+          "restore_free_ankle": true
+        },
+        {
+          "range_s": [180.70, 184.46],
+          "support_foot": "right",
+          "min_lift_px": 52.0,
+          "min_ankle_lift_px": 40.0,
+          "auto_unswap_vertical": true,
+          "recover_collapsed_support_obs": true,
+          "restore_free_ankle": true
+        }
+      ],
+      "spin_grasp_constraints": [
+        {
+          "range_s": [86.16, 92.50],
+          "foot": "left",
+          "hands": "left",
+          "target": "rear_blade",
+          "tol_m": 0.024,
+          "free_hand_min_blade_dist_m": 0.28,
+          "taper_free_start_s": 0.10,
+          "taper_free_end_s": 0.14,
+          "auto_unswap_2d_arms": true,
+          "seed_ik": true,
+          "arm_prior_scale": 0.04,
+          "free_arm_prior_scale": 0.05
+        },
+        {
+          "range_s": [156.60, 161.18],
+          "foot": "right",
+          "hands": "none",
+          "target": "full_blade",
+          "free_hand_min_blade_dist_m": 0.24,
+          "taper_free_end_s": 0.14,
+          "seed_ik": false,
+          "arm_prior_scale": 0.08
+        },
+        {
+          "range_s": [161.36, 163.40],
+          "foot": "right",
+          "hands": "right",
+          "target": "rear_blade",
+          "tol_m": 0.025,
+          "free_hand_min_blade_dist_m": 0.25,
+          "taper_free_start_s": 0.08,
+          "taper_free_end_s": 0.10,
+          "auto_unswap_2d_arms": true,
+          "seed_ik": true,
+          "arm_prior_scale": 0.04,
+          "free_arm_prior_scale": 0.04
+        },
+        {
+          "range_s": [163.50, 165.30],
+          "foot": "right",
+          "hands": "both",
+          "target": "full_blade",
+          "tol_m": 0.028,
+          "auto_unswap_2d_arms": true,
+          "max_catch_wrist_blade_px": 100.0,
+          "seed_ik": true,
+          "arm_prior_scale": 0.04
+        },
+        {
+          "range_s": [180.74, 184.42],
+          "foot": "left",
+          "hands": "both",
+          "target": "full_blade",
+          "tol_m": 0.030,
+          "auto_unswap_2d_arms": true,
+          "max_catch_wrist_blade_px": 105.0,
+          "seed_ik": true,
+          "arm_prior_scale": 0.04
+        }
+      ],
+      "corotating_spin_holds": [
+        { "range_s": [81.85, 85.20], "support_foot": "right", "phase_from_support_skate": true, "pos_weight": 0.55, "rot_weight": 0.45 },
+        { "range_s": [86.30, 92.35], "support_foot": "right", "phase_from_support_skate": true, "pos_weight": 0.65, "rot_weight": 0.55 },
+        { "range_s": [158.20, 161.10], "support_foot": "left", "phase_from_support_skate": true, "pos_weight": 0.60, "rot_weight": 0.48 },
+        { "range_s": [161.45, 163.35], "support_foot": "left", "phase_from_support_skate": true, "pos_weight": 0.60, "rot_weight": 0.50 },
+        { "range_s": [163.60, 165.22], "support_foot": "left", "phase_from_support_skate": true, "pos_weight": 0.65, "rot_weight": 0.55 },
+        { "range_s": [172.00, 174.52], "support_foot": "left", "phase_from_support_skate": true, "pos_weight": 0.55, "rot_weight": 0.45 },
+        { "range_s": [175.10, 178.88], "support_foot": "left", "phase_from_support_skate": true, "pos_weight": 0.85, "rot_weight": 0.65 },
+        { "range_s": [179.34, 180.48], "support_foot": "right", "phase_from_support_skate": true, "pos_weight": 0.55, "rot_weight": 0.45 },
+        { "range_s": [180.85, 184.35], "support_foot": "right", "phase_from_support_skate": true, "pos_weight": 0.65, "rot_weight": 0.55 }
+      ],
+      "contact_overrides": [
+        { "range_s": [174.80, 178.98], "cp": [0.0, 1.0, 0.0, 0.0], "knee_down": [0.0, 0.0] },
+        { "range_s": [179.22, 184.42], "cp": [0.0, 0.0, 1.0, 0.0], "knee_down": [0.0, 0.0] }
+      ],
+      "relax_prior_ranges": [
+        { "range_s": [81.40, 81.75], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.08, "root_scale": 0.12 },
+        { "range_s": [85.20, 94.15], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "scale": 0.05, "root_scale": 0.06 },
+        { "range_s": [156.50, 165.45], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "scale": 0.05, "root_scale": 0.05 },
+        { "range_s": [171.80, 184.60], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "scale": 0.05, "root_scale": 0.05 }
+      ],
+      "observation_files": [
+        "fit_v11/acceleration_pixels_1119.json",
+        "fit_v11/action_glides_1119.json",
+        "fit_v11/continuity_steel_1119.json",
+        "fit_v11/crossing_169_1119.json",
+        "fit_v11/limb_support_1119.json",
+        "fit_v11/overlap_bearing_1119.json",
+        "fit_v11/overlap_blades_1119.json",
+        "fit_v11/pose_observations_1120.json",
+        "fit_v11/sitspin_pixels_1119.json",
+        "fit_v11/sitspin_turn_ends_1119.json",
+        "fit_v11/spin_pair_pixels_1119.json",
+        "fit_v11/support_runner_1119.json",
+        "fit_v11/support_turn_pixels_1119.json",
+        "fit_v11/transfer_blades_1119.json",
+        "fit_v11/transfer_rims_1119.json",
+        "fit_v11/turn_boot_1119.json"
+      ]
+    },
+    {
+      "id": "b3_crossovers_steps_and_zero_collision",
+      "pts_clock_at_stream_drops": true,
+      "enable_associated_face_shots": ["s01"],
+      "cut_smooth_half_s": 0.09,
+      "skate_pair_pad_m": 0.0085,
+      "skate_leg_pad_m": 0.008,
+      "leg_pair_rad_scale": 0.80,
+      "arm_tor_rad_scale": 1.03,
+      "arm_capsule_clearance_scale": 1.04,
+      "min_trans_clearance_alpha": 0.03,
+      "windows": [
+        { "name": "w00_s01_opening_and_cross_22_26s", "core_range_s": [22.12, 26.54], "pad_s": 0.20 },
+        { "name": "w02_s01_cross_29_37s", "core_range_s": [29.00, 37.12], "pad_s": 0.20 },
+        { "name": "w03_s01_s02_cut_and_drop_41_45s", "core_range_s": [40.98, 45.68], "pad_s": 0.16 },
+        { "name": "w04_s02_s04_steps_51_64s", "core_range_s": [51.16, 64.56], "pad_s": 0.20 },
+        { "name": "w05_s04_s05_steps_66_76s", "core_range_s": [66.85, 76.45], "pad_s": 0.20 },
+        { "name": "w06_s05_s06_cross_and_drops_96_110s", "core_range_s": [95.92, 110.16], "pad_s": 0.20 },
+        { "name": "w07_s06_s07_cut_drop_and_pre3lz_111_116s", "core_range_s": [111.16, 116.56], "pad_s": 0.20 },
+        { "name": "w08_s07_stsq_119_123s", "core_range_s": [119.12, 123.48], "pad_s": 0.18 },
+        { "name": "w09_s07_s08_stsq_and_drop_130_137s", "core_range_s": [130.44, 137.66], "pad_s": 0.20 },
+        { "name": "w10_s09_transitions_144_155s", "core_range_s": [144.74, 154.70], "pad_s": 0.20 },
+        { "name": "w11_s09_post_lsp_and_pre_ccosp_166_170s", "core_range_s": [166.02, 169.92], "pad_s": 0.20 },
+        { "name": "w12_s09_outro_arms_186_187s", "core_range_s": [186.55, 187.45], "pad_s": 0.20 }
+      ],
+      "restore_rtmw_lower_body_ranges": [
+        {
+          "shot": "s01",
+          "range_s": [24.02, 24.30],
+          "min_score": 2.0,
+          "min_foot_score": 1.8,
+          "max_v": 1058.0,
+          "include_feet": true,
+          "reject_duplicate_collapse": true
+        }
+      ],
+      "slerp_bridge_ranges": [
+        { "range_s": [22.98, 23.58], "joints": [3, 6, 9], "sync_skates_to_fk": false, "update_prior": true }
+      ],
+      "grounded_stance_tracks": [
+        {
+          "range_s": [22.12, 24.04],
+          "suppress_ankles_until_s": 24.00,
+          "suppress_knees_until_s": 23.78,
+          "suppress_hips_range_s": [22.12, 23.40],
+          "move_xy_sigma_m": 0.024,
+          "hold_xy_sigma_m": 0.005,
+          "pelvis_x_sigma_m": 0.022,
+          "pelvis_y_sigma_m": 0.028,
+          "pelvis_z_sigma_m": 0.018,
+          "tether_pelvis_rot": true,
+          "pelvis_rot_sigma_deg": 7.0,
+          "heading_sigma_deg": 4.5,
+          "left_keyframes": [
+            { "range_s": [22.12, 23.02], "xy_m": [6.93, -3.79], "heading_deg": -64.0, "pitch_deg": 48.0 },
+            { "range_s": [23.22, 23.24], "xy_m": [7.22, -3.60], "heading_deg": -14.0, "pitch_deg": 10.0 },
+            { "range_s": [23.38, 23.40], "xy_m": [7.44, -3.43], "heading_deg": 28.0, "pitch_deg": 0.0 },
+            { "range_s": [23.54, 23.58], "xy_m": [7.62, -3.28], "heading_deg": 62.0, "pitch_deg": 0.0 },
+            { "range_s": [23.80, 23.82], "xy_m": [7.96, -2.98], "heading_deg": 146.0, "pitch_deg": 0.0 },
+            { "range_s": [24.00, 24.04], "xy_m": [8.17, -2.92], "heading_deg": 228.0, "pitch_deg": 0.0 }
+          ],
+          "right_keyframes": [
+            { "range_s": [22.12, 23.02], "xy_m": [7.28, -3.87], "heading_deg": -84.0, "pitch_deg": 0.0 },
+            { "range_s": [23.22, 23.24], "xy_m": [7.52, -3.72], "heading_deg": -30.0, "pitch_deg": 0.0 },
+            { "range_s": [23.38, 23.40], "xy_m": [7.73, -3.58], "heading_deg": 14.0, "pitch_deg": 0.0 },
+            { "range_s": [23.54, 23.58], "xy_m": [7.92, -3.42], "heading_deg": 52.0, "pitch_deg": 0.0 },
+            { "range_s": [23.80, 23.82], "xy_m": [8.18, -2.84], "heading_deg": 140.0, "pitch_deg": 0.0 },
+            { "range_s": [24.00, 24.04], "xy_m": [8.31, -2.60], "heading_deg": 228.0, "pitch_deg": 12.0 }
+          ],
+          "pelvis_keyframes": [
+            { "range_s": [22.12, 23.02], "x_m": 7.26, "y_m": -3.88, "z_m": 0.906, "heading_deg": -53.0 },
+            { "range_s": [23.22, 23.24], "x_m": 7.42, "y_m": -3.68, "z_m": 0.892, "heading_deg": -6.0 },
+            { "range_s": [23.54, 23.58], "x_m": 7.77, "y_m": -3.35, "z_m": 0.888, "heading_deg": 65.0 },
+            { "range_s": [23.80, 23.82], "x_m": 8.06, "y_m": -2.93, "z_m": 0.890, "heading_deg": 150.0 },
+            { "range_s": [24.00, 24.04], "x_m": 8.19, "y_m": -2.87, "z_m": 0.885, "heading_deg": 235.0 }
+          ]
+        }
+      ],
+      "stationary_holds": [
+        {
+          "range_s": [22.12, 23.00],
+          "skates": ["left", "right"],
+          "knees": ["left", "right"],
+          "freeze_skate_pose": true,
+          "freeze_pelvis": true,
+          "freeze_pelvis_rot": true,
+          "freeze_body_joints": [0, 1, 2, 4, 5, 7, 8],
+          "sigma_mm": 1.8,
+          "sigma_deg": 0.45
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [22.12, 23.02],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.95, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.95, 0.0],
+          "standing_lock": true
+        },
+        {
+          "range_s": [23.04, 23.34],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.45, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.35, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [23.36, 24.00],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.0, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.0, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [24.02, 24.10],
+          "cp": [0.0, 0.85, 0.0, 0.15],
+          "heel_lift": [0.0, 0.65],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.0, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [145.76, 145.88],
+          "cp": [0.0, 0.85, 0.0, 0.15],
+          "heel_lift": [0.0, 0.30],
+          "toe_pick": [0.0, 0.0],
+          "side_lying_boot": [0.0, 0.55],
+          "knee_down": [0.0, 0.0]
+        },
+        {
+          "range_s": [145.90, 147.26],
+          "cp": [0.0, 1.0, 0.0, 0.0],
+          "heel_lift": [0.0, 0.0],
+          "toe_pick": [0.0, 0.0],
+          "side_lying_boot": [0.0, 1.0],
+          "knee_down": [0.0, 0.0]
+        },
+        {
+          "range_s": [147.28, 147.36],
+          "cp": [0.0, 1.0, 0.0, 0.0],
+          "heel_lift": [0.0, 0.35],
+          "toe_pick": [0.0, 0.0],
+          "side_lying_boot": [0.0, 0.35],
+          "knee_down": [0.0, 0.0]
+        }
+      ],
+      "straight_knee_ranges": [
+        { "range_s": [145.80, 145.90], "foot": "right", "max_flex_deg": 24.0 },
+        { "range_s": [145.92, 147.28], "foot": "right", "max_flex_deg": 13.0 }
+      ],
+      "drag_lunge_constraints": [
+        {
+          "range_s": [145.82, 147.30],
+          "taper_s": 0.14,
+          "support_foot": "left",
+          "drag_roll_deg": 80.0,
+          "roll_tol_deg": 6.0,
+          "blade_perp_tol_deg": 15.0,
+          "blade_pitch_tol_deg": 3.0,
+          "min_trail_pelvis_m": 0.40,
+          "min_trail_skate_m": 0.50,
+          "max_cross_track_m": 0.24,
+          "max_drag_knee_flex_deg": 13.0,
+          "seed_ik": true
+        }
+      ],
+      "acrobatic_ranges_s": [
+        [145.74, 147.38]
+      ],
+      "turnout_relax_ranges_s": [
+        [145.74, 147.38]
+      ],
+      "spin_flexibility_ranges_s": [
+        [145.74, 147.38]
+      ],
+      "sit_spin_fold_ranges_s": [
+        [145.74, 147.38]
+      ],
+      "swap_auto_body_obs_ranges_s": [
+        [169.67, 169.71]
+      ],
+      "swap_auto_foot_obs_ranges_s": [
+        [169.67, 169.71]
+      ],
+      "restore_undamped_lower_body_ranges_s": [
+        [98.62, 99.06],
+        [169.52, 169.76]
+      ],
+      "camera_depth_order_constraints": [
+        { "range_s": [25.44, 25.58], "front_foot": "right", "min_ray_sep_m": 0.10 },
+        { "range_s": [34.70, 34.84], "front_foot": "right", "min_ray_sep_m": 0.10 },
+        { "range_s": [35.28, 35.52], "front_foot": "left", "min_ray_sep_m": 0.12 },
+        { "range_s": [41.56, 41.82], "front_foot": "right", "min_ray_sep_m": 0.10 },
+        { "range_s": [45.18, 45.44], "front_foot": "right", "min_ray_sep_m": 0.12 },
+        { "range_s": [53.72, 53.84], "front_foot": "left", "min_ray_sep_m": 0.09 },
+        { "range_s": [55.42, 55.78], "front_foot": "left", "min_ray_sep_m": 0.14 },
+        { "range_s": [62.88, 63.06], "front_foot": "left", "min_ray_sep_m": 0.10 },
+        { "range_s": [63.28, 63.44], "front_foot": "right", "min_ray_sep_m": 0.07 },
+        { "range_s": [66.86, 67.08], "front_foot": "right", "min_ray_sep_m": 0.09 },
+        { "range_s": [68.42, 68.66], "front_foot": "left", "min_ray_sep_m": 0.10 },
+        { "range_s": [70.06, 70.20], "front_foot": "left", "min_ray_sep_m": 0.10 },
+        { "range_s": [75.42, 75.82], "front_foot": "left", "min_ray_sep_m": 0.12 },
+        { "range_s": [98.66, 99.22], "front_foot": "right", "min_ray_sep_m": 0.15 },
+        { "range_s": [99.90, 100.04], "front_foot": "right", "min_ray_sep_m": 0.12 },
+        { "range_s": [102.58, 102.96], "front_foot": "left", "min_ray_sep_m": 0.14 },
+        { "range_s": [105.42, 105.78], "front_foot": "right", "min_ray_sep_m": 0.12 },
+        { "range_s": [111.58, 111.86], "front_foot": "right", "min_ray_sep_m": 0.10 },
+        { "range_s": [114.12, 114.28], "front_foot": "right", "min_ray_sep_m": 0.08 },
+        { "range_s": [119.22, 119.38], "front_foot": "left", "min_ray_sep_m": 0.12 },
+        { "range_s": [130.68, 131.02], "front_foot": "left", "min_ray_sep_m": 0.16 },
+        { "range_s": [133.26, 133.44], "front_foot": "right", "min_ray_sep_m": 0.08 },
+        { "range_s": [137.12, 137.44], "front_foot": "left", "min_ray_sep_m": 0.08 },
+        { "range_s": [144.86, 145.10], "front_foot": "right", "min_ray_sep_m": 0.12 },
+        { "range_s": [149.12, 149.44], "front_foot": "right", "min_ray_sep_m": 0.10 },
+        { "range_s": [166.08, 166.46], "front_foot": "right", "min_ray_sep_m": 0.12 },
+        { "range_s": [169.54, 169.78], "front_foot": "right", "min_ray_sep_m": 0.14 }
+      ],
+      "relax_prior_ranges": [
+        { "range_s": [23.85, 26.45], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.25 },
+        { "range_s": [29.02, 37.05], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.25 },
+        { "range_s": [41.02, 45.55], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.25 },
+        { "range_s": [51.20, 76.35], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.25 },
+        { "range_s": [96.00, 116.50], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.22 },
+        { "range_s": [119.15, 137.60], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.25 },
+        { "range_s": [144.80, 145.67], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.25 },
+        { "range_s": [145.68, 147.44], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.03, "root_scale": 0.12 },
+        { "range_s": [147.45, 154.60], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.25 },
+        { "range_s": [166.08, 169.85], "joints": [1, 2, 4, 5, 7, 8, 13, 14, 16, 17, 18, 19], "scale": 0.22 }
+      ],
+      "observation_files": [
+        "fit_v11/acceleration_pixels_1119.json",
+        "fit_v11/action_glides_1119.json",
+        "fit_v11/continuity_steel_1119.json",
+        "fit_v11/crossing_169_1119.json",
+        "fit_v11/limb_support_1119.json",
+        "fit_v11/overlap_bearing_1119.json",
+        "fit_v11/overlap_blades_1119.json",
+        "fit_v11/pose_observations_1120.json",
+        "fit_v11/sitspin_pixels_1119.json",
+        "fit_v11/sitspin_turn_ends_1119.json",
+        "fit_v11/spin_pair_pixels_1119.json",
+        "fit_v11/support_runner_1119.json",
+        "fit_v11/support_turn_pixels_1119.json",
+        "fit_v11/transfer_blades_1119.json",
+        "fit_v11/transfer_rims_1119.json",
+        "fit_v11/turn_boot_1119.json"
+      ],
+      "inline_observations": {
+        "provenance": "body_crossing_source_1202.json 用户确认 S06 102.64-102.92s 双刀钢刃像素片段",
+        "runner_segments": [
+          { "pts": 1313792, "foot": "left", "segment": [[1028, 976], [1034, 983]], "sigma_px": 4.2 },
+          { "pts": 1313792, "foot": "right", "segment": [[899, 968], [914, 965]], "sigma_px": 4.2 },
+          { "pts": 1314304, "foot": "left", "segment": [[1028, 975], [1038, 981]], "sigma_px": 4.2 },
+          { "pts": 1314304, "foot": "right", "segment": [[894, 972], [908, 968]], "sigma_px": 4.2 },
+          { "pts": 1314816, "foot": "left", "segment": [[1015, 969], [1028, 974]], "sigma_px": 4.2 },
+          { "pts": 1314816, "foot": "right", "segment": [[893, 967], [908, 965]], "sigma_px": 4.2 },
+          { "pts": 1315328, "foot": "left", "segment": [[997, 968], [1024, 969]], "sigma_px": 4.2 },
+          { "pts": 1315328, "foot": "right", "segment": [[914, 974], [931, 971]], "sigma_px": 4.2 },
+          { "pts": 1315584, "foot": "left", "segment": [[990, 963], [1017, 967]], "sigma_px": 4.2 },
+          { "pts": 1315584, "foot": "right", "segment": [[912, 970], [934, 964]], "sigma_px": 4.2 },
+          { "pts": 1316096, "foot": "right", "segment": [[929, 975], [947, 972]], "sigma_px": 4.2 },
+          { "pts": 1316608, "foot": "right", "segment": [[948, 955], [973, 959]], "sigma_px": 4.2 },
+          { "pts": 1317376, "foot": "right", "segment": [[929, 963], [976, 961]], "sigma_px": 4.2 }
+        ]
+      }
+    },
+    {
+      "id": "b4_spin_free_leg_and_change_foot_polish",
+      "pts_clock_at_stream_drops": true,
+      "skate_pair_pad_m": 0.0085,
+      "skate_leg_pad_m": 0.008,
+      "leg_pair_rad_scale": 0.80,
+      "arm_tor_rad_scale": 1.02,
+      "arm_capsule_clearance_scale": 1.03,
+      "min_trans_clearance_alpha": 0.03,
+      "windows": [
+        { "name": "w00_s01_cross_33_37s", "core_range_s": [33.62, 37.12], "pad_s": 0.18 },
+        { "name": "w01_s05_fcsp_fly_and_camel", "core_range_s": [81.18, 86.25], "pad_s": 0.24 },
+        { "name": "w02_s09_lsp_catch", "core_range_s": [162.50, 163.45], "pad_s": 0.22 },
+        { "name": "w03_s09_ccosp_sit_and_change", "core_range_s": [174.60, 180.50], "pad_s": 0.24 }
+      ],
+      "slerp_bridge_ranges": [
+        { "range_s": [33.76, 33.98], "joints": [1, 2, 4, 5, 7, 8], "sync_skates_to_fk": true, "reseed_lower_body_2d": false },
+        { "range_s": [36.74, 36.98], "joints": [1, 2, 4, 5, 7, 8], "sync_skates_to_fk": true, "reseed_lower_body_2d": false },
+        { "range_s": [178.55, 179.75], "joints": [], "bridge_pelvis_pos": true, "sync_skates_to_fk": true, "min_skate_z_m": 0.14, "reseed_lower_body_2d": false }
+      ],
+      "restore_undamped_lower_body_ranges_s": [
+        [36.78, 36.96]
+      ],
+      "camera_depth_order_constraints": [
+        { "range_s": [33.76, 33.98], "front_foot": "right", "min_ray_sep_m": 0.14 },
+        { "range_s": [34.70, 34.84], "front_foot": "right", "min_ray_sep_m": 0.10 },
+        { "range_s": [35.28, 35.52], "front_foot": "left", "min_ray_sep_m": 0.12 },
+        { "range_s": [36.44, 36.60], "front_foot": "right", "min_ray_sep_m": 0.12 },
+        { "range_s": [36.74, 37.00], "front_foot": "right", "min_ray_sep_m": 0.14 }
+      ],
+      "jump_bracket_overrides": [
+        {
+          "match_takeoff_near_s": 179.00,
+          "takeoff_s": [179.10, 179.11],
+          "landing_s": [179.11, 179.12],
+          "pre_impulse_s": 0.01,
+          "post_impulse_s": 0.01
+        }
+      ],
+      "restore_rtmw_lower_body_ranges": [
+        {
+          "shot": "s05",
+          "range_s": [81.34, 81.66],
+          "slots": [7, 9, 11],
+          "min_score": 1.8,
+          "min_foot_score": 1.6,
+          "include_feet": true,
+          "reject_duplicate_collapse": true
+        },
+        {
+          "shot": "s09",
+          "range_s": [176.70, 178.90],
+          "slots": [8, 10, 12],
+          "min_score": 2.0,
+          "min_foot_score": 1.8,
+          "include_feet": true,
+          "reject_duplicate_collapse": true
+        }
+      ],
+      "suppress_auto_obs": [
+        { "range_s": [48.63, 48.65], "target": "foot_both" },
+        { "range_s": [48.75, 48.77], "target": "body_slots", "slots": [11] },
+        { "range_s": [48.75, 48.77], "target": "foot_L" },
+        { "range_s": [81.51, 81.53], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [81.51, 81.53], "target": "foot_L" },
+        { "range_s": [81.61, 81.63], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [81.61, 81.63], "target": "foot_L" },
+        { "range_s": [82.33, 82.37], "target": "body_slots", "slots": [11] },
+        { "range_s": [82.33, 82.37], "target": "foot_L" },
+        { "range_s": [82.41, 82.51], "target": "body_slots", "slots": [11] },
+        { "range_s": [82.41, 82.51], "target": "foot_L" },
+        { "range_s": [85.35, 85.41], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [85.35, 85.63], "target": "foot_L" },
+        { "range_s": [85.47, 85.53], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [85.59, 85.61], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [162.88, 163.12], "target": "body_slots", "slots": [12] },
+        { "range_s": [162.88, 163.12], "target": "foot_R" },
+        { "range_s": [176.83, 176.93], "target": "body_slots", "slots": [12] },
+        { "range_s": [176.83, 176.93], "target": "foot_R" },
+        { "range_s": [177.00, 177.12], "target": "body_slots", "slots": [12] },
+        { "range_s": [177.00, 177.12], "target": "foot_R" },
+        { "range_s": [177.21, 177.33], "target": "body_slots", "slots": [11, 12] },
+        { "range_s": [177.21, 177.33], "target": "foot_both" },
+        { "range_s": [177.43, 177.53], "target": "body_slots", "slots": [12] },
+        { "range_s": [177.43, 177.53], "target": "foot_R" },
+        { "range_s": [177.63, 177.77], "target": "body_slots", "slots": [11, 12] },
+        { "range_s": [177.63, 177.77], "target": "foot_both" },
+        { "range_s": [178.65, 178.71], "target": "body_slots", "slots": [12] },
+        { "range_s": [178.65, 178.71], "target": "foot_R" }
+      ],
+      "spin_rotation_ranges": [
+        {
+          "range_s": [81.62, 86.20],
+          "enforce_range_s": [81.62, 86.20],
+          "support_foot": "right",
+          "direction": "ccw",
+          "reseed_winding": false,
+          "min_rate_rev_s": 1.05,
+          "min_thorax_rate_rev_s": 0.92,
+          "min_head_rate_rev_s": 0.80,
+          "max_alpha_rev_s2": 6.0
+        },
+        {
+          "range_s": [162.50, 163.42],
+          "enforce_range_s": [162.50, 163.42],
+          "support_foot": "left",
+          "direction": "ccw",
+          "reseed_winding": false,
+          "min_rate_rev_s": 1.30,
+          "min_thorax_rate_rev_s": 1.10,
+          "min_head_rate_rev_s": 0.92,
+          "max_alpha_rev_s2": 6.2
+        },
+        {
+          "range_s": [175.32, 178.88],
+          "enforce_range_s": [174.70, 178.96],
+          "support_foot": "left",
+          "direction": "ccw",
+          "reseed_winding": true,
+          "extra_turns": 0,
+          "min_rate_rev_s": 1.25,
+          "min_thorax_rate_rev_s": 1.05,
+          "min_head_rate_rev_s": 0.90,
+          "max_alpha_rev_s2": 6.2
+        },
+        {
+          "range_s": [179.30, 180.46],
+          "enforce_range_s": [179.30, 180.46],
+          "support_foot": "right",
+          "direction": "ccw",
+          "reseed_winding": false,
+          "min_rate_rev_s": 1.25,
+          "min_thorax_rate_rev_s": 1.10,
+          "min_head_rate_rev_s": 0.95,
+          "max_alpha_rev_s2": 6.2
+        }
+      ],
+      "spin_rocker_ranges_s": [
+        { "range_s": [81.80, 86.20], "support_foot": "right", "pivot_vel_tol_m_s": 0.22, "pivot_acc_tol_m_s2": 2.4 },
+        { "range_s": [162.52, 163.42], "support_foot": "left", "pivot_vel_tol_m_s": 0.20, "pivot_acc_tol_m_s2": 2.2 },
+        { "range_s": [174.70, 178.98], "support_foot": "left", "pivot_vel_tol_m_s": 0.22, "pivot_acc_tol_m_s2": 2.4 },
+        { "range_s": [179.22, 180.45], "support_foot": "right", "pivot_vel_tol_m_s": 0.22, "pivot_acc_tol_m_s2": 2.4 }
+      ],
+      "spin_flexibility_ranges_s": [
+        [85.60, 86.25],
+        [162.50, 163.45],
+        [174.80, 178.96]
+      ],
+      "layback_flex_ranges_s": [
+        [162.50, 163.45]
+      ],
+      "sit_spin_fold_ranges_s": [
+        [174.80, 178.96],
+        [179.28, 180.48]
+      ],
+      "gate_elevated_free_foot_ranges": [
+        {
+          "range_s": [81.64, 86.20],
+          "support_foot": "right",
+          "min_lift_px": 52.0,
+          "min_ankle_lift_px": 40.0,
+          "auto_unswap_vertical": true,
+          "recover_collapsed_support_obs": true,
+          "restore_free_ankle": true
+        },
+        {
+          "range_s": [162.50, 163.45],
+          "support_foot": "left",
+          "min_lift_px": 220.0,
+          "min_ankle_lift_px": 190.0,
+          "auto_unswap_vertical": true,
+          "recover_collapsed_support_obs": true,
+          "restore_free_ankle": true
+        }
+      ],
+      "spin_grasp_constraints": [
+        {
+          "range_s": [162.50, 163.42],
+          "foot": "right",
+          "hands": "right",
+          "target": "rear_blade",
+          "tol_m": 0.018,
+          "free_hand_min_blade_dist_m": 0.25,
+          "auto_unswap_2d_arms": true,
+          "seed_ik": true,
+          "arm_prior_scale": 0.03,
+          "free_arm_prior_scale": 0.04
+        }
+      ],
+      "corotating_spin_holds": [
+        { "range_s": [81.85, 85.20], "support_foot": "right", "phase_from_support_skate": true, "pos_weight": 0.45, "rot_weight": 0.35 },
+        { "range_s": [162.52, 163.40], "support_foot": "left", "phase_from_support_skate": true, "pos_weight": 0.60, "rot_weight": 0.50 },
+        { "range_s": [175.10, 178.88], "support_foot": "left", "phase_from_support_skate": true, "pos_weight": 0.95, "rot_weight": 0.75 },
+        { "range_s": [179.34, 180.45], "support_foot": "right", "phase_from_support_skate": true, "pos_weight": 0.55, "rot_weight": 0.45 }
+      ],
+      "contact_overrides": [
+        { "range_s": [174.80, 179.02], "cp": [0.0, 1.0, 0.0, 0.0], "knee_down": [0.0, 0.0] },
+        { "range_s": [179.04, 179.18], "cp": [0.0, 0.35, 0.35, 0.30], "knee_down": [0.0, 0.0] },
+        { "range_s": [179.20, 180.48], "cp": [0.0, 0.0, 1.0, 0.0], "knee_down": [0.0, 0.0] }
+      ],
+      "relax_prior_ranges": [
+        { "range_s": [81.28, 86.20], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "scale": 0.03, "root_scale": 0.05 },
+        { "range_s": [162.50, 163.45], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "scale": 0.03, "root_scale": 0.04 },
+        { "range_s": [174.70, 180.45], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], "scale": 0.02, "root_scale": 0.03 }
+      ],
+      "observation_files": [
+        "fit_v11/body_first_spin_1113.json",
+        "fit_v11/limb_support_1119.json",
+        "fit_v11/sitspin_pixels_1119.json",
+        "fit_v11/sitspin_turn_ends_1119.json",
+        "fit_v11/spin_pair_pixels_1119.json",
+        "fit_v11/support_turn_pixels_1119.json"
+      ]
+    },
+    {
+      "id": "b5_ccosp_sit_free_leg_bridge",
+      "pts_clock_at_stream_drops": true,
+      "skate_pair_pad_m": 0.0085,
+      "skate_leg_pad_m": 0.008,
+      "leg_pair_rad_scale": 0.80,
+      "arm_tor_rad_scale": 1.02,
+      "arm_capsule_clearance_scale": 1.03,
+      "min_trans_clearance_alpha": 0.03,
+      "windows": [
+        { "name": "w_s02_3f_air_wrap", "core_range_s": [48.42, 48.86], "pad_s": 0.18 },
+        { "name": "w00_s05_fcsp_fly_straight_knee", "core_range_s": [81.36, 81.76], "pad_s": 0.18 },
+        { "name": "w_s06_105_cross_depth", "core_range_s": [105.28, 105.96], "pad_s": 0.18 },
+        { "name": "w_s07_3lz_air_wrap", "core_range_s": [117.46, 117.88], "pad_s": 0.18 },
+        { "name": "w_s09_146_drag_lunge", "core_range_s": [145.64, 147.48], "pad_s": 0.22 },
+        { "name": "w01_s09_ccosp_sit_free_leg", "core_range_s": [175.20, 178.68], "pad_s": 0.20 }
+      ],
+      "acrobatic_ranges_s": [
+        [145.74, 147.38]
+      ],
+      "turnout_relax_ranges_s": [
+        [145.74, 147.38]
+      ],
+      "camera_depth_order_constraints": [
+        { "range_s": [105.42, 105.78], "front_foot": "right", "min_ray_sep_m": 0.12 }
+      ],
+      "straight_knee_ranges": [
+        { "range_s": [81.42, 81.72], "foot": "left", "max_flex_deg": 8.0 },
+        { "range_s": [145.80, 145.90], "foot": "right", "max_flex_deg": 24.0 },
+        { "range_s": [145.92, 147.28], "foot": "right", "max_flex_deg": 13.0 },
+        { "range_s": [175.35, 178.52], "foot": "right", "max_flex_deg": 7.0 }
+      ],
+      "drag_lunge_constraints": [
+        {
+          "range_s": [145.82, 147.30],
+          "taper_s": 0.14,
+          "support_foot": "left",
+          "drag_roll_deg": 80.0,
+          "roll_tol_deg": 6.0,
+          "blade_perp_tol_deg": 15.0,
+          "blade_pitch_tol_deg": 3.0,
+          "min_trail_pelvis_m": 0.40,
+          "min_trail_skate_m": 0.50,
+          "max_cross_track_m": 0.24,
+          "max_drag_knee_flex_deg": 13.0,
+          "seed_ik": true
+        }
+      ],
+      "slerp_bridge_ranges": [
+        {
+          "range_s": [48.62, 48.74],
+          "joints": [1, 2, 4, 5, 7, 8],
+          "sync_skates_to_fk": true,
+          "reseed_lower_body_2d": false
+        },
+        {
+          "range_s": [117.66, 117.75],
+          "joints": [1, 2, 4, 5, 7, 8],
+          "sync_skates_to_fk": true,
+          "reseed_lower_body_2d": false
+        },
+        {
+          "range_s": [176.82, 176.96],
+          "joints": [2, 5, 8],
+          "sync_skates_to_fk": true,
+          "sync_skate_feet": ["right"],
+          "reseed_lower_body_2d": false
+        },
+        {
+          "range_s": [177.20, 177.34],
+          "joints": [2, 5, 8],
+          "sync_skates_to_fk": true,
+          "sync_skate_feet": ["right"],
+          "reseed_lower_body_2d": false
+        },
+        {
+          "range_s": [177.62, 177.78],
+          "joints": [2, 5, 8],
+          "sync_skates_to_fk": true,
+          "sync_skate_feet": ["right"],
+          "reseed_lower_body_2d": false
+        }
+      ],
+      "restore_rtmw_lower_body_ranges": [
+        {
+          "shot": "s05",
+          "range_s": [81.38, 81.66],
+          "slots": [7, 9, 11],
+          "min_score": 1.8,
+          "min_foot_score": 1.6,
+          "include_feet": true,
+          "reject_duplicate_collapse": true
+        },
+        {
+          "shot": "s09",
+          "range_s": [176.68, 178.50],
+          "slots": [8, 10, 12],
+          "min_score": 2.0,
+          "min_foot_score": 1.8,
+          "include_feet": true,
+          "reject_duplicate_collapse": true
+        }
+      ],
+      "suppress_auto_obs": [
+        { "range_s": [48.63, 48.65], "target": "foot_both" },
+        { "range_s": [48.75, 48.77], "target": "body_slots", "slots": [11] },
+        { "range_s": [48.75, 48.77], "target": "foot_L" },
+        { "range_s": [81.51, 81.53], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [81.51, 81.53], "target": "foot_L" },
+        { "range_s": [81.61, 81.63], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [81.61, 81.63], "target": "foot_L" },
+        { "range_s": [176.83, 176.93], "target": "body_slots", "slots": [12] },
+        { "range_s": [176.83, 176.93], "target": "foot_R" },
+        { "range_s": [177.00, 177.12], "target": "body_slots", "slots": [12] },
+        { "range_s": [177.00, 177.12], "target": "foot_R" },
+        { "range_s": [177.21, 177.33], "target": "body_slots", "slots": [11, 12] },
+        { "range_s": [177.21, 177.33], "target": "foot_both" },
+        { "range_s": [177.43, 177.53], "target": "body_slots", "slots": [12] },
+        { "range_s": [177.43, 177.53], "target": "foot_R" },
+        { "range_s": [177.63, 177.77], "target": "body_slots", "slots": [11, 12] },
+        { "range_s": [177.63, 177.77], "target": "foot_both" }
+      ],
+      "spin_rotation_ranges": [
+        {
+          "range_s": [175.32, 178.58],
+          "enforce_range_s": [175.25, 178.60],
+          "support_foot": "left",
+          "direction": "ccw",
+          "reseed_winding": true,
+          "extra_turns": 0,
+          "min_rate_rev_s": 1.25,
+          "min_thorax_rate_rev_s": 1.05,
+          "min_head_rate_rev_s": 0.90,
+          "max_alpha_rev_s2": 6.2
+        }
+      ],
+      "spin_rocker_ranges_s": [
+        { "range_s": [175.25, 178.60], "support_foot": "left", "pivot_vel_tol_m_s": 0.22, "pivot_acc_tol_m_s2": 2.4 }
+      ],
+      "spin_flexibility_ranges_s": [
+        [145.74, 147.38],
+        [175.20, 178.62]
+      ],
+      "sit_spin_fold_ranges_s": [
+        [145.74, 147.38],
+        [175.20, 178.62]
+      ],
+      "corotating_spin_holds": [
+        { "range_s": [175.25, 178.58], "support_foot": "left", "phase_from_support_skate": true, "pos_weight": 0.95, "rot_weight": 0.78 }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [145.76, 145.88],
+          "cp": [0.0, 0.85, 0.0, 0.15],
+          "heel_lift": [0.0, 0.30],
+          "toe_pick": [0.0, 0.0],
+          "side_lying_boot": [0.0, 0.55],
+          "knee_down": [0.0, 0.0]
+        },
+        {
+          "range_s": [145.90, 147.26],
+          "cp": [0.0, 1.0, 0.0, 0.0],
+          "heel_lift": [0.0, 0.0],
+          "toe_pick": [0.0, 0.0],
+          "side_lying_boot": [0.0, 1.0],
+          "knee_down": [0.0, 0.0]
+        },
+        {
+          "range_s": [147.28, 147.36],
+          "cp": [0.0, 1.0, 0.0, 0.0],
+          "heel_lift": [0.0, 0.35],
+          "toe_pick": [0.0, 0.0],
+          "side_lying_boot": [0.0, 0.35],
+          "knee_down": [0.0, 0.0]
+        },
+        { "range_s": [175.20, 178.62], "cp": [0.0, 1.0, 0.0, 0.0], "knee_down": [0.0, 0.0] }
+      ],
+      "relax_prior_ranges": [
+        { "range_s": [48.44, 48.84], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.16 },
+        { "range_s": [81.38, 81.72], "joints": [1, 4, 7], "scale": 0.02 },
+        { "range_s": [105.32, 105.92], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.22 },
+        { "range_s": [117.48, 117.86], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.16 },
+        { "range_s": [145.68, 147.44], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.03, "root_scale": 0.12 },
+        { "range_s": [175.25, 178.60], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.02, "root_scale": 0.03 }
+      ],
+      "observation_files": [
+        "fit_v11/acceleration_pixels_1119.json",
+        "fit_v11/action_glides_1119.json",
+        "fit_v11/body_first_spin_1113.json",
+        "fit_v11/continuity_steel_1119.json",
+        "fit_v11/crossing_169_1119.json",
+        "fit_v11/limb_support_1119.json",
+        "fit_v11/overlap_bearing_1119.json",
+        "fit_v11/overlap_blades_1119.json",
+        "fit_v11/pose_observations_1120.json",
+        "fit_v11/sitspin_pixels_1119.json",
+        "fit_v11/sitspin_turn_ends_1119.json",
+        "fit_v11/spin_pair_pixels_1119.json",
+        "fit_v11/support_runner_1119.json",
+        "fit_v11/support_turn_pixels_1119.json",
+        "fit_v11/transfer_blades_1119.json",
+        "fit_v11/transfer_rims_1119.json",
+        "fit_v11/turn_boot_1119.json"
+      ]
+    },
+    {
+      "id": "b6_s01_opening_pose_and_turn",
+      "pts_clock_at_stream_drops": true,
+      "enable_associated_face_shots": ["s01"],
+      "cut_smooth_half_s": 0.09,
+      "skate_pair_pad_m": 0.008,
+      "skate_leg_pad_m": 0.008,
+      "leg_pair_rad_scale": 0.80,
+      "arm_tor_rad_scale": 1.02,
+      "arm_capsule_clearance_scale": 1.02,
+      "min_trans_clearance_alpha": 0.03,
+      "windows": [
+        { "name": "w01_s01_opening_pose_and_ccw_turn", "core_range_s": [22.12, 25.18], "pad_s": 0.24 }
+      ],
+      "restore_rtmw_lower_body_ranges": [
+        {
+          "shot": "s01",
+          "range_s": [24.02, 24.30],
+          "min_score": 2.0,
+          "min_foot_score": 1.8,
+          "max_v": 1058.0,
+          "include_feet": true,
+          "reject_duplicate_collapse": true
+        }
+      ],
+      "slerp_bridge_ranges": [
+        { "range_s": [22.98, 23.58], "joints": [3, 6, 9], "sync_skates_to_fk": false, "update_prior": true }
+      ],
+      "grounded_stance_tracks": [
+        {
+          "range_s": [22.12, 24.04],
+          "suppress_ankles_until_s": 24.00,
+          "suppress_knees_until_s": 23.78,
+          "suppress_hips_range_s": [22.12, 23.40],
+          "move_xy_sigma_m": 0.024,
+          "hold_xy_sigma_m": 0.005,
+          "pelvis_x_sigma_m": 0.022,
+          "pelvis_y_sigma_m": 0.028,
+          "pelvis_z_sigma_m": 0.018,
+          "tether_pelvis_rot": true,
+          "pelvis_rot_sigma_deg": 7.0,
+          "heading_sigma_deg": 4.5,
+          "left_keyframes": [
+            { "range_s": [22.12, 23.02], "xy_m": [6.93, -3.79], "heading_deg": -64.0, "pitch_deg": 48.0 },
+            { "range_s": [23.22, 23.24], "xy_m": [7.22, -3.60], "heading_deg": -14.0, "pitch_deg": 10.0 },
+            { "range_s": [23.38, 23.40], "xy_m": [7.44, -3.43], "heading_deg": 28.0, "pitch_deg": 0.0 },
+            { "range_s": [23.54, 23.58], "xy_m": [7.62, -3.28], "heading_deg": 62.0, "pitch_deg": 0.0 },
+            { "range_s": [23.80, 23.82], "xy_m": [7.96, -2.98], "heading_deg": 146.0, "pitch_deg": 0.0 },
+            { "range_s": [24.00, 24.04], "xy_m": [8.17, -2.92], "heading_deg": 228.0, "pitch_deg": 0.0 }
+          ],
+          "right_keyframes": [
+            { "range_s": [22.12, 23.02], "xy_m": [7.28, -3.87], "heading_deg": -84.0, "pitch_deg": 0.0 },
+            { "range_s": [23.22, 23.24], "xy_m": [7.52, -3.72], "heading_deg": -30.0, "pitch_deg": 0.0 },
+            { "range_s": [23.38, 23.40], "xy_m": [7.73, -3.58], "heading_deg": 14.0, "pitch_deg": 0.0 },
+            { "range_s": [23.54, 23.58], "xy_m": [7.92, -3.42], "heading_deg": 52.0, "pitch_deg": 0.0 },
+            { "range_s": [23.80, 23.82], "xy_m": [8.18, -2.84], "heading_deg": 140.0, "pitch_deg": 0.0 },
+            { "range_s": [24.00, 24.04], "xy_m": [8.31, -2.60], "heading_deg": 228.0, "pitch_deg": 12.0 }
+          ],
+          "pelvis_keyframes": [
+            { "range_s": [22.12, 23.02], "x_m": 7.26, "y_m": -3.88, "z_m": 0.906, "heading_deg": -53.0 },
+            { "range_s": [23.22, 23.24], "x_m": 7.42, "y_m": -3.68, "z_m": 0.892, "heading_deg": -6.0 },
+            { "range_s": [23.54, 23.58], "x_m": 7.77, "y_m": -3.35, "z_m": 0.888, "heading_deg": 65.0 },
+            { "range_s": [23.80, 23.82], "x_m": 8.06, "y_m": -2.93, "z_m": 0.890, "heading_deg": 150.0 },
+            { "range_s": [24.00, 24.04], "x_m": 8.19, "y_m": -2.87, "z_m": 0.885, "heading_deg": 235.0 }
+          ]
+        }
+      ],
+      "stationary_holds": [
+        {
+          "range_s": [22.12, 23.00],
+          "skates": ["left", "right"],
+          "knees": ["left", "right"],
+          "freeze_skate_pose": true,
+          "freeze_pelvis": true,
+          "freeze_pelvis_rot": true,
+          "freeze_body_joints": [0, 1, 2, 4, 5, 7, 8],
+          "sigma_mm": 1.8,
+          "sigma_deg": 0.45
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [22.12, 23.02],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.95, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.95, 0.0],
+          "standing_lock": true
+        },
+        {
+          "range_s": [23.04, 23.34],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.45, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.35, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [23.36, 24.00],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.0, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.0, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [24.02, 24.10],
+          "cp": [0.0, 0.85, 0.0, 0.15],
+          "heel_lift": [0.0, 0.65],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.0, 0.0],
+          "standing_lock": false
+        }
+      ],
+      "relax_prior_ranges": [
+        { "range_s": [23.85, 25.30], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.25 }
+      ],
+      "observation_files": [
+        "fit_v11/acceleration_pixels_1119.json",
+        "fit_v11/action_glides_1119.json",
+        "fit_v11/continuity_steel_1119.json",
+        "fit_v11/crossing_169_1119.json",
+        "fit_v11/limb_support_1119.json",
+        "fit_v11/overlap_bearing_1119.json",
+        "fit_v11/overlap_blades_1119.json",
+        "fit_v11/pose_observations_1120.json",
+        "fit_v11/sitspin_pixels_1119.json",
+        "fit_v11/sitspin_turn_ends_1119.json",
+        "fit_v11/spin_pair_pixels_1119.json",
+        "fit_v11/support_runner_1119.json",
+        "fit_v11/support_turn_pixels_1119.json",
+        "fit_v11/transfer_blades_1119.json",
+        "fit_v11/transfer_rims_1119.json",
+        "fit_v11/turn_boot_1119.json"
+      ]
+    },
+    {
+      "id": "b7_final_cut_twitch_and_penetration_polish",
+      "pts_clock_at_stream_drops": true,
+      "enable_associated_face_shots": ["s01", "s09"],
+      "cut_smooth_half_s": 0.09,
+      "skate_pair_pad_m": 0.010,
+      "skate_leg_pad_m": 0.022,
+      "leg_pair_rad_scale": 0.96,
+      "arm_tor_rad_scale": 1.03,
+      "arm_leg_rad_scale": 1.02,
+      "arm_capsule_clearance_scale": 1.03,
+      "min_trans_clearance_alpha": 0.03,
+      "windows": [
+        { "name": "w01_s01_opening_clear_tuck", "core_range_s": [22.12, 23.44], "pad_s": 0.20 },
+        { "name": "w02_s01_29p20_l_skate_whip", "core_range_s": [29.02, 29.38], "pad_s": 0.18 },
+        { "name": "w04_s01_37p20_l_arm_clamp_twitch", "core_range_s": [36.94, 37.56], "pad_s": 0.22 },
+        { "name": "w05_s02_45p70_r_arm_clamp_flip", "core_range_s": [45.40, 46.04], "pad_s": 0.22 },
+        { "name": "w06_s02_48p96_3f_landing_skate_shin", "core_range_s": [48.84, 49.16], "pad_s": 0.16 },
+        { "name": "w08_s04_64p64_l_arm_clamp_twitch", "core_range_s": [64.46, 64.86], "pad_s": 0.18 },
+        { "name": "w09_s05_76p54_pre2a_arm_twitch_and_pen", "core_range_s": [76.30, 76.76], "pad_s": 0.20 },
+        { "name": "w10_s05_93p16_kneel_palm_ice", "core_range_s": [93.02, 93.62], "pad_s": 0.18 },
+        { "name": "w11_s05_96p68_stepover_leg_clear", "core_range_s": [96.52, 97.02], "pad_s": 0.18 },
+        { "name": "w13a_s08_136p26_post_cut_drop", "core_range_s": [136.16, 136.42], "pad_s": 0.14 },
+        { "name": "w13b_s08_137p72_r_arm_clamp", "core_range_s": [137.48, 138.04], "pad_s": 0.22 },
+        { "name": "w13c_s08_138p54_skate_calf", "core_range_s": [138.38, 138.72], "pad_s": 0.14 },
+        { "name": "w14_s09_150p42_shin_crossover", "core_range_s": [149.68, 150.68], "pad_s": 0.18 },
+        { "name": "w15a_s09_156p10_l_arm_clamp_snap", "core_range_s": [155.94, 156.40], "pad_s": 0.18 },
+        { "name": "w15b_s09_157p08_lsp_arm_swap", "core_range_s": [156.86, 157.32], "pad_s": 0.18 },
+        { "name": "w16_s09_166p38_lsp_exit_thigh_clear", "core_range_s": [166.18, 166.56], "pad_s": 0.16 },
+        { "name": "w17_s09_172p54_ccosp_ribcage_skewer", "core_range_s": [172.36, 173.08], "pad_s": 0.20 },
+        { "name": "w18_s09_179p00_ccosp_change_foot_arms", "core_range_s": [178.82, 179.38], "pad_s": 0.16 },
+        { "name": "w19_s09_188p40_ending_lunge_settle", "core_range_s": [188.24, 188.68], "pad_s": 0.18 }
+      ],
+      "isotropic_clearance_ranges_s": [
+        [22.12, 23.56],
+        [45.40, 46.04],
+        [48.84, 49.16],
+        [76.30, 76.76],
+        [96.52, 97.02],
+        [138.38, 138.72],
+        [149.70, 150.66],
+        [156.86, 157.32],
+        [166.18, 166.56],
+        [172.36, 173.08],
+        [178.82, 179.38]
+      ],
+      "hand_pose_stabilize_ranges": [
+        {
+          "range_s": [93.02, 93.60],
+          "hands": ["right"],
+          "curl_scale": 0.04,
+          "smooth_sigma_s": 0.28,
+          "taper_s": 0.10
+        }
+      ],
+      "suppress_auto_obs": [
+        { "range_s": [29.12, 29.30], "target": "foot_L" },
+        { "range_s": [48.93, 48.99], "target": "body_slots", "slots": [11] },
+        { "range_s": [48.93, 48.99], "target": "foot_L" },
+        { "range_s": [136.23, 136.29], "target": "body_slots", "slots": [9, 11] },
+        { "range_s": [136.23, 136.29], "target": "foot_both" },
+        { "range_s": [156.99, 157.05], "target": "body_slots", "slots": [1, 2, 3, 4, 5, 6] },
+        { "range_s": [172.49, 172.65], "target": "body_slots", "slots": [1, 2, 3, 4, 5, 6] },
+        { "range_s": [179.03, 179.09], "target": "body_slots", "slots": [1, 2, 3, 4, 5, 6] }
+      ],
+      "slerp_bridge_ranges": [
+        { "range_s": [22.98, 23.52], "joints": [3, 6, 9], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [29.06, 29.34], "joints": [1, 4, 7], "sync_skates_to_fk": true, "sync_skate_feet": ["left"], "reseed_lower_body_2d": false, "update_prior": true },
+        { "range_s": [36.98, 37.50], "joints": [13, 16, 18, 20], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [45.44, 45.98], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [48.90, 49.04], "joints": [1, 4, 7], "sync_skates_to_fk": true, "sync_skate_feet": ["left"], "reseed_lower_body_2d": false, "update_prior": true },
+        { "range_s": [64.50, 64.82], "joints": [13, 16, 18, 20], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [76.34, 76.72], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [96.58, 96.96], "joints": [2, 5, 8], "sync_skates_to_fk": true, "sync_skate_feet": ["right"], "reseed_lower_body_2d": true, "update_prior": true },
+        { "range_s": [136.18, 136.36], "joints": [1, 4, 7], "sync_skates_to_fk": true, "sync_skate_feet": ["left"], "reseed_lower_body_2d": false, "update_prior": true },
+        { "range_s": [137.52, 137.98], "joints": [14, 17, 19, 21], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [149.72, 150.62], "joints": [2, 5, 8], "sync_skates_to_fk": true, "sync_skate_feet": ["right"], "reseed_lower_body_2d": true, "update_prior": true },
+        { "range_s": [155.98, 156.36], "joints": [13, 16, 18, 20], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [156.92, 157.24], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [172.44, 172.88], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [178.94, 179.18], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "sync_skates_to_fk": false, "update_prior": true },
+        { "range_s": [188.28, 188.50], "joints": [1, 4, 7], "sync_skates_to_fk": true, "sync_skate_feet": ["left"], "reseed_lower_body_2d": false, "update_prior": true }
+      ],
+      "grounded_stance_tracks": [
+        {
+          "range_s": [22.12, 23.58],
+          "suppress_ankles_until_s": 23.62,
+          "suppress_knees_until_s": 23.62,
+          "suppress_hips_range_s": [22.12, 23.40],
+          "move_xy_sigma_m": 0.024,
+          "hold_xy_sigma_m": 0.005,
+          "pelvis_x_sigma_m": 0.022,
+          "pelvis_y_sigma_m": 0.028,
+          "pelvis_z_sigma_m": 0.018,
+          "tether_pelvis_rot": true,
+          "pelvis_rot_sigma_deg": 7.0,
+          "heading_sigma_deg": 4.5,
+          "left_keyframes": [
+            { "range_s": [22.12, 23.02], "xy_m": [6.88, -3.63], "heading_deg": -34.0, "pitch_deg": 56.0 },
+            { "range_s": [23.22, 23.24], "xy_m": [7.18, -3.52], "heading_deg": -8.0, "pitch_deg": 10.0 },
+            { "range_s": [23.38, 23.40], "xy_m": [7.44, -3.43], "heading_deg": 28.0, "pitch_deg": 0.0 },
+            { "range_s": [23.54, 23.58], "xy_m": [7.62, -3.28], "heading_deg": 62.0, "pitch_deg": 0.0 }
+          ],
+          "right_keyframes": [
+            { "range_s": [22.12, 23.02], "xy_m": [7.22, -3.75], "heading_deg": -80.0, "pitch_deg": 0.0 },
+            { "range_s": [23.22, 23.24], "xy_m": [7.49, -3.67], "heading_deg": -30.0, "pitch_deg": 0.0 },
+            { "range_s": [23.38, 23.40], "xy_m": [7.73, -3.58], "heading_deg": 14.0, "pitch_deg": 0.0 },
+            { "range_s": [23.54, 23.58], "xy_m": [7.92, -3.42], "heading_deg": 52.0, "pitch_deg": 0.0 }
+          ],
+          "pelvis_keyframes": [
+            { "range_s": [22.12, 23.02], "x_m": 7.24, "y_m": -3.85, "z_m": 0.892, "heading_deg": -42.0 },
+            { "range_s": [23.22, 23.24], "x_m": 7.42, "y_m": -3.68, "z_m": 0.890, "heading_deg": -4.0 },
+            { "range_s": [23.54, 23.58], "x_m": 7.77, "y_m": -3.35, "z_m": 0.888, "heading_deg": 65.0 }
+          ]
+        }
+      ],
+      "stationary_holds": [
+        {
+          "range_s": [22.12, 23.00],
+          "skates": ["left", "right"],
+          "knees": ["left", "right"],
+          "freeze_skate_pose": true,
+          "freeze_pelvis": true,
+          "freeze_pelvis_rot": true,
+          "freeze_body_joints": [0, 1, 2, 4, 5, 7, 8],
+          "sigma_mm": 1.8,
+          "sigma_deg": 0.45
+        },
+        {
+          "range_s": [188.50, 188.68],
+          "skates": ["left", "right"],
+          "freeze_skate_pose": true,
+          "freeze_pelvis": true,
+          "sigma_mm": 1.8,
+          "sigma_deg": 0.55
+        },
+        {
+          "range_s": [188.56, 188.68],
+          "skates": ["left", "right"],
+          "freeze_skate_pose": true,
+          "freeze_pelvis": true,
+          "freeze_body_pose": true,
+          "sigma_mm": 1.6,
+          "sigma_deg": 0.45
+        }
+      ],
+      "palm_support_overrides": [
+        {
+          "range_s": [93.08, 93.54],
+          "side": "right",
+          "flat_hand": true,
+          "seed_flat_wrist": true
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [22.12, 23.02],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.95, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.95, 0.0],
+          "standing_lock": true
+        },
+        {
+          "range_s": [23.04, 23.34],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.45, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.35, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [23.36, 23.62],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.0, 0.0],
+          "toe_lift": [0.0, 0.0],
+          "toe_pick": [0.0, 0.0],
+          "standing_lock": false
+        },
+        {
+          "range_s": [48.90, 49.08],
+          "cp": [0.0, 0.0, 1.0, 0.0]
+        },
+        {
+          "range_s": [178.82, 179.02],
+          "cp": [0.0, 1.0, 0.0, 0.0],
+          "knee_down": [0.0, 0.0]
+        },
+        {
+          "range_s": [179.04, 179.18],
+          "cp": [0.0, 0.35, 0.35, 0.30],
+          "knee_down": [0.0, 0.0]
+        },
+        {
+          "range_s": [179.20, 179.52],
+          "cp": [0.0, 0.0, 1.0, 0.0],
+          "knee_down": [0.0, 0.0]
+        },
+        {
+          "range_s": [188.42, 188.68],
+          "cp": [0.0, 0.0, 0.0, 1.0],
+          "heel_lift": [0.0, 0.65],
+          "toe_pick": [0.0, 0.72]
+        }
+      ],
+      "jump_bracket_overrides": [
+        {
+          "match_takeoff_near_s": 179.00,
+          "takeoff_s": [179.10, 179.11],
+          "landing_s": [179.11, 179.12],
+          "pre_impulse_s": 0.01,
+          "post_impulse_s": 0.01
+        }
+      ],
+      "spin_rotation_ranges": [
+        {
+          "range_s": [156.82, 157.38],
+          "enforce_range_s": [156.82, 157.38],
+          "support_foot": "left",
+          "direction": "ccw",
+          "reseed_winding": false,
+          "min_rate_rev_s": 1.30,
+          "min_thorax_rate_rev_s": 1.10,
+          "min_head_rate_rev_s": 0.92,
+          "max_alpha_rev_s2": 6.2
+        },
+        {
+          "range_s": [172.32, 173.16],
+          "enforce_range_s": [172.32, 173.16],
+          "support_foot": "left",
+          "direction": "ccw",
+          "reseed_winding": false,
+          "min_rate_rev_s": 1.25,
+          "min_thorax_rate_rev_s": 1.05,
+          "min_head_rate_rev_s": 0.90,
+          "max_alpha_rev_s2": 6.2
+        },
+        {
+          "range_s": [179.28, 179.50],
+          "enforce_range_s": [179.28, 179.50],
+          "support_foot": "right",
+          "direction": "ccw",
+          "reseed_winding": false,
+          "min_rate_rev_s": 1.25,
+          "min_thorax_rate_rev_s": 1.10,
+          "min_head_rate_rev_s": 0.95,
+          "max_alpha_rev_s2": 6.2
+        }
+      ],
+      "spin_rocker_ranges_s": [
+        { "range_s": [156.82, 157.38], "support_foot": "left", "pivot_vel_tol_m_s": 0.20, "pivot_acc_tol_m_s2": 2.2 },
+        { "range_s": [172.32, 173.16], "support_foot": "left", "pivot_vel_tol_m_s": 0.22, "pivot_acc_tol_m_s2": 2.4 },
+        { "range_s": [179.22, 179.50], "support_foot": "right", "pivot_vel_tol_m_s": 0.22, "pivot_acc_tol_m_s2": 2.4 }
+      ],
+      "camera_depth_order_constraints": [
+        { "range_s": [96.62, 96.90], "front_foot": "right", "min_ray_sep_m": 0.12, "taper_s": 0.08, "seed_ik": true },
+        { "range_s": [150.32, 150.56], "front_foot": "right", "min_ray_sep_m": 0.12, "taper_s": 0.10, "seed_ik": true },
+        { "range_s": [166.16, 166.33], "front_foot": "right", "min_ray_sep_m": 0.12, "taper_s": 0.04 }
+      ],
+      "relax_prior_ranges": [
+        { "range_s": [29.02, 29.38], "joints": [1, 4, 7], "scale": 0.14 },
+        { "range_s": [36.94, 37.56], "joints": [13, 16, 18, 20], "scale": 0.14 },
+        { "range_s": [45.40, 46.04], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.14 },
+        { "range_s": [48.84, 49.16], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.12 },
+        { "range_s": [64.46, 64.86], "joints": [13, 16, 18, 20], "scale": 0.14 },
+        { "range_s": [76.30, 76.76], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.12 },
+        { "range_s": [93.02, 93.62], "joints": [14, 17, 19, 21], "scale": 0.06 },
+        { "range_s": [96.52, 97.02], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.18 },
+        { "range_s": [136.16, 136.42], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.12 },
+        { "range_s": [137.48, 138.04], "joints": [14, 17, 19, 21], "scale": 0.14 },
+        { "range_s": [138.38, 138.72], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.18 },
+        { "range_s": [149.68, 150.68], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.18 },
+        { "range_s": [155.94, 156.40], "joints": [13, 16, 18, 20], "scale": 0.12 },
+        { "range_s": [156.86, 157.32], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.06 },
+        { "range_s": [166.18, 166.56], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.20 },
+        { "range_s": [172.36, 173.08], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.06 },
+        { "range_s": [178.82, 179.38], "joints": [1, 2, 4, 5, 7, 8, 13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.05, "root_scale": 0.05 },
+        { "range_s": [188.24, 188.68], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.06 }
+      ],
+      "observation_files": [
+        "fit_v11/acceleration_pixels_1119.json",
+        "fit_v11/action_glides_1119.json",
+        "fit_v11/body_first_spin_1113.json",
+        "fit_v11/continuity_steel_1119.json",
+        "fit_v11/crossing_169_1119.json",
+        "fit_v11/limb_support_1119.json",
+        "fit_v11/overlap_bearing_1119.json",
+        "fit_v11/overlap_blades_1119.json",
+        "fit_v11/pose_observations_1120.json",
+        "fit_v11/sitspin_pixels_1119.json",
+        "fit_v11/sitspin_turn_ends_1119.json",
+        "fit_v11/spin_pair_pixels_1119.json",
+        "fit_v11/support_runner_1119.json",
+        "fit_v11/support_turn_pixels_1119.json",
+        "fit_v11/transfer_blades_1119.json",
+        "fit_v11/transfer_rims_1119.json",
+        "fit_v11/turn_boot_1119.json"
+      ]
+    }
+  ]
+}

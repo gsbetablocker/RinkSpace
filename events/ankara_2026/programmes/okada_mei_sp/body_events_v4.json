@@ -1,0 +1,285 @@
+{
+  "schema": "rinkspace.programme_body_events.v1",
+  "programme_id": "okada_mei_sp",
+  "source_sha256": "e8b53966d56e72f3842d92c3ecbe6e9cc7e4670b7d0c9bd12f58fd2cff5ad57d",
+  "stature_prior": {
+    "metres": 1.5267,
+    "role": "retained bare-foot SMPL-X working stature from Okada 1130/a2257c1c registration (152.67 cm) per explicit user instruction"
+  },
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "evidence": "Original video Mei OKADA (JPN) ｜ Junior Women Short Program ｜ Ankara 2026.mp4 (1920x1080@50fps, 1/12800, S01-S09 PTS 283136..2415104). Broadcast technical box and ISU protocol identify scored elements (3F+3T, 2A, FCSp4, 3Lz, StSq4, LSp4, CCoSp4). Every takeoff/landing bracket, flying spin entry, spin change-of-foot hop, spin hold & grasp mode, FCSp kneeling+palm exit, S01 opening lower-body crop, and S06 user-confirmed crossover steel fragments were verified frame-by-frame on unannotated original exposures.",
+  "footwear_appearance": {
+    "coverage": "exposed_white_cuff",
+    "description": "Bare white figure skating boots with full exposed cuff, laces, heel block, mount plates, and steel runner visible across S01-S09."
+  },
+  "athlete_search_regions": [
+    {"pts": 2014976, "xyxy": [795, 11, 1066, 1055], "reason": "full-frame track switched to spectator during LSp"},
+    {"pts": 2015232, "xyxy": [736, 11, 1050, 1054], "reason": "full-frame track switched to spectator during LSp"},
+    {"pts": 2015488, "xyxy": [647, 11, 1047, 1052], "reason": "full-frame track switched to spectator during LSp"},
+    {"pts": 2015744, "xyxy": [565, 12, 1078, 1051], "reason": "full-frame track switched to spectator during LSp"},
+    {"pts": 2016000, "xyxy": [497, 13, 1105, 1050], "reason": "full-frame track switched to spectator during LSp"},
+    {"pts": 2078976, "xyxy": [772, 61, 1126, 1080], "reason": "full-frame box truncated lower body during LSp catch"},
+    {"pts": 2084352, "xyxy": [809, 39, 1140, 1080], "reason": "full-frame track switched to spectator during LSp catch"},
+    {"pts": 2109952, "xyxy": [820, 26, 1072, 1080], "reason": "full-frame track switched to spectator during LSp Biellmann"},
+    {"pts": 2110208, "xyxy": [822, 35, 1062, 1080], "reason": "full-frame track switched to spectator during LSp Biellmann"},
+    {"pts": 2218496, "xyxy": [806, 268, 1137, 1080], "reason": "missing full-frame detection during CCoSp camel"}
+  ],
+  "palm_support": [
+    {
+      "side": "right",
+      "range": [93.16, 93.46],
+      "pts_range": [1192448, 1196288],
+      "evidence": "S05 FCSp kneeling slide exit: right hand touches and slides on the ice from 93.16s until lifting at 93.48s."
+    }
+  ],
+  "knee_contacts": [
+    {
+      "side": "right",
+      "range": [93.18, 93.92],
+      "pts_range": [1192704, 1202176],
+      "evidence": "S05 FCSp kneeling slide exit: right knee slides directly on the ice from 93.18s while left skate extends forward, rising off the ice at 93.96s."
+    }
+  ],
+  "lower_body_crop": [
+    {
+      "shot": "s01",
+      "range": [22.12, 24.02],
+      "pts_range": [283136, 307456],
+      "both_boots_below_image": true,
+      "knees_below_until": 23.72,
+      "standing_until": 23.86,
+      "release_end": 24.14,
+      "evidence": "S01 waist-up opening zoom-out: stationary pose 22.12-23.02s and in-place upper-body windup until 23.86s; knees enter frame at 23.74s and both boots enter completely by 24.14s."
+    }
+  ],
+  "flights": [
+    {
+      "name": "3F",
+      "takeoff": [48.16, 48.22],
+      "landing": [48.72, 48.78],
+      "takeoff_pts": [616448, 617216],
+      "landing_pts": [623616, 624384],
+      "takeoff_foot": "right",
+      "landing_foot": "right"
+    },
+    {
+      "name": "3T",
+      "takeoff": [49.50, 49.56],
+      "landing": [50.06, 50.12],
+      "takeoff_pts": [633600, 634368],
+      "landing_pts": [640768, 641536],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    },
+    {
+      "name": "2A",
+      "takeoff": [77.66, 77.72],
+      "landing": [78.14, 78.20],
+      "takeoff_pts": [994048, 994816],
+      "landing_pts": [1000192, 1000960],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    },
+    {
+      "name": "飞燕旋转跳入",
+      "takeoff": [81.28, 81.32],
+      "landing": [81.52, 81.58],
+      "takeoff_pts": [1040384, 1040896],
+      "landing_pts": [1043456, 1044224],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    },
+    {
+      "name": "3Lz",
+      "takeoff": [117.14, 117.20],
+      "landing": [117.74, 117.80],
+      "takeoff_pts": [1499392, 1500160],
+      "landing_pts": [1507072, 1507840],
+      "takeoff_foot": "right",
+      "landing_foot": "right"
+    },
+    {
+      "name": "旋转换足小跳",
+      "takeoff": [179.02, 179.06],
+      "landing": [179.18, 179.24],
+      "takeoff_pts": [2291456, 2291968],
+      "landing_pts": [2293504, 2294272],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    }
+  ],
+  "rotations": [
+    {
+      "name": "3F",
+      "kind": "jump",
+      "range": [48.14, 48.80]
+    },
+    {
+      "name": "3T",
+      "kind": "jump",
+      "range": [49.48, 50.14]
+    },
+    {
+      "name": "2A",
+      "kind": "jump",
+      "range": [77.64, 78.22]
+    },
+    {
+      "name": "3Lz",
+      "kind": "jump",
+      "range": [117.12, 117.82]
+    },
+    {
+      "name": "FCSp",
+      "kind": "spin",
+      "range": [81.56, 92.66]
+    },
+    {
+      "name": "LSp",
+      "kind": "spin",
+      "range": [156.50, 165.40]
+    },
+    {
+      "name": "CCoSp",
+      "kind": "spin",
+      "range": [171.82, 184.52]
+    }
+  ],
+  "spin_holds": [
+    {
+      "name": "FCSp_camel",
+      "range": [81.58, 86.08],
+      "support": "right",
+      "form": "extended_camel"
+    },
+    {
+      "name": "FCSp_catch",
+      "range": [86.12, 92.54],
+      "support": "right",
+      "form": "catch",
+      "grasp": "nearest"
+    },
+    {
+      "name": "LSp_layback",
+      "range": [156.52, 161.24],
+      "support": "left",
+      "form": "layback"
+    },
+    {
+      "name": "LSp_catch_onehand",
+      "range": [161.32, 163.44],
+      "support": "left",
+      "form": "catch",
+      "grasp": "nearest"
+    },
+    {
+      "name": "LSp_biellmann",
+      "range": [163.48, 165.34],
+      "support": "left",
+      "form": "catch",
+      "grasp": "both"
+    },
+    {
+      "name": "CCoSp_camel_L",
+      "range": [171.84, 174.60],
+      "support": "left",
+      "form": "extended_camel"
+    },
+    {
+      "name": "CCoSp_sit_L",
+      "range": [174.76, 179.00],
+      "support": "left",
+      "form": "sit"
+    },
+    {
+      "name": "CCoSp_sit_R",
+      "range": [179.24, 180.56],
+      "support": "right",
+      "form": "sit"
+    },
+    {
+      "name": "CCoSp_catch_I",
+      "range": [180.68, 184.48],
+      "support": "right",
+      "form": "catch",
+      "grasp": "both"
+    }
+  ],
+  "held_out_steel": [
+    {"pts": 1313792, "foot": "left", "segment": [[1028, 976], [1034, 983]]},
+    {"pts": 1313792, "foot": "right", "segment": [[899, 968], [914, 965]]},
+    {"pts": 1314304, "foot": "left", "segment": [[1028, 975], [1038, 981]]},
+    {"pts": 1314304, "foot": "right", "segment": [[894, 972], [908, 968]]},
+    {"pts": 1314816, "foot": "left", "segment": [[1015, 969], [1028, 974]]},
+    {"pts": 1314816, "foot": "right", "segment": [[893, 967], [908, 965]]},
+    {"pts": 1315328, "foot": "left", "segment": [[997, 968], [1024, 969]]},
+    {"pts": 1315328, "foot": "right", "segment": [[914, 974], [931, 971]]},
+    {"pts": 1315584, "foot": "left", "segment": [[990, 963], [1017, 967]]},
+    {"pts": 1315584, "foot": "right", "segment": [[912, 970], [934, 964]]},
+    {"pts": 1316096, "foot": "right", "segment": [[929, 975], [947, 972]]},
+    {"pts": 1316608, "foot": "right", "segment": [[948, 955], [973, 959]]},
+    {"pts": 1317376, "foot": "right", "segment": [[929, 963], [976, 961]]}
+  ],
+  "fast_leg_ranges_s": [
+    [78.22, 79.10],
+    [80.90, 81.80],
+    [118.42, 119.20],
+    [140.50, 141.36],
+    [154.00, 156.55]
+  ],
+  "verified_lr_screen_orders": [
+    {"range": [44.90, 44.92], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [48.46, 48.46], "axis": "u", "left_lt_right": true, "min_sep_px": 12.0},
+    {"range": [48.50, 48.50], "axis": "u", "left_lt_right": false, "min_sep_px": 12.0},
+    {"range": [48.62, 48.62], "axis": "u", "left_lt_right": false, "min_sep_px": 12.0},
+    {"range": [48.78, 48.82], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [62.10, 62.22], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [70.98, 70.98], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [73.34, 73.36], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [75.42, 75.42], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [77.62, 77.62], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [78.18, 78.26], "axis": "v", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [81.42, 81.42], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [84.92, 85.04], "axis": "v", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [85.80, 85.80], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [94.00, 94.00], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [95.56, 95.60], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [95.90, 95.96], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [98.74, 98.74], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [100.82, 100.86], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [102.72, 102.80], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [117.78, 117.78], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [117.92, 117.92], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [121.58, 121.60], "axis": "v", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [124.16, 124.18], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [147.92, 147.92], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [153.28, 153.34], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [156.92, 156.92], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [157.22, 157.30], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [157.64, 157.70], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [160.54, 160.58], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [160.98, 160.98], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [161.44, 161.48], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [161.82, 161.82], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [163.24, 163.24], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [169.68, 169.70], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [170.12, 170.12], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [174.64, 174.64], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [175.06, 175.06], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [175.26, 175.28], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [175.58, 175.60], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [176.38, 176.40], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [177.10, 177.16], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [177.60, 177.60], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [177.68, 177.70], "axis": "v", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [178.12, 178.16], "axis": "v", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [179.84, 179.84], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [179.92, 179.92], "axis": "u", "left_lt_right": true, "min_sep_px": 14.0},
+    {"range": [181.42, 181.42], "axis": "u", "left_lt_right": false, "min_sep_px": 14.0},
+    {"range": [186.74, 186.74], "axis": "v", "left_lt_right": true, "min_sep_px": 14.0}
+  ],
+  "relative_mass_per_skate": 0.02
+}

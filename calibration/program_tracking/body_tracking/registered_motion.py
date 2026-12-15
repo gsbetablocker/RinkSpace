@@ -194,7 +194,7 @@ class RegisteredMotion:
             raise ValueError(f"Body trajectory does not match the registered source clock: {path}")
         if candidate is not None and not self._mounted and parameter not in registered_paths:
             with np.load(registered, allow_pickle=False) as original:
-                if not np.array_equal(self.pts, original["pts"]):
+                if "pts" in original.files and not np.array_equal(self.pts, original["pts"]):
                     raise ValueError(f"Candidate exposure timestamps differ from {registered}")
         self.times = source_seconds(packet)
         self.camera_sha256 = camera_hash

@@ -27,20 +27,21 @@ A002 左端围挡缺口的读点已撤下。缺口右侧正常蓝顶的斜率、
 
 ### 短节目人体与鞋刀
 
-冈田芽衣短节目人体轨迹暂定最终版为 `a2257c1c`（2026-12-03 指定）；金晨曦（Chen Xi Jin）短节目人体轨迹暂定最终版为 `d4c6969f76eb`（`v4_local_b6`，2026-12-08 指定）；金书贤短节目人体轨迹暂定最终版为 `5803eefe10b7`（`v4_local_b5`，2026-12-10 指定）；高娜妍（Nayeon Ko）短节目人体轨迹暂定最终版为 `687d2e219847`（`v4_clean_b29`，2026-12-12 指定，历史 `1130` 固定回放入口 `START_BODY_3D.cmd` 继续保留）。[当前回放与参数登记](body_fit_continuation.json) · [冈田暂定最终版的原片核验](programmes/okada_mei_sp/fit_v11/local_review_a2257c1c.json) · [金晨曦暂定最终版登记](programmes/chen_xi_jin_sp/body_provisional_final_1208.json) · [金书贤暂定最终版登记](programmes/jin_shuxian_sp/body_provisional_final_1210.json) · [高娜妍暂定最终版登记](programmes/nayeon_ko_sp/body_provisional_final_1212.json) · [2026-11-30 四套节目复核记录](body_trajectory_review_1130.md)
+冈田芽衣短节目人体轨迹暂定最终版为 `5d7fa230fbf2`（`v4_local_refined`，2026-12-15 指定，前版 `2026-12-03` 登记 `a2257c1c` 原件保留）；金晨曦（Chen Xi Jin）短节目人体轨迹暂定最终版为 `d4c6969f76eb`（`v4_local_b6`，2026-12-08 指定）；金书贤短节目人体轨迹暂定最终版为 `5803eefe10b7`（`v4_local_b5`，2026-12-10 指定）；高娜妍（Nayeon Ko）短节目人体轨迹暂定最终版为 `687d2e219847`（`v4_clean_b29`，2026-12-12 指定，历史 `1130` 固定回放入口 `START_BODY_3D.cmd` 继续保留）；Stefania GLADKI 短节目人体轨迹暂定最终版为 `7ace9316c017`（`v4_local_refined`，2026-12-13 指定）。[当前回放与参数登记](body_fit_continuation.json) · [冈田暂定最终版登记](programmes/okada_mei_sp/body_provisional_final_1215.json) · [冈田 1203 历史登记](programmes/okada_mei_sp/fit_v11/local_review_a2257c1c.json) · [金晨曦暂定最终版登记](programmes/chen_xi_jin_sp/body_provisional_final_1208.json) · [金书贤暂定最终版登记](programmes/jin_shuxian_sp/body_provisional_final_1210.json) · [高娜妍暂定最终版登记](programmes/nayeon_ko_sp/body_provisional_final_1212.json) · [Gladki 暂定最终版登记](programmes/stefania_gladki_sp/body_provisional_final_1213.json) · [2026-11-30 四套节目复核记录](body_trajectory_review_1130.md)
 
 | 节目 | 当前指定/工作基线 | 登记入口与 3D 启动器 |
 |---|---|---|
-| 冈田芽衣 | `a2257c1c`（2026-12-03 暂定最终版） | [登记](programmes/okada_mei_sp/fit_v11/local_review_a2257c1c.json) · [3D 回放](programmes/okada_mei_sp/START_LATEST_3D.cmd) |
+| 冈田芽衣 | `5d7fa230fbf2`（`v4_local_refined`，2026-12-15 暂定最终版） | [登记](programmes/okada_mei_sp/body_provisional_final_1215.json) · [3D 回放](programmes/okada_mei_sp/START_LATEST_3D.cmd) |
 | 金书贤 | `5803eefe10b7`（`v4_local_b5`，2026-12-10 暂定最终版） | [登记](programmes/jin_shuxian_sp/body_provisional_final_1210.json) · [3D 回放](programmes/jin_shuxian_sp/START_LATEST_3D.cmd) |
 | Nayeon Ko | `687d2e219847`（`v4_clean_b29`，2026-12-12 暂定最终版） | [登记](programmes/nayeon_ko_sp/body_provisional_final_1212.json) · [3D 回放](programmes/nayeon_ko_sp/START_LATEST_3D.cmd) |
 | Chen Xi Jin | `d4c6969f76eb`（`v4_local_b6`，2026-12-08 暂定最终版） | [登记](programmes/chen_xi_jin_sp/body_provisional_final_1208.json) · [3D 回放](programmes/chen_xi_jin_sp/START_LATEST_3D.cmd) |
+| Stefania GLADKI | `7ace9316c017`（`v4_local_refined`，2026-12-13 暂定最终版） | [登记](programmes/stefania_gladki_sp/body_provisional_final_1213.json) · [3D 回放](programmes/stefania_gladki_sp/START_LATEST_3D.cmd) |
 
 连续人体与随踝运动的刚性 `SkateBinding` 公共状态及回放接口见[公共人体与鞋刀拟合架构](../../docs/REBUILD.md#body-skate-fit)。
 
 ## Stefania GLADKI 短节目
 
-2026 年 12 月 1 日指定第 99 轮为 Gladki 短节目的网格与相机参数暂定最终版。节目使用同一冻结几何 `lane4_side_1118`，覆盖 S02–S10，原片 00:32.440–03:25.740，共 8,666 帧。[节目暂定最终版登记](programmes/stefania_gladki_sp/provisional_final_1201.json) · [逐镜头复核与完整回放](programmes/stefania_gladki_sp/review_joint99_1201.md)
+2026 年 12 月 1 日指定第 99 轮为 Gladki 短节目的网格与相机参数暂定最终版（S02–S10，原片 00:32.440–03:25.740，共 8,666 帧）；2026 年 12 月 13 日指定 `7ace9316c017`（`v4_local_refined`）为本节目人体与整鞋双刃轨迹暂定最终版（对齐右下角计时起点 00:36.240–03:25.740，`PTS 463872..2633472`，共 8,476 帧）。节目使用同一冻结几何 `lane4_side_1118`。[网格与相机暂定最终版登记](programmes/stefania_gladki_sp/provisional_final_1201.json) · [逐镜头复核与完整回放](programmes/stefania_gladki_sp/review_joint99_1201.md) · [人体轨迹暂定最终版登记](programmes/stefania_gladki_sp/body_provisional_final_1213.json) · [3D 回放](programmes/stefania_gladki_sp/START_LATEST_3D.cmd)
 
 ## Inga GURGENIDZE 短节目
 

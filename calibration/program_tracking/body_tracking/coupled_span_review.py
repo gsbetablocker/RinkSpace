@@ -25,6 +25,7 @@ from .body_review_overlay import MaterialRaster, draw_native_overlay
 from .face_state import player_face_fields
 from .programme_motion_overlay import camera_nodes, optical, runner_material
 from .programme_seed import write_packet
+from .programme_skate_assembly import deform_ankle_local, upper_motion_fields
 from .programme_world_fit import calibration
 from .programme_world_motion import ProgrammeMotion, quat_matrices
 from .programme_world_player import dump, equipment, programme_name, setup_scene
@@ -106,6 +107,8 @@ class WholeShoeProjector:
         self.skate_mesh = p["skate_mesh_local_m"]
         self.skate_faces = p["skate_mesh_faces"]
         self.skate_parts = p["skate_mesh_parts"]
+        self.upper_ids = np.unique(self.skate_faces[self.skate_parts == "upper"])
+        self.upper_motion = upper_motion_fields(p, len(p["pts"]))
         self.runner = runner_material(self.skate_mesh, self.skate_faces, self.skate_parts)
         self.raster = MaterialRaster(
             self.faces, len(shaped), self.skate_faces, self.skate_parts, self.skate_mesh.shape[1],
@@ -116,12 +119,24 @@ class WholeShoeProjector:
         self.cam_nodes = camera_nodes(cam)
         self.scale = float(cam.info["metres_per_scene_unit"])
 
-    def _world_points(self, state: dict) -> np.ndarray:
+    def _world_points(self, state: dict, t_query: np.ndarray | None = None) -> np.ndarray:
         import torch
         joints, rot = state["joints"], state["rotations"]
         ankle, ankle_r = joints[:, [7, 8]], rot[:, [7, 8]]
         nodes = state["skates"].reshape(len(joints), 12, 3)
-        gear = (ankle[:, :, None] + np.einsum("nfij,fkj->nfki", ankle_r, self.skate_mesh)).reshape(len(joints), -1, 3)
+        gear_pair = ankle[:, :, None] + np.einsum("nfij,fkj->nfki", ankle_r, self.skate_mesh)
+        if self.upper_motion and t_query is not None:
+            coeffs_all = self.upper_motion["skate_upper_coefficients"]
+            basis_all = self.upper_motion["skate_upper_basis_local_m"]
+            t_grid = self.motion.times
+            for foot in (0, 1):
+                alpha = np.column_stack([
+                    np.interp(t_query, t_grid, coeffs_all[:, foot, k])
+                    for k in range(coeffs_all.shape[2])
+                ])
+                up_def = deform_ankle_local(self.skate_mesh[foot, self.upper_ids], basis_all[foot], alpha)
+                gear_pair[:, foot, self.upper_ids] = ankle[:, foot, None] + np.einsum("nij,nvj->nvi", ankle_r[:, foot], up_def)
+        gear = gear_pair.reshape(len(joints), -1, 3)
         rail = (ankle[:, :, None] + np.einsum("nfij,fkj->nfki", ankle_r, self.runner)).reshape(len(joints), -1, 3)
 
         local = _local_rotations_from_global(rot, self.parents)
@@ -146,7 +161,7 @@ class WholeShoeProjector:
             samples = []
             for offset, pose in zip((-0.5, 0.0, 0.5), self.cam_nodes):
                 t_query = np.clip(t + offset * shutter, self.motion.times[0], self.motion.times[-1])
-                xyz = self._world_points(self.motion(t_query))
+                xyz = self._world_points(self.motion(t_query), t_query=t_query)
                 uv = optical(xyz, pose, cam_rows, self.scale)
                 depth = np.einsum("nj,nvj->nv", pose["rotation"][cam_rows, 2], xyz - self.scale * pose["centre"][cam_rows, None])
                 samples.append(np.dstack((uv, depth)))
@@ -394,6 +409,14 @@ def export_span_player(reg_path: Path, motion_path: Path, out_dir: Path, span_la
         )
         if k in packet
     }
+    shape_motion = upper_motion_fields(packet, len(pts))
+    attached.update(
+        shape_motion,
+        skate_upper_binding=packet.get(
+            "skate_upper_binding",
+            "saved_coefficients" if shape_motion else "rigid_registered_ankle",
+        ),
+    )
     result = folder / "player_motion.npz"
     write_packet(
         result,
@@ -413,7 +436,6 @@ def export_span_player(reg_path: Path, motion_path: Path, out_dir: Path, span_la
         blade_world_mid=gear[:, :, 14:],
         skate_ankle_rotation=ankle_r.astype(np.float32),
         skate_ankle_origin=ankle.astype(np.float32),
-        skate_upper_binding="rigid_registered_ankle",
         com_world_mid=state["com"],
         blade_material_world_mid=state["skates"][:, :, 3:],
         source_lower_body_inferred=lower_inferred,

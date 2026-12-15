@@ -666,6 +666,23 @@ def run_programme_shots(
             kps = detect_and_associate_legs(bgr_frames, pretrained_dir, shot_dir)
 
             crop_boxes = np.zeros((n_f, 2, 4), dtype=np.int32)
+            all_crops_bgr: list[list[np.ndarray]] = [[], []]
+            for f_idx, f_name in enumerate(["left", "right"]):
+                if f_name == "left":
+                    ank_c, toe_c, heel_c = kps[:, 15, :2], 0.5 * (kps[:, 17, :2] + kps[:, 18, :2]), kps[:, 19, :2]
+                else:
+                    ank_c, toe_c, heel_c = kps[:, 16, :2], 0.5 * (kps[:, 20, :2] + kps[:, 21, :2]), kps[:, 22, :2]
+                raw_ctrs = 0.45 * toe_c + 0.35 * heel_c + 0.20 * ank_c
+                for t in range(n_f):
+                    cx = int(np.clip(round(raw_ctrs[t, 0]), CROP_SIZE // 2, W_img - CROP_SIZE // 2))
+                    cy = int(np.clip(round(raw_ctrs[t, 1]), CROP_SIZE // 2, H_img - CROP_SIZE // 2))
+                    x0, y0 = cx - CROP_SIZE // 2, cy - CROP_SIZE // 2
+                    crop_boxes[t, f_idx] = [x0, y0, x0 + CROP_SIZE, y0 + CROP_SIZE]
+                    all_crops_bgr[f_idx].append(np.ascontiguousarray(bgr_frames[t][y0 : y0 + CROP_SIZE, x0 : x0 + CROP_SIZE]))
+            if skip_videos:
+                bgr_frames.clear()
+                gc.collect()
+
             probs_foot = np.zeros((2, n_f, CROP_SIZE, CROP_SIZE), dtype=np.float32)
             masks_foot = np.zeros((2, n_f, CROP_SIZE, CROP_SIZE), dtype=bool)
             contours_uv = np.full((n_f, 2, CONTOUR_SAMPLES, 2), np.nan, dtype=np.float32)
@@ -712,18 +729,14 @@ def run_programme_shots(
                 )
                 f_conf = np.where(in_frame_ok, f_conf, 0.0)
 
-                raw_ctrs = 0.45 * toe_s + 0.35 * heel_s + 0.20 * ank_s
-                crops_bgr: list[np.ndarray] = []
+                crops_bgr = all_crops_bgr[f_idx]
+                all_crops_bgr[f_idx] = []
                 crops_rgb: list[np.ndarray] = []
                 infos: list[dict] = []
 
                 for t in range(n_f):
-                    cx = int(np.clip(round(raw_ctrs[t, 0]), CROP_SIZE // 2, W_img - CROP_SIZE // 2))
-                    cy = int(np.clip(round(raw_ctrs[t, 1]), CROP_SIZE // 2, H_img - CROP_SIZE // 2))
-                    x0, y0 = cx - CROP_SIZE // 2, cy - CROP_SIZE // 2
-                    crop_boxes[t, f_idx] = [x0, y0, x0 + CROP_SIZE, y0 + CROP_SIZE]
-                    cbgr = np.ascontiguousarray(bgr_frames[t][y0 : y0 + CROP_SIZE, x0 : x0 + CROP_SIZE])
-                    crops_bgr.append(cbgr)
+                    x0, y0 = int(crop_boxes[t, f_idx, 0]), int(crop_boxes[t, f_idx, 1])
+                    cbgr = crops_bgr[t]
                     crops_rgb.append(cv2.cvtColor(cbgr, cv2.COLOR_BGR2RGB))
                     off = np.array([x0, y0], dtype=np.float32)
                     loc_k = {"ankle": ank_s[t] - off, "knee": knee_s[t] - off, "toe_mid": toe_s[t] - off, "heel": heel_s[t] - off, "conf": float(f_conf[t])}
@@ -795,6 +808,8 @@ def run_programme_shots(
                         w_s += 0.35
                     probs_foot[f_idx, t] = acc / w_s
                     masks_foot[f_idx, t] = refine_exposed_mask(probs_foot[f_idx, t], infos[t])
+                del crops_bgr, crops_rgb, infos, gray_crops, probs_raw
+                gc.collect()
 
             # Resolve overlap between Left and Right masks without EVER jigsaw-splitting a single boot 50/50!
             for t in range(n_f):

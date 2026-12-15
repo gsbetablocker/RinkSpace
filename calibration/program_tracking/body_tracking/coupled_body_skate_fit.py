@@ -282,6 +282,7 @@ class CoupledBodySkateSolver:
         self.boots_offscreen = b["boots_offscreen_mask"].astype(bool) if "boots_offscreen_mask" in b else np.zeros(self.n, dtype=bool)
         self.standing_lock = b["standing_lock_mask"].astype(bool) if "standing_lock_mask" in b else np.zeros(self.n, dtype=bool)
         self.spin_zone = b["spin_zone_mask"].astype(bool) if "spin_zone_mask" in b else np.zeros(self.n, dtype=bool)
+        self.fast_leg_mask = b["fast_leg_mask"].astype(bool) if "fast_leg_mask" in b else np.zeros(self.n, dtype=bool)
         self.spin_support_foot = b["spin_support_foot"].astype(np.int8) if "spin_support_foot" in b else np.full(self.n, -1, dtype=np.int8)
         self.grasp_mode = b["grasp_mode"].astype(np.uint8) if "grasp_mode" in b else np.zeros(self.n, dtype=np.uint8)
         self.grasp_foot = b["grasp_foot"].astype(np.uint8) if "grasp_foot" in b else np.zeros(self.n, dtype=np.uint8)
@@ -401,7 +402,14 @@ class CoupledBodySkateSolver:
         ], axis=1)
         self.shoe_proj_local_t = _t(self.shoe_proj_local, device=device)
 
-        # 2D body keypoints with shot-local 7-frame median outlier check
+        # 2D body keypoints with shot-local 5-frame median outlier check (preserving smooth fast kicks & flight/spin sweeps)
+        pre_jump_zone = np.zeros(self.n, dtype=bool)
+        for bracket in b["filmed_jump_brackets_s"]:
+            t_take0, t_land1 = float(bracket[0, 0]), float(bracket[1, 1])
+            if t_land1 >= self.times[0] and t_take0 <= self.times[-1]:
+                pre_jump_zone |= (self.times >= t_take0 - 0.14) & (self.times <= t_land1 + 0.22)
+        rapid_leg_zone = self.spin_zone | pre_jump_zone | self.fast_leg_mask
+
         nid = b["native_joint_ids"].astype(np.int32)
         self.obs_joint_ids_t = _idx(nid, device=device)
         buv = np.nan_to_num(b["body_uv"]).copy()
@@ -413,12 +421,19 @@ class CoupledBodySkateSolver:
             for slot in range(13):
                 val_local = np.flatnonzero(body_w[s_idx, slot] > 0)
                 if len(val_local) >= 4:
-                    med_xy = np.column_stack([
-                        median_filter(np.interp(np.arange(len(s_idx)), val_local, buv[s_idx[val_local], slot, c]), size=5)
+                    interp_xy = np.column_stack([
+                        np.interp(np.arange(len(s_idx)), val_local, buv[s_idx[val_local], slot, c])
                         for c in range(2)
                     ])
+                    med_xy = np.column_stack([median_filter(interp_xy[:, c], size=5) for c in range(2)])
                     dev = np.linalg.norm(buv[s_idx, slot] - med_xy, axis=-1)
-                    max_dev = np.where(self.spin_zone[s_idx], 165.0, 62.0)
+                    nb1 = 0.5 * (np.roll(interp_xy, 1, axis=0) + np.roll(interp_xy, -1, axis=0))
+                    nb1[0], nb1[-1] = interp_xy[0], interp_xy[-1]
+                    lin1 = np.linalg.norm(buv[s_idx, slot] - nb1, axis=-1)
+                    has_nb = np.zeros(len(s_idx), dtype=bool)
+                    has_nb[1:-1] = (body_w[s_idx[:-2], slot] > 0.25) & (body_w[s_idx[2:], slot] > 0.25)
+                    smooth_sweep = (slot >= 9) & has_nb & (lin1 < 28.0)
+                    max_dev = np.where(rapid_leg_zone[s_idx] | smooth_sweep, 185.0, 62.0)
                     body_w[s_idx[dev > max_dev], slot] *= 0.04
         # Balanced joint importance: soft isolated nose (0.35), strong shoulders/hips/knees, moderate ankle (0.85) so foot+blade rule height
         joint_imp = np.array([0.35, 1.35, 1.35, 0.95, 0.95, 0.80, 0.80, 1.55, 1.55, 1.75, 1.75, 0.85, 0.85], dtype=np.float32)
@@ -1414,15 +1429,28 @@ class CoupledBodySkateSolver:
         flex = torch.atan2(2.0 * w * x, w.square() - x.square())
 
         is_sp_flex = getattr(self, "spin_flexibility_t", None)
+        is_tp_pl = getattr(self, "toepick_plantar_t", None)
+        side_boot_ank = getattr(self, "side_boot_ank_t", None)
         vals = []
         for i, (lims, grid, axes, scale) in enumerate(self.envelopes):
             f = flex[:, i]
             j = torch.searchsorted(grid, f.contiguous()).clamp(1, len(grid) - 1)
             mix = ((f - grid[j - 1]) / (grid[j] - grid[j - 1])).clamp(0.0, 1.0)
             radii = axes[j - 1] + mix[:, None] * (axes[j] - axes[j - 1])
-            radius = (sw[:, i] / radii).norm(dim=-1).clamp_min(1e-8)
+            if i in (6, 7) and side_boot_ank is not None:
+                w_sb_i = side_boot_ank[:, i - 6].clamp(0.0, 1.0)
+                radii_eff = radii + w_sb_i[:, None] * float(np.deg2rad(19.5))
+            else:
+                w_sb_i = None
+                radii_eff = radii
+            radius = (sw[:, i] / radii_eff).norm(dim=-1).clamp_min(1e-8)
             violation = sw[:, i] * (1.0 - 1.0 / radius).clamp_min(0.0)[:, None]
-            term = ((f - f.clamp(lims[0], lims[1])) / scale[0]).square() + (violation / scale[1]).square().sum(-1)
+            if i in (6, 7) and is_tp_pl is not None:
+                lo_pl = torch.where(is_tp_pl[:, i - 6], lims[0].new_tensor(float(np.deg2rad(-56.0))), lims[0])
+                f_cl = torch.maximum(f, lo_pl).clamp_max(lims[1])
+                term = ((f - f_cl) / scale[0]).square() + (violation / scale[1]).square().sum(-1)
+            else:
+                term = ((f - f.clamp(lims[0], lims[1])) / scale[0]).square() + (violation / scale[1]).square().sum(-1)
             if i in (4, 5) and is_sp_flex is not None:
                 sw_sp_excess = (sw[:, i].norm(dim=-1) - float(np.deg2rad(145.0))).clamp_min(0.0)
                 term_sp = (
@@ -1441,7 +1469,11 @@ class CoupledBodySkateSolver:
                     (sw_norm_e - np.deg2rad(22.0)).clamp_min(0.0) / np.deg2rad(3.2)
                 ).square() * 3.5
             elif i in (6, 7):
-                term = term + (sw[:, i] / np.deg2rad(4.0)).square().sum(-1) * 1.35
+                if w_sb_i is not None:
+                    sw_div = float(np.deg2rad(4.0)) + w_sb_i[:, None] * float(np.deg2rad(16.0))
+                    term = term + (sw[:, i] / sw_div).square().sum(-1) * (1.35 * (1.0 - 0.75 * w_sb_i))
+                else:
+                    term = term + (sw[:, i] / np.deg2rad(4.0)).square().sum(-1) * 1.35
             vals.append(term)
         limb_loss = torch.stack(vals, dim=-1).sum(dim=-1).mean()
 
@@ -1485,6 +1517,9 @@ class CoupledBodySkateSolver:
             hr_pen = torch.where(is_sp_flex, soft_box_hinge(tau_hip_R, -58.0, 92.0, 2.8), hr_pen)
             al_pen = torch.where(is_sp_flex, soft_box_hinge(tau_ank_L, -18.0, 18.0, 2.2), al_pen)
             ar_pen = torch.where(is_sp_flex, soft_box_hinge(tau_ank_R, -18.0, 18.0, 2.2), ar_pen)
+        if side_boot_ank is not None:
+            al_pen = torch.where(side_boot_ank[:, 0] > 0.25, soft_box_hinge(tau_ank_L, -24.0, 22.0, 2.2), al_pen)
+            ar_pen = torch.where(side_boot_ank[:, 1] > 0.25, soft_box_hinge(tau_ank_R, -22.0, 24.0, 2.2), ar_pen)
         axial_twist_loss = (hl_pen * 3.8 + hr_pen * 3.8 + al_pen * 4.2 + ar_pen * 4.2 + sh_pen + fa_pen).mean()
         limb_loss = limb_loss + axial_twist_loss
 
@@ -1560,7 +1595,9 @@ class CoupledBodySkateSolver:
 
         rv_col = qlog(local_q[:, [13, 14]])
         col_pen_std = soft_box_hinge(rv_col, -16.0, 16.0, 3.0).sum(dim=(-1, -2))
-        if is_sp_flex is not None:
+        is_ovh_col = getattr(self, "overhead_collar_t", None)
+        is_col_elev = is_sp_flex if is_ovh_col is None else (is_ovh_col if is_sp_flex is None else (is_sp_flex | is_ovh_col))
+        if is_col_elev is not None:
             col_sp_L = (
                 soft_box_hinge(rv_col[:, 0, :2], -24.0, 24.0, 3.2).sum(dim=-1)
                 + soft_box_hinge(rv_col[:, 0, 2], -16.0, 38.0, 3.4)
@@ -1569,7 +1606,7 @@ class CoupledBodySkateSolver:
                 soft_box_hinge(rv_col[:, 1, :2], -24.0, 24.0, 3.2).sum(dim=-1)
                 + soft_box_hinge(rv_col[:, 1, 2], -38.0, 16.0, 3.4)
             )
-            col_pen = torch.where(is_sp_flex, col_sp_L + col_sp_R, col_pen_std)
+            col_pen = torch.where(is_col_elev, col_sp_L + col_sp_R, col_pen_std)
         else:
             col_pen = col_pen_std
 
@@ -2110,7 +2147,42 @@ class CoupledBodySkateSolver:
         ))))
 
         local_quat55 = make_quat(local55)
-        body_rot_ctrl = Rotation.from_quat(self.q_body_base.cpu().numpy().reshape(-1, 4)).as_matrix().reshape(self.m, 22, 3, 3)
+
+        # Project post-closure leg & ankle rotations local55[:, [1, 2, 4, 5, 7, 8]] back onto the Lie-spline controls
+        # so saved body_rotation_controls & body_edge_reference_quaternion evaluate identically (< 0.1 deg) to local_quaternion!
+        q_body_ctrl_np = self.q_body_base.detach().cpu().numpy().astype(np.float64).copy()
+        q_legs_target_np = align_quaternion_signs(rot_to_quat_np(local55[:, legs]))
+        t_clamped_exp = np.clip(self.greville, self.times[0], self.times[-1])
+        q_legs_init = np.empty((self.m, len(legs), 4), dtype=np.float64)
+        for lj in range(len(legs)):
+            for c_q in range(4):
+                q_legs_init[:, lj, c_q] = np.interp(t_clamped_exp, self.times, q_legs_target_np[:, lj, c_q])
+        q_legs_init /= np.linalg.norm(q_legs_init, axis=-1, keepdims=True).clip(1e-8)
+        q_legs_init = align_quaternion_signs(q_legs_init)
+        chart_legs_init = edge_chart_from_quat_controls(q_legs_init)
+
+        q_legs_base_t = _t(q_legs_init, device=self.device)
+        ch_legs_t = _t(chart_legs_init, device=self.device)
+        q_legs_tgt_t = _t(q_legs_target_np, device=self.device)
+        p_zero_t = torch.zeros((self.m, 1), device=self.device)
+        dp_zero_t = torch.zeros((self.m, 1), device=self.device)
+        dw_fit = torch.nn.Parameter(torch.zeros((self.m, len(legs), 3), device=self.device))
+        opt_fit = torch.optim.Adam([dw_fit], lr=0.045)
+        for _ in range(55):
+            opt_fit.zero_grad(set_to_none=True)
+            _, q_ev, _ = eval_lie_spline(p_zero_t, q_legs_base_t, ch_legs_t, dp_zero_t, dw_fit, self.idx_exp, self.b_exp, self.beta_exp)
+            err_rot = qlog(qmul(qconj(q_ev), q_legs_tgt_t))
+            d2_dw = dw_fit[2:] - 2.0 * dw_fit[1:-1] + dw_fit[:-2]
+            loss_fit = err_rot.square().mean() + 2e-4 * d2_dw.square().mean()
+            loss_fit.backward()
+            opt_fit.step()
+        with torch.no_grad():
+            q_legs_fitted = qmul(q_legs_base_t, qexp(dw_fit))
+            q_legs_fitted = q_legs_fitted / torch.linalg.vector_norm(q_legs_fitted, dim=-1, keepdim=True).clamp_min(1e-8)
+            q_body_ctrl_np[:, legs] = align_quaternion_signs(q_legs_fitted.cpu().numpy().astype(np.float64))
+        chart_body_export_np = edge_chart_from_quat_controls(q_body_ctrl_np)
+
+        body_rot_ctrl = Rotation.from_quat(q_body_ctrl_np.reshape(-1, 4)).as_matrix().reshape(self.m, 22, 3, 3)
         skate_rot_ctrl = Rotation.from_quat(self.q_skate_base.cpu().numpy().reshape(-1, 4)).as_matrix().reshape(self.m, 2, 3, 3)
 
         skate_fields = {
@@ -2146,7 +2218,7 @@ class CoupledBodySkateSolver:
             curve_knots_s=self.knots,
             body_position_controls_m=self.p_body_base.cpu().numpy().astype(np.float64),
             body_rotation_controls=body_rot_ctrl.astype(np.float64),
-            body_edge_reference_quaternion=self.chart_body.cpu().numpy().astype(np.float64),
+            body_edge_reference_quaternion=chart_body_export_np.astype(np.float64),
             skate_position_controls_m=self.p_skate_base.cpu().numpy().astype(np.float64),
             skate_rotation_controls=skate_rot_ctrl.astype(np.float64),
             skate_edge_reference_quaternion=self.chart_skate.cpu().numpy().astype(np.float64),

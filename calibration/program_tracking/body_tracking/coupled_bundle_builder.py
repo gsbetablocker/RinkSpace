@@ -327,6 +327,136 @@ def build_whole_skate_from_static(st_pkt: dict) -> dict:
     )
 
 
+def build_whole_skate_from_reference_npz(ref_path: Path, betas: np.ndarray, rest: np.ndarray) -> dict:
+    """Extract calibrated athlete whole-skate geometry from either a 'world' packet or an evaluated 'mounted' runtime archive."""
+    with np.load(ref_path, allow_pickle=True) as rz:
+        pkt = {k: rz[k] for k in rz.files}
+
+    if "skate_mesh_local_m" in pkt or (
+        "mount_local_m" in pkt and np.max(np.abs(np.asarray(pkt["mount_local_m"])[:, 4, 0])) >= 1e-4
+    ):
+        merged = dict(pkt)
+        merged.setdefault("betas", betas)
+        merged.setdefault("rest", rest)
+        return build_whole_skate_from_static(merged)
+
+    req_mounted = {
+        "skate_upper_world_mid", "skate_lower_world_mid", "skate_cavity_world_mid",
+        "skate_edge_world_mid", "boot_world_mid", "skate_R_world_mid", "native22_world_mid",
+        "skate_upper_faces", "skate_lower_faces", "skate_lower_face_parts",
+        "skate_upper_region_ids", "skate_cavity_faces",
+    }
+    missing = req_mounted.difference(pkt)
+    if missing:
+        raise ValueError(f"Skate reference {ref_path} lacks required local or mounted skate arrays: {sorted(missing)}")
+
+    fi0 = 0
+    if "footwear_binding_applied_mask" in pkt and np.any(pkt["footwear_binding_applied_mask"]):
+        fi0 = int(np.flatnonzero(pkt["footwear_binding_applied_mask"])[0])
+
+    R_B_w = np.asarray(pkt["skate_R_world_mid"][fi0], dtype=np.float64)  # (2, 3, 3)
+    R_ank_frame = np.einsum("fij,kj->fik", R_B_w, NEW_B_TO_OLD)
+    if "Q_world_mid" in pkt and "local_R_mid" in pkt:
+        with np.load(SMPLX_MODEL, allow_pickle=False) as sm_k:
+            kintree = sm_k["kintree_table"][0, :22].astype(int)
+        rw0 = np.zeros((22, 3, 3), dtype=np.float64)
+        rw0[0] = np.asarray(pkt["Q_world_mid"][fi0], dtype=np.float64)
+        loc0 = np.asarray(pkt["local_R_mid"][fi0], dtype=np.float64)
+        for j_k in range(1, 22):
+            rw0[j_k] = rw0[kintree[j_k]] @ (loc0[j_k - 1] if loc0.shape[0] == 21 else loc0[j_k])
+        R_ank_frame = rw0[[7, 8]]
+    elif "footwear_binding_json" in pkt:
+        fb_raw0 = pkt["footwear_binding_json"].item() if hasattr(pkt["footwear_binding_json"], "item") else str(pkt["footwear_binding_json"])
+        fb_doc0 = json.loads(fb_raw0)
+        if "T_FB" in fb_doc0:
+            r_fb0 = np.asarray(fb_doc0["T_FB"], dtype=np.float64)[:, :3, :3]
+            R_ank_frame = np.einsum("fij,fkj->fik", R_B_w, r_fb0)
+    j22_0 = np.asarray(pkt["native22_world_mid"][fi0], dtype=np.float64)
+    up_faces = np.asarray(pkt["skate_upper_faces"], dtype=np.int32)
+    low_faces = np.asarray(pkt["skate_lower_faces"], dtype=np.int32)
+    low_parts = np.asarray(pkt["skate_lower_face_parts"])
+    up_n = int(pkt["skate_upper_world_mid"].shape[2])
+    rings_n = (up_n - 4) // 6
+
+    meshes, edges, cavs, shells, mounts = [], [], [], [], []
+    for side, jid in ((0, 7), (1, 8)):
+        ank = j22_0[jid]
+        Rsk = R_ank_frame[side]
+        up_l = (np.asarray(pkt["skate_upper_world_mid"][fi0, side], dtype=np.float64) - ank) @ Rsk
+        low_l = (np.asarray(pkt["skate_lower_world_mid"][fi0, side], dtype=np.float64) - ank) @ Rsk
+        cav_l = (np.asarray(pkt["skate_cavity_world_mid"][fi0, side], dtype=np.float64) - ank) @ Rsk
+        ed_l = np.einsum(
+            "eki,ij->ekj",
+            np.asarray(pkt["skate_edge_world_mid"][fi0, side], dtype=np.float64) - ank[None, None, :],
+            Rsk,
+        )
+        bt_l = (np.asarray(pkt["boot_world_mid"][fi0, side], dtype=np.float64) - ank) @ Rsk
+        meshes.append(np.vstack([up_l, low_l]))
+        edges.append(ed_l)
+        cavs.append(cav_l)
+        shells.append(bt_l)
+
+        ed_mid = ed_l.mean(axis=0)
+        tp_v = low_l[np.unique(low_faces[low_parts == "toe_pick_head"])]
+        pick_pt = tp_v[np.argmax(-tp_v[:, 1] + 0.35 * tp_v[:, 2])]
+        rings = up_l[: rings_n * 6].reshape(rings_n, 6, 3)
+        c_lo, c_hi = max(1, int(round(0.15 * rings_n))), max(2, int(round(0.46 * rings_n)))
+        collar_pt = rings[c_lo : c_hi + 1, 3:5].mean(axis=(0, 1))
+        out_v = low_l[np.unique(low_faces[low_parts == "outsole"])]
+        toe_pt = out_v[out_v[:, 2] >= np.quantile(out_v[:, 2], 0.92)].mean(axis=0)
+        hb_v = low_l[np.unique(low_faces[low_parts == "heel_block"])]
+        heel_pt = hb_v[hb_v[:, 1] <= np.quantile(hb_v[:, 1], 0.25)].mean(axis=0)
+        mounts.append(np.stack([collar_pt, toe_pt, heel_pt, ed_mid[0], ed_mid[len(ed_mid) // 2], pick_pt]))
+
+    dims_m = None
+    if "footwear_binding_json" in pkt:
+        fb_raw = pkt["footwear_binding_json"].item() if hasattr(pkt["footwear_binding_json"], "item") else str(pkt["footwear_binding_json"])
+        fb_doc = json.loads(fb_raw)
+        sp = fb_doc.get("shape_parameters", {})
+        up_sc = float(fb_doc.get("parameter_provenance", {}).get("shared_upper_height_scale", 1.0))
+        if "sole_length_m" in sp and "sole_width_m" in sp and "front_mount_height_m" in sp:
+            dims_m = np.array([
+                float(sp["sole_length_m"]),
+                float(sp["sole_width_m"]),
+                0.145 * up_sc,
+                float(sp["front_mount_height_m"]),
+                0.015,
+                0.024,
+            ], dtype=np.float64)
+    if dims_m is None:
+        m_arr = np.stack(mounts)
+        sh_arr = np.stack(shells)
+        _, toe_m, heel_m, tail_m, mid_m, pick_m = m_arr.mean(axis=0)
+        dims_m = np.array([
+            float(toe_m[2] - heel_m[2]),
+            float(np.ptp(sh_arr[:, :, 0], axis=1).mean()),
+            float((m_arr[:, 0, 1] - m_arr[:, 1, 1]).mean()),
+            float(0.5 * (toe_m[1] + heel_m[1]) - mid_m[1]),
+            float(heel_m[2] - tail_m[2]),
+            float(pick_m[2] - toe_m[2]),
+        ], dtype=np.float64)
+
+    assembled = dict(
+        betas=betas,
+        rest=rest,
+        mount_local_m=np.stack(mounts),
+        boot_shell_local_m=np.stack(shells),
+        skate_mesh_local_m=np.stack(meshes).astype(np.float32),
+        skate_mesh_faces=np.vstack([up_faces, low_faces + up_n]).astype(np.int32),
+        skate_mesh_parts=np.r_[np.repeat("upper", len(up_faces)), low_parts],
+        skate_mesh_regions=np.r_[
+            np.asarray(pkt["skate_upper_region_ids"], dtype=np.int32),
+            np.full(len(low_faces), -1, dtype=np.int32),
+        ].astype(np.int32),
+        skate_upper_rings=np.int32(rings_n),
+        skate_dimensions_m=dims_m,
+        skate_cavity_local_m=np.stack(cavs).astype(np.float32),
+        skate_cavity_faces=np.asarray(pkt["skate_cavity_faces"], dtype=np.int32),
+        skate_edge_local_m=np.stack(edges).astype(np.float32),
+    )
+    return build_whole_skate_from_static(assembled)
+
+
 def load_body_observations_general(
     inputs_dir: Path | None,
     body_obs_path: Path | None,
@@ -1444,6 +1574,7 @@ def build_bundle(
     selected_shots: list[str] | None = None,
     body_obs_path: Path | None = None,
     pose_priors_path: Path | None = None,
+    skate_from_path: Path | None = None,
 ) -> Path:
     out_bundle_path.parent.mkdir(parents=True, exist_ok=True)
     record, all_pts, _, cam = calibration(reg_path)
@@ -1510,7 +1641,13 @@ def build_bundle(
         static_root = static_loc55[:, 0]
         static_local = static_loc55[:, 1:22]
 
-    if rig is not None and "geom" in rig:
+    if skate_from_path is not None and skate_from_path.is_file():
+        skate_geom = build_whole_skate_from_reference_npz(skate_from_path, betas, rest)
+        print(
+            f"  Loaded calibrated athlete figure-skate geometry from {skate_from_path.name} "
+            f"(blade apex y={skate_geom['blade_pts_local_m'][:, 1, 1].mean() * 100.0:.2f} cm)."
+        )
+    elif rig is not None and "geom" in rig:
         skate_geom = build_whole_skate_from_rig(betas, rest, rig["geom"])
     elif ("skate_mesh_local_m" not in st_pkt) and (np.max(np.abs(np.asarray(st_pkt["mount_local_m"])[:, 4, 0])) < 1e-4):
         auto_g = auto_skate_geom_from_smplx(betas, rest)
@@ -1524,6 +1661,10 @@ def build_bundle(
     events = json.loads(events_json_path.read_text("utf8")) if (events_json_path and events_json_path.is_file()) else {}
     if "source_sha256" in events and events["source_sha256"] != record["source"]["sha256"]:
         raise ValueError("Programme events belong to a different source")
+
+    fast_leg_mask = np.zeros(n, dtype=bool)
+    for fl_r in events.get("fast_leg_ranges_s", []):
+        fast_leg_mask |= (times_s >= float(fl_r[0]) - 1e-4) & (times_s <= float(fl_r[1]) + 1e-4)
 
     sel_st_swap = np.zeros(n, dtype=bool)
     for sw_r in events.get("static_lr_swap_ranges", []):
@@ -1727,8 +1868,8 @@ def build_bundle(
         print(f"  Un-swapped {len(iso_swap_indices)} isolated 1-frame L/R swaps in body_observations.")
 
     # 1a-temp) Repair 2-4 frame transient L/R lower-limb swaps & sudden duplicate-collapse spikes in body_uv
-    #          outside fast spins/jumps using a per-shot 9-frame temporal median BEFORE mask/RTMW un-swapping.
-    in_fast_bo = spin_zone_mask.copy()
+    #          outside fast spins/jumps/kicks using a per-shot 9-frame temporal median BEFORE mask/RTMW un-swapping.
+    in_fast_bo = spin_zone_mask | fast_leg_mask
     for br in raw_jump_brackets_s:
         in_fast_bo |= (times_s >= float(br[0, 0]) - 0.10) & (times_s <= float(br[1, 1]) + 0.14)
     temp_swap_cnt, temp_spike_cnt = 0, 0
@@ -1762,8 +1903,16 @@ def build_bundle(
             for k_j, sl_j in ((2, 9), (3, 10), (4, 11), (5, 12)):
                 if body_conf[gi, sl_j] > 0.25 and np.isfinite(body_uv[gi, sl_j]).all() and np.isfinite(med_lb[loc_i, k_j]).all():
                     if np.linalg.norm(body_uv[gi, sl_j] - med_lb[loc_i, k_j]) > thr_sp:
-                        body_conf[gi, sl_j] = 0.0
-                        temp_spike_cnt += 1
+                        # Protect genuinely smooth fast leg sweeps where neighbors bracket the current point linearly
+                        is_smooth_sweep = False
+                        if 0 < loc_i < len(sel) - 1:
+                            gp, gn = int(sel[loc_i - 1]), int(sel[loc_i + 1])
+                            if body_conf[gp, sl_j] > 0.30 and body_conf[gn, sl_j] > 0.30 and np.isfinite(body_uv[gp, sl_j]).all() and np.isfinite(body_uv[gn, sl_j]).all():
+                                lin_res = float(np.linalg.norm(body_uv[gi, sl_j] - 0.5 * (body_uv[gp, sl_j] + body_uv[gn, sl_j])))
+                                is_smooth_sweep = lin_res < 28.0
+                        if not is_smooth_sweep:
+                            body_conf[gi, sl_j] = 0.0
+                            temp_spike_cnt += 1
     if temp_swap_cnt or temp_spike_cnt:
         print(f"  Temporal lower-limb guard fixed {temp_swap_cnt} multi-frame L/R swaps and suppressed {temp_spike_cnt} transient spikes in body_observations.")
 
@@ -1913,6 +2062,114 @@ def build_bundle(
         body_conf[use_rtm, b_slot] = r_sc[use_rtm]
         replaced_cnt += int(use_rtm.sum())
     print(f"Repaired {replaced_cnt} missing/refined 13-slot body detections via calibrated RTMW133.")
+
+    # Idempotent verified 2D screen-order predicates from programme events (never double-flips an already-correct frame!)
+    ord_fix_bo, ord_fix_rtm = 0, 0
+    for vo in events.get("verified_lr_screen_orders", []):
+        t_v0, t_v1 = float(vo["range"][0]), float(vo["range"][1])
+        ax_c = 0 if str(vo.get("axis", "u")).lower() in ("u", "x", "0") else 1
+        left_lt = bool(vo.get("left_lt_right", True))
+        min_sep = float(vo.get("min_sep_px", 16.0))
+        for gi in np.flatnonzero((times_s >= t_v0 - 1e-4) & (times_s <= t_v1 + 1e-4)):
+            if body_conf[gi, 11] > 0.20 and body_conf[gi, 12] > 0.20 and np.isfinite(body_uv[gi, 11:13]).all():
+                du_bo = float(body_uv[gi, 12, ax_c] - body_uv[gi, 11, ax_c])
+                if abs(du_bo) >= min_sep and ((du_bo < 0.0) if left_lt else (du_bo > 0.0)):
+                    for s_a, s_b in [(7, 8), (9, 10), (11, 12)]:
+                        body_uv[gi, [s_a, s_b]] = body_uv[gi, [s_b, s_a]]
+                        body_conf[gi, [s_a, s_b]] = body_conf[gi, [s_b, s_a]]
+                    ord_fix_bo += 1
+            r_ok_both = (rtm_kps[gi, 15, 2] > 1.2) and (rtm_kps[gi, 16, 2] > 1.2)
+            rtm_swapped_here = False
+            if r_ok_both:
+                du_rtm = float(rtm_kps[gi, 16, ax_c] - rtm_kps[gi, 15, ax_c])
+                if abs(du_rtm) >= min_sep and ((du_rtm < 0.0) if left_lt else (du_rtm > 0.0)):
+                    for a, b_id in [(11, 12), (13, 14), (15, 16), (17, 20), (18, 21), (19, 22)]:
+                        rtm_kps[gi, [a, b_id]] = rtm_kps[gi, [b_id, a]]
+                    contours_uv[gi, [0, 1]] = contours_uv[gi, [1, 0]]
+                    mask_valid[gi, [0, 1]] = mask_valid[gi, [1, 0]]
+                    mask_area[gi, [0, 1]] = mask_area[gi, [1, 0]]
+                    ord_fix_rtm += 1
+                    rtm_swapped_here = True
+            if (not rtm_swapped_here) and mask_valid[gi, 0] and mask_valid[gi, 1]:
+                m0_c = float(np.nanmean(contours_uv[gi, 0, :, ax_c]))
+                m1_c = float(np.nanmean(contours_uv[gi, 1, :, ax_c]))
+                du_mk = m1_c - m0_c
+                if abs(du_mk) >= min_sep and ((du_mk < 0.0) if left_lt else (du_mk > 0.0)):
+                    contours_uv[gi, [0, 1]] = contours_uv[gi, [1, 0]]
+                    mask_valid[gi, [0, 1]] = mask_valid[gi, [1, 0]]
+                    mask_area[gi, [0, 1]] = mask_area[gi, [1, 0]]
+                    ord_fix_rtm += 1
+    if ord_fix_bo or ord_fix_rtm:
+        print(f"  Enforced verified 2D L/R screen order on {ord_fix_bo} body frames and {ord_fix_rtm} RTMW/mask frames.")
+
+    # Coherent RTMW lower-limb recovery: when legacy 13-slot body_uv falsely collapsed an ankle onto the opposite leg
+    # (e.g. flying spin entry) or latched an ankle onto a hand/wrist (e.g. high arabesque kick outside hand-blade grasps),
+    # while RTMW133 sees two separated legs with an internally coherent (ankle + foot) cluster, adopt RTMW's leg!
+    coh_rtm_rec = 0
+    for gi in range(n):
+        if boots_offscreen_mask[gi] if "boots_offscreen_mask" in locals() else False:
+            continue
+        pxm_i = float(px_per_m[gi])
+        for f_c in (0, 1):
+            oth_c = 1 - f_c
+            r_ank = rtm_kps[gi, 15 + f_c, :2]
+            r_ank_cf = float(rtm_kps[gi, 15 + f_c, 2])
+            r_ft_cf = min(float(rtm_kps[gi, 17 + 3 * f_c, 2]), float(rtm_kps[gi, 19 + 3 * f_c, 2]))
+            if r_ank_cf <= 2.4 or r_ft_cf <= 2.0:
+                continue
+            r_ft_mid = 0.5 * (rtm_kps[gi, 17 + 3 * f_c, :2] + rtm_kps[gi, 19 + 3 * f_c, :2])
+            if float(np.linalg.norm(r_ft_mid - r_ank)) > (0.20 * pxm_i + 12.0):
+                continue
+            r_oth = rtm_kps[gi, 15 + oth_c, :2]
+            if float(rtm_kps[gi, 15 + oth_c, 2]) > 1.6 and float(np.linalg.norm(r_ank - r_oth)) < max(48.0, 0.18 * pxm_i):
+                continue
+            b_ank = body_uv[gi, 11 + f_c]
+            b_cf = float(body_conf[gi, 11 + f_c])
+            if b_cf > 0.20 and np.isfinite(b_ank).all():
+                if float(np.linalg.norm(b_ank - r_ank)) <= max(52.0, 0.20 * pxm_i):
+                    continue
+                dup_on_oth = (
+                    float(body_conf[gi, 11 + oth_c]) > 0.10
+                    and np.isfinite(body_uv[gi, 11 + oth_c]).all()
+                    and float(np.linalg.norm(b_ank - body_uv[gi, 11 + oth_c])) < max(28.0, 0.095 * pxm_i)
+                ) or (
+                    float(rtm_kps[gi, 15 + oth_c, 2]) > 2.0
+                    and float(np.linalg.norm(b_ank - r_oth)) < max(28.0, 0.095 * pxm_i)
+                )
+                latched_arm = False
+                if not dup_on_oth and grasp_mode[gi] == 0:
+                    arm_pts = []
+                    for sl_a in (3, 4, 5, 6):
+                        if float(body_conf[gi, sl_a]) > 0.25 and np.isfinite(body_uv[gi, sl_a]).all():
+                            arm_pts.append(body_uv[gi, sl_a])
+                    for rk_a in (7, 8, 9, 10):
+                        if float(rtm_kps[gi, rk_a, 2]) > 1.8:
+                            arm_pts.append(rtm_kps[gi, rk_a, :2])
+                    if arm_pts:
+                        d_min_arm = min(float(np.linalg.norm(b_ank - ap)) for ap in arm_pts)
+                        d_rtm_arm = min(float(np.linalg.norm(r_ank - ap)) for ap in arm_pts)
+                        latched_arm = (d_min_arm < max(44.0, 0.15 * pxm_i)) and (d_rtm_arm > max(68.0, 0.24 * pxm_i))
+                backed_by_mask = False
+                if not (dup_on_oth or latched_arm) and mask_valid[gi, f_c] and np.isfinite(contours_uv[gi, f_c]).any():
+                    mk_ctr = np.nanmean(contours_uv[gi, f_c], axis=0)
+                    rtm_boot_ctr = 0.5 * (r_ank + r_ft_mid)
+                    # 4-way multimodal consensus: RTMW ankle + toe + heel + SAM2 boot mask all agree, while legacy body_uv jumped > 95px off
+                    if (
+                        float(np.linalg.norm(mk_ctr - rtm_boot_ctr)) <= max(36.0, 0.14 * pxm_i)
+                        and float(np.linalg.norm(b_ank - mk_ctr)) > max(95.0, 0.35 * pxm_i)
+                    ):
+                        if (not mask_valid[gi, oth_c]) or float(np.linalg.norm(mk_ctr - np.nanmean(contours_uv[gi, oth_c], axis=0))) > 42.0:
+                            backed_by_mask = True
+                if not (dup_on_oth or latched_arm or backed_by_mask):
+                    continue
+            body_uv[gi, 11 + f_c] = r_ank
+            body_conf[gi, 11 + f_c] = float(np.clip((r_ank_cf - 1.5) / 4.5, 0.45, 0.95))
+            if float(rtm_kps[gi, 13 + f_c, 2]) > 2.0:
+                body_uv[gi, 9 + f_c] = rtm_kps[gi, 13 + f_c, :2]
+                body_conf[gi, 9 + f_c] = float(np.clip((float(rtm_kps[gi, 13 + f_c, 2]) - 1.5) / 4.5, 0.45, 0.95))
+            coh_rtm_rec += 1
+    if coh_rtm_rec:
+        print(f"  Recovered {coh_rtm_rec} fast/flying free-leg observations from coherent RTMW133 ankle+foot clusters.")
 
     # Spin support-vs-free leg geometric invariant:
     # During a single-foot spin hold (spin_support_foot == sup), the supporting foot is on the ice (below pelvis in 2D);
@@ -2121,6 +2378,7 @@ def build_bundle(
     cos_ft_dir = (vec_ft_pri * vec_ft_obs).sum(axis=-1) / np.maximum(len_ft_pri * len_ft_obs, 1e-6)
     inv_toe_heel = (
         (~hand_support_mask[:, None])
+        & (~fast_leg_mask[:, None])
         & (grasp_mode[:, None] == 0)
         & (len_ft_pri > 16.0)
         & (len_ft_obs > 12.0)
@@ -2131,9 +2389,9 @@ def build_bundle(
         anat_foot_conf[inv_toe_heel] = 0.0
         print(f"  Rejected {int(inv_toe_heel.sum())} anatomically inverted (>103°) 2D toe-heel hallucinations.")
 
-    # During elevated single-foot spins (Camel, Layback, Catch, Biellmann where dz_pri > 0.20m),
-    # reject false free-leg detections that collapsed down onto the supporting ice skate (e.g. 190.2..191.7s LSp)!
-    spin_free_drop_rej = 0
+    # During single-foot spins (Camel, Layback, Catch, Biellmann, AND Sit spins),
+    # reject or reassign false free-leg detections that collapsed onto the supporting ice skate pivot!
+    spin_free_drop_rej, spin_sit_reassign = 0, 0
     for s in shots:
         sel = np.flatnonzero((shot_ids == s) & (spin_support_foot >= 0))
         if len(sel) == 0:
@@ -2143,14 +2401,21 @@ def build_bundle(
             if len(sub) == 0:
                 continue
             free_val = 1 - sup_val
-            sup_ok_sub = sub[(body_conf[sub, 11 + sup_val] > 0.35) & np.isfinite(body_uv[sub, 11 + sup_val, 1])]
-            if len(sup_ok_sub) == 0:
+            sup_ok_loc = np.flatnonzero((body_conf[sub, 11 + sup_val] > 0.30) & np.isfinite(body_uv[sub, 11 + sup_val]).all(-1))
+            if len(sup_ok_loc) == 0:
                 continue
-            v_sup_med = float(np.median(body_uv[sup_ok_sub, 11 + sup_val, 1]))
-            for gi in sub:
+            v_sup_med = float(np.median(body_uv[sub[sup_ok_loc], 11 + sup_val, 1]))
+            sup_track_uv = None
+            if len(sup_ok_loc) >= 4:
+                sup_track_uv = np.column_stack([
+                    median_filter(np.interp(np.arange(len(sub)), sup_ok_loc, body_uv[sub[sup_ok_loc], 11 + sup_val, c]), size=9)
+                    for c in (0, 1)
+                ])
+            for loc_k, gi in enumerate(sub):
                 dz_pri = float(j_pri[gi, 7 + free_val, 2] - j_pri[gi, 7 + sup_val, 2])
+                pxm_g = float(px_per_m[gi])
                 if dz_pri > 0.20:
-                    v_max_allowed = v_sup_med - 0.40 * dz_pri * float(px_per_m[gi])
+                    v_max_allowed = v_sup_med - 0.40 * dz_pri * pxm_g
                     if body_conf[gi, 11 + free_val] > 0.05 and body_uv[gi, 11 + free_val, 1] > v_max_allowed:
                         body_conf[gi, 11 + free_val] = 0.0
                         anat_foot_conf[gi, free_val] = 0.0
@@ -2160,13 +2425,41 @@ def build_bundle(
                         bad_ft = (anat_foot_conf[gi, free_val] > 0.05) & (anat_foot_uv[gi, free_val, :, 1] > v_max_allowed + 18.0)
                         if np.any(bad_ft):
                             anat_foot_conf[gi, free_val, bad_ft] = 0.0
-    if spin_free_drop_rej:
-        print(f"  Rejected {spin_free_drop_rej} elevated-spin free-leg detections that collapsed onto the ice skate.")
+                elif sup_track_uv is not None:
+                    # Sit spin / horizontal free-leg spin: if free ankle/foot collapsed onto the stationary support pivot track,
+                    # reassign to support (if support dropped out) or suppress the duplicate free-leg collapse!
+                    piv_uv = sup_track_uv[loc_k]
+                    tol_piv = max(28.0, 0.095 * pxm_g)
+                    if body_conf[gi, 11 + free_val] > 0.15 and float(np.linalg.norm(body_uv[gi, 11 + free_val] - piv_uv)) < tol_piv:
+                        if body_conf[gi, 11 + sup_val] <= 0.25:
+                            body_uv[gi, 11 + sup_val] = body_uv[gi, 11 + free_val]
+                            body_conf[gi, 11 + sup_val] = body_conf[gi, 11 + free_val]
+                        body_conf[gi, 11 + free_val] = 0.0
+                        spin_sit_reassign += 1
+                    if anat_foot_conf[gi, free_val].max() > 0.15:
+                        ft_c_free = 0.5 * (anat_foot_uv[gi, free_val, 0] + anat_foot_uv[gi, free_val, 2])
+                        if float(np.linalg.norm(ft_c_free - piv_uv)) < tol_piv + 12.0:
+                            if anat_foot_conf[gi, sup_val].max() <= 0.25:
+                                anat_foot_uv[gi, sup_val] = anat_foot_uv[gi, free_val]
+                                anat_foot_conf[gi, sup_val] = anat_foot_conf[gi, free_val]
+                                if mask_valid[gi, free_val] and not mask_valid[gi, sup_val]:
+                                    contours_uv[gi, sup_val] = contours_uv[gi, free_val]
+                                    mask_valid[gi, sup_val] = True
+                                    mask_area[gi, sup_val] = mask_area[gi, free_val]
+                            anat_foot_conf[gi, free_val] = 0.0
+                            if mask_valid[gi, free_val] and float(np.linalg.norm(np.nanmean(contours_uv[gi, free_val], axis=0) - piv_uv)) < tol_piv + 14.0:
+                                mask_valid[gi, free_val] = False
+                            spin_sit_reassign += 1
+    if spin_free_drop_rej or spin_sit_reassign:
+        print(
+            f"  Spin support invariant rejected {spin_free_drop_rej} elevated free-leg collapses "
+            f"and reassigned {spin_sit_reassign} sit-spin pivot cross-latches."
+        )
     cam_fwd = c_rot[:, 2, :]
     depth_ank_rel = np.einsum("nfi,ni->nf", j_pri[:, [7, 8]], cam_fwd)
 
-    # Suppress isolated 1-frame foot confidence flickers & clamp 1-frame SimCC spikes outside jumps/spins
-    in_fast_zone = spin_zone_mask.copy()
+    # Suppress isolated 1-frame foot confidence flickers & clamp 1-frame SimCC spikes outside jumps/spins/fast kicks
+    in_fast_zone = spin_zone_mask | fast_leg_mask
     for br in jump_brackets_s:
         in_fast_zone |= (times_s >= float(br[0, 0]) - 0.10) & (times_s <= float(br[1, 1]) + 0.14)
     flicker_rej, spike_clamp = 0, 0
@@ -2262,10 +2555,10 @@ def build_bundle(
                 occl_kp_cnt += 1
     print(f"Selective duplicate-collapse guard suppressed {occl_ank_cnt} collapsed ankles and {occl_kp_cnt} collapsed foot keypoints.")
 
-    # 3) Shot-local temporal outlier check ONLY outside rapid spins/jumps
+    # 3) Shot-local temporal outlier check ONLY outside rapid spins/jumps/fast kicks
     for f in range(2):
         for s in shots:
-            sel = np.flatnonzero((shot_ids == s) & (~spin_zone_mask))
+            sel = np.flatnonzero((shot_ids == s) & (~in_fast_zone))
             if len(sel) < 8:
                 continue
             for k_pt in range(3):
@@ -2276,7 +2569,11 @@ def build_bundle(
                     ])
                     med_xy = np.column_stack([median_filter(interp_xy[:, c], size=7) for c in range(2)])
                     dev = np.linalg.norm(anat_foot_uv[sel, f, k_pt] - med_xy, axis=-1)
-                    anat_foot_conf[sel[dev > (0.24 * px_per_m[sel] + 18.0)], f, k_pt] *= 0.04
+                    nb_mid = 0.5 * (np.roll(interp_xy, 1, axis=0) + np.roll(interp_xy, -1, axis=0))
+                    nb_mid[0], nb_mid[-1] = interp_xy[0], interp_xy[-1]
+                    lin_ft = np.linalg.norm(anat_foot_uv[sel, f, k_pt] - nb_mid, axis=-1)
+                    bad_ft_out = (dev > (0.24 * px_per_m[sel] + 18.0)) & (lin_ft > 28.0)
+                    anat_foot_conf[sel[bad_ft_out], f, k_pt] *= 0.04
 
     # Foreground silhouette distance field
     sil_masks = np.unpackbits(sil_bits, axis=-1)[..., :128]
@@ -2415,6 +2712,7 @@ def build_bundle(
         boots_offscreen_mask=boots_offscreen_mask,
         standing_lock_mask=standing_lock_mask,
         spin_zone_mask=spin_zone_mask,
+        fast_leg_mask=fast_leg_mask,
         spin_support_foot=spin_support_foot,
         grasp_mode=grasp_mode,
         grasp_foot=grasp_foot,
@@ -2476,6 +2774,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--registration", type=Path, required=True)
     ap.add_argument("--skate-rig", type=Path, default=None)
+    ap.add_argument("--skate-from", type=Path, default=None)
     ap.add_argument("--static-ref", type=Path, required=True)
     ap.add_argument("--body-inputs-dir", type=Path, default=None)
     ap.add_argument("--body-observations", type=Path, default=None)
@@ -2491,6 +2790,7 @@ def main():
         args.masks_dir, args.out_bundle, args.pretrained_dir,
         events_json_path=args.events_json, selected_shots=args.shots,
         body_obs_path=args.body_observations, pose_priors_path=args.pose_priors,
+        skate_from_path=args.skate_from,
     )
 
 
