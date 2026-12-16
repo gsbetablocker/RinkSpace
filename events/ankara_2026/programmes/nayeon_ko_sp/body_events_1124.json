@@ -5,10 +5,12 @@
     1,
     12800
   ],
+  "judges_side_y_sign": -1,
   "evidence": "组合跳分别核对中间滑出和点冰。离冰及首次落冰的源秒保留区间。点冰跳 takeoff_foot 表示最后协助起跳的点冰脚。动作名称来自转播技术分框，时间区间来自原片动作。滑行方向和冰面尺度均受标定约束。",
   "flights": [
     {
       "name": "3F",
+      "group": "3F+3T",
       "takeoff": [
         47.6,
         47.78
@@ -22,6 +24,7 @@
     },
     {
       "name": "3T",
+      "group": "3F+3T",
       "takeoff": [
         49.16,
         49.32
@@ -47,6 +50,20 @@
       "landing_foot": "right"
     },
     {
+      "name": "飞燕旋转跳入",
+      "takeoff": [
+        74.42,
+        74.48
+      ],
+      "landing": [
+        74.78,
+        74.86
+      ],
+      "takeoff_foot": "left",
+      "landing_foot": "right",
+      "source": "原片 01:14.420 至 01:14.480 左冰刀最后离冰跃入飞燕姿态，空中双腿交换，01:14.780 至 01:14.860 右冰刀落冰接入旋转。"
+    },
+    {
       "name": "3Lz",
       "takeoff": [
         106.92,
@@ -58,6 +75,20 @@
       ],
       "takeoff_foot": "right",
       "landing_foot": "right"
+    },
+    {
+      "name": "劈叉跳",
+      "takeoff": [
+        159.14,
+        159.2
+      ],
+      "landing": [
+        159.66,
+        159.74
+      ],
+      "takeoff_foot": "right",
+      "landing_foot": "left",
+      "source": "原片 02:39.140 至 02:39.200 右足辅助起跳、左腿前摆成空中分腿劈叉，02:39.660 至 02:39.740 左刀先触冰承接、右刀紧随落冰。"
     }
   ],
   "rotations": [
@@ -95,7 +126,8 @@
     },
     {
       "kind": "spin",
-      "name": "飞燕旋转",
+      "name": "跳进燕式旋转",
+      "code": "FCSp",
       "range": [
         74.66,
         85.38
@@ -104,6 +136,7 @@
     {
       "kind": "spin",
       "name": "躬身旋转",
+      "code": "LSp",
       "range": [
         110.94,
         119.56
@@ -111,11 +144,68 @@
     },
     {
       "kind": "spin",
-      "name": "末段组合旋转",
+      "name": "换足联合旋转",
+      "code": "CCoSp",
       "range": [
         175.04,
         185.9
       ]
+    }
+  ],
+  "step_sequences": [
+    {
+      "code": "StSq",
+      "range": [124.5, 171.5],
+      "pts_range": [1593600, 2195200]
+    }
+  ],
+  "spin_holds": [
+    {
+      "name": "FCSp_camel",
+      "range": [74.66, 78.94],
+      "support": "right",
+      "form": "extended_camel"
+    },
+    {
+      "name": "FCSp_donut_catch",
+      "range": [78.96, 85.26],
+      "support": "right",
+      "form": "donut_catch",
+      "grasp": "nearest"
+    },
+    {
+      "name": "LSp_layback",
+      "range": [110.98, 116.34],
+      "support": "left",
+      "form": "layback"
+    },
+    {
+      "name": "LSp_biellmann",
+      "range": [116.36, 119.48],
+      "support": "left",
+      "form": "catch",
+      "variation": "biellmann",
+      "grasp": "both"
+    },
+    {
+      "name": "CCoSp_camel_L",
+      "range": [175.42, 180.42],
+      "support": "left",
+      "form": "extended_camel"
+    },
+    {
+      "name": "CCoSp_sit_R",
+      "range": [180.80, 183.65],
+      "support": "right",
+      "form": "sit"
+    },
+    {
+      "name": "CCoSp_catch_I",
+      "range": [183.94, 185.78],
+      "support": "right",
+      "form": "catch",
+      "variation": "i_spin",
+      "grasp": "nearest"
     }
   ],
   "knee_contacts": [

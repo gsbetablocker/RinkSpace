@@ -1,0 +1,2299 @@
+{
+  "schema": "rinkspace.coupled-local-refinement.v1",
+  "programme": "nayeon_ko_sp",
+  "programme_id": "nayeon_ko_sp",
+  "role": "provisional_final_declarative_refinement_spec",
+  "does_not_replace_provisional_final": false,
+  "base_version": "v4_clean_b29",
+  "source_sha256": "5741215b9b77a79866d938309d5a8ef01e5e7b64c6f191c97c9b5a118d0dac1a",
+  "time_base": [
+    1,
+    12800
+  ],
+  "description": "Declarative mainline local refinement spec for Nayeon Ko SP 2026-12-16 provisional final (v4_clean_b31_p0_fix, superseding 2026-12-12 v4_clean_b29): glide-only anti-suction protecting pre-FCSp narrow glide (71.30-85.75s), 150.55-151.50s two-foot glide, 61.25-62.40s closeup lunge, and hand-polished b22/b23/b27/b28 pockets, plus spin LOS damping, plantarflex grounding, and exposure+midpoint 3D dual-skate pair clearance (0/16,763 collisions).",
+  "batches": [
+    {
+      "id": "b31_glide_antisuction_p0_clean",
+      "update_contact_in_windows": true,
+      "only_body_joints": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "freeze_pelvis": false,
+      "freeze_skates": false,
+      "cut_smooth_half_s": 0.09,
+      "exact_stream_drop_step": true,
+      "stream_drop_dering_radius_s": 0.1,
+      "skate_pair_pad_m": 0.016,
+      "skate_leg_pad_m": 0.014,
+      "leg_pair_rad_scale": 0.88,
+      "arm_tor_rad_scale": 1.02,
+      "arm_capsule_clearance_scale": 1.02,
+      "min_trans_clearance_alpha": 0.03,
+      "auto_glide_windows": {
+        "events_file": "body_events_1124.json",
+        "pad_s": 0.16,
+        "min_window_s": 0.56,
+        "stream_drop_pad_s": 0.28,
+        "shot_cut_pad_s": 0.24,
+        "exclude_ranges_s": [
+          [
+            0.0,
+            27.2
+          ],
+          [
+            47.2,
+            50.15
+          ],
+          [
+            54.0,
+            55.0
+          ],
+          [
+            61.25,
+            62.4
+          ],
+          [
+            65.8,
+            66.95
+          ],
+          [
+            71.3,
+            85.75
+          ],
+          [
+            97.2,
+            100.35
+          ],
+          [
+            106.35,
+            108.0
+          ],
+          [
+            110.5,
+            121.45
+          ],
+          [
+            133.3,
+            135.1
+          ],
+          [
+            138.22,
+            143.5
+          ],
+          [
+            145.5,
+            148.0
+          ],
+          [
+            150.55,
+            151.5
+          ],
+          [
+            158.5,
+            161.5
+          ],
+          [
+            167.9,
+            171.5
+          ],
+          [
+            172.9,
+            173.4
+          ],
+          [
+            174.6,
+            200.0
+          ]
+        ]
+      },
+      "camera_depth_order_constraints": [
+        {
+          "range_s": [
+            29.36,
+            29.66
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.165,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            30.32,
+            30.6
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            32.26,
+            33.66
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.36,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            34.82,
+            35.54
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.15,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.06,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            38.56,
+            39.12
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            39.52,
+            40.46
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            41.4,
+            41.88
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.16,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            43.82,
+            44.12
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.13,
+          "clear_trans_m": 0.32,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            45.24,
+            45.56
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.15,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            47.73,
+            47.81
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.105,
+          "clear_trans_m": 0.22,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            47.87,
+            47.94
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.105,
+          "clear_trans_m": 0.22,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            48.08,
+            48.15
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.105,
+          "clear_trans_m": 0.22,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            50.94,
+            51.44
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.225,
+          "clear_trans_m": 0.36,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            52.62,
+            53.06
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            54.38,
+            55.02
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            55.82,
+            56.04
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            60.28,
+            60.88
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.18,
+          "clear_trans_m": 0.36,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            61.88,
+            62.22
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.36,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            64.28,
+            65.42
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.185,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            68.82,
+            71.36
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.18,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            71.62,
+            72.14
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            72.86,
+            73.18
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            73.3,
+            73.74
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            86.72,
+            87.98
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.18,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            90.52,
+            90.9
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            91.12,
+            91.32
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.13,
+          "clear_trans_m": 0.32,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            91.56,
+            91.8
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.13,
+          "clear_trans_m": 0.32,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            94.32,
+            94.96
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.18,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            95.68,
+            96.52
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.16,
+          "clear_trans_m": 0.36,
+          "leg_prior_scale": 0.05,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            97.56,
+            98.08
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.17,
+          "clear_trans_m": 0.36,
+          "leg_prior_scale": 0.05,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            99.5,
+            99.84
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.16,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.05,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            100.8,
+            100.96
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.15,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            102.24,
+            103.18
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.18,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            103.8,
+            104.18
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.18,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            104.6,
+            106.82
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.195,
+          "clear_trans_m": 0.36,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            122.64,
+            123.16
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.18,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            123.32,
+            123.48
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.175,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            125.58,
+            125.82
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.18,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            127.08,
+            127.38
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.195,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            129.1,
+            129.36
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.18,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            129.9,
+            130.2
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.195,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            131.24,
+            132.38
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.19,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            133.5,
+            133.66
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.14,
+          "clear_trans_m": 0.32,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            134.0,
+            134.16
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.14,
+          "clear_trans_m": 0.32,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            142.66,
+            143.0
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.185,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            143.82,
+            144.12
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.185,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            146.12,
+            146.54
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.15,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.05,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            150.7,
+            151.04
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.185,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            151.16,
+            152.12
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.19,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            153.38,
+            153.76
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.19,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            156.4,
+            156.86
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.15,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            157.88,
+            158.3
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.195,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            163.44,
+            164.44
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.185,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            165.68,
+            165.82
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.14,
+          "clear_trans_m": 0.32,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            168.24,
+            169.44
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.17,
+          "clear_trans_m": 0.34,
+          "leg_prior_scale": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            172.9,
+            173.22
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.19,
+          "clear_trans_m": 0.35,
+          "leg_prior_scale": 0.1,
+          "seed_ik": false
+        }
+      ],
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            77.96,
+            78.56
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S04 FCSp 78.28s 燕式出转过渡右肘腕合并至右大腿"
+        },
+        {
+          "range_s": [
+            112.0,
+            113.56
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S06 LSp 进转侧躬段自动右肘腕穿入支撑大腿"
+        },
+        {
+          "range_s": [
+            117.18,
+            119.5
+          ],
+          "target": "body_slots",
+          "slots": [
+            5,
+            6
+          ],
+          "reason": "S06 LSp 贝尔曼双手握右后钢刃外侧闭合驱动"
+        },
+        {
+          "range_s": [
+            176.96,
+            177.52
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            5
+          ],
+          "reason": "S10 CCoSp 燕式左臂掠过左支撑小腿正面遮挡防深度坍缩"
+        },
+        {
+          "range_s": [
+            178.08,
+            180.02
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            5
+          ],
+          "reason": "S10 CCoSp 燕式左臂掠过左支撑小腿正面遮挡防深度坍缩"
+        },
+        {
+          "range_s": [
+            183.62,
+            185.76
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S10 CCoSp 直立劈叉旋转期间双手绕过左小腿外侧握左钢刃闭合驱动"
+        },
+        {
+          "range_s": [
+            40.68,
+            40.86
+          ],
+          "target": "body_slots",
+          "slots": [
+            0
+          ],
+          "reason": "S02 切镜前自动鼻尖点低置信微跳"
+        },
+        {
+          "range_s": [
+            41.0,
+            41.38
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S03 切入后右臂延伸至左画框外 u<0，自动右肘腕误跳至左大腿引起右臂塌落穿腿"
+        },
+        {
+          "range_s": [
+            99.48,
+            100.16
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S06 99.5-100.1s 倒滑交叉步解除 Batch L2 仅解冻 J03 造成的腰椎单节 1053rad/s^2 反折"
+        },
+        {
+          "range_s": [
+            139.38,
+            139.96
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S07 139.4-139.9s 双手合拢于胸颔前正面遮挡时自动肘腕鼻深度坍缩穿入头部"
+        },
+        {
+          "range_s": [
+            141.72,
+            142.14
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S07->S08 跨切镜双肘腕连续顺滑过渡"
+        },
+        {
+          "range_s": [
+            148.48,
+            148.84
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            5
+          ],
+          "reason": "S09 148.68s 俯身左臂横掠腹前遮挡时自动左肘腕深度坍缩穿入骨盆与左大腿"
+        },
+        {
+          "range_s": [
+            107.56,
+            107.72
+          ],
+          "target": "foot_L",
+          "reason": "S06 3F 落冰瞬间左浮足掠过右支撑膝靴视线交叠"
+        },
+        {
+          "range_s": [
+            107.58,
+            107.68
+          ],
+          "target": "foot_toes_R",
+          "reason": "S06 3F 落冰触冰帧自动右趾点短暂横偏"
+        },
+        {
+          "range_s": [
+            141.82,
+            142.42
+          ],
+          "target": "foot_both",
+          "reason": "S08 切入近景后双靴位于画幅下缘 y>1080 截断区"
+        },
+        {
+          "range_s": [
+            141.82,
+            142.18
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ],
+          "reason": "S08 切入近景后双踝位于画幅下缘截断区引起左右腿跨切镜互换"
+        },
+        {
+          "range_s": [
+            141.78,
+            141.94
+          ],
+          "target": "body_slots",
+          "slots": [
+            5,
+            6
+          ],
+          "reason": "S07->S08 切镜帧双腕切镜跳变顺滑"
+        },
+        {
+          "range_s": [
+            147.46,
+            147.73
+          ],
+          "target": "foot_both",
+          "reason": "S08 切出近景前双靴位于画幅下缘截断区"
+        },
+        {
+          "range_s": [
+            147.46,
+            147.73
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ],
+          "reason": "S08 切出近景前双踝位于画幅下缘截断区"
+        },
+        {
+          "range_s": [
+            147.66,
+            147.8
+          ],
+          "target": "body_slots",
+          "slots": [
+            5,
+            6
+          ],
+          "reason": "S08->S09 切镜双腕跨镜顺滑"
+        },
+        {
+          "range_s": [
+            158.68,
+            158.82
+          ],
+          "target": "body_slots",
+          "slots": [
+            5,
+            6
+          ],
+          "reason": "S09->S10 切镜双腕跨镜顺滑"
+        },
+        {
+          "range_s": [
+            180.78,
+            183.52
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10
+          ],
+          "reason": "S10 蹲转低位折叠旋转期间自动2D鼻肩肘腕误吸附至背后高举左臂(v<480)将躯干/头部拉高，改由 1130 同伦折叠先验与人工核实读点驱动"
+        },
+        {
+          "range_s": [
+            181.54,
+            181.65
+          ],
+          "target": "foot_L",
+          "reason": "S10 CCoSp 蹲转左浮靴掠过右支撑胫骨视线交叠相位"
+        },
+        {
+          "range_s": [
+            181.86,
+            182.06
+          ],
+          "target": "foot_L",
+          "reason": "S10 CCoSp 蹲转左浮靴掠过右支撑靴视线交叠相位"
+        },
+        {
+          "range_s": [
+            182.58,
+            182.66
+          ],
+          "target": "foot_L",
+          "reason": "S10 CCoSp 蹲转左浮靴视线交叠相位"
+        },
+        {
+          "range_s": [
+            182.76,
+            182.84
+          ],
+          "target": "foot_L",
+          "reason": "S10 CCoSp 蹲转左浮靴视线交叠相位"
+        },
+        {
+          "range_s": [
+            183.02,
+            183.56
+          ],
+          "target": "foot_L",
+          "reason": "S10 CCoSp 蹲转转双手提左靴起身过渡段自动左足漏检吸附"
+        },
+        {
+          "range_s": [
+            168.22,
+            170.76
+          ],
+          "target": "foot_both",
+          "reason": "S10 Hydroblade 全程采用无伪水平方向偏置的 0.08s 连续白靴中心标尺点 + 非完整滑弧切向约束"
+        },
+        {
+          "range_s": [
+            170.0,
+            170.36
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            10
+          ],
+          "reason": "S10 170.14s RTMW 左膝关键点误跳至右髋 [754,669]"
+        },
+        {
+          "range_s": [
+            156.48,
+            156.84
+          ],
+          "target": "foot_both",
+          "reason": "S09 156.48-156.84s 轻跳急停双靴前后交错重叠"
+        },
+        {
+          "range_s": [
+            158.98,
+            159.13
+          ],
+          "target": "foot_R",
+          "reason": "S10 158.98-159.13s 切镜后大一字跳点冰起跳右靴检测滞留"
+        },
+        {
+          "range_s": [
+            133.48,
+            134.22
+          ],
+          "target": "foot_both",
+          "reason": "S07 133.48-134.22s 快速单足捻转浮左靴两次掠过右支撑腿前方"
+        },
+        {
+          "range_s": [
+            141.06,
+            141.42
+          ],
+          "target": "foot_L",
+          "reason": "S07 141.06-141.42s 滑跪起身时自动左足点误跳上蓝色裙摆引发左刀向上瞬移 130px"
+        },
+        {
+          "range_s": [
+            141.1,
+            141.38
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ],
+          "reason": "S07 141.10-141.38s 滑跪起身左踝自动点跳变"
+        },
+        {
+          "range_s": [
+            145.98,
+            146.68
+          ],
+          "target": "foot_both",
+          "reason": "S08 145.98-146.68s 近景弓步双靴超出画幅下沿 y=1080 截断"
+        },
+        {
+          "range_s": [
+            146.02,
+            146.64
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ],
+          "reason": "S08 146.02-146.64s 双踝位于画幅底边截断区坍缩"
+        },
+        {
+          "range_s": [
+            91.16,
+            91.8
+          ],
+          "target": "foot_both",
+          "reason": "S05 91.16-91.80s 转体换足双靴重叠"
+        },
+        {
+          "range_s": [
+            97.54,
+            97.96
+          ],
+          "target": "foot_both",
+          "reason": "S06 97.54-97.96s 切镜初后压步左脚在前右脚在后重叠"
+        },
+        {
+          "range_s": [
+            97.58,
+            97.94
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            10,
+            11,
+            12
+          ],
+          "reason": "S06 97.58-97.94s 切镜初双腿交叉重叠期间自动膝踝互换"
+        },
+        {
+          "range_s": [
+            99.5,
+            99.86
+          ],
+          "target": "foot_both",
+          "reason": "S06 99.50-99.86s 右脚在前左脚在后交叉滑行双白靴重叠"
+        },
+        {
+          "range_s": [
+            99.54,
+            99.82
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ],
+          "reason": "S06 99.54-99.82s 双靴重叠自动左右踝互换"
+        },
+        {
+          "range_s": [
+            34.72,
+            35.6
+          ],
+          "target": "foot_both",
+          "reason": "S02 34.72-35.60s 右脚在观众侧前、左脚在后并排交叉滑行双白靴重叠"
+        },
+        {
+          "range_s": [
+            41.24,
+            42.14
+          ],
+          "target": "foot_both",
+          "reason": "S03 41.24-42.14s 切镜后首拍压步与双靴交替推冰重叠"
+        },
+        {
+          "range_s": [
+            43.82,
+            44.14
+          ],
+          "target": "foot_both",
+          "reason": "S03 43.82-44.14s 背向交叉收腿双靴边缘重叠"
+        },
+        {
+          "range_s": [
+            45.06,
+            45.58
+          ],
+          "target": "foot_both",
+          "reason": "S03 45.06-45.58s 左足踏前滑行双白靴重叠"
+        },
+        {
+          "range_s": [
+            95.66,
+            96.46
+          ],
+          "target": "foot_both",
+          "reason": "S05 95.66-96.46s 后压步左脚在前落冰、右脚在后侧推冰重叠期自动足部关键点左右互换与掩膜粘连"
+        },
+        {
+          "range_s": [
+            95.68,
+            96.3
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            10,
+            11,
+            12
+          ],
+          "reason": "S05 95.68-96.30s 双腿前后重叠交叉期间自动双膝/双踝跨腿互换"
+        },
+        {
+          "range_s": [
+            133.56,
+            133.78
+          ],
+          "target": "body_slots",
+          "slots": [
+            0
+          ],
+          "reason": "S08 133.56-133.78s 直立转身背对镜头时自动鼻尖点误锁脑后发髻引发 +56° 仰头抽动"
+        },
+        {
+          "range_s": [
+            133.74,
+            133.79
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S08 133.76-133.78s 转身正侧过渡帧双腕低置信聚拢噪点"
+        },
+        {
+          "range_s": [
+            170.22,
+            170.52
+          ],
+          "target": "body_slots",
+          "slots": [
+            0
+          ],
+          "reason": "S10 170.24-170.50s Hydroblade 起身低头背侧过渡帧自动鼻尖点跳变引发 -84° 低头突顿"
+        },
+        {
+          "range_s": [
+            175.12,
+            175.22
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S10 175.14-175.22s 右臂经远侧摆过时自动右腕跨侧跳变"
+        },
+        {
+          "range_s": [
+            181.16,
+            181.28
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            4,
+            6
+          ],
+          "reason": "S10 181.16-181.28s 终末蹲转进转背向相位自动鼻尖点锁后领与右腕 0.02 低置信噪点"
+        },
+        {
+          "range_s": [
+            183.18,
+            183.5
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S10 183.20-183.48s 蹲转起仰燕旋转背向相位鼻尖误锁发髻与双腕交叉跳变"
+        },
+        {
+          "range_s": [
+            183.9,
+            184.05
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S10 183.92-184.04s 仰燕旋转背对镜头时自动鼻尖点锁后背发髻下沿引发仰头突然前扣 47°"
+        },
+        {
+          "range_s": [
+            185.74,
+            185.9
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S10 185.76-185.88s 抓刀旋转松手背向过渡相位鼻尖与双臂低置信跳变"
+        },
+        {
+          "range_s": [
+            97.43,
+            97.71
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            5
+          ],
+          "reason": "S06 97.44-97.70s 燕式准备滑行左臂经胸侧前移时 RTMW 误复制到后伸右臂"
+        },
+        {
+          "range_s": [
+            106.87,
+            106.95
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S06 106.88-106.94s 3Lz 起跳收臂高速模糊帧双腕低置信跳变"
+        },
+        {
+          "range_s": [
+            113.58,
+            113.66
+          ],
+          "target": "body_slots",
+          "slots": [
+            0
+          ],
+          "reason": "S07 113.58-113.66s 旋转背对镜头瞬间自动鼻尖点跳上脑后发髻"
+        },
+        {
+          "range_s": [
+            113.75,
+            113.89
+          ],
+          "target": "body_slots",
+          "slots": [
+            0
+          ],
+          "reason": "S07 113.76-113.88s 旋转再次转至背向时自动鼻尖点误锁颈后发髻下沿引发点头"
+        },
+        {
+          "range_s": [
+            120.89,
+            121.05
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S07 120.90-121.04s Illusion 旋转起身时下垂右臂被遮挡，RTMW 误复制到上举左臂引发右臂竖直上窜"
+        },
+        {
+          "range_s": [
+            74.26,
+            74.5
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S04 74.26-74.50s 燕式进转压身瞬间双臂自遮挡跨侧跳变"
+        },
+        {
+          "range_s": [
+            74.5,
+            74.88
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S04 74.50-74.88s 燕式首圈右臂由背侧向左侧展开时 RTMW 先误复制到左臂再于 74.80s 突跳"
+        },
+        {
+          "range_s": [
+            76.66,
+            76.86
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S04 76.68-76.84s 燕式旋转头朝镜头经过时场边观众人脸 (930,280) 抢占鼻尖点引发躯干竖直上弹"
+        },
+        {
+          "range_s": [
+            76.34,
+            76.86
+          ],
+          "target": "body_slots",
+          "slots": [
+            2,
+            4,
+            6
+          ],
+          "reason": "S04 76.34-76.86s 侧卧燕式背对镜头半圈内下方贴胸右臂被躯干遮挡，RTMW 误复制到上方左臂"
+        },
+        {
+          "range_s": [
+            77.04,
+            77.24
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            3,
+            5
+          ],
+          "reason": "S04 77.04-77.22s 燕式由面向转背向过渡帧左腕短暂跳变"
+        },
+        {
+          "range_s": [
+            77.1,
+            77.66
+          ],
+          "target": "body_slots",
+          "slots": [
+            2,
+            4,
+            6
+          ],
+          "reason": "S04 77.10-77.66s 侧卧燕式第二圈背对镜头半圈下方贴胸右臂被遮挡误复制到上方左臂"
+        },
+        {
+          "range_s": [
+            77.42,
+            77.64
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S04 77.44-77.62s 燕式旋转第二圈头朝镜头经过时同一场边观众人脸 (930,283) 再次抢占鼻尖点引发 51.9 rad/s 翻滚"
+        },
+        {
+          "range_s": [
+            78.54,
+            78.7
+          ],
+          "target": "body_slots",
+          "slots": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S04 78.54-78.70s 燕式出转过渡帧双臂低置信塌落噪点"
+        },
+        {
+          "range_s": [
+            78.96,
+            79.14
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S04 78.96-79.14s 后抓腿过渡瞬间右肘/右腕短暂误吸至左下支撑膝侧左臂引起 26.7 rad/s 突抽"
+        },
+        {
+          "range_s": [
+            27.32,
+            27.46
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            5
+          ],
+          "reason": "S02 27.34-27.44s 转身遮挡时自动左肘/左腕短暂跳至右臂"
+        },
+        {
+          "range_s": [
+            29.39,
+            29.51
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S02 29.40-29.50s 右臂下垂经躯干后侧转身时 RTMW 误把高举的左肘/左腕复制到右肘/右腕"
+        },
+        {
+          "range_s": [
+            71.78,
+            72.38
+          ],
+          "target": "body_slots",
+          "slots": [
+            0
+          ],
+          "reason": "S04 71.80-72.20s 转身背对镜头时面部遮挡自动鼻尖点误锁脑后发髻下沿，72.20-72.36s 侧脸自动点偏低落于上唇，改由 2x 10px 标尺眼/鼻尖/颅心/头顶三维表面顶点锚定"
+        },
+        {
+          "range_s": [
+            72.14,
+            72.26
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S04 72.16-72.24s 右臂经臀后由右侧向左侧摆过时自动右肘/右腕低置信抖动"
+        },
+        {
+          "range_s": [
+            44.48,
+            44.74
+          ],
+          "target": "body_slots",
+          "slots": [
+            3
+          ],
+          "reason": "S03 44.48-44.72s 背向镜头时自动左肘点偏内贴在后腰边缘，改由 2x 10px 标尺左臂外缘中轴驱动"
+        },
+        {
+          "range_s": [
+            44.51,
+            44.75
+          ],
+          "target": "body_slots",
+          "slots": [
+            5
+          ],
+          "reason": "S03 44.52-44.74s 左手自然下垂经腹前过渡至左侧时被躯干遮挡引发低置信伪点跳变"
+        },
+        {
+          "range_s": [
+            46.24,
+            46.3
+          ],
+          "target": "body_slots",
+          "slots": [
+            5
+          ],
+          "reason": "S03 46.26s 单帧自动左腕点向上跳变 96px"
+        },
+        {
+          "range_s": [
+            47.39,
+            47.57
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ],
+          "reason": "S03 47.40-47.56s 自动左踝点误锁白靴上沿靴口(偏高 18-32px)，改由 10px 标尺左踝与冰面刀刃驱动"
+        },
+        {
+          "range_s": [
+            47.39,
+            47.41
+          ],
+          "target": "foot_both",
+          "reason": "S03 47.40s 单帧自动足点跳变"
+        },
+        {
+          "range_s": [
+            47.53,
+            47.55
+          ],
+          "target": "foot_L",
+          "reason": "S03 47.54s 单帧左足尖点跳变"
+        },
+        {
+          "range_s": [
+            47.66,
+            48.06
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            5
+          ],
+          "reason": "S03 47.68-48.04s 腾空收臂时自动左腕误锁下巴/头部引起 28.3 rad/s 左肩猛甩"
+        },
+        {
+          "range_s": [
+            164.9,
+            165.88
+          ],
+          "target": "foot_both",
+          "reason": "S10 164.90-165.88s 前压步双白靴重叠"
+        },
+        {
+          "range_s": [
+            129.12,
+            130.18
+          ],
+          "target": "foot_both",
+          "reason": "S07 129.12-130.18s StSq 交叉双靴重叠"
+        },
+        {
+          "range_s": [
+            131.3,
+            132.36
+          ],
+          "target": "foot_both",
+          "reason": "S07 131.30-132.36s StSq 后交叉收腿重叠"
+        },
+        {
+          "range_s": [
+            133.44,
+            134.18
+          ],
+          "target": "foot_both",
+          "reason": "S07 133.44-134.18s StSq 捻转双腿重叠"
+        },
+        {
+          "range_s": [
+            142.1,
+            144.1
+          ],
+          "target": "foot_both",
+          "reason": "S08 142.10-144.10s 近景交叉步双白靴重叠塌缩"
+        },
+        {
+          "range_s": [
+            145.76,
+            146.64
+          ],
+          "target": "foot_both",
+          "reason": "S08 145.76-146.64s 画幅下缘双腿交叉截断"
+        },
+        {
+          "range_s": [
+            150.72,
+            152.1
+          ],
+          "target": "foot_both",
+          "reason": "S09 150.72-152.10s StSq 小跳交叉与落地双靴重叠塌缩"
+        },
+        {
+          "range_s": [
+            153.4,
+            153.74
+          ],
+          "target": "foot_both",
+          "reason": "S09 153.40-153.74s 后交叉抬腿重叠"
+        },
+        {
+          "range_s": [
+            156.54,
+            156.74
+          ],
+          "target": "body_ankles",
+          "reason": "S09 156.60s 单帧 RTMW 左右踝关键点互换导致高踢右脚坍缩至左踝"
+        },
+        {
+          "range_s": [
+            156.54,
+            156.74
+          ],
+          "target": "foot_both",
+          "reason": "S09 156.54-156.74s 右脚高踢转体双靴检测混淆"
+        },
+        {
+          "range_s": [
+            157.9,
+            158.28
+          ],
+          "target": "foot_both",
+          "reason": "S09 157.90-158.28s 双白靴重叠塌缩"
+        },
+        {
+          "range_s": [
+            163.68,
+            165.88
+          ],
+          "target": "foot_both",
+          "reason": "S10 163.68-165.88s Hydroblade前连续两拍压步双靴重叠"
+        },
+        {
+          "range_s": [
+            167.8,
+            170.74
+          ],
+          "target": "foot_both",
+          "reason": "S10 167.80-170.74s Hydroblade 进出交叉及深蹲右支撑刀180度反转与双靴掩膜合并"
+        },
+        {
+          "range_s": [
+            172.92,
+            173.22
+          ],
+          "target": "foot_both",
+          "reason": "S10 172.92-173.22s Hydroblade后交叉滑行双靴重叠"
+        },
+        {
+          "range_s": [
+            97.62,
+            99.02
+          ],
+          "target": "foot_both",
+          "reason": "S06 97.62-99.02s 切镜初两次交叉步双白靴重叠"
+        },
+        {
+          "range_s": [
+            101.5,
+            103.16
+          ],
+          "target": "foot_both",
+          "reason": "S06 101.50-103.16s 弧线后压步与转体双白靴重叠塌缩"
+        },
+        {
+          "range_s": [
+            103.86,
+            104.16
+          ],
+          "target": "foot_both",
+          "reason": "S06 103.86-104.16s 左浮靴前跨双靴重叠"
+        },
+        {
+          "range_s": [
+            105.56,
+            106.82
+          ],
+          "target": "foot_both",
+          "reason": "S06 105.56-106.82s 3Lz 助滑后压步及 LBO 滑行右足后点冰双靴交叉导致自动左右脚互换"
+        },
+        {
+          "range_s": [
+            122.74,
+            123.16
+          ],
+          "target": "foot_both",
+          "reason": "S06 122.74-123.16s 起身后交叉步双靴重叠塌缩"
+        },
+        {
+          "range_s": [
+            125.6,
+            125.8
+          ],
+          "target": "foot_both",
+          "reason": "S06 125.60-125.80s 交叉抬腿重叠"
+        },
+        {
+          "range_s": [
+            54.54,
+            54.96
+          ],
+          "target": "foot_both",
+          "reason": "S04 54.54-54.96s 左浮足收起经过右支撑腿时双白靴重叠"
+        },
+        {
+          "range_s": [
+            55.84,
+            56.02
+          ],
+          "target": "foot_both",
+          "reason": "S04 55.84-56.02s 双靴重叠导致右刀向上跳动"
+        },
+        {
+          "range_s": [
+            56.66,
+            56.8
+          ],
+          "target": "foot_both",
+          "reason": "S04 56.66-56.80s 右蹬冰浮足离冰瞬间掩膜滞留"
+        },
+        {
+          "range_s": [
+            60.36,
+            60.88
+          ],
+          "target": "foot_both",
+          "reason": "S04 60.36-60.88s 右浮足从左支撑腿前方近距离横掠导致左右脚关键点混淆"
+        },
+        {
+          "range_s": [
+            61.5,
+            62.16
+          ],
+          "target": "foot_both",
+          "reason": "S04 61.50-62.16s 深蹲交叉双靴位于画幅下缘截断导致自动足部点坍缩重叠"
+        },
+        {
+          "range_s": [
+            64.48,
+            65.4
+          ],
+          "target": "foot_both",
+          "reason": "S04 64.48-65.40s 2A前倒滑压步左靴在右小腿后方重叠"
+        },
+        {
+          "range_s": [
+            68.84,
+            72.12
+          ],
+          "target": "foot_both",
+          "reason": "S04 68.84-72.12s 2A后连续交叉步双白靴密集重叠，改由 3x 标尺实测驱动"
+        },
+        {
+          "range_s": [
+            73.06,
+            73.5
+          ],
+          "target": "foot_both",
+          "reason": "S04 73.06-73.50s FCSp前交叉换足双靴重叠"
+        },
+        {
+          "range_s": [
+            87.56,
+            87.98
+          ],
+          "target": "foot_both",
+          "reason": "S04 87.56-87.98s FCSp滑出压步双靴重叠粘连"
+        },
+        {
+          "range_s": [
+            94.36,
+            94.92
+          ],
+          "target": "foot_both",
+          "reason": "S05 94.36-94.92s 第一拍交叉步双靴重叠"
+        },
+        {
+          "range_s": [
+            95.74,
+            96.26
+          ],
+          "target": "foot_both",
+          "reason": "S05 95.74-96.26s 第二拍交叉步双靴重叠"
+        },
+        {
+          "range_s": [
+            30.36,
+            30.6
+          ],
+          "target": "foot_both",
+          "reason": "S02 30.38-30.58s 右浮足在左支撑腿后方抬起时双靴掩膜粘连误接地，改由 3x 标尺实测驱动"
+        },
+        {
+          "range_s": [
+            32.3,
+            32.56
+          ],
+          "target": "foot_both",
+          "reason": "S02 32.30-32.56s 右靴落冰经过左靴前方时双白靴重叠导致自动关键点扭转"
+        },
+        {
+          "range_s": [
+            32.98,
+            33.62
+          ],
+          "target": "foot_both",
+          "reason": "S02 32.98-33.62s 后压步双靴交叉重叠掩膜合并，改由 3x 标尺实测驱动"
+        },
+        {
+          "range_s": [
+            34.9,
+            35.58
+          ],
+          "target": "foot_both",
+          "reason": "S02 34.90-35.58s 左前右后并拢交叉滑行双白靴重叠，改由 3x 标尺实测驱动"
+        },
+        {
+          "range_s": [
+            41.36,
+            42.02
+          ],
+          "target": "foot_both",
+          "reason": "S03 41.36-42.02s 左浮靴从右支撑小腿后方收起再向右跨出时双靴重叠，改由 3x 标尺实测驱动"
+        },
+        {
+          "range_s": [
+            43.54,
+            44.06
+          ],
+          "target": "foot_both",
+          "reason": "S03 43.54-44.06s 后压步左腿在近相机侧跨过右腿时双靴重叠，改由 3x 标尺实测驱动"
+        },
+        {
+          "range_s": [
+            45.0,
+            45.56
+          ],
+          "target": "foot_both",
+          "reason": "S03 45.00-45.56s 第二拍后压步双白靴重叠，改由 3x 标尺实测驱动"
+        },
+        {
+          "range_s": [
+            51.1,
+            51.38
+          ],
+          "target": "foot_both",
+          "reason": "S03 51.10-51.38s 3F+3T 落冰后左浮足从右腿后方摆过重叠"
+        },
+        {
+          "range_s": [
+            52.68,
+            53.04
+          ],
+          "target": "foot_both",
+          "reason": "S03 52.68-53.04s 切镜前快速交叉步双靴重叠导致自动关键点左右互换"
+        },
+        {
+          "range_s": [
+            38.58,
+            39.08
+          ],
+          "target": "foot_both",
+          "reason": "S02 38.60-39.06s 左浮靴从右支撑腿前方近相机侧跨过时双白靴掩膜合并且自动左足跟/趾上下倒置，改由 1:1 标尺逐 40ms 实测靴心与钢刃首尾驱动"
+        },
+        {
+          "range_s": [
+            20.8,
+            25.02
+          ],
+          "target": "foot_both",
+          "reason": "S02 开场双膝静止跪姿双白靴侧后重叠，自动足关键点与掩膜逐帧抖动导致双刀微晃，改由六自由度静止锁定与实测钢刃锚定"
+        },
+        {
+          "range_s": [
+            20.8,
+            25.02
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            10,
+            11,
+            12
+          ],
+          "reason": "S02 开场双膝静止跪姿镜头推进中自动膝踝 2D 点存在数像素逐帧抖动，抑制以保证双膝双刀三维绝对静止"
+        },
+        {
+          "range_s": [
+            25.02,
+            26.24
+          ],
+          "target": "foot_both",
+          "reason": "S02 左脚起膝向右滑展及收回落平期间双靴交叠且左足跟自动点跳变，改由 1:1 标尺逐帧核实的靴心与刀齿/钢刃驱动"
+        },
+        {
+          "range_s": [
+            26.24,
+            26.52
+          ],
+          "target": "foot_R",
+          "reason": "S02 右膝与右靴在 26.46s 前保持跪冰静止，抑制自动右足抖动"
+        },
+        {
+          "range_s": [
+            25.02,
+            26.5
+          ],
+          "target": "body_slots",
+          "slots": [
+            10,
+            12
+          ],
+          "reason": "S02 左腿跨过右腿前方时自动右膝右踝受遮挡扰动，保持右腿静止锁定"
+        },
+        {
+          "range_s": [
+            75.5,
+            75.58
+          ],
+          "target": "foot_L",
+          "reason": "S04 FCSp 燕式段单帧自动左足点偏离原片白靴中心 73px"
+        },
+        {
+          "range_s": [
+            76.6,
+            76.68
+          ],
+          "target": "foot_L",
+          "reason": "S04 FCSp 燕式段单帧自动左足点偏离原片白靴中心 72px"
+        },
+        {
+          "range_s": [
+            76.96,
+            77.04
+          ],
+          "target": "foot_L",
+          "reason": "S04 FCSp 燕式段单帧自动左足点偏离原片白靴中心 60px"
+        },
+        {
+          "range_s": [
+            78.74,
+            85.26
+          ],
+          "target": "foot_L",
+          "reason": "S04 FCSp 右手后提刀段自动左足关键点在背侧与裁判席重叠相位大量漏检及离群，改由逐圈原片左靴中心与握刃接触实测点驱动"
+        },
+        {
+          "range_s": [
+            76.2,
+            78.85
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S04 FCSp 燕式高速旋转段自动左右腕频繁合并到同一可见手(如77.58s双腕坍缩至[1031,379])引发右肘穿胸，改由人工辨认的 body_arm_sweep/detail/paths 左右肘腕轨迹驱动"
+        },
+        {
+          "range_s": [
+            79.38,
+            85.24
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S04 FCSp 右手后提刀期间自动左腕(如83.54/84.22s跳至头顶v=286)与自动右腕误吸至高举左腿或合并，改由人工辨认左臂轨迹与右手握左后刃闭合驱动"
+        },
+        {
+          "range_s": [
+            113.85,
+            116.15
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            10
+          ],
+          "reason": "S06 LSp 仰身躬转期间双膝视线交叠导致自动左右膝坍缩互换"
+        },
+        {
+          "range_s": [
+            181.2,
+            183.55
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            10
+          ],
+          "reason": "S10 CCoSp 右足盘腿蹲转期间双膝近距离交叠导致自动左右膝坍缩"
+        },
+        {
+          "range_s": [
+            181.4,
+            183.08
+          ],
+          "target": "body_slots",
+          "slots": [
+            4,
+            6
+          ],
+          "reason": "S10 CCoSp 右足盘腿蹲转期间右手在低位握左靴，遮挡相位自动右肘腕误跳至高举左臂(v<420)引发右臂穿胸，改由右手握左靴闭合驱动"
+        },
+        {
+          "range_s": [
+            183.02,
+            183.6
+          ],
+          "target": "foot_L",
+          "reason": "S10 CCoSp 蹲转转双手提左靴起身过渡段自动左足吸附右胫骨或漏检，改由原生 PTS 1:1 标尺左白靴实测点与双手握靴驱动"
+        },
+        {
+          "range_s": [
+            183.8,
+            185.76
+          ],
+          "target": "body_slots",
+          "slots": [
+            5,
+            6
+          ],
+          "reason": "S10 CCoSp 双手提左靴直立旋转期间头顶双腕交叠互换，改由双手握左靴刃闭合驱动"
+        },
+        {
+          "range_s": [
+            184.05,
+            185.72
+          ],
+          "target": "foot_mask_R",
+          "reason": "S10 CCoSp 直立劈叉旋转期间冰面镜面反光使右支撑白靴分割掩膜向下膨胀约30px"
+        },
+        {
+          "range_s": [
+            184.05,
+            185.72
+          ],
+          "target": "foot_R",
+          "reason": "S10 CCoSp 直立劈叉旋转期间自动右足点受运动鞋先验与冰面反光影响每半周往返横摆并下偏约30px，改由 body_catch_1125/body_spin_turns_1124 密集原片右靴读点与旋转弧支点驱动"
+        },
+        {
+          "range_s": [
+            184.05,
+            185.72
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ],
+          "reason": "S10 CCoSp 直立劈叉旋转期间屏蔽自动右踝随鞋舌朝向的半周横摆，改由密集原片右靴读点驱动"
+        },
+        {
+          "range_s": [
+            166.8,
+            166.9
+          ],
+          "target": "body_slots",
+          "slots": [
+            5
+          ],
+          "reason": "S10 166.86-166.88s 自动左腕点连续两帧误跳至右腕像素 [829.4, 547.8] (173px 伪跳变)"
+        },
+        {
+          "range_s": [
+            107.12,
+            107.54
+          ],
+          "target": "foot_both",
+          "reason": "S06 3Lz 空中高速收紧旋转双白靴重叠，自动足关键点把双靴拉入同一 3D 体积，改由同源跳空可见钢刃片段与 3D 实体防碰撞驱动"
+        },
+        {
+          "range_s": [
+            142.48,
+            142.84
+          ],
+          "target": "foot_L",
+          "reason": "S08 左刀快速连续转至侧视时自动左足点滞后于端视，改由 body_left_turn_1125 与 body_mid_blades_1125 首尾钢刃实测驱动"
+        },
+        {
+          "range_s": [
+            145.32,
+            145.72
+          ],
+          "target": "foot_L",
+          "reason": "S08 交叉步左刀侧转时自动左足点误锁端视姿态，改由 body_mid_blades_1125 连续后端-前端钢刃实测驱动"
+        },
+        {
+          "range_s": [
+            140.16,
+            140.92
+          ],
+          "target": "foot_L",
+          "reason": "S07 双膝滑跪段左白靴收在左大腿正后方 [960, 690]，屏蔽向右裙摆边缘偏移的自动左足点"
+        },
+        {
+          "range_s": [
+            140.16,
+            140.92
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ],
+          "reason": "S07 双膝滑跪段屏蔽向右膝外侧偏移的自动左踝点，改由原生 PTS 1:1 左靴后侧实测驱动"
+        },
+        {
+          "range_s": [
+            30.44,
+            30.58
+          ],
+          "target": "foot_mask_both",
+          "reason": "S02 交叉步双白靴画幅交叠时分割掩膜合并"
+        },
+        {
+          "range_s": [
+            31.62,
+            31.78
+          ],
+          "target": "foot_R",
+          "reason": "S02 右浮腿后摆端视相位自动足点偏滞，改由同源 body_free_swing_1125 与 body_steel_turn_1124 实测驱动"
+        },
+        {
+          "range_s": [
+            33.64,
+            33.78
+          ],
+          "target": "foot_mask_R",
+          "reason": "S02 右浮靴摆动运动模糊掩膜拖尾，改由足关键点与 body_free_swing_1125 实测靴心驱动"
+        },
+        {
+          "range_s": [
+            47.56,
+            47.72
+          ],
+          "target": "foot_mask_R",
+          "reason": "S03 3F! 右脚向后伸展点冰瞬间高速模糊，改由同源起跳点冰钢刃与刀齿实测驱动"
+        },
+        {
+          "range_s": [
+            47.78,
+            48.2
+          ],
+          "target": "foot_both",
+          "reason": "S03 3F! 空中高速收紧旋转双白靴重叠，自动足关键点把双靴拉入同一 3D 体积，改由同源跳空可见钢刃片段/刀尖与 3D 实体防碰撞驱动"
+        },
+        {
+          "range_s": [
+            49.36,
+            49.76
+          ],
+          "target": "foot_both",
+          "reason": "S03 3T 空中高速收紧旋转双白靴重叠，改由同源跳空可见钢刃片段/刀尖与 3D 实体防碰撞驱动"
+        },
+        {
+          "range_s": [
+            60.68,
+            60.86
+          ],
+          "target": "foot_L",
+          "reason": "S04 60.72-60.84s 交叉换足时左足关键点低置信跳变引起 51 度扭转与双靴碰撞，改由同源钢刃实测驱动"
+        },
+        {
+          "range_s": [
+            66.3,
+            66.54
+          ],
+          "target": "foot_both",
+          "reason": "S04 2A 空中高速收紧旋转双白靴重叠，改由同源跳空可见钢刃片段/刀尖与 3D 实体防碰撞驱动"
+        },
+        {
+          "range_s": [
+            71.18,
+            71.68
+          ],
+          "target": "foot_R",
+          "reason": "S04 71.24-71.68s 右刀水平转体滑出时自动右足点误锁竖直姿态，改由 body_mid_blades_1125 连续后端-前端钢刃实测驱动"
+        },
+        {
+          "range_s": [
+            187.2,
+            188.42
+          ],
+          "target": "foot_both",
+          "reason": "S10 结尾定姿双刀侧视平贴冰面，自动足点把右跟误抬，改由 body_held_poses_1125 (finish_feet) 连续双刀首尾实测驱动"
+        }
+      ]
+    }
+  ],
+  "designated_status": "provisional_final",
+  "designated_on": "2026-12-16"
+}

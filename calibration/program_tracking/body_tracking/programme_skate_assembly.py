@@ -956,6 +956,23 @@ def align_and_contain_posed_footwear(
         airborne_max_per_ankle_shift_mm=airborne_max_ank_shift_mm,
         feet=report_sides,
     )
+    if airborne_sep_frames > 0 and "curve_knots_s" in pkt and "skate_position_controls_m" in pkt:
+        from .coupled_body_skate_fit import spline_basis_tensors
+        from .coupled_local_refiner import resync_packet_spline_controls
+
+        tb_a = np.asarray(pkt["time_base"], dtype=np.float64)
+        t_a = np.asarray(pkt["pts"], dtype=np.float64) * (float(tb_a[0]) / float(tb_a[1]))
+        ks_a = np.asarray(pkt["curve_knots_s"], dtype=np.float64)
+        cs_a = pkt["skate_position_controls_m"]
+        idx_a, _, _ = spline_basis_tensors(ks_a, len(cs_a), np.clip(t_a, float(ks_a[3]), float(ks_a[-4])), device="cpu")
+        uf_sk_a = np.zeros(len(cs_a), dtype=bool)
+        uf_sk_a[np.unique(idx_a.numpy()[act_air])] = True
+        pkt = resync_packet_spline_controls(
+            pkt,
+            unfreeze_p=np.zeros(len(pkt["body_position_controls_m"]), dtype=bool),
+            unfreeze_sk=uf_sk_a,
+            sync_rotations=False,
+        )
     return pkt, report
 
 

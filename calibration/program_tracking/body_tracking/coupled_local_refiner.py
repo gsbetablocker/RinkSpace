@@ -23,12 +23,17 @@ if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
 import numpy as np
+from scipy import sparse
+from scipy.sparse.linalg import spsolve
 from scipy.interpolate import PchipInterpolator
-from scipy.ndimage import gaussian_filter1d, median_filter
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d, median_filter
+from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation, Slerp
 import torch
 
 from .body_prior import SMPLX_MODEL
+from .programme_anatomy_review import triangle_crossings
+from .skate_binding import NEW_B_TO_OLD
 from .continuous_skate_mount import move_ankle_endpoints
 from .coupled_body_skate_fit import (
     DT_S,
@@ -1779,6 +1784,303 @@ def parse_programme_observation_files(
     )
 
 
+def solve_banded_bspline_delta(
+    knots_s: np.ndarray,
+    n_ctrl: int,
+    eval_times_s: np.ndarray,
+    residual_exp: np.ndarray,
+    unfreeze_mask: np.ndarray | None = None,
+    reg_d2: float = 1e-8,
+) -> np.ndarray:
+    """Project exposure residuals onto cubic B-spline control deltas via exact sparse banded least-squares."""
+    ts = np.clip(np.asarray(eval_times_s, dtype=np.float64), float(knots_s[3]), float(knots_s[-4]))
+    idx_t, b_t, _ = spline_basis_tensors(knots_s, n_ctrl, ts, device="cpu")
+    idx_np = idx_t.numpy()
+    b_np = b_t.numpy().astype(np.float64)
+    n_exp = len(ts)
+
+    res_2d = np.asarray(residual_exp, dtype=np.float64).reshape(n_exp, -1)
+    if np.max(np.abs(res_2d)) < 1e-9:
+        return np.zeros((n_ctrl,) + residual_exp.shape[1:], dtype=np.float64)
+
+    rows = np.repeat(np.arange(n_exp, dtype=np.int32), 4)
+    cols = idx_np.ravel().astype(np.int32)
+    vals = b_np.ravel()
+    B_full = sparse.csc_matrix((vals, (rows, cols)), shape=(n_exp, n_ctrl))
+
+    if unfreeze_mask is None:
+        # Only touch controls whose support overlaps frames with non-negligible residual
+        dirty_frames = np.linalg.norm(res_2d, axis=-1) > 1e-6
+        u_mask = np.zeros(n_ctrl, dtype=bool)
+        if dirty_frames.any():
+            u_mask[np.unique(idx_np[dirty_frames])] = True
+    else:
+        u_mask = np.asarray(unfreeze_mask, dtype=bool).reshape(n_ctrl)
+
+    u_idx = np.flatnonzero(u_mask)
+    out = np.zeros((n_ctrl, res_2d.shape[1]), dtype=np.float64)
+    if len(u_idx) == 0:
+        return out.reshape((n_ctrl,) + residual_exp.shape[1:])
+
+    B_u = B_full[:, u_idx]
+    BtB = (B_u.T @ B_u).tocsc()
+    if n_ctrl >= 3 and reg_d2 > 0.0:
+        d2_rows = np.arange(n_ctrl - 2, dtype=np.int32)
+        D2_full = sparse.csc_matrix(
+            (
+                np.concatenate([np.ones(n_ctrl - 2), -2.0 * np.ones(n_ctrl - 2), np.ones(n_ctrl - 2)]),
+                (np.concatenate([d2_rows, d2_rows, d2_rows]), np.concatenate([d2_rows, d2_rows + 1, d2_rows + 2])),
+            ),
+            shape=(n_ctrl - 2, n_ctrl),
+        )
+        D2_u = D2_full[:, u_idx]
+        A = BtB + reg_d2 * (D2_u.T @ D2_u).tocsc() + 1e-10 * sparse.eye(len(u_idx), format="csc")
+    else:
+        A = BtB + 1e-9 * sparse.eye(len(u_idx), format="csc")
+
+    rhs = B_u.T @ res_2d
+    sol = spsolve(A, rhs)
+    if sol.ndim == 1:
+        sol = sol[:, None]
+    out[u_idx] = sol
+    return out.reshape((n_ctrl,) + residual_exp.shape[1:])
+
+
+def resync_packet_spline_controls(
+    pkt: dict,
+    *,
+    unfreeze_p: np.ndarray | None = None,
+    unfreeze_sk: np.ndarray | None = None,
+    sync_rotations: bool = True,
+    device: str = "cpu",
+) -> dict:
+    """Synchronize B-spline position (and optionally Lie-spline rotation) controls with saved exposure arrays."""
+    out = dict(pkt)
+    if "body_curve_knots_s" not in out or "curve_knots_s" not in out:
+        return out
+    tb = np.asarray(out["time_base"], dtype=np.float64)
+    times = np.asarray(out["pts"], dtype=np.float64) * (float(tb[0]) / float(tb[1]))
+    kp = np.asarray(out["body_curve_knots_s"], dtype=np.float64)
+    ks = np.asarray(out["curve_knots_s"], dtype=np.float64)
+
+    # 1. Pelvis position controls
+    cp = np.asarray(out["body_position_controls_m"], dtype=np.float64).copy()
+    ts_p = np.clip(times, float(kp[3]), float(kp[-4]))
+    idx_p, b_p, _ = spline_basis_tensors(kp, len(cp), ts_p, device="cpu")
+    P_cur = (_t(cp, device="cpu")[idx_p] * b_p[:, :, None]).sum(dim=1).numpy()
+    res_p = np.asarray(out["pelvis_world_m"], dtype=np.float64) - P_cur
+    if np.max(np.linalg.norm(res_p, axis=-1)) > 2e-4:
+        cp += solve_banded_bspline_delta(kp, len(cp), times, res_p, unfreeze_mask=unfreeze_p)
+        out["body_position_controls_m"] = cp.astype(out["body_position_controls_m"].dtype)
+
+    # 2. Skate origin position controls
+    cs = np.asarray(out["skate_position_controls_m"], dtype=np.float64).copy()
+    ts_s = np.clip(times, float(ks[3]), float(ks[-4]))
+    idx_s, b_s, beta_s = spline_basis_tensors(ks, len(cs), ts_s, device=device)
+    rs = np.asarray(out["skate_rotation_controls"], dtype=np.float64).copy()
+    qs = align_quaternion_signs(rot_to_quat_np(rs))
+    chs = edge_chart_from_quat_controls(qs)
+    with torch.no_grad():
+        O_cur_t, q_sk_cur_t, _ = eval_lie_spline(
+            _t(cs, device=device),
+            _t(qs, device=device),
+            _t(chs, device=device),
+            torch.zeros((len(cs), 2, 3), device=device),
+            torch.zeros((len(cs), 2, 3), device=device),
+            idx_s,
+            b_s,
+            beta_s,
+        )
+    res_sk = np.asarray(out["skate_world_origin_m"], dtype=np.float64) - O_cur_t.cpu().numpy()
+    if np.max(np.linalg.norm(res_sk, axis=-1)) > 2e-4:
+        cs += solve_banded_bspline_delta(ks, len(cs), times, res_sk, unfreeze_mask=unfreeze_sk)
+        out["skate_position_controls_m"] = cs.astype(out["skate_position_controls_m"].dtype)
+
+    if sync_rotations:
+        # 3. Skate rotation Lie-spline controls if exposure skate_world_rotation drifted (e.g. post-assembly)
+        q_sk_tgt_np = align_quaternion_signs(rot_to_quat_np(np.asarray(out["skate_world_rotation"], dtype=np.float64)))
+        q_sk_tgt_t = _t(q_sk_tgt_np, device=device)
+        with torch.no_grad():
+            err_sk0 = qlog(qmul(qconj(q_sk_cur_t), q_sk_tgt_t))
+            dirty_sk = (torch.linalg.vector_norm(err_sk0, dim=-1) > 1e-3).any(dim=-1).cpu().numpy()
+        if dirty_sk.any():
+            uf_sk_r = np.zeros((len(cs), 2), dtype=np.float32)
+            uf_sk_r[np.unique(idx_s.cpu().numpy()[dirty_sk]), :] = 1.0
+            uf_sk_t = _t(uf_sk_r, device=device)[:, :, None]
+            qs_t = _t(qs, device=device)
+            chs_t = _t(chs, device=device)
+            pz_t = torch.zeros((len(cs), 1), device=device)
+            dw_s = torch.nn.Parameter(torch.zeros((len(cs), 2, 3), device=device))
+            opt_s = torch.optim.Adam([dw_s], lr=0.05)
+            for _ in range(55):
+                opt_s.zero_grad(set_to_none=True)
+                dw_eff = dw_s * uf_sk_t
+                _, q_ev, _ = eval_lie_spline(pz_t, qs_t, chs_t, pz_t, dw_eff, idx_s, b_s, beta_s)
+                err = qlog(qmul(qconj(q_ev), q_sk_tgt_t))
+                d2 = dw_eff[2:] - 2.0 * dw_eff[1:-1] + dw_eff[:-2]
+                loss = err.square().mean() + 1e-5 * d2.square().mean()
+                loss.backward()
+                opt_s.step()
+            with torch.no_grad():
+                qs_new = qmul(qs_t, qexp(dw_s * uf_sk_t))
+                qs_new = qs_new / torch.linalg.vector_norm(qs_new, dim=-1, keepdim=True).clamp_min(1e-8)
+                qs_np = align_quaternion_signs(qs_new.cpu().numpy().astype(np.float64))
+                rs_new = Rotation.from_quat(qs_np.reshape(-1, 4)).as_matrix().reshape(len(cs), 2, 3, 3)
+                out["skate_rotation_controls"] = rs_new.astype(out["skate_rotation_controls"].dtype)
+                out["skate_edge_reference_quaternion"] = edge_chart_from_quat_controls(qs_np).astype(
+                    out["skate_edge_reference_quaternion"].dtype
+                )
+
+        # 4. Body 22-joint rotation Lie-spline controls if local_quaternion[:, :22] drifted (e.g. flattened toes)
+        rb = np.asarray(out["body_rotation_controls"], dtype=np.float64).copy()
+        qb = align_quaternion_signs(rot_to_quat_np(rb))
+        chb = edge_chart_from_quat_controls(qb)
+        qb_tgt_np = align_quaternion_signs(np.asarray(out["local_quaternion"][:, :22], dtype=np.float64))
+        qb_tgt_t = _t(qb_tgt_np, device=device)
+        qb_t = _t(qb, device=device)
+        chb_t = _t(chb, device=device)
+        pz_b = torch.zeros((len(rb), 1), device=device)
+        with torch.no_grad():
+            _, qb_cur_t, _ = eval_lie_spline(
+                pz_b, qb_t, chb_t, pz_b, torch.zeros((len(rb), 22, 3), device=device), idx_s, b_s, beta_s
+            )
+            err_b0 = torch.linalg.vector_norm(qlog(qmul(qconj(qb_cur_t), qb_tgt_t)), dim=-1).cpu().numpy()
+        dirty_j = np.flatnonzero(err_b0.max(axis=0) > 1e-3)
+        if len(dirty_j) > 0:
+            uf_b = np.zeros((len(rb), len(dirty_j)), dtype=np.float32)
+            idx_s_np = idx_s.cpu().numpy()
+            for k_j, j_id in enumerate(dirty_j):
+                df_j = err_b0[:, j_id] > 1e-3
+                if df_j.any():
+                    uf_b[np.unique(idx_s_np[df_j]), k_j] = 1.0
+            uf_b_t = _t(uf_b, device=device)[:, :, None]
+            qb_sub_t = _t(qb[:, dirty_j], device=device)
+            chb_sub_t = _t(edge_chart_from_quat_controls(qb[:, dirty_j]), device=device)
+            qt_sub_t = _t(qb_tgt_np[:, dirty_j], device=device)
+            dw_b = torch.nn.Parameter(torch.zeros((len(rb), len(dirty_j), 3), device=device))
+            opt_b = torch.optim.Adam([dw_b], lr=0.05)
+            for _ in range(55):
+                opt_b.zero_grad(set_to_none=True)
+                dw_eff = dw_b * uf_b_t
+                _, q_ev_b, _ = eval_lie_spline(pz_b, qb_sub_t, chb_sub_t, pz_b, dw_eff, idx_s, b_s, beta_s)
+                err = qlog(qmul(qconj(q_ev_b), qt_sub_t))
+                d2 = dw_eff[2:] - 2.0 * dw_eff[1:-1] + dw_eff[:-2]
+                loss = err.square().mean() + 1e-5 * d2.square().mean()
+                loss.backward()
+                opt_b.step()
+            with torch.no_grad():
+                qb_sub_new = qmul(qb_sub_t, qexp(dw_b * uf_b_t))
+                qb_sub_new = qb_sub_new / torch.linalg.vector_norm(qb_sub_new, dim=-1, keepdim=True).clamp_min(1e-8)
+                qb[:, dirty_j] = align_quaternion_signs(qb_sub_new.cpu().numpy().astype(np.float64))
+                rb_new = Rotation.from_quat(qb.reshape(-1, 4)).as_matrix().reshape(len(rb), 22, 3, 3)
+                out["body_rotation_controls"] = rb_new.astype(out["body_rotation_controls"].dtype)
+                out["body_edge_reference_quaternion"] = edge_chart_from_quat_controls(qb).astype(
+                    out["body_edge_reference_quaternion"].dtype
+                )
+    return out
+
+
+def _smooth_c2_envelope(t: np.ndarray, c0: float, c1: float, pad: float) -> np.ndarray:
+    pad_eff = max(float(pad), 1e-4)
+    u_lo = np.clip((t - (float(c0) - pad_eff)) / pad_eff, 0.0, 1.0)
+    u_hi = np.clip(((float(c1) + pad_eff) - t) / pad_eff, 0.0, 1.0)
+    u = np.minimum(u_lo, u_hi)
+    return u * u * u * (u * (u * 6.0 - 15.0) + 10.0)
+
+
+def build_auto_glide_windows(
+    times: np.ndarray,
+    stream_drops: np.ndarray,
+    prog_dir: Path,
+    auto_cfg: dict,
+    *,
+    bundle: dict | None = None,
+    spec: dict | None = None,
+    base_pkt: dict | None = None,
+) -> list[dict]:
+    """Declaratively construct pure-glide local refinement windows excluding flights, spins, cuts, drops, and protected spans."""
+    n = len(times)
+    locked = np.zeros(n, dtype=bool)
+    if bundle is not None and bool(auto_cfg.get("lock_bundle_masks", True)):
+        for mk in ("spin_zone_mask", "standing_lock_mask", "boots_offscreen_mask"):
+            if mk in bundle and len(bundle[mk]) == n:
+                locked |= np.asarray(bundle[mk], dtype=bool)
+        if "knee_contact_mask" in bundle and len(bundle["knee_contact_mask"]) == n:
+            kc = np.asarray(bundle["knee_contact_mask"], dtype=np.float64)
+            locked |= (kc.max(axis=1) if kc.ndim > 1 else kc) > 0.35
+        cut_pad = float(auto_cfg.get("shot_cut_pad_s", 0.24))
+        if cut_pad > 0.0 and "shot_ids" in bundle and len(bundle["shot_ids"]) == n:
+            sids = np.asarray(bundle["shot_ids"])
+            for ci in (np.flatnonzero(sids[1:] != sids[:-1]) + 1):
+                locked |= np.abs(times - float(times[ci])) <= cut_pad
+
+    ev_rel = auto_cfg.get("events_file")
+    if ev_rel:
+        ev_path = Path(ev_rel) if Path(ev_rel).is_absolute() else (Path(prog_dir) / str(ev_rel))
+        ev_doc = json.loads(ev_path.read_text("utf-8"))
+        fl_pre = float(auto_cfg.get("flight_pre_pad_s", 0.36))
+        fl_post = float(auto_cfg.get("flight_post_pad_s", 0.42))
+        sp_pre = float(auto_cfg.get("spin_pre_pad_s", 0.45))
+        sp_post = float(auto_cfg.get("spin_post_pad_s", 0.45))
+        for fl in ev_doc.get("flights", []):
+            locked |= (times >= float(fl["takeoff"][0]) - fl_pre) & (times <= float(fl["landing"][1]) + fl_post)
+        for rot in ev_doc.get("rotations", []):
+            if rot.get("kind") == "spin":
+                locked |= (times >= float(rot["range"][0]) - sp_pre) & (times <= float(rot["range"][1]) + sp_post)
+
+    drop_pad = float(auto_cfg.get("stream_drop_pad_s", 0.30))
+    if drop_pad > 0.0:
+        if np.any(stream_drops):
+            for di in np.flatnonzero(stream_drops):
+                locked |= np.abs(times - float(times[di])) <= drop_pad
+        if spec is not None:
+            tb_s = spec.get("time_base", [1, 12800])
+            tb_val = float(tb_s[0]) / float(tb_s[1])
+            for dp in spec.get("stream_drop_pts", []):
+                p_dp = int(dp["pts"]) if isinstance(dp, dict) else int(dp)
+                locked |= np.abs(times - p_dp * tb_val) <= drop_pad
+
+    for ex in auto_cfg.get("exclude_ranges_s", []):
+        r = ex["range_s"] if isinstance(ex, dict) else ex
+        locked |= (times >= float(r[0]) - 1e-4) & (times <= float(r[1]) + 1e-4)
+
+    high_leg_thr = auto_cfg.get("lock_high_free_leg_above_m")
+    if high_leg_thr is not None and base_pkt is not None and "blade_endpoints_world_m" in base_pkt:
+        be_bp = np.asarray(base_pkt["blade_endpoints_world_m"], dtype=np.float64)
+        if len(be_bp) == n:
+            z_max_ft = np.max(np.min(be_bp[:, :, :, 2], axis=2), axis=1)
+            hl_pad = float(auto_cfg.get("high_free_leg_pad_s", 0.24))
+            for hi in np.flatnonzero(z_max_ft >= float(high_leg_thr)):
+                locked |= np.abs(times - float(times[hi])) <= hl_pad
+
+    pad_s = float(auto_cfg.get("pad_s", 0.18))
+    min_win_s = float(auto_cfg.get("min_window_s", max(0.85, 2.0 * pad_s + 0.30)))
+    uj = auto_cfg.get("unfreeze_joints")
+    fr_p = auto_cfg.get("freeze_pelvis")
+    fr_sk = auto_cfg.get("freeze_skates")
+
+    free = ~locked
+    fd = np.diff(free.astype(np.int8), prepend=0, append=0)
+    out_wins: list[dict] = []
+    for s_i, e_i in zip(np.flatnonzero(fd == 1), np.flatnonzero(fd == -1) - 1):
+        t0_f, t1_f = float(times[s_i]), float(times[e_i])
+        if (t1_f - t0_f) < min_win_s:
+            continue
+        c0 = t0_f + pad_s if s_i > 0 else t0_f
+        c1 = t1_f - pad_s if e_i < (n - 1) else t1_f
+        if c1 <= c0 + 0.08:
+            continue
+        w_d: dict = {"core_range_s": [round(c0, 3), round(c1, 3)], "pad_s": pad_s}
+        if uj is not None:
+            w_d["unfreeze_joints"] = list(uj)
+        if fr_p is not None:
+            w_d["freeze_pelvis"] = bool(fr_p)
+        if fr_sk is not None:
+            w_d["freeze_skates"] = bool(fr_sk)
+        out_wins.append(w_d)
+    return out_wins
+
+
 class CoupledLocalRefiner(CoupledBodySkateSolver):
     """Local window refiner preserving bit-exact outside-window B-splines and C2 boundaries."""
 
@@ -1880,6 +2182,37 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         self.glide_sign_t = torch.zeros((self.n, 2), device=self.device)
         self.pivot_relax_t = torch.ones((self.n, 2), device=self.device)
         self.bits_t = _t([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]], device=self.device)
+
+        # Auto-detect constant T_FB ankle-to-skate mount rotation offset dr_boot[f] = R_sk^T @ R_ank_glob on grounded frames
+        body_fk_init = dict(
+            rest=self.rest,
+            parents=self.parents,
+            mass_ids=self.mass_ids,
+            mass_offsets=self.bundle["mass_offsets"],
+            mass_fraction=self.bundle["mass_fraction"],
+        )
+        _, glob_R_bp, _, _ = evaluate_fk(
+            bp["pelvis_world_m"].astype(np.float64),
+            quat_matrices(bp["local_quaternion"].astype(np.float64)),
+            body_fk_init,
+            self.mount_local,
+        )
+        z_low_bp = np.min(bp["blade_endpoints_world_m"][:, :, :, 2], axis=2)
+        dr_list = []
+        for f_s in (0, 1):
+            g_mask = z_low_bp[:, f_s] < 0.030
+            sel_g = g_mask if int(g_mask.sum()) >= 10 else np.ones(self.n, dtype=bool)
+            r_rel_all = np.einsum(
+                "nji,njk->nik",
+                bp["skate_world_rotation"][sel_g, f_s].astype(np.float64),
+                glob_R_bp[sel_g, 7 + f_s],
+            )
+            u_m, _, vt_m = np.linalg.svd(r_rel_all.mean(axis=0))
+            dr_f = u_m @ np.diag([1.0, 1.0, float(np.linalg.det(u_m @ vt_m))]) @ vt_m
+            ang_deg = float(np.degrees(np.linalg.norm(Rotation.from_matrix(dr_f).as_rotvec())))
+            dr_list.append(np.eye(3, dtype=np.float64) if ang_deg < 0.25 else dr_f)
+        self.dr_boot_np = np.stack(dr_list, axis=0)
+        self.dr_boot_t = _t(self.dr_boot_np, device=self.device)
         self.refresh_rolling_shutter()
 
     def _refresh_eval_times_rolling_shutter(self):
@@ -1916,11 +2249,23 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
 
     def _setup_local_windows_and_observations(self):
         cfg = self.batch_cfg
-        windows = cfg["windows"]
+        windows = list(cfg.get("windows", []))
+        if cfg.get("auto_glide_windows"):
+            auto_wins = build_auto_glide_windows(
+                self.times,
+                self.stream_drops,
+                self.prog_dir,
+                cfg["auto_glide_windows"],
+                bundle=self.bundle,
+                spec=self.spec,
+                base_pkt=self.base_pkt,
+            )
+            windows = auto_wins + windows
         t_start, t_end = float(self.times[0]), float(self.times[-1])
 
         unfreeze_p = np.zeros(self.mp, dtype=bool)
         unfreeze_sk = np.zeros(self.m, dtype=bool)
+        unfreeze_sk_rot = np.zeros(self.m, dtype=bool)
         unfreeze_b = np.zeros((self.m, 22), dtype=bool)
         active_exp = np.zeros(self.n, dtype=bool)
 
@@ -1958,10 +2303,13 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
                 w_freeze_p = bool(w.get("freeze_pelvis", False))
                 w_freeze_sk = bool(w.get("freeze_skates", False))
 
+            w_freeze_sk_rot = bool(w.get("freeze_skate_rotations", w_freeze_sk))
             if not w_freeze_p:
                 unfreeze_p |= ctrl_p_w
             if not w_freeze_sk:
                 unfreeze_sk |= ctrl_s_w
+            if not w_freeze_sk_rot:
+                unfreeze_sk_rot |= ctrl_s_w
             if w_jids:
                 unfreeze_b[np.ix_(ctrl_s_w, w_jids)] = True
 
@@ -1978,11 +2326,15 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
                 unfreeze_p[:] = False
             if self.freeze_skates_only:
                 unfreeze_sk[:] = False
+                unfreeze_sk_rot[:] = False
         else:
             self.only_body_joints_np = None
             self.freeze_pelvis_only = not bool(unfreeze_p.any())
             self.freeze_skates_only = not bool(unfreeze_sk.any())
-        unfreeze_s = unfreeze_sk | unfreeze_b.any(axis=1)
+        if bool(cfg.get("freeze_skate_rotations", False)):
+            unfreeze_sk_rot[:] = False
+        self.freeze_vertical_z = bool(cfg.get("freeze_vertical_z", False))
+        unfreeze_s = unfreeze_sk | unfreeze_sk_rot | unfreeze_b.any(axis=1)
         self.com_dyn_frozen_root_scale = (
             float(cfg.get("frozen_pelvis_com_scale", 0.0))
             if (self.freeze_pelvis_only and self.freeze_skates_only)
@@ -2013,11 +2365,31 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         self.unfreeze_p_np = unfreeze_p
         self.unfreeze_s_np = unfreeze_s
         self.unfreeze_sk_np = unfreeze_sk
+        self.unfreeze_sk_rot_np = unfreeze_sk_rot
         self.unfreeze_b_np = unfreeze_b
         self.halo_p_exp_np = halo_p_exp
-        self.ctrl_mask_p_t = _t(unfreeze_p[:, None].astype(np.float32), device=self.device)
+        self.tie_skate_to_fk_rigid = (
+            (not bool(unfreeze_b.any()))
+            and (not bool(unfreeze_sk_rot.any()))
+            and bool(unfreeze_p.any())
+            and bool(unfreeze_sk.any())
+        )
+        self.p_body_init_t = self.p_body_base.detach().clone()
+        if self.tie_skate_to_fk_rigid:
+            # In pure rigid world-translation mode, tie O_sk directly to P_delta in evaluate_at()
+            # so skate losses flow directly into dp_body without couple_pos spring lag.
+            unfreeze_sk_opt = np.zeros_like(unfreeze_sk)
+        else:
+            unfreeze_sk_opt = unfreeze_sk
+        if self.freeze_vertical_z:
+            xy_mask = np.array([1.0, 1.0, 0.0], dtype=np.float32)
+            self.ctrl_mask_p_t = _t(unfreeze_p[:, None].astype(np.float32) * xy_mask[None, :], device=self.device)
+            self.ctrl_mask_s_t = _t(unfreeze_sk_opt[:, None, None].astype(np.float32) * xy_mask[None, None, :], device=self.device)
+        else:
+            self.ctrl_mask_p_t = _t(unfreeze_p[:, None].astype(np.float32), device=self.device)
+            self.ctrl_mask_s_t = _t(unfreeze_sk_opt[:, None, None].astype(np.float32), device=self.device)
         self.ctrl_mask_b_t = _t(unfreeze_b[:, :, None].astype(np.float32), device=self.device)
-        self.ctrl_mask_s_t = _t(unfreeze_sk[:, None, None].astype(np.float32), device=self.device)
+        self.ctrl_mask_s_rot_t = _t(unfreeze_sk_rot[:, None, None].astype(np.float32), device=self.device)
         self.active_exp_np = active_exp
         self.active_exp_t = _t(active_exp.astype(np.float32), device=self.device)
         self.active_mid_t = torch.minimum(self.active_exp_t[:-1], self.active_exp_t[1:])
@@ -6178,10 +6550,12 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
             ground_keep_2d_np[:, 1] = (1.0 - lift_R).astype(np.float32)
 
         tp_np = self.toe_pick_w_t.cpu().numpy().copy()
+        explicit_cp_override = np.zeros(self.n, dtype=bool)
         for ov in cfg.get("contact_overrides", []):
             r0, r1 = float(ov["range_s"][0]), float(ov["range_s"][1])
             sel_o = (self.times >= r0 - 1e-4) & (self.times <= r1 + 1e-4)
             if "cp" in ov:
+                explicit_cp_override |= sel_o
                 cp_ov_arr = np.asarray(ov["cp"], dtype=np.float32)
                 cp_np[sel_o] = cp_ov_arr
                 if cp_ov_arr[1] + cp_ov_arr[3] > 0.5:
@@ -6228,6 +6602,11 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         self.contact_prob = _t(cp_np, device=self.device)
         self.heel_lift_gate = _t(hl_np, device=self.device)
         self.toe_lift_gate = _t(tl_np, device=self.device)
+        self._base_contact_prob_t = self.contact_prob.clone()
+        self._base_heel_lift_gate_t = self.heel_lift_gate.clone()
+        self._base_toe_lift_gate_t = self.toe_lift_gate.clone()
+        self._explicit_cp_override_t = _t(explicit_cp_override, device=self.device, dtype=torch.bool)
+        self._update_contact_in_windows = bool(cfg.get("update_contact_in_windows", False))
         self.toepick_plantar_mask_t = _t((hl_np > 0.30) | (side_boot_np > 0.25) | self.flight_lock[:, None], device=self.device, dtype=torch.bool)
         self.knee_down_np = kd_np
         self.knee_down_t = _t(kd_np, device=self.device)
@@ -8366,6 +8745,112 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
                     self._reset_parameters()
                 print(f"  Applied flat-hand wrist orientation warm-start (side={pov['side']}) across [{r0_fh:.2f}, {r1_fh:.2f}]s ({len(ctrl_fh)} controls).")
 
+        # Optional general support-foot steel-bottom mask anchor during spins (mitigates grazing-telephoto LOS drift
+        # caused by SMPL-X barefoot height offset relative to 2D foot keypoints when direct steel reads are absent).
+        self.spin_mask_bot_w_t = None
+        self.spin_foot_v_scale = float(cfg.get("spin_foot_v_scale", 0.15))
+        if bool(cfg.get("spin_support_mask_bottom_anchor", False)):
+            ext_m_np = self.ext_mask_t.cpu().numpy()
+            mode_np = self.mask_mode_t.cpu().numpy()
+            conf_np = self.mask_conf_t.cpu().numpy()
+            out4_np = self.mask_is_outward_t[:, :, 4].cpu().numpy().astype(bool)
+            no_src_sk_np = self.no_src_skate_t.cpu().numpy()
+            kd_any_np = self.knee_down_t.cpu().numpy().max(axis=-1) > 0.1
+            sb_np = self.side_boot_t.cpu().numpy() > 0.1
+            cp_np = self.contact_prob.cpu().numpy()
+            on_f_np = np.stack([cp_np[:, 1] + cp_np[:, 3], cp_np[:, 2] + cp_np[:, 3]], axis=-1)
+            img_h_est = float(2.0 * np.median(self.cam_nodes[1]["cy"][self.prog_indices]))
+            img_h_px = float(cfg.get("image_height_px", 1080.0))
+            v_bot_limit = min(img_h_px, img_h_est) - float(cfg.get("spin_mask_bot_bottom_margin_px", 16.0))
+            min_conf_mb = float(cfg.get("spin_mask_bot_min_conf", 0.45))
+            med_half = int(cfg.get("spin_mask_bot_med_half", 4))
+            max_dev_px = float(cfg.get("spin_mask_bot_max_dev_px", 6.5))
+            max_kp_bot_diff_px = float(cfg.get("spin_mask_bot_max_kp_diff_px", 24.0))
+            min_kp_bot_diff_px = float(cfg.get("spin_mask_bot_min_kp_diff_px", -8.0))
+            w_mb = np.zeros((self.n, 2), dtype=np.float32)
+            anchor_all_gnd = bool(cfg.get("mask_bottom_anchor_all_grounded", False))
+            zone_ok = np.ones(self.n, dtype=bool) if anchor_all_gnd else self.spin_zone
+
+            # Steady-spin phase & grounded-base guards (prevents pulling whole body 30 px during high-speed spin entries
+            # or shoving XY by 50 cm when vertical Z is frozen on an ungrounded floating base frame)
+            P_base_np = np.asarray(self.base_pkt["pelvis_world_m"], dtype=np.float64)
+            be_base_np = np.asarray(self.base_pkt["blade_endpoints_world_m"], dtype=np.float64)
+            z_low_base_np = be_base_np[..., 2].min(axis=2)  # (N, 2)
+            dt_base = np.maximum(np.diff(self.times, prepend=self.times[0] - DT_S), 1e-3)
+            v_p_xy_np = np.linalg.norm(np.gradient(gaussian_filter1d(P_base_np[:, :2], sigma=2.0, axis=0), self.times, axis=0), axis=-1)
+            q0_base = np.asarray(self.base_pkt["local_quaternion"][:, 0], dtype=np.float64)
+            r0_base = quat_matrices(q0_base)
+            yaw_base = np.unwrap(np.arctan2(r0_base[:, 1, 0], r0_base[:, 0, 0]))
+            rps_base_np = np.abs(np.gradient(gaussian_filter1d(yaw_base, sigma=2.0), self.times)) / (2.0 * np.pi)
+            if anchor_all_gnd:
+                steady_phase_ok = np.ones(self.n, dtype=bool)
+            else:
+                min_rps_mb = float(cfg.get("spin_mask_bot_min_rps", 0.85))
+                max_glide_mb = float(cfg.get("spin_mask_bot_max_glide_mps", 0.85))
+                steady_phase_ok = (rps_base_np >= min_rps_mb) & (v_p_xy_np <= max_glide_mb)
+
+            anat_uv_np = self.anat_foot_uv_t.cpu().numpy()  # (N, 2, 3, 2)
+            anat_w_np = self.anat_foot_w_t.cpu().numpy()    # (N, 2, 3)
+
+            base_ok_frame = (
+                self.halo_exp_np
+                & zone_ok
+                & steady_phase_ok
+                & (~self.flight_lock)
+                & (~self.boots_offscreen)
+                & (~self.hand_support)
+                & (~kd_any_np)
+            )
+            for f_mb in range(2):
+                if anchor_all_gnd:
+                    is_sup = (self.spin_support_foot == f_mb) | (on_f_np[:, f_mb] > 0.70)
+                else:
+                    is_sup = (self.spin_support_foot == f_mb) | (
+                        (self.spin_support_foot < 0) & (on_f_np[:, f_mb] > 0.70) & (on_f_np[:, 1 - f_mb] < 0.25)
+                    )
+                if self.freeze_vertical_z:
+                    gnd_sup_ok = z_low_base_np[:, f_mb] <= float(cfg.get("spin_mask_bot_max_base_z_m", 0.030))
+                else:
+                    gnd_sup_ok = np.ones(self.n, dtype=bool)
+                v_mb = ext_m_np[:, f_mb, 4]
+                # Reject frames where 2D foot keypoints are confident and disagree wildly with mask bottom (e.g. shadow/skirt)
+                kp_ok_f = np.ones(self.n, dtype=bool)
+                has_kp = (anat_w_np[:, f_mb] >= 0.35) & np.isfinite(anat_uv_np[:, f_mb, :, 1])
+                any_kp = has_kp.any(axis=1)
+                if any_kp.any():
+                    v_kp_masked = np.where(has_kp, anat_uv_np[:, f_mb, :, 1], -1e9)
+                    v_kp_bot = v_kp_masked.max(axis=1)
+                    dv_mb_kp = v_mb - v_kp_bot
+                    kp_ok_f[any_kp] = (dv_mb_kp[any_kp] >= min_kp_bot_diff_px) & (dv_mb_kp[any_kp] <= max_kp_bot_diff_px)
+
+                valid_mb = (
+                    base_ok_frame
+                    & is_sup
+                    & gnd_sup_ok
+                    & kp_ok_f
+                    & (~sb_np[:, f_mb])
+                    & ((mode_np[:, f_mb] == 1) | ((mode_np[:, f_mb] == 2) & out4_np[:, f_mb]))
+                    & (conf_np[:, f_mb] >= min_conf_mb)
+                    & np.isfinite(v_mb)
+                    & (v_mb > 10.0)
+                    & (v_mb < v_bot_limit)
+                )
+                v_idx = np.flatnonzero(valid_mb)
+                for ii_mb in v_idx:
+                    lo_mb = max(0, ii_mb - med_half)
+                    hi_mb = min(self.n, ii_mb + med_half + 1)
+                    nbr = valid_mb[lo_mb:hi_mb] & (self.shots[lo_mb:hi_mb] == self.shots[ii_mb])
+                    if int(nbr.sum()) >= 3:
+                        v_med = float(np.median(v_mb[lo_mb:hi_mb][nbr]))
+                        if abs(float(v_mb[ii_mb]) - v_med) <= max_dev_px:
+                            w_mb[ii_mb, f_mb] = float(conf_np[ii_mb, f_mb]) * (0.25 + 0.75 * float(no_src_sk_np[ii_mb, f_mb]))
+            if np.any(w_mb > 0):
+                self.spin_mask_bot_w_t = _t(w_mb, device=self.device)
+                print(
+                    f"  Spin support steel-bottom mask anchor active on {int((w_mb > 0).sum())} foot-frames "
+                    f"(L={int((w_mb[:, 0] > 0).sum())}, R={int((w_mb[:, 1] > 0).sum())}, foot_v_scale={self.spin_foot_v_scale:.2f})."
+                )
+
         self.refresh_rolling_shutter()
 
     def refresh_rolling_shutter(self):
@@ -8753,14 +9238,14 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
             if self.dp_skate.grad is not None:
                 self.dp_skate.grad.mul_(self.ctrl_mask_s_t)
             if self.dw_skate.grad is not None:
-                self.dw_skate.grad.mul_(self.ctrl_mask_s_t)
+                self.dw_skate.grad.mul_(self.ctrl_mask_s_rot_t)
 
     def _clamp_frozen_zero(self):
         with torch.no_grad():
             self.dp_body.mul_(self.ctrl_mask_p_t)
             self.dw_body.mul_(self.ctrl_mask_b_t)
             self.dp_skate.mul_(self.ctrl_mask_s_t)
-            self.dw_skate.mul_(self.ctrl_mask_s_t)
+            self.dw_skate.mul_(self.ctrl_mask_s_rot_t)
 
     def compute_local_loss(self, stage_cfg: dict) -> tuple[torch.Tensor, dict]:
         st = self.evaluate_at(self.idx_p_exp, self.b_p_exp, self.idx_exp, self.b_exp, self.beta_exp)
@@ -8789,8 +9274,10 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         ) * 85.0
         couple_pos = couple_pos + reach_pen
 
-        rel_R = torch.matmul(ank_fk_R.transpose(-1, -2), st["R_sk"])
-        rel_R_mid = torch.matmul(mid["R"][:, [7, 8]].transpose(-1, -2), mid["R_sk"])
+        r_sk_ank_tgt = torch.matmul(st["R_sk"], self.dr_boot_t[None])
+        r_sk_ank_mid = torch.matmul(mid["R_sk"], self.dr_boot_t[None])
+        rel_R = torch.matmul(ank_fk_R.transpose(-1, -2), r_sk_ank_tgt)
+        rel_R_mid = torch.matmul(mid["R"][:, [7, 8]].transpose(-1, -2), r_sk_ank_mid)
         couple_rot = (
             ((3.0 - rel_R.diagonal(dim1=-2, dim2=-1).sum(-1)).mean(-1) * h_exp).sum() / n_act
             + ((3.0 - rel_R_mid.diagonal(dim1=-2, dim2=-1).sum(-1)).mean(-1) * h_mid).sum() / n_act_mid
@@ -8839,10 +9326,14 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         uv_anat_foot = uv_shoe[:, :, 1:4]
         uv_support = uv_shoe[:, :, 4:]
 
-        raw_f_px = torch.linalg.vector_norm(uv_anat_foot - self.anat_foot_uv_t, dim=-1)
+        df_uv = uv_anat_foot - self.anat_foot_uv_t
+        if self.spin_mask_bot_w_t is not None:
+            v_sc_f = 1.0 - (1.0 - self.spin_foot_v_scale) * (self.spin_mask_bot_w_t > 0.05).float()
+            df_uv = torch.stack([df_uv[..., 0], df_uv[..., 1] * v_sc_f[:, :, None]], dim=-1)
+        raw_f_px = torch.linalg.vector_norm(df_uv, dim=-1)
         w_tail_f = 0.16 + 0.84 * self.no_src_skate_t[:, :, None]
         loss_foot2d = mean_weighted(
-            charbonnier((uv_anat_foot - self.anat_foot_uv_t) / 2.8, c_scale).sum(-1)
+            charbonnier(df_uv / 2.8, c_scale).sum(-1)
             + 0.48 * w_tail_f * ((raw_f_px - 7.5).clamp_min(0.0) / 3.2).square(),
             self.anat_foot_w_t * h_exp[:, None, None],
         )
@@ -8871,6 +9362,14 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         res_mask = torch.where(mode == 3, diff_own.clamp_max(0.0), res_mask)
         w_mask = self.mask_conf_t[:, :, None] * dir_keep * (mode > 0).float() * h_exp[:, None, None]
         loss_mask = mean_weighted(charbonnier(res_mask / 3.8, 2.5), w_mask)
+        loss_mask_bot = torch.zeros((), device=self.device)
+        if self.spin_mask_bot_w_t is not None:
+            res_bot = ext_pred[:, :, 4] - self.ext_mask_t[:, :, 4]
+            loss_mask_bot = mean_weighted(
+                charbonnier(res_bot / 2.0, 2.2)
+                + 0.35 * ((res_bot.abs() - 3.5).clamp_min(0.0) / 2.2).square(),
+                self.spin_mask_bot_w_t * h_exp[:, None],
+            )
 
         # 3. Zero-Holdout Programme Source Observations (Full-Gradient Body/Head, Skate Landmarks, Runner Lines, Hand-Ice!)
         loss_src = torch.zeros((), device=self.device)
@@ -9210,10 +9709,16 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         # 4. Window-Normalized Hard Ice Floor (both O_sk AND J_fk so post-IK mesh never dips below ice!) + Ground Contact
         cp = self.contact_prob
         on_foot = cp @ self.bits_t
+        if self._update_contact_in_windows:
+            is_majority = on_foot >= (on_foot.amax(dim=-1, keepdim=True) - 1e-6)
+            on_minor_sharp = ((on_foot - 0.35) / 0.65).clamp(0.0, 1.0).pow(1.45)
+            on_foot_eff = torch.where(is_majority, on_foot, on_minor_sharp)
+        else:
+            on_foot_eff = on_foot
         kd_w = self.knee_down_t
         any_kd = kd_w.amax(dim=-1)
         # Note: left skate CAN remain grounded (e.g. heel slide in front) while right knee is on ice (kd_w[:, 1] == 1, kd_w[:, 0] == 0)!
-        ground_w = on_foot.pow(1.35) * (1.0 - kd_w) * (1.0 - self.side_boot_t) * self.ground_keep_2d_t
+        ground_w = on_foot_eff.pow(1.35) * (1.0 - kd_w) * (1.0 - self.side_boot_t) * self.ground_keep_2d_t
         flat_frac = (1.0 - self.heel_lift_gate - self.toe_lift_gate).clamp_min(0.0)
         flat_w = ground_w * flat_frac * h_exp[:, None]
         tip_w = ground_w * self.heel_lift_gate * h_exp[:, None]
@@ -9504,7 +10009,7 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
             )
         )
 
-        w_sup_bl = on_foot[1:-1] * (1.0 - kd_w[1:-1]) * (1.0 - self.side_boot_t[1:-1]) + 0.35 * self.side_boot_t[1:-1]
+        w_sup_bl = on_foot_eff[1:-1] * (1.0 - kd_w[1:-1]) * (1.0 - self.side_boot_t[1:-1]) + 0.35 * self.side_boot_t[1:-1]
         w_sup_kn = kd_w[1:-1]
         w_sup_sum = (w_sup_bl + w_sup_kn).sum(dim=-1, keepdim=True)
         c_sup_xy = (
@@ -9763,8 +10268,8 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
 
         if len(ie_h) > 0:
             both_ice_e = (
-                on_foot[ie_h, 0]
-                * on_foot[ie_h, 1]
+                on_foot_eff[ie_h, 0]
+                * on_foot_eff[ie_h, 1]
                 * (1.0 - self.spin_zone_t[ie_h])
                 * (self.cam_center_exp_t[ie_h, 2] > 0.50).float()
                 * torch.sigmoid((0.020 - (st["B_mid"][ie_h, 0, 2] - st["B_mid"][ie_h, 1, 2]).abs()) / 0.005)
@@ -10483,6 +10988,7 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
             src_obs=loss_src * stage_cfg["w_src_obs"],
             collar2d=loss_collar * stage_cfg["w_body2d"],
             mask_env=loss_mask * stage_cfg["w_mask"],
+            mask_bot=loss_mask_bot * (stage_cfg["w_mask_bot"] if self.spin_mask_bot_w_t is not None else 0.0),
             ice_pen=loss_ice_pen * stage_cfg["w_ice_pen"],
             ground=loss_ground * stage_cfg["w_ground"],
             toepick=loss_toepick_pivot * stage_cfg["w_toepick"],
@@ -10500,22 +11006,51 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         total = sum(terms.values())
         return total, {k: float(v.detach()) for k, v in terms.items()}
 
+    def _refresh_active_window_contacts(self, *, warmstart_release: bool = False):
+        """Re-estimate HMM contact phases strictly inside active windows without altering outside/override frames."""
+        saved_foot_w = self.anat_foot_w_t.clone()
+        saved_glide_sign = self.glide_sign_t.clone()
+        saved_pivot_relax = self.pivot_relax_t.clone()
+        self.update_contact_phases(warmstart_release=warmstart_release)
+        self.anat_foot_w_t = saved_foot_w
+        keep_base = (~self.active_exp_t.bool()) | self._explicit_cp_override_t
+        self.contact_prob = torch.where(keep_base[:, None], self._base_contact_prob_t, self.contact_prob)
+        self.heel_lift_gate = torch.where(
+            keep_base[:, None],
+            self._base_heel_lift_gate_t,
+            torch.maximum(self._base_heel_lift_gate_t, self.heel_lift_gate),
+        )
+        self.toe_lift_gate = torch.where(
+            keep_base[:, None],
+            self._base_toe_lift_gate_t,
+            torch.maximum(self._base_toe_lift_gate_t, self.toe_lift_gate) * (1.0 - self.heel_lift_gate),
+        )
+        self.glide_sign_t = torch.where(keep_base[:, None], saved_glide_sign, self.glide_sign_t)
+        self.pivot_relax_t = torch.where(keep_base[:, None], saved_pivot_relax, self.pivot_relax_t)
+        self.toepick_plantar_mask_t = (self.heel_lift_gate > 0.30) | (self.side_boot_t > 0.25) | self.flight_lock_t[:, None]
+
     def run_local(self, log_path: Path | None = None) -> dict:
+        if not bool(self.active_exp_np.any()):
+            return dict(history=[], contact_prob=self.contact_prob.cpu().numpy(), elapsed_s=0.0)
+        w_mb_cfg = float(self.batch_cfg.get("spin_mask_bot_weight", 11.0))
+        lr_p_sc = float(self.batch_cfg.get("lr_pos_scale", 1.0))
+        s1_steps = int(self.batch_cfg.get("s1_steps", 340))
+        s2_steps = int(self.batch_cfg.get("s2_steps", 280))
         stages = [
             dict(
                 name="local_s1_basin_and_pose",
-                steps=340, lr_pos=0.015, lr_rot=0.008, charb_scale=5.0, flight_acc_scale=1.10,
+                steps=s1_steps, lr_pos=0.015 * lr_p_sc, lr_rot=0.008, charb_scale=5.0, flight_acc_scale=1.10,
                 w_couple_pos=8.0, w_couple_rot=35.0,
-                w_body2d=5.8, w_foot2d=6.8, w_src_obs=8.0, w_mask=3.5,
+                w_body2d=5.8, w_foot2d=6.8, w_src_obs=8.0, w_mask=3.5, w_mask_bot=0.80 * w_mb_cfg,
                 w_ice_pen=260.0, w_ground=5.5, w_toepick=8.0, w_vz=2.2, w_glide=3.8,
                 w_com_dyn=2.6, w_balance=1.4, w_flight=9.5, w_clearance=5.0,
                 w_prior_pose=1.2, w_prior_vel=1.2, w_rot_smooth=2.2, w_anatomy=3.8,
             ),
             dict(
                 name="local_s2_exact_closure_and_polish",
-                steps=280, lr_pos=0.004, lr_rot=0.003, charb_scale=2.5, flight_acc_scale=0.52,
+                steps=s2_steps, lr_pos=0.004 * lr_p_sc, lr_rot=0.003, charb_scale=2.5, flight_acc_scale=0.52,
                 w_couple_pos=32.0, w_couple_rot=90.0,
-                w_body2d=6.2, w_foot2d=7.2, w_src_obs=9.5, w_mask=4.2,
+                w_body2d=6.2, w_foot2d=7.2, w_src_obs=9.5, w_mask=4.2, w_mask_bot=w_mb_cfg,
                 w_ice_pen=850.0, w_ground=7.8, w_toepick=9.0, w_vz=2.8, w_glide=4.2,
                 w_com_dyn=2.8, w_balance=1.5, w_flight=13.5, w_clearance=6.0,
                 w_prior_pose=1.0, w_prior_vel=1.1, w_rot_smooth=2.6, w_anatomy=4.4,
@@ -10530,6 +11065,8 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
                 self._clamp_frozen_zero()
                 self._fold_parameters()
                 self.refresh_rolling_shutter()
+            if self._update_contact_in_windows:
+                self._refresh_active_window_contacts(warmstart_release=(s_idx == 0))
             params = [self.dp_body, self.dw_body, self.dp_skate, self.dw_skate]
             opt = torch.optim.Adam([
                 {"params": [self.dp_body, self.dp_skate], "lr": cfg["lr_pos"]},
@@ -10537,6 +11074,8 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
             ])
             steps = cfg["steps"]
             for it in range(steps + 1):
+                if self._update_contact_in_windows and s_idx == 0 and it == steps // 2:
+                    self._refresh_active_window_contacts(warmstart_release=False)
                 opt.zero_grad()
                 loss, parts = self.compute_local_loss(cfg)
                 if it < steps:
@@ -10622,7 +11161,11 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         )
 
         act_indices = np.flatnonzero(act)
-        pre_gap_win_mm = float(np.max(np.linalg.norm(J_fk_eval[act_indices][:, [7, 8]] - O_sk_eval[act_indices], axis=-1)) * 1000.0)
+        pre_gap_win_mm = (
+            float(np.max(np.linalg.norm(J_fk_eval[act_indices][:, [7, 8]] - O_sk_eval[act_indices], axis=-1)) * 1000.0)
+            if len(act_indices) > 0
+            else 0.0
+        )
 
         idx_p_exp_np = self.idx_p_exp.cpu().numpy()
         idx_s_exp_np = self.idx_exp.cpu().numpy()
@@ -10650,37 +11193,59 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         tl_out = bp["toe_lift_gate"].copy()
         cp_out = bp["contact_state_probabilities"].copy()
 
+        rigid_trans_only = (not bool(self.unfreeze_b_np.any())) and (not bool(self.unfreeze_sk_rot_np.any()))
         if act_full_np.any():
             full_indices = np.flatnonzero(act_full_np)
-            R_closed = local_R22_eval.copy()
-            legs = [1, 2, 4, 5, 7, 8]
-            bones_leg = np.stack([
-                self.rest[[1, 2]] - self.rest[0],
-                self.rest[[4, 5]] - self.rest[[1, 2]],
-                self.rest[[7, 8]] - self.rest[[4, 5]],
-            ])
-            basis_np = authored_bases(self.rest)
-            knee_hinges = basis_np[:2, :, 0]
-            move_ankle_endpoints(
-                R_closed, legs, full_indices, (O_sk_eval - J_fk_eval[:, [7, 8]])[full_indices], bones_leg, knee_hinges
-            )
-            local55_full = np.empty((len(full_indices), 55, 3, 3), dtype=np.float64)
-            local55_full[:, :22] = R_closed[full_indices]
-            local55_full[:, 22:] = quat_matrices(tail33_quat[full_indices])
-            _, glob_R_full, _, _ = evaluate_fk(P_eval[full_indices], local55_full, body_dict, self.mount_local)
-            for f, (shin_j, ank_j) in enumerate(((4, 7), (5, 8))):
-                local55_full[:, ank_j] = glob_R_full[:, shin_j].swapaxes(-1, -2) @ R_sk_eval[full_indices, f]
-            pos_full, _, _, _ = evaluate_fk(P_eval[full_indices], local55_full, body_dict, self.mount_local)
-            post_gap_win_mm = float(np.max(np.linalg.norm(pos_full[:, [7, 8]] - O_sk_eval[full_indices], axis=-1)) * 1000.0)
+            if rigid_trans_only:
+                dP_rigid = P_eval[full_indices] - bp["pelvis_world_m"][full_indices]
+                P_out[full_indices] = P_eval[full_indices]
+                O_sk_out[full_indices] = bp["skate_world_origin_m"][full_indices] + dP_rigid[:, None, :]
+                blade_out[full_indices] = bp["blade_endpoints_world_m"][full_indices] + dP_rigid[:, None, None, :]
+                pos_full, _, _, _ = evaluate_fk(
+                    P_out[full_indices],
+                    quat_matrices(quat_out[full_indices]),
+                    body_dict,
+                    self.mount_local,
+                )
+                post_gap_win_mm = float(np.max(np.linalg.norm(pos_full[:, [7, 8]] - O_sk_out[full_indices], axis=-1)) * 1000.0)
+                if self._update_contact_in_windows:
+                    hl_out[full_indices] = heel_gate_eval[full_indices]
+                    tl_out[full_indices] = toe_gate_eval[full_indices]
+                    cp_out[full_indices] = run_info["contact_prob"][full_indices].astype(np.float32)
+            else:
+                R_closed = local_R22_eval.copy()
+                legs = [1, 2, 4, 5, 7, 8]
+                bones_leg = np.stack([
+                    self.rest[[1, 2]] - self.rest[0],
+                    self.rest[[4, 5]] - self.rest[[1, 2]],
+                    self.rest[[7, 8]] - self.rest[[4, 5]],
+                ])
+                basis_np = authored_bases(self.rest)
+                knee_hinges = basis_np[:2, :, 0]
+                move_ankle_endpoints(
+                    R_closed, legs, full_indices, (O_sk_eval - J_fk_eval[:, [7, 8]])[full_indices], bones_leg, knee_hinges
+                )
+                local55_full = np.empty((len(full_indices), 55, 3, 3), dtype=np.float64)
+                local55_full[:, :22] = R_closed[full_indices]
+                preserve_toes = bool(self.batch_cfg.get("preserve_molded_toes", "skate_upper_basis_local_m" in bp))
+                if preserve_toes:
+                    local55_full[:, [10, 11]] = quat_matrices(bp["local_quaternion"][full_indices][:, [10, 11]])
+                local55_full[:, 22:] = quat_matrices(tail33_quat[full_indices])
+                _, glob_R_full, _, _ = evaluate_fk(P_eval[full_indices], local55_full, body_dict, self.mount_local)
+                for f, (shin_j, ank_j) in enumerate(((4, 7), (5, 8))):
+                    r_ank_glob_tgt = R_sk_eval[full_indices, f] @ self.dr_boot_np[f]
+                    local55_full[:, ank_j] = glob_R_full[:, shin_j].swapaxes(-1, -2) @ r_ank_glob_tgt
+                pos_full, _, _, _ = evaluate_fk(P_eval[full_indices], local55_full, body_dict, self.mount_local)
+                post_gap_win_mm = float(np.max(np.linalg.norm(pos_full[:, [7, 8]] - O_sk_eval[full_indices], axis=-1)) * 1000.0)
 
-            P_out[full_indices] = P_eval[full_indices]
-            quat_out[full_indices] = make_quat(local55_full)
-            O_sk_out[full_indices] = pos_full[:, [7, 8]]
-            R_sk_out[full_indices] = R_sk_eval[full_indices]
-            blade_out[full_indices] = pos_full[:, [7, 8], None] + np.einsum("nfij,fkj->nfki", R_sk_eval[full_indices], self.blade_pts_local)
-            hl_out[full_indices] = heel_gate_eval[full_indices]
-            tl_out[full_indices] = toe_gate_eval[full_indices]
-            cp_out[full_indices] = run_info["contact_prob"][full_indices].astype(np.float32)
+                P_out[full_indices] = P_eval[full_indices]
+                quat_out[full_indices] = make_quat(local55_full)
+                O_sk_out[full_indices] = pos_full[:, [7, 8]]
+                R_sk_out[full_indices] = R_sk_eval[full_indices]
+                blade_out[full_indices] = pos_full[:, [7, 8], None] + np.einsum("nfij,fkj->nfki", R_sk_eval[full_indices], self.blade_pts_local)
+                hl_out[full_indices] = heel_gate_eval[full_indices]
+                tl_out[full_indices] = toe_gate_eval[full_indices]
+                cp_out[full_indices] = run_info["contact_prob"][full_indices].astype(np.float32)
         else:
             post_gap_win_mm = pre_gap_win_mm
 
@@ -10765,17 +11330,33 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
         body_rot_ctrl[self.unfreeze_b_np] = body_rot_ctrl_new[self.unfreeze_b_np]
 
         skate_rot_ctrl = bp["skate_rotation_controls"].copy()
-        if self.unfreeze_sk_np.any():
+        if self.unfreeze_sk_rot_np.any():
             skate_rot_ctrl_new = Rotation.from_quat(self.q_skate_base.cpu().numpy().reshape(-1, 4)).as_matrix().reshape(self.m, 2, 3, 3)
-            skate_rot_ctrl[self.unfreeze_sk_np] = skate_rot_ctrl_new[self.unfreeze_sk_np]
+            skate_rot_ctrl[self.unfreeze_sk_rot_np] = skate_rot_ctrl_new[self.unfreeze_sk_rot_np]
 
+        eval_t_ex = getattr(self, "eval_times", self.times)
         p_body_ctrl = bp["body_position_controls_m"].copy()
         if self.unfreeze_p_np.any():
             p_body_ctrl[self.unfreeze_p_np] = self.p_body_base.cpu().numpy()[self.unfreeze_p_np]
+            ts_p_ex = np.clip(eval_t_ex, float(self.knots_p[3]), float(self.knots_p[-4]))
+            P_sp_ex = (_t(p_body_ctrl, device="cpu")[self.idx_p_exp.cpu()] * self.b_p_exp.cpu()[:, :, None]).sum(dim=1).numpy()
+            res_p_ex = P_out - P_sp_ex
+            if np.max(np.linalg.norm(res_p_ex, axis=-1)) > 1e-4:
+                p_body_ctrl += solve_banded_bspline_delta(
+                    self.knots_p, len(p_body_ctrl), ts_p_ex, res_p_ex, unfreeze_mask=self.unfreeze_p_np
+                )
 
         p_skate_ctrl = bp["skate_position_controls_m"].copy()
         if self.unfreeze_sk_np.any():
-            p_skate_ctrl[self.unfreeze_sk_np] = self.p_skate_base.cpu().numpy()[self.unfreeze_sk_np]
+            if not getattr(self, "tie_skate_to_fk_rigid", False):
+                p_skate_ctrl[self.unfreeze_sk_np] = self.p_skate_base.cpu().numpy()[self.unfreeze_sk_np]
+            ts_s_ex = np.clip(eval_t_ex, float(self.knots[3]), float(self.knots[-4]))
+            O_sp_ex = (_t(p_skate_ctrl, device="cpu")[self.idx_exp.cpu()] * self.b_exp.cpu()[:, :, None, None]).sum(dim=1).numpy()
+            res_sk_ex = O_sk_out - O_sp_ex
+            if np.max(np.linalg.norm(res_sk_ex, axis=-1)) > 1e-4:
+                p_skate_ctrl += solve_banded_bspline_delta(
+                    self.knots, len(p_skate_ctrl), ts_s_ex, res_sk_ex, unfreeze_mask=self.unfreeze_sk_np
+                )
 
         out_dict = dict(bp)
         out_dict.update(
@@ -10795,6 +11376,85 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
             toe_lift_gate=tl_out,
             contact_state_probabilities=cp_out,
         )
+
+        # Declarative post-closure geometric passes + dynamic molded boot upper-collar flex update
+        P_pre_post = out_dict["pelvis_world_m"].astype(np.float64).copy()
+        O_pre_post = out_dict["skate_world_origin_m"].astype(np.float64).copy()
+        Rsk_pre_post = out_dict["skate_world_rotation"].astype(np.float64).copy()
+        Q22_pre_post = out_dict["local_quaternion"][:, :22].astype(np.float64).copy()
+
+        out_dict, post_mod_any = self._apply_declarative_post_passes(out_dict, bp, body_dict)
+        if ("skate_upper_coefficients" in out_dict) and ("skate_upper_basis_local_m" in out_dict):
+            mod_uc = act_full_np | post_mod_any
+            if np.any(mod_uc):
+                mod_idx = np.flatnonzero(mod_uc)
+                j_uc, r_uc, _, _ = evaluate_fk(
+                    out_dict["pelvis_world_m"],
+                    quat_matrices(out_dict["local_quaternion"]),
+                    body_dict,
+                    self.mount_local,
+                )
+                r_fb = [self.dr_boot_np[s].T @ NEW_B_TO_OLD for s in (0, 1)]
+                uc_arr = out_dict["skate_upper_coefficients"].copy()
+                for s_i in (0, 1):
+                    sn_b = (self.rest[4 + s_i] - self.rest[7 + s_i]) @ r_fb[s_i]
+                    sn_b /= max(float(np.linalg.norm(sn_b)), 1e-8)
+                    s_ank = np.einsum("ni,nij->nj", j_uc[mod_idx, 4 + s_i] - j_uc[mod_idx, 7 + s_i], r_uc[mod_idx, 7 + s_i])
+                    s_b = s_ank @ r_fb[s_i]
+                    s_b /= np.linalg.norm(s_b, axis=-1, keepdims=True).clip(1e-8)
+                    uc_arr[mod_idx, s_i, :] = np.clip(
+                        s_b[:, :2] / np.maximum(s_b[:, 2:3], 0.35) - sn_b[:2] / sn_b[2],
+                        -0.65,
+                        0.65,
+                    ).astype(np.float32)
+                out_dict["skate_upper_coefficients"] = uc_arr
+
+        if np.any(post_mod_any):
+            ts_p_ex = np.clip(eval_t_ex, float(self.knots_p[3]), float(self.knots_p[-4]))
+            ts_s_ex = np.clip(eval_t_ex, float(self.knots[3]), float(self.knots[-4]))
+            dP_post = out_dict["pelvis_world_m"].astype(np.float64) - P_pre_post
+            if float(np.max(np.linalg.norm(dP_post, axis=-1))) > 1e-5:
+                uf_p_post = np.zeros(self.mp, dtype=bool)
+                dp_dirty = np.linalg.norm(dP_post, axis=-1) > 1e-5
+                uf_p_post[np.unique(self.idx_p_exp.cpu().numpy()[dp_dirty])] = True
+                cp_upd = out_dict["body_position_controls_m"].astype(np.float64) + solve_banded_bspline_delta(
+                    self.knots_p, self.mp, ts_p_ex, dP_post, unfreeze_mask=uf_p_post
+                )
+                out_dict["body_position_controls_m"] = cp_upd.astype(out_dict["body_position_controls_m"].dtype)
+
+            dO_post = out_dict["skate_world_origin_m"].astype(np.float64) - O_pre_post
+            if float(np.max(np.linalg.norm(dO_post, axis=-1))) > 1e-5:
+                uf_sk_post = np.zeros(self.m, dtype=bool)
+                do_dirty = np.max(np.linalg.norm(dO_post, axis=-1), axis=-1) > 1e-5
+                uf_sk_post[np.unique(self.idx_exp.cpu().numpy()[do_dirty])] = True
+                cs_upd = out_dict["skate_position_controls_m"].astype(np.float64) + solve_banded_bspline_delta(
+                    self.knots, self.m, ts_s_ex, dO_post, unfreeze_mask=uf_sk_post
+                )
+                out_dict["skate_position_controls_m"] = cs_upd.astype(out_dict["skate_position_controls_m"].dtype)
+
+            rot_changed = (
+                (float(np.max(np.abs(out_dict["skate_world_rotation"].astype(np.float64) - Rsk_pre_post))) > 5e-4)
+                | (float(np.max(np.abs(out_dict["local_quaternion"][:, :22].astype(np.float64) - Q22_pre_post))) > 5e-4)
+            )
+            if rot_changed:
+                no_pos_uf_p = np.zeros(self.mp, dtype=bool)
+                no_pos_uf_s = np.zeros(self.m, dtype=bool)
+                out_dict = resync_packet_spline_controls(
+                    out_dict,
+                    unfreeze_p=no_pos_uf_p,
+                    unfreeze_sk=no_pos_uf_s,
+                    sync_rotations=True,
+                    device=str(self.device),
+                )
+            j_post_chk, _, _, _ = evaluate_fk(
+                out_dict["pelvis_world_m"],
+                quat_matrices(out_dict["local_quaternion"]),
+                body_dict,
+                self.mount_local,
+            )
+            post_gap_win_mm = float(
+                np.max(np.linalg.norm(j_post_chk[:, [7, 8]] - out_dict["skate_world_origin_m"], axis=-1)) * 1000.0
+            )
         exp_p0 = self.batch_cfg.get("export_start_pts", self.spec.get("export_start_pts"))
         exp_p1 = self.batch_cfg.get("export_end_pts", self.spec.get("export_end_pts"))
         if exp_p0 is not None or exp_p1 is not None:
@@ -10828,46 +11488,509 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
             elapsed_s=run_info["elapsed_s"],
         )
 
+    def _apply_declarative_post_passes(self, pkt: dict, bp: dict, body_dict: dict) -> tuple[dict, np.ndarray]:
+        """Execute optional declarative post-closure geometric passes configured in `self.batch_cfg`."""
+        cfg = self.batch_cfg
+        t = self.times
+        n_f = self.n
+        mod_mask = np.zeros(n_f, dtype=bool)
 
-def main():
+        # 1. C2 base restoration or boundary delta-ramp Gaussian feathering
+        for bl_item in cfg.get("post_blend_base_ranges_s", []):
+            c0, c1 = float(bl_item["range_s"][0]), float(bl_item["range_s"][1])
+            pad = float(bl_item.get("pad_s", 0.22))
+            mode = str(bl_item.get("mode", "restore_base"))
+            w = _smooth_c2_envelope(t, c0, c1, pad)
+            idx_w = np.flatnonzero(w > 0.0)
+            if len(idx_w) == 0:
+                continue
+            mod_mask[idx_w] = True
+            if mode == "smooth_delta":
+                sig = float(bl_item.get("sigma_frames", 2.2))
+                dp_sm = gaussian_filter1d(pkt["pelvis_world_m"] - bp["pelvis_world_m"], sigma=sig, axis=0)
+                pkt["pelvis_world_m"][idx_w] = (
+                    (1.0 - w[idx_w, None]) * pkt["pelvis_world_m"][idx_w]
+                    + w[idx_w, None] * (bp["pelvis_world_m"][idx_w] + dp_sm[idx_w])
+                )
+            else:
+                pkt["pelvis_world_m"][idx_w] = (
+                    (1.0 - w[idx_w, None]) * pkt["pelvis_world_m"][idx_w]
+                    + w[idx_w, None] * bp["pelvis_world_m"][idx_w]
+                )
+                q_cur = align_quaternion_signs(pkt["local_quaternion"].astype(np.float64))
+                q_ref = align_quaternion_signs(bp["local_quaternion"].astype(np.float64))
+                fl_q = np.sum(q_cur[idx_w] * q_ref[idx_w], axis=-1, keepdims=True) < 0.0
+                q_ref_al = np.where(fl_q, -q_ref[idx_w], q_ref[idx_w])
+                q_bl = (1.0 - w[idx_w, None, None]) * q_cur[idx_w] + w[idx_w, None, None] * q_ref_al
+                q_bl /= np.linalg.norm(q_bl, axis=-1, keepdims=True).clip(1e-8)
+                pkt["local_quaternion"][idx_w] = q_bl.astype(pkt["local_quaternion"].dtype)
+                ic_h = np.flatnonzero(w > 0.5)
+                pkt["contact_state_probabilities"][ic_h] = bp["contact_state_probabilities"][ic_h]
+                pkt["heel_lift_gate"][ic_h] = bp["heel_lift_gate"][ic_h]
+                pkt["toe_lift_gate"][ic_h] = bp["toe_lift_gate"][ic_h]
+
+            j_bl, r_bl, _, _ = evaluate_fk(
+                pkt["pelvis_world_m"], quat_matrices(pkt["local_quaternion"]), body_dict, self.mount_local
+            )
+            for s_i in (0, 1):
+                r_sk_w = np.einsum("nij,jk->nik", r_bl[idx_w, 7 + s_i], self.dr_boot_np[s_i].T)
+                pkt["skate_world_origin_m"][idx_w, s_i] = j_bl[idx_w, 7 + s_i]
+                pkt["skate_world_rotation"][idx_w, s_i] = r_sk_w
+            pkt["blade_endpoints_world_m"][idx_w] = (
+                pkt["skate_world_origin_m"][idx_w, :, None, :]
+                + np.einsum("nsij,skj->nski", pkt["skate_world_rotation"][idx_w], self.blade_pts_local)
+            ).astype(pkt["blade_endpoints_world_m"].dtype)
+
+        # 2. Rigid 3D CoM ballistic parabola polish on specified flight spans (preserves rotations & closure bit-exact)
+        if cfg.get("post_ballistic_com_ranges_s"):
+            dt_base = float(np.median(np.diff(t))) if n_f > 1 else 0.02
+            mult_d = np.maximum(np.asarray(self.stream_drop_mult, dtype=np.int32), 1)
+            dt_phys = np.diff(t) + (mult_d[1:] - 1) * dt_base
+            t_phys = np.r_[t[0], t[0] + np.cumsum(dt_phys)]
+            _, _, _, com_cur = evaluate_fk(
+                pkt["pelvis_world_m"], quat_matrices(pkt["local_quaternion"]), body_dict, self.mount_local
+            )
+            for bal_it in cfg["post_ballistic_com_ranges_s"]:
+                r_b = bal_it["range_s"] if isinstance(bal_it, dict) else bal_it
+                pad_b = float(bal_it.get("pad_s", 0.04)) if isinstance(bal_it, dict) else 0.04
+                ta_b, tb_b = float(r_b[0]), float(r_b[1])
+                m_air = (t >= ta_b) & (t <= tb_b)
+                if int(m_air.sum()) < 5:
+                    continue
+                tau = t_phys[m_air] - t_phys[m_air][0]
+                a_mat = np.column_stack([np.ones_like(tau), tau])
+                cx, *_ = np.linalg.lstsq(a_mat, com_cur[m_air, 0], rcond=None)
+                cy, *_ = np.linalg.lstsq(a_mat, com_cur[m_air, 1], rcond=None)
+                cz, *_ = np.linalg.lstsq(a_mat, com_cur[m_air, 2] + 0.5 * GRAVITY_M_S2 * (tau ** 2), rcond=None)
+                com_fit = np.column_stack([a_mat @ cx, a_mat @ cy, (a_mat @ cz) - 0.5 * GRAVITY_M_S2 * (tau ** 2)])
+                d_air = np.zeros((n_f, 3), dtype=np.float64)
+                d_air[m_air] = com_fit - com_cur[m_air]
+                w_b = _smooth_c2_envelope(t, ta_b + 0.02, tb_b - 0.02, pad_b)
+                dp_bal = d_air * w_b[:, None]
+                idx_b = np.flatnonzero(np.linalg.norm(dp_bal, axis=-1) > 1e-7)
+                if len(idx_b) > 0:
+                    mod_mask[idx_b] = True
+                    pkt["pelvis_world_m"][idx_b] += dp_bal[idx_b]
+                    pkt["skate_world_origin_m"][idx_b] += dp_bal[idx_b, None, :]
+                    pkt["blade_endpoints_world_m"][idx_b] += dp_bal[idx_b, None, None, :]
+
+        # 3. Unobserved camera-LOS low-frequency wander damping on telephoto steady spin holds
+        if cfg.get("post_spin_los_damping"):
+            c_cam = np.asarray(self.cam.midpoint["centre"], dtype=np.float64)[self.prog_indices] * float(self.scale)
+            for ld_it in cfg["post_spin_los_damping"]:
+                c0, c1 = float(ld_it["range_s"][0]), float(ld_it["range_s"][1])
+                pad_l = float(ld_it.get("pad_s", 0.45))
+                f_s = 0 if str(ld_it.get("support_foot", "left")).lower().startswith("l") else 1
+                damp = float(ld_it.get("damping", 0.82))
+                sig_l = float(ld_it.get("sigma_frames", 4.0))
+                w_l = _smooth_c2_envelope(t, c0, c1, pad_l)
+                m_core = (t >= c0 + 0.15) & (t <= c1 - 0.15)
+                if not np.any(m_core):
+                    continue
+                anc_r = ld_it.get("anchor_range_s")
+                if anc_r and len(anc_r) == 2:
+                    m_anc = (t >= float(anc_r[0])) & (t <= float(anc_r[1]))
+                    if not np.any(m_anc):
+                        m_anc = m_core
+                else:
+                    m_anc = m_core
+                be_s = pkt["blade_endpoints_world_m"]
+                rk = 0.65 * be_s[:, f_s, 2, :2] + 0.35 * be_s[:, f_s, 1, :2]
+                los_v = np.median(rk[m_core] - c_cam[m_core, :2], axis=0)
+                u_los = los_v / max(float(np.linalg.norm(los_v)), 1e-6)
+                rk_rel = (rk - np.median(rk[m_anc], axis=0)) @ u_los
+                d_los = -w_l * damp * gaussian_filter1d(rk_rel, sigma=sig_l)
+                dxy = d_los[:, None] * u_los[None, :]
+                idx_l = np.flatnonzero(np.linalg.norm(dxy, axis=-1) > 1e-7)
+                if len(idx_l) > 0:
+                    mod_mask[idx_l] = True
+                    pkt["pelvis_world_m"][idx_l, :2] += dxy[idx_l]
+                    pkt["skate_world_origin_m"][idx_l, :, :2] += dxy[idx_l, None, :]
+                    pkt["blade_endpoints_world_m"][idx_l, :, :, :2] += dxy[idx_l, None, None, :]
+
+        # 4. Supporting-ankle front-rocker/toe-pick plantarflexion + vertical settle on bottom-cropped upright spins
+        for pf_it in cfg.get("post_spin_ankle_plantarflex", []):
+            c0, c1 = float(pf_it["range_s"][0]), float(pf_it["range_s"][1])
+            pad_p = float(pf_it.get("pad_s", 0.45))
+            f_s = 0 if str(pf_it.get("support_foot", "right")).lower().startswith("l") else 1
+            shin_j, ank_j = (4, 7) if f_s == 0 else (5, 8)
+            settle_m = float(pf_it.get("settle_m", 0.017))
+            max_deg = float(pf_it.get("max_deg", 34.0))
+            tgt_z_const = float(pf_it.get("target_z_m", 0.006))
+            tgt_z_ramp = pf_it.get("target_z_ramp")
+            if tgt_z_ramp and len(tgt_z_ramp) >= 2:
+                rz_t = np.array([float(p[0]) for p in tgt_z_ramp], dtype=np.float64)
+                rz_v = np.array([float(p[1]) for p in tgt_z_ramp], dtype=np.float64)
+                tgt_z_arr = np.interp(t, rz_t, rz_v)
+            else:
+                tgt_z_arr = np.full(n_f, tgt_z_const, dtype=np.float64)
+            damp_above = float(pf_it.get("damp_residual_above_m", 0.012))
+            damp_above_arr = np.maximum(damp_above, tgt_z_arr + 0.004)
+
+            w_pf = _smooth_c2_envelope(t, c0, c1, pad_p)
+            idx_pf = np.flatnonzero(w_pf > 1e-4)
+            if len(idx_pf) == 0:
+                continue
+            mod_mask[idx_pf] = True
+            dz_s = -settle_m * w_pf
+            pkt["pelvis_world_m"][:, 2] += dz_s
+            pkt["skate_world_origin_m"][:, :, 2] += dz_s[:, None]
+            pkt["blade_endpoints_world_m"][:, :, :, 2] += dz_s[:, None, None]
+
+            be_loc_f = self.blade_pts_local[f_s]
+            lmat = quat_matrices(pkt["local_quaternion"])
+            _, r_glob, _, _ = evaluate_fk(pkt["pelvis_world_m"], lmat, body_dict, self.mount_local)
+            rel_ank_sk = np.einsum("nji,njk->nik", r_glob[:, ank_j], pkt["skate_world_rotation"][:, f_s])
+
+            theta_raw = np.zeros(n_f, dtype=np.float64)
+            for fi in idx_pf:
+                o_f = pkt["skate_world_origin_m"][fi, f_s]
+                r_f = pkt["skate_world_rotation"][fi, f_s]
+                be_f = pkt["blade_endpoints_world_m"][fi, f_s]
+                tgt_z_i = float(tgt_z_arr[fi])
+                if float(be_f[:, 2].min()) <= tgt_z_i + 0.002:
+                    continue
+                fwd_xy = be_f[2, :2] - be_f[0, :2]
+                fn = float(np.linalg.norm(fwd_xy))
+                if fn < 1e-5:
+                    continue
+                fwd_w = np.array([fwd_xy[0] / fn, fwd_xy[1] / fn, 0.0])
+                lat_ax = np.array([-fwd_w[1], fwd_w[0], 0.0])
+                lo_d, hi_d = 0.0, max_deg
+                for _ in range(14):
+                    mid_d = 0.5 * (lo_d + hi_d)
+                    rp = Rotation.from_rotvec(np.radians(mid_d) * lat_ax).as_matrix()
+                    be_t = o_f[None, :] + be_loc_f @ (rp @ r_f).T
+                    if float(be_t[:, 2].min()) > tgt_z_i:
+                        lo_d = mid_d
+                    else:
+                        hi_d = mid_d
+                theta_raw[fi] = hi_d * w_pf[fi]
+
+            theta_sm = gaussian_filter1d(theta_raw, sigma=2.5) * (w_pf > 1e-4)
+            for fi in np.flatnonzero(theta_sm > 1e-3):
+                o_f = pkt["skate_world_origin_m"][fi, f_s]
+                r_f = pkt["skate_world_rotation"][fi, f_s]
+                be_f = pkt["blade_endpoints_world_m"][fi, f_s]
+                fwd_xy = be_f[2, :2] - be_f[0, :2]
+                fwd_w = np.array([fwd_xy[0], fwd_xy[1], 0.0]) / max(float(np.linalg.norm(fwd_xy)), 1e-6)
+                lat_ax = np.array([-fwd_w[1], fwd_w[0], 0.0])
+                rp = Rotation.from_rotvec(np.radians(theta_sm[fi]) * lat_ax).as_matrix()
+                r_new = rp @ r_f
+                pkt["skate_world_rotation"][fi, f_s] = r_new
+                pkt["blade_endpoints_world_m"][fi, f_s] = o_f[None, :] + be_loc_f @ r_new.T
+                r_ank_new = r_new @ rel_ank_sk[fi].T
+                lmat[fi, ank_j] = r_glob[fi, shin_j].T @ r_ank_new
+
+            pkt["local_quaternion"] = align_quaternion_signs(make_quat(lmat)).astype(pkt["local_quaternion"].dtype)
+            pkt["heel_lift_gate"][idx_pf, f_s] = np.maximum(
+                pkt["heel_lift_gate"][idx_pf, f_s], (0.85 * w_pf[idx_pf]).astype(np.float32)
+            )
+            z_post = pkt["blade_endpoints_world_m"][:, f_s, :, 2].min(axis=1)
+            need_s = np.maximum(0.0, z_post - damp_above_arr) * w_pf
+            if np.any(need_s > 0.0):
+                s_env = gaussian_filter1d(maximum_filter1d(need_s, size=5), sigma=2.5) * w_pf
+                pk_s = float(np.max(need_s / np.maximum(s_env, 1e-6)))
+                if pk_s > 1.0:
+                    s_env *= min(pk_s, 1.35)
+                pkt["pelvis_world_m"][:, 2] -= s_env
+                pkt["skate_world_origin_m"][:, :, 2] -= s_env[:, None]
+                pkt["blade_endpoints_world_m"][:, :, :, 2] -= s_env[:, None, None]
+
+        # 5. Smooth C2 vertical clearance lift on sub-ice penetrations outside stream-drop de-ringing zones
+        cl_cfg = cfg.get("post_sub_ice_clearance_lift")
+        if cl_cfg:
+            min_z_tgt = float(cl_cfg.get("min_z_target_m", -0.0012)) if isinstance(cl_cfg, dict) else -0.0012
+            dg_s = float(cl_cfg.get("drop_guard_s", 0.24)) if isinstance(cl_cfg, dict) else 0.24
+            z_min_all = pkt["blade_endpoints_world_m"][:, :, :, 2].min(axis=(1, 2))
+            need_l = np.maximum(0.0, min_z_tgt - z_min_all)
+            drop_g = np.zeros(n_f, dtype=bool)
+            for di in np.flatnonzero(self.stream_drops):
+                drop_g |= np.abs(t - float(t[di])) <= dg_s
+            need_l[drop_g] = 0.0
+            if np.any(need_l > 0.0):
+                l_env = gaussian_filter1d(maximum_filter1d(need_l, size=3), sigma=2.0)
+                pk_l = float(np.max(need_l / np.maximum(l_env, 1e-6)))
+                if pk_l > 1.0:
+                    l_env *= min(pk_l, 1.45)
+                l_env[drop_g] = 0.0
+                idx_cl = np.flatnonzero(l_env > 1e-7)
+                if len(idx_cl) > 0:
+                    mod_mask[idx_cl] = True
+                    pkt["pelvis_world_m"][:, 2] += l_env
+                    pkt["skate_world_origin_m"][:, :, 2] += l_env[:, None]
+                    pkt["blade_endpoints_world_m"][:, :, :, 2] += l_env[:, None, None]
+
+        # 6. Exact exposure + inter-frame midpoint 3D dual-skate mesh clearance polish (0-collision guarantee with exact IK closure)
+        spc_cfg = cfg.get("post_skate_pair_clearance")
+        if spc_cfg and ("skate_mesh_faces" in pkt) and ("skate_mesh_local_m" in pkt):
+            min_clear_m = float(spc_cfg.get("min_vertex_clearance_m", 0.004)) if isinstance(spc_cfg, dict) else 0.004
+            step_m = float(spc_cfg.get("step_m", 0.006)) if isinstance(spc_cfg, dict) else 0.006
+            sig_fr = float(spc_cfg.get("sigma_frames", 1.4)) if isinstance(spc_cfg, dict) else 1.4
+            max_it = int(spc_cfg.get("max_iters", 14)) if isinstance(spc_cfg, dict) else 14
+            faces = pkt["skate_mesh_faces"].astype(np.int32)
+            mesh_loc = pkt["skate_mesh_local_m"].astype(np.float64)
+            c_cam = np.asarray(self.cam.midpoint["centre"], dtype=np.float64)[self.prog_indices] * float(self.scale)
+            legs_ik = [1, 2, 4, 5, 7, 8]
+            bones_leg = np.stack([
+                self.rest[[1, 2]] - self.rest[0],
+                self.rest[[4, 5]] - self.rest[[1, 2]],
+                self.rest[[7, 8]] - self.rest[[4, 5]],
+            ])
+            max_leg_len = np.linalg.norm(bones_leg[1], axis=-1) + np.linalg.norm(bones_leg[2], axis=-1)
+            knee_hinges = authored_bases(self.rest)[:2, :, 0]
+
+            has_upper = ("skate_upper_basis_local_m" in pkt) and ("skate_upper_coefficients" in pkt)
+            if has_upper:
+                from .programme_skate_assembly import deform_ankle_local
+                up_basis = pkt["skate_upper_basis_local_m"].astype(np.float64)
+                nb_u = up_basis.shape[2]
+
+            for _ in range(max_it):
+                lmat_cur = quat_matrices(pkt["local_quaternion"])
+                j_cur, r_glob_cur, _, _ = evaluate_fk(pkt["pelvis_world_m"], lmat_cur, body_dict, self.mount_local)
+                r_pelvis = r_glob_cur[:, 0]
+                o_exp = pkt["skate_world_origin_m"].astype(np.float64)
+                r_sk_exp = pkt["skate_world_rotation"].astype(np.float64)
+                if has_upper:
+                    r_mesh_exp = np.stack([r_sk_exp[:, s_i] @ self.dr_boot_np[s_i] for s_i in (0, 1)], axis=1)
+                    up_coeff = pkt["skate_upper_coefficients"].astype(np.float64)
+                    uc_mid = 0.5 * (up_coeff[:-1] + up_coeff[1:])
+                else:
+                    r_mesh_exp = r_sk_exp
+
+                d_exp_xy = o_exp[:, 0, :2] - o_exp[:, 1, :2]
+                dn_exp = np.linalg.norm(d_exp_xy, axis=-1, keepdims=True)
+                pelv_lat_xy = r_pelvis[:, :2, 0]
+                pelv_lat_xy /= np.linalg.norm(pelv_lat_xy, axis=-1, keepdims=True).clip(1e-6)
+                e_hat_xy = np.where(dn_exp > 1e-4, d_exp_xy / np.maximum(dn_exp, 1e-6), pelv_lat_xy)
+
+                o_mid = 0.5 * (o_exp[:-1] + o_exp[1:])
+                r_mid = np.empty((n_f - 1, 2, 3, 3), dtype=np.float64)
+                for s_i in (0, 1):
+                    dr_m = np.matmul(r_mesh_exp[:-1, s_i].transpose(0, 2, 1), r_mesh_exp[1:, s_i])
+                    r_mid[:, s_i] = r_mesh_exp[:-1, s_i] @ Rotation.from_rotvec(0.5 * Rotation.from_matrix(dr_m).as_rotvec()).as_matrix()
+
+                push_l = np.zeros((n_f, 3), dtype=np.float64)
+                hit_any = False
+
+                def _accum_hit(
+                    fi_a: int,
+                    fi_b: int,
+                    wt: float,
+                    ol: np.ndarray,
+                    or_: np.ndarray,
+                    rl: np.ndarray,
+                    rr: np.ndarray,
+                    uc_pair: np.ndarray | None = None,
+                ):
+                    nonlocal hit_any
+                    if has_upper and uc_pair is not None:
+                        ml0, ml1 = mesh_loc[0].copy(), mesh_loc[1].copy()
+                        ml0[:nb_u] = deform_ankle_local(ml0[:nb_u], up_basis[0], uc_pair[0:1])[0]
+                        ml1[:nb_u] = deform_ankle_local(ml1[:nb_u], up_basis[1], uc_pair[1:2])[0]
+                    else:
+                        ml0, ml1 = mesh_loc[0], mesh_loc[1]
+                    vl = ol[None, :] + ml0 @ rl.T
+                    vr = or_[None, :] + ml1 @ rr.T
+                    dists, idx_l = cKDTree(vl).query(vr, k=1)
+                    d_min = float(dists.min())
+                    if d_min >= max(0.024, min_clear_m):
+                        return
+                    has_cross = triangle_crossings(vl[faces], vr[faces]) > 0 if d_min < 0.024 else False
+                    if (not has_cross) and d_min >= min_clear_m:
+                        return
+                    hit_any = True
+                    # Unit-vector bisector guarantees positive outward projection on BOTH endpoints even across 140deg jump rotations
+                    ea = e_hat_xy[fi_a]
+                    eb = e_hat_xy[fi_b]
+                    if fi_a == fi_b:
+                        u_xy = ea.copy()
+                    else:
+                        bis = ea + eb
+                        bn = float(np.linalg.norm(bis))
+                        if bn >= 0.25:
+                            u_xy = bis / bn
+                        else:
+                            chord = d_exp_xy[fi_b] - d_exp_xy[fi_a]
+                            n_p = np.array([-chord[1], chord[0]], dtype=np.float64)
+                            n_p /= max(float(np.linalg.norm(n_p)), 1e-6)
+                            d_m = 0.5 * (d_exp_xy[fi_a] + d_exp_xy[fi_b])
+                            u_xy = n_p if float(n_p @ d_m) >= 0.0 else -n_p
+                    los_xy = 0.5 * (ol[:2] + or_[:2]) - c_cam[fi_a, :2]
+                    u_los = los_xy / max(float(np.linalg.norm(los_xy)), 1e-6)
+                    sgn_los = 1.0 if float(u_xy @ u_los) >= 0.0 else -1.0
+                    cand = 0.72 * u_xy + 0.28 * sgn_los * u_los
+                    cand /= max(float(np.linalg.norm(cand)), 1e-6)
+                    u_blend = cand if (float(cand @ ea) >= 0.15 and float(cand @ eb) >= 0.15) else u_xy
+                    mag = step_m if has_cross else max(0.5 * (min_clear_m - d_min) + 0.0015, 0.002)
+                    vec = np.array([u_blend[0], u_blend[1], 0.0]) * (mag * wt)
+                    push_l[fi_a] += vec
+                    if fi_b != fi_a:
+                        push_l[fi_b] += vec
+
+                for ii in np.flatnonzero(np.linalg.norm(o_exp[:, 0] - o_exp[:, 1], axis=-1) < 0.38):
+                    _accum_hit(
+                        int(ii), int(ii), 1.0, o_exp[ii, 0], o_exp[ii, 1], r_mesh_exp[ii, 0], r_mesh_exp[ii, 1],
+                        up_coeff[ii] if has_upper else None,
+                    )
+                for ii in np.flatnonzero(np.linalg.norm(o_mid[:, 0] - o_mid[:, 1], axis=-1) < 0.38):
+                    _accum_hit(
+                        int(ii), int(ii + 1), 0.85, o_mid[ii, 0], o_mid[ii, 1], r_mid[ii, 0], r_mid[ii, 1],
+                        uc_mid[ii] if has_upper else None,
+                    )
+
+                if not hit_any:
+                    break
+
+                # Smooth separation delta in the co-rotating pelvis frame so high-rps air rotations never cancel out
+                push_pelv = np.einsum("nij,ni->nj", r_pelvis, push_l)
+                push_pelv_sm = gaussian_filter1d(push_pelv, sigma=min(sig_fr, 0.95), axis=0)
+                push_sm = np.einsum("nij,nj->ni", r_pelvis, push_pelv_sm)
+                push_sm[:, 2] = 0.0
+                # Clamp any inward component at each exposure so smoothing never pulls neighboring frames closer together
+                dots_in = np.sum(push_sm[:, :2] * e_hat_xy, axis=-1)
+                inward = dots_in < 0.0
+                if np.any(inward):
+                    push_sm[inward, :2] -= dots_in[inward, None] * e_hat_xy[inward]
+
+                act_c = np.flatnonzero(np.linalg.norm(push_sm, axis=-1) > 1e-5)
+                if len(act_c) == 0:
+                    break
+                mod_mask[act_c] = True
+                o_tgt = o_exp.copy()
+                o_tgt[act_c, 0] += push_sm[act_c]
+                o_tgt[act_c, 1] -= push_sm[act_c]
+
+                lmat_c = lmat_cur.copy()
+                j_c = j_cur
+                # Ensure target skate origin never exceeds bone reach without artificially shrinking straight jump legs
+                for s_i, hip_j in enumerate((1, 2)):
+                    cur_dh = np.linalg.norm(o_exp[act_c, s_i] - j_c[act_c, hip_j], axis=-1, keepdims=True)
+                    v_h = o_tgt[act_c, s_i] - j_c[act_c, hip_j]
+                    d_h = np.linalg.norm(v_h, axis=-1, keepdims=True)
+                    lim = np.maximum(0.9985 * float(max_leg_len[s_i]), cur_dh)
+                    over = d_h > lim
+                    if np.any(over):
+                        o_tgt[act_c, s_i] = np.where(over, j_c[act_c, hip_j] + v_h * (lim / np.maximum(d_h, 1e-6)), o_tgt[act_c, s_i])
+
+                r_c22 = lmat_c[:, :22].copy()
+                move_ankle_endpoints(r_c22, legs_ik, act_c, (o_tgt - j_c[:, [7, 8]])[act_c], bones_leg, knee_hinges)
+                lmat_c[act_c, :22] = r_c22[act_c]
+                _, glob_rc, _, _ = evaluate_fk(pkt["pelvis_world_m"], lmat_c, body_dict, self.mount_local)
+                for s_i, (shin_j, ank_j) in enumerate(((4, 7), (5, 8))):
+                    r_ank_tgt = r_sk_exp[act_c, s_i] @ self.dr_boot_np[s_i]
+                    lmat_c[act_c, ank_j] = glob_rc[act_c, shin_j].swapaxes(-1, -2) @ r_ank_tgt
+                pos_c, r_glob_c, _, _ = evaluate_fk(pkt["pelvis_world_m"], lmat_c, body_dict, self.mount_local)
+
+                pkt["local_quaternion"][act_c] = make_quat(lmat_c[act_c]).astype(pkt["local_quaternion"].dtype)
+                pkt["skate_world_origin_m"][act_c] = pos_c[act_c][:, [7, 8]]
+                pkt["blade_endpoints_world_m"][act_c] = (
+                    pkt["skate_world_origin_m"][act_c, :, None, :]
+                    + np.einsum("nsij,skj->nski", r_sk_exp[act_c], self.blade_pts_local)
+                ).astype(pkt["blade_endpoints_world_m"].dtype)
+                if has_upper:
+                    r_fb_c = [self.dr_boot_np[s].T @ NEW_B_TO_OLD for s in (0, 1)]
+                    for s_i in (0, 1):
+                        sn_b = (self.rest[4 + s_i] - self.rest[7 + s_i]) @ r_fb_c[s_i]
+                        sn_b /= max(float(np.linalg.norm(sn_b)), 1e-8)
+                        s_ank = np.einsum("ni,nij->nj", pos_c[act_c, 4 + s_i] - pos_c[act_c, 7 + s_i], r_glob_c[act_c, 7 + s_i])
+                        s_b = s_ank @ r_fb_c[s_i]
+                        s_b /= np.linalg.norm(s_b, axis=-1, keepdims=True).clip(1e-8)
+                        pkt["skate_upper_coefficients"][act_c, s_i, :] = np.clip(
+                            s_b[:, :2] / np.maximum(s_b[:, 2:3], 0.35) - sn_b[:2] / sn_b[2],
+                            -0.65,
+                            0.65,
+                        ).astype(np.float32)
+            pkt["local_quaternion"] = align_quaternion_signs(pkt["local_quaternion"]).astype(pkt["local_quaternion"].dtype)
+
+        return pkt, mod_mask
+
+
+def run_refinement_batches(
+    registration: Path,
+    bundle: Path,
+    base_motion: Path,
+    spec_path: Path,
+    batch_selector: str,
+    output_dir: Path,
+    *,
+    masks_dir: Path | None = None,
+    device: str = "cuda",
+) -> dict:
+    """Execute one or a comma-separated / 'all' chain of declarative local refinement batches."""
+    spec = json.loads(Path(spec_path).read_text("utf-8"))
+    all_batches = list(spec["batches"])
+    by_id = {b["id"]: b for b in all_batches}
+    if batch_selector.strip().lower() == "all":
+        selected = all_batches
+    else:
+        ids = [x.strip() for x in batch_selector.split(",") if x.strip()]
+        missing = [x for x in ids if x not in by_id]
+        if missing:
+            raise KeyError(f"Batches {missing} not found in {list(by_id)}")
+        selected = [by_id[x] for x in ids]
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    cur_base = Path(base_motion)
+    summaries: list[dict] = []
+    for k_b, b_cfg in enumerate(selected):
+        b_id = b_cfg["id"]
+        is_last = (k_b == len(selected) - 1)
+        step_dir = output_dir if is_last else (output_dir / f"_stage_{k_b + 1:02d}_{b_id}")
+        step_dir.mkdir(parents=True, exist_ok=True)
+        log_path = step_dir / f"{b_id}_fit_log.jsonl"
+        if log_path.exists():
+            log_path.unlink()
+        refiner = CoupledLocalRefiner(
+            registration,
+            bundle,
+            cur_base,
+            spec,
+            b_cfg,
+            prog_dir=Path(spec_path).parent,
+            masks_dir=masks_dir,
+            device=device,
+        )
+        run_info = refiner.run_local(log_path=log_path)
+        out_npz = step_dir / "coupled_motion.npz"
+        summary = refiner.export_refined_motion(out_npz, run_info)
+        summaries.append(summary)
+        cur_base = out_npz
+
+    final_summary = summaries[-1] if len(summaries) == 1 else dict(summaries[-1], chained_batches=summaries)
+    (output_dir / "local_fit_summary.json").write_text(
+        json.dumps(final_summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return final_summary
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--registration", type=Path, required=True)
     ap.add_argument("--bundle", type=Path, required=True)
     ap.add_argument("--base-motion", type=Path, required=True)
     ap.add_argument("--spec", type=Path, required=True)
-    ap.add_argument("--batch", type=str, required=True)
+    ap.add_argument("--batch", type=str, required=True, help="Batch ID, comma-separated IDs, or 'all'")
     ap.add_argument("--masks-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, required=True)
-    args = ap.parse_args()
+    ap.add_argument("--device", type=str, default="cuda")
+    args = ap.parse_args(argv)
 
-    spec = json.loads(args.spec.read_text("utf8"))
-    batches = {b["id"]: b for b in spec["batches"]}
-    if args.batch not in batches:
-        raise KeyError(f"Batch '{args.batch}' not in {list(batches)}")
-    batch_cfg = batches[args.batch]
-
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    log_path = args.output_dir / f"{args.batch}_fit_log.jsonl"
-    if log_path.exists():
-        log_path.unlink()
-
-    refiner = CoupledLocalRefiner(
+    summary = run_refinement_batches(
         args.registration,
         args.bundle,
         args.base_motion,
-        spec,
-        batch_cfg,
-        prog_dir=args.spec.parent,
+        args.spec,
+        args.batch,
+        args.output_dir,
         masks_dir=args.masks_dir,
-    )
-    run_info = refiner.run_local(log_path=log_path)
-    out_npz = args.output_dir / "coupled_motion.npz"
-    summary = refiner.export_refined_motion(out_npz, run_info)
-    (args.output_dir / "local_fit_summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf8"
+        device=args.device,
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

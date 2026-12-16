@@ -5,9 +5,15 @@
 
 ## 人体与鞋刀
 
-### 2026-12-10 暂定最终版 `5803eefe10b7`（`v4_local_b5`）
+### 2026-12-16 暂定最终版 `32921646c9e7`（`v4_local_b6_working_fix`）
 
-2026 年 12 月 10 日，用户将 `5803eefe10b7`（运行目录 `runs/v4_local_b5/`）指定为金书贤短节目人体与整鞋双刃轨迹的**暂定最终版**。[暂定最终版登记](body_provisional_final_1210.json)（运动包 [`body_provisional_final_1210.npz`](body_provisional_final_1210.npz)，`SHA-256 = 5803eefe10b7fe58f3763593a3322de3a9bee82f1ae34ca581663cf9a26671a2`）覆盖 S01–S24、原片 `00:32.300–03:20.720`（`PTS 413440..2569216`，共 `8,422` 帧零留出），SMPL-X 中性裸足网格身高 `155.30 cm`。默认 [3D 回放](START_LATEST_3D.cmd)与连续轨迹查询均已绑定该版本；[1130 固定回放入口](START_BODY_3D.cmd)继续保留指向 [2026-11-30 参数](body_motion_pass_1130.json)（`1b1f03346d3c`）。
+2026 年 12 月 16 日，用户将 `32921646c9e7`（运行目录 `runs/v4_local_b6_working_fix/`）指定为金书贤短节目人体与整鞋双刃轨迹的新**暂定最终版**，替换 2026-12-10 前版 `5803eefe10b7`（作为 `previous_registration` 原件保留）。[暂定最终版登记](body_provisional_final_1216.json)（运动包 [`body_provisional_final_1216.npz`](body_provisional_final_1216.npz)，`SHA-256 = 32921646c9e779c3e7442c9e529c5becf834d548f08b209fb6d16d569fdbac18`）覆盖 S01–S24、原片 `00:32.300–03:20.720`（`PTS 413440..2569216`，共 `8,422` 帧零留出），SMPL-X 中性裸足网格身高 `155.30 cm`。默认 [3D 回放](START_LATEST_3D.cmd)、[当前回放与参数索引](../../body_fit_continuation.json)与连续轨迹查询均已绑定该版本；[1130 固定回放入口](START_BODY_3D.cmd)继续保留指向 [2026-11-30 参数](body_motion_pass_1130.json)（`1b1f03346d3c`）。[声明式精修配置](analytics_refinement_v4.json) · [前版局部精修配置](local_refinement_v4.json)
+
+- **相对 1210 版的声明式收尾精修与验证摘要**：在 `1210` 版（`5803eefe10b7`）基础上，通过公共耦合精修器 [`coupled_local_refiner.py`](../../../../calibration/program_tracking/body_tracking/coupled_local_refiner.py) 完成：(1) 完整锁定 `b5` 已验收的 `S09→S10`（`[104.00, 105.35]s`）与 `S19→S20`（`[155.20, 156.25]s`）跨切镜交叉步、以及 `FCSp` 面包圈与 `LSp` 四段真实上肢抓刀编排；(2) 对 `LSp`（`[189.00, 196.70]s`）施加宽缓入缓出相机视线阻尼（`pad_s = 0.85s`，`los_std` 压至 `13.9 cm`，全片非跳质心加速度峰值控制在 `19.04 m/s²`）；(3) 经骨盆共旋单位向量分角线双靴净空与增量 B 样条回投，彻底消除 `1210` 版残留的 `10` 处帧间 `10 ms` 中点表层擦碰，全片 `16,843` 个原生曝光与帧间中点时刻双靴刚体三维三角网格互穿 `0 / 16,843` 处，`<-3 mm` 穿冰 `0` 帧，踝-鞋刚体位置闭合误差 `max = 0.0028 mm`。
+
+### 2026-12-10 前版暂定最终版 `5803eefe10b7`（`v4_local_b5`）
+
+2026 年 12 月 10 日指定的上一版暂定最终版 `5803eefe10b7`（运行目录 `runs/v4_local_b5/`）作为 `previous_registration` 对照基线保留。[2026-12-10 前版登记](body_provisional_final_1210.json)（运动包 [`body_provisional_final_1210.npz`](body_provisional_final_1210.npz)，`SHA-256 = 5803eefe10b7fe58f3763593a3322de3a9bee82f1ae34ca581663cf9a26671a2`）覆盖 S01–S24、原片 `00:32.300–03:20.720`（`PTS 413440..2569216`，共 `8,422` 帧零留出）。
 
 - **五批次局部精修与全片终检摘要**（详见 [`local_refinement_v4.json`](local_refinement_v4.json) 与 Data 盘 `runs/VERSION_INDEX.json`）：在 `v4_general_adaptive` 泛用耦合基线上分 5 批完成：(1) `S01–S02` 开场盲区驻立与最小加加速度平刃移步交接、`S24` 跪转左支撑刃贴冰与右掌平贴触冰收尾；(2) `S09–S10` 后交叉收放防换脚与视线深度序去抖动、`S16–S17` 指尖点冰／左掌扶冰与高后踢、`S19–S21` 鲍步 `180°` 双足转体与裁判席围挡盲区支撑刃落冰；(3) `3F+3T`、`2A`、`3Lz` 起落冰防穿冰与空中防穿模及 `FCSp` 飞燕跳入浮腿修复；(4) `FCSp` 面包圈抓刀、`CCoSp` 深度蹲转去扭曲与 `180°` I-spin 抓足、`LSp` 四段真实上肢编排（正躬身双臂过顶后伸 → 侧躬身双手过顶五位拱环框头 → 右手单手抓右刀＋左臂侧上伸展 → 双手贝尔曼，`20.5` 圈锁相同向连续旋转与 `61` 帧原生 `PTS` 手臂实测贴合）；(5) 全片剩余交叉步与腾空双靴刚体穿模清零。全片 `8,422` 原生曝光踝-鞋刚体位置闭合误差 `max = 0.0028 mm`（`LSp` 窗口 `<= 0.0010 mm`），`23` 处切镜质心加速度峰值 `<= 8.18 m/s²`。
 

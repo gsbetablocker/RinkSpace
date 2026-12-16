@@ -1,0 +1,1802 @@
+{
+  "schema": "rinkspace.coupled-local-refinement.v1",
+  "programme": "chen_xi_jin_sp",
+  "programme_id": "chen_xi_jin_sp",
+  "role": "provisional_final_declarative_refinement_spec",
+  "does_not_replace_provisional_final": false,
+  "base_version": "v4_local_b6",
+  "source_sha256": "0ff79216ea2246f73c6893a29809bb08d5052f7745bacd0783fc11da98b0323d",
+  "time_base": [
+    1,
+    12800
+  ],
+  "description": "Declarative mainline local refinement spec for Chen Xi Jin SP 2026-12-16 provisional final (v4_local_b8b_p0_fix, superseding 2026-12-08 v4_local_b6): 3-gate steady-core spin steel-bottom mask centering, CCoSp Hold-3 visible-boot anchored LOS damping, ramped right-ankle front-rocker plantarflexion grounding (preserving visible 95.7-97.1s rocker height while keeping 0 frames >25mm), C2 sub-ice clearance lift (0 frames <-3mm), and exposure+midpoint 3D dual-skate pair clearance (0/17,109 collisions).",
+  "batches": [
+    {
+      "id": "b8_guarded_steady_spin_centering_and_grounding",
+      "windows": [
+        {
+          "name": "ccosp_s10_steady_core",
+          "core_range_s": [
+            86.35,
+            102.15
+          ],
+          "pad_s": 0.28,
+          "freeze_pelvis": false,
+          "freeze_skates": false,
+          "freeze_skate_rotations": true
+        },
+        {
+          "name": "fcsp_s14_steady_core",
+          "core_range_s": [
+            130.05,
+            137.2
+          ],
+          "pad_s": 0.28,
+          "freeze_pelvis": false,
+          "freeze_skates": false,
+          "freeze_skate_rotations": true
+        },
+        {
+          "name": "lsp_s14_steady_core",
+          "core_range_s": [
+            140.7,
+            147.85
+          ],
+          "pad_s": 0.28,
+          "freeze_pelvis": false,
+          "freeze_skates": false,
+          "freeze_skate_rotations": true
+        }
+      ],
+      "only_body_joints": [],
+      "freeze_pelvis": false,
+      "freeze_skates": false,
+      "freeze_skate_rotations": true,
+      "freeze_vertical_z": true,
+      "spin_support_mask_bottom_anchor": true,
+      "spin_mask_bot_weight": 12.0,
+      "lr_pos_scale": 1.4,
+      "spin_mask_bot_min_conf": 0.48,
+      "spin_mask_bot_med_half": 4,
+      "spin_mask_bot_max_dev_px": 5.5,
+      "spin_mask_bot_min_rps": 1.05,
+      "spin_mask_bot_max_glide_mps": 0.65,
+      "spin_mask_bot_bottom_margin_px": 20.0,
+      "spin_foot_v_scale": 0.22,
+      "observation_files": [
+        "body_boot_outlines_1127.json",
+        "body_kick_entry_1127.json",
+        "body_camel_sleeve_1127.json",
+        "body_camel_free_1127.json",
+        "body_camel_stance_1127.json",
+        "body_camel_early_sleeve_1127.json",
+        "body_camel_rotating_boot_1127.json",
+        "body_camel_crossarm_1127.json",
+        "body_camel_glove_1127.json",
+        "body_camel_arm_turns_1127.json",
+        "body_camel_revolutions_1128.json",
+        "body_camel_runner_span_1128.json",
+        {
+          "file": "body_camel_blade_heights_1128.json",
+          "side": "right"
+        },
+        "body_camel_pivot_1128.json",
+        "body_element_reads_1128.json",
+        "body_free_leg_arcs_1128.json",
+        "body_windmill_1125.json",
+        "body_leg_overlap_1125.json",
+        "body_spin_depth_1125.json",
+        "body_sit_runner_1127.json",
+        "body_sit_grasp_1127.json",
+        "body_landing_contacts_1127.json",
+        "body_sit_turns_1128.json",
+        "body_gathered_arms_1128.json",
+        "body_sit_exit_1125.json",
+        "body_crouch_shafts_1127.json",
+        "body_crouch_release_1126.json",
+        "body_transitions_1125.json",
+        "body_held_split_1127.json",
+        "body_split_support_1127.json",
+        "body_sit_right_runner_span_1128.json",
+        "body_sit_right_steel_height_1128.json",
+        "body_profile_steel_1128.json",
+        "body_revolving_leg_1127.json",
+        "body_spin_return_1127.json",
+        "body_late_spin_1125.json",
+        "body_spin_arc_1125.json",
+        "body_glide_runner_axes_1127.json",
+        "body_spin_exit_steel_1128.json",
+        "body_native_steel_1127.json",
+        {
+          "file": "body_layback_folded_arm_1128.json",
+          "catch_side": "right"
+        },
+        "body_layback_one_hand_1128.json",
+        {
+          "file": "body_layback_grip_transition_1128.json",
+          "catch_side": "right"
+        },
+        "body_layback_runner_span_1128.json",
+        "body_overhead_catch_1127.json",
+        "body_spin_1125.json",
+        "body_spin_detail_1125.json",
+        "body_spin_close_1126.json",
+        "body_spin_plants_1125.json",
+        "body_support_rails_1127.json",
+        "body_support_turn_1127.json",
+        "body_step_and_runner_1128.json",
+        "body_visible_stance_1127.json",
+        "body_clear_rails_1127.json",
+        "body_foreshortened_rails_1127.json",
+        "body_foot_review_1127.json",
+        "body_read_audit_1125.json",
+        "body_skate_dimensions_1127.json",
+        "body_impulses_1125.json",
+        "body_pose_sample_1125.json"
+      ],
+      "inline_observations": {
+        "provenance": "1920x1080 原生 PTS 曝光直接读取 (S10 I-spin 右支撑钢刃/白靴高度锚点 + S14 LSp 侧躬身与单手抓刀背对相位头部/高举左臂/右浮靴实测)",
+        "body_points": [
+          {
+            "pts": 1743360,
+            "material": "right_wrist",
+            "uv": [
+              803,
+              173
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1746432,
+            "material": "right_wrist",
+            "uv": [
+              881,
+              159
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1749504,
+            "material": "right_wrist",
+            "uv": [
+              750,
+              152
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1754112,
+            "material": "right_wrist",
+            "uv": [
+              864,
+              170
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1794560,
+            "material": "head",
+            "uv": [
+              886,
+              354
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1796608,
+            "material": "head",
+            "uv": [
+              928,
+              402
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1798656,
+            "material": "head",
+            "uv": [
+              802,
+              404
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1800192,
+            "material": "head",
+            "uv": [
+              895,
+              420
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1802752,
+            "material": "head",
+            "uv": [
+              876,
+              386
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1840128,
+            "material": "head",
+            "uv": [
+              852,
+              392
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1840128,
+            "material": "left_elbow",
+            "uv": [
+              916,
+              256
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1840128,
+            "material": "left_wrist",
+            "uv": [
+              988,
+              276
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1840128,
+            "material": "right_wrist",
+            "uv": [
+              806,
+              468
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1843200,
+            "material": "head",
+            "uv": [
+              982,
+              352
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1843200,
+            "material": "left_elbow",
+            "uv": [
+              968,
+              256
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1843200,
+            "material": "left_wrist",
+            "uv": [
+              892,
+              272
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1846272,
+            "material": "head",
+            "uv": [
+              934,
+              370
+            ],
+            "sigma_px": 7.0
+          },
+          {
+            "pts": 1846272,
+            "material": "left_elbow",
+            "uv": [
+              862,
+              256
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1846272,
+            "material": "left_wrist",
+            "uv": [
+              924,
+              270
+            ],
+            "sigma_px": 7.5
+          }
+        ],
+        "skate_points": [
+          {
+            "pts": 1231872,
+            "foot": "right",
+            "pick_uv": [
+              904,
+              896
+            ],
+            "mid_uv": [
+              940,
+              900
+            ],
+            "tail_uv": [
+              978,
+              898
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1232896,
+            "foot": "right",
+            "pick_uv": [
+              935,
+              901
+            ],
+            "mid_uv": [
+              986,
+              902
+            ],
+            "tail_uv": [
+              1042,
+              895
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1233920,
+            "foot": "right",
+            "pick_uv": [
+              964,
+              903
+            ],
+            "mid_uv": [
+              995,
+              901
+            ],
+            "tail_uv": [
+              1030,
+              892
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1234944,
+            "foot": "right",
+            "pick_uv": [
+              992,
+              902
+            ],
+            "mid_uv": [
+              989,
+              899
+            ],
+            "collar_uv": [
+              980,
+              832
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1235968,
+            "foot": "right",
+            "tail_uv": [
+              892,
+              896
+            ],
+            "mid_uv": [
+              944,
+              901
+            ],
+            "pick_uv": [
+              993,
+              900
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1236992,
+            "foot": "right",
+            "tail_uv": [
+              875,
+              899
+            ],
+            "mid_uv": [
+              918,
+              899
+            ],
+            "pick_uv": [
+              956,
+              895
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1238016,
+            "foot": "right",
+            "tail_uv": [
+              932,
+              905
+            ],
+            "mid_uv": [
+              930,
+              904
+            ],
+            "collar_uv": [
+              928,
+              832
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1239040,
+            "foot": "right",
+            "pick_uv": [
+              914,
+              905
+            ],
+            "mid_uv": [
+              966,
+              905
+            ],
+            "tail_uv": [
+              1022,
+              899
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1240064,
+            "foot": "right",
+            "pick_uv": [
+              945,
+              905
+            ],
+            "mid_uv": [
+              982,
+              903
+            ],
+            "tail_uv": [
+              1021,
+              895
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1256448,
+            "foot": "right",
+            "pick_uv": [
+              978,
+              932
+            ],
+            "tail_uv": [
+              1067,
+              922
+            ],
+            "boot_uv": [
+              1024,
+              898
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1259520,
+            "foot": "right",
+            "tail_uv": [
+              932,
+              931
+            ],
+            "pick_uv": [
+              1011,
+              934
+            ],
+            "boot_uv": [
+              969,
+              898
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1262080,
+            "foot": "right",
+            "pick_uv": [
+              998,
+              938
+            ],
+            "mid_uv": [
+              1050,
+              938
+            ],
+            "tail_uv": [
+              1105,
+              930
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1263104,
+            "foot": "right",
+            "pick_uv": [
+              1029,
+              941
+            ],
+            "mid_uv": [
+              1050,
+              938
+            ],
+            "tail_uv": [
+              1072,
+              930
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1264128,
+            "foot": "right",
+            "tail_uv": [
+              994,
+              932
+            ],
+            "mid_uv": [
+              1024,
+              940
+            ],
+            "pick_uv": [
+              1055,
+              943
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1265152,
+            "foot": "right",
+            "tail_uv": [
+              956,
+              937
+            ],
+            "mid_uv": [
+              1008,
+              940
+            ],
+            "pick_uv": [
+              1058,
+              941
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1266176,
+            "foot": "right",
+            "pick_uv": [
+              1002,
+              937
+            ],
+            "mid_uv": [
+              1018,
+              942
+            ],
+            "tail_uv": [
+              1032,
+              943
+            ],
+            "collar_uv": [
+              1018,
+              868
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1267200,
+            "foot": "right",
+            "pick_uv": [
+              1012,
+              940
+            ],
+            "mid_uv": [
+              1052,
+              945
+            ],
+            "tail_uv": [
+              1095,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1268224,
+            "foot": "right",
+            "pick_uv": [
+              1036,
+              948
+            ],
+            "mid_uv": [
+              1088,
+              946
+            ],
+            "tail_uv": [
+              1144,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1269248,
+            "foot": "right",
+            "pick_uv": [
+              1068,
+              949
+            ],
+            "mid_uv": [
+              1082,
+              944
+            ],
+            "tail_uv": [
+              1096,
+              935
+            ],
+            "collar_uv": [
+              1082,
+              868
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1270272,
+            "foot": "right",
+            "tail_uv": [
+              1020,
+              938
+            ],
+            "mid_uv": [
+              1052,
+              944
+            ],
+            "pick_uv": [
+              1083,
+              949
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1271296,
+            "foot": "right",
+            "tail_uv": [
+              963,
+              942
+            ],
+            "mid_uv": [
+              1015,
+              946
+            ],
+            "pick_uv": [
+              1066,
+              947
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1272320,
+            "foot": "right",
+            "tail_uv": [
+              988,
+              947
+            ],
+            "mid_uv": [
+              1006,
+              946
+            ],
+            "pick_uv": [
+              1024,
+              942
+            ],
+            "collar_uv": [
+              1002,
+              870
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1273344,
+            "foot": "right",
+            "pick_uv": [
+              1012,
+              943
+            ],
+            "mid_uv": [
+              1038,
+              948
+            ],
+            "tail_uv": [
+              1064,
+              948
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1274368,
+            "foot": "right",
+            "pick_uv": [
+              1008,
+              950
+            ],
+            "mid_uv": [
+              1062,
+              949
+            ],
+            "tail_uv": [
+              1116,
+              942
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1275392,
+            "foot": "right",
+            "pick_uv": [
+              1031,
+              952
+            ],
+            "mid_uv": [
+              1068,
+              947
+            ],
+            "tail_uv": [
+              1106,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1276416,
+            "foot": "right",
+            "pick_uv": [
+              1054,
+              951
+            ],
+            "mid_uv": [
+              1050,
+              946
+            ],
+            "collar_uv": [
+              1046,
+              870
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1277440,
+            "foot": "right",
+            "tail_uv": [
+              963,
+              941
+            ],
+            "mid_uv": [
+              1014,
+              947
+            ],
+            "pick_uv": [
+              1064,
+              951
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1278464,
+            "foot": "right",
+            "tail_uv": [
+              948,
+              947
+            ],
+            "mid_uv": [
+              994,
+              948
+            ],
+            "pick_uv": [
+              1040,
+              945
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1279488,
+            "foot": "right",
+            "tail_uv": [
+              1004,
+              949
+            ],
+            "mid_uv": [
+              1003,
+              948
+            ],
+            "collar_uv": [
+              1000,
+              872
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1280512,
+            "foot": "right",
+            "pick_uv": [
+              992,
+              946
+            ],
+            "mid_uv": [
+              1032,
+              950
+            ],
+            "tail_uv": [
+              1072,
+              948
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1281536,
+            "foot": "right",
+            "pick_uv": [
+              1001,
+              952
+            ],
+            "mid_uv": [
+              1055,
+              949
+            ],
+            "tail_uv": [
+              1110,
+              940
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1282560,
+            "foot": "right",
+            "pick_uv": [
+              1033,
+              952
+            ],
+            "mid_uv": [
+              1060,
+              947
+            ],
+            "tail_uv": [
+              1088,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1283584,
+            "foot": "right",
+            "tail_uv": [
+              1010,
+              939
+            ],
+            "mid_uv": [
+              1032,
+              946
+            ],
+            "pick_uv": [
+              1055,
+              952
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1284608,
+            "foot": "right",
+            "tail_uv": [
+              936,
+              942
+            ],
+            "mid_uv": [
+              987,
+              947
+            ],
+            "pick_uv": [
+              1038,
+              949
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1285632,
+            "foot": "right",
+            "tail_uv": [
+              912,
+              947
+            ],
+            "mid_uv": [
+              958,
+              947
+            ],
+            "pick_uv": [
+              1004,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1286656,
+            "foot": "right",
+            "tail_uv": [
+              962,
+              949
+            ],
+            "mid_uv": [
+              960,
+              948
+            ],
+            "collar_uv": [
+              958,
+              872
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1287680,
+            "foot": "right",
+            "pick_uv": [
+              939,
+              945
+            ],
+            "mid_uv": [
+              978,
+              949
+            ],
+            "tail_uv": [
+              1019,
+              946
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1288704,
+            "foot": "right",
+            "pick_uv": [
+              936,
+              950
+            ],
+            "mid_uv": [
+              988,
+              948
+            ],
+            "tail_uv": [
+              1042,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1289728,
+            "foot": "right",
+            "pick_uv": [
+              961,
+              951
+            ],
+            "mid_uv": [
+              990,
+              946
+            ],
+            "tail_uv": [
+              1018,
+              936
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1290752,
+            "foot": "right",
+            "tail_uv": [
+              948,
+              938
+            ],
+            "mid_uv": [
+              966,
+              945
+            ],
+            "pick_uv": [
+              983,
+              951
+            ],
+            "collar_uv": [
+              962,
+              870
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1291776,
+            "foot": "right",
+            "tail_uv": [
+              869,
+              940
+            ],
+            "mid_uv": [
+              920,
+              946
+            ],
+            "pick_uv": [
+              971,
+              949
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1292800,
+            "foot": "right",
+            "tail_uv": [
+              842,
+              945
+            ],
+            "mid_uv": [
+              890,
+              946
+            ],
+            "pick_uv": [
+              938,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1293824,
+            "foot": "right",
+            "tail_uv": [
+              886,
+              948
+            ],
+            "mid_uv": [
+              890,
+              947
+            ],
+            "collar_uv": [
+              888,
+              871
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1294848,
+            "foot": "right",
+            "pick_uv": [
+              889,
+              944
+            ],
+            "mid_uv": [
+              914,
+              948
+            ],
+            "tail_uv": [
+              938,
+              947
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1295872,
+            "foot": "right",
+            "pick_uv": [
+              876,
+              949
+            ],
+            "mid_uv": [
+              928,
+              947
+            ],
+            "tail_uv": [
+              980,
+              938
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1296896,
+            "foot": "right",
+            "pick_uv": [
+              891,
+              949
+            ],
+            "mid_uv": [
+              935,
+              944
+            ],
+            "tail_uv": [
+              980,
+              934
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1297920,
+            "foot": "right",
+            "pick_uv": [
+              925,
+              949
+            ],
+            "mid_uv": [
+              926,
+              944
+            ],
+            "collar_uv": [
+              926,
+              868
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1298944,
+            "foot": "right",
+            "tail_uv": [
+              865,
+              936
+            ],
+            "mid_uv": [
+              898,
+              944
+            ],
+            "pick_uv": [
+              929,
+              948
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1299968,
+            "foot": "right",
+            "tail_uv": [
+              803,
+              941
+            ],
+            "mid_uv": [
+              848,
+              944
+            ],
+            "pick_uv": [
+              900,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1300992,
+            "foot": "right",
+            "tail_uv": [
+              768,
+              942
+            ],
+            "mid_uv": [
+              814,
+              942
+            ],
+            "pick_uv": [
+              860,
+              939
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1302016,
+            "foot": "right",
+            "tail_uv": [
+              824,
+              944
+            ],
+            "mid_uv": [
+              822,
+              943
+            ],
+            "collar_uv": [
+              822,
+              868
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1303040,
+            "foot": "right",
+            "pick_uv": [
+              832,
+              941
+            ],
+            "mid_uv": [
+              860,
+              945
+            ],
+            "tail_uv": [
+              888,
+              944
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1304064,
+            "foot": "right",
+            "pick_uv": [
+              842,
+              946
+            ],
+            "mid_uv": [
+              892,
+              944
+            ],
+            "tail_uv": [
+              942,
+              935
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1305088,
+            "foot": "right",
+            "pick_uv": [
+              887,
+              945
+            ],
+            "mid_uv": [
+              926,
+              940
+            ],
+            "tail_uv": [
+              966,
+              930
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1306112,
+            "foot": "right",
+            "pick_uv": [
+              916,
+              942
+            ],
+            "mid_uv": [
+              921,
+              938
+            ],
+            "collar_uv": [
+              920,
+              865
+            ],
+            "sigma_px": 3.5
+          },
+          {
+            "pts": 1840128,
+            "foot": "right",
+            "heel_uv": [
+              832,
+              496
+            ],
+            "boot_uv": [
+              820,
+              516
+            ],
+            "toe_uv": [
+              804,
+              536
+            ],
+            "sigma_px": 7.5
+          },
+          {
+            "pts": 1843200,
+            "foot": "right",
+            "boot_uv": [
+              1024,
+              516
+            ],
+            "sigma_px": 8.0
+          }
+        ]
+      },
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            88.02,
+            88.14
+          ],
+          "target": "foot_R",
+          "reason": "S10 燕式入风车过渡 5 帧自动右足关键点短暂误落至下侧"
+        },
+        {
+          "range_s": [
+            88.02,
+            88.14
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ],
+          "reason": "S10 燕式入风车过渡 4 帧自动右踝关键点短暂下偏"
+        },
+        {
+          "range_s": [
+            91.08,
+            93.94
+          ],
+          "target": "foot_R",
+          "reason": "S10 左足蹲转握右靴期间双白靴近距离交叠，自动右足关键点在 64 帧误吸至冰面左支撑靴，改由逐圈同源右靴皮面/鞋口/刀尖实测与左手握靴闭合驱动"
+        },
+        {
+          "range_s": [
+            91.08,
+            93.94
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            10,
+            12
+          ],
+          "reason": "S10 左足蹲转握右靴期间双膝双踝近距离交叠，自动左右膝(46帧坍缩<28px且每半周互换)与右踝(33帧误吸至左踝)造成假性夹腿与旋转卡顿，改由同源双膝包络与握靴实测驱动"
+        },
+        {
+          "range_s": [
+            96.2,
+            102.1
+          ],
+          "target": "foot_mask_R",
+          "reason": "S10 I-spin 白靴在冰面的镜面反光使 SAM2 右鞋掩膜下沿向下膨胀 25-30px，改由逐圈原片右钢刃与白靴实测点精准定位冰面支撑高度"
+        },
+        {
+          "range_s": [
+            96.24,
+            102.06
+          ],
+          "target": "foot_R",
+          "reason": "S10 I-spin 期间 COCO 运动鞋关键点将双脚趾压在靴底中前段(较冰刀刀齿后退约5cm、较钢刃底沿偏高15-20px，且101.88s误跳至头顶左鞋v=286)，导致支撑右靴每半周向鞋跟侧往返摆动约30px并向上浮离钢刃，改由原片右钢刃逐4帧实测与前旋转弧支点驱动"
+        },
+        {
+          "range_s": [
+            98.58,
+            102.06
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ],
+          "reason": "S10 I-spin 后半段白靴高速旋转时 COCO 自动右踝点随鞋舌朝向发生横向相位偏摆，改由每4帧原片右钢刃与鞋口实测驱动"
+        },
+        {
+          "range_s": [
+            136.16,
+            137.2
+          ],
+          "target": "body_slots",
+          "slots": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "reason": "S14 FCSp 提刀燕式后半段右手高举过顶(v=152-174)而左手在腰后抓左钢刃(v=399-429)，COCO 自动左右肘腕完全反向互换，改由原生 PTS 高举右腕实测与左手握刃闭合驱动"
+        },
+        {
+          "range_s": [
+            139.96,
+            143.06
+          ],
+          "target": "foot_R",
+          "reason": "S14 躬身转提刀前右浮足在臀背侧高速屈膝旋转，自动右足关键点在23帧坍缩误吸至冰面左支撑靴，改由侧视未遮挡右踝与共转系三维平滑驱动"
+        },
+        {
+          "range_s": [
+            139.96,
+            143.06
+          ],
+          "target": "body_slots",
+          "slots": [
+            10
+          ],
+          "reason": "S14 躬身转提刀前深色裙摆遮挡大腿根与右膝，自动右膝在50帧坍缩误落至左支撑腿前侧造成假性并腿，改由侧视未遮挡右踝与共转系姿态驱动"
+        },
+        {
+          "range_s": [
+            140.04,
+            141.52
+          ],
+          "target": "body_slots",
+          "slots": [
+            5,
+            6
+          ],
+          "reason": "S14 正躬身双臂过头后伸运动模糊段自动双腕60%帧漏检且34帧左右坍缩，改由双肩双肘与共转系平滑驱动"
+        },
+        {
+          "range_s": [
+            143.7,
+            143.96
+          ],
+          "target": "body_slots",
+          "slots": [
+            0
+          ],
+          "reason": "S14 单手抓刀躬身转背对相位 COCO 自动鼻尖点误落至颈口高处 55px，改由原生 PTS 头部中心实测驱动"
+        },
+        {
+          "range_s": [
+            144.2,
+            144.44
+          ],
+          "target": "body_slots",
+          "slots": [
+            1,
+            2,
+            4
+          ],
+          "reason": "S14 单手抓刀躬身转左袖高举过顶期间 COCO 自动双肩与右肘误吸至头顶左袖 (v=256-274)"
+        }
+      ],
+      "contact_overrides": [
+        {
+          "range_s": [
+            85.36,
+            93.94
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            93.96,
+            94.02
+          ],
+          "cp": [
+            0.0,
+            0.5,
+            0.5,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            94.04,
+            102.56
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            129.66,
+            137.44
+          ],
+          "cp": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            139.88,
+            148.5
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.52,
+            148.54
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.85,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.56,
+            148.56
+          ],
+          "cp": [
+            0.55,
+            0.45,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            1.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.58,
+            148.84
+          ],
+          "cp": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.86,
+            148.86
+          ],
+          "cp": [
+            0.25,
+            0.75,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.8,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "range_s": [
+            148.88,
+            149.2
+          ],
+          "cp": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "heel_lift": [
+            0.0,
+            0.0
+          ],
+          "toe_lift": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "spin_rocker_ranges_s": [
+        {
+          "range_s": [
+            86.35,
+            88.8
+          ],
+          "support_foot": "left",
+          "pivot_vel_tol_m_s": 0.22,
+          "pivot_acc_tol_m_s2": 2.2
+        },
+        {
+          "range_s": [
+            90.8,
+            93.8
+          ],
+          "support_foot": "left",
+          "pivot_vel_tol_m_s": 0.2,
+          "pivot_acc_tol_m_s2": 2.0
+        },
+        {
+          "range_s": [
+            96.35,
+            102.1
+          ],
+          "support_foot": "right",
+          "pivot_vel_tol_m_s": 0.08,
+          "pivot_acc_tol_m_s2": 0.85
+        },
+        {
+          "range_s": [
+            130.05,
+            137.2
+          ],
+          "support_foot": "right",
+          "pivot_vel_tol_m_s": 0.26,
+          "pivot_acc_tol_m_s2": 2.4
+        },
+        {
+          "range_s": [
+            140.7,
+            147.85
+          ],
+          "support_foot": "left",
+          "pivot_vel_tol_m_s": 0.2,
+          "pivot_acc_tol_m_s2": 2.2
+        }
+      ],
+      "post_spin_los_damping": [
+        {
+          "range_s": [
+            94.75,
+            102.25
+          ],
+          "anchor_range_s": [
+            94.85,
+            97.1
+          ],
+          "pad_s": 0.4,
+          "support_foot": "right",
+          "damping": 0.85,
+          "sigma_frames": 3.5
+        }
+      ],
+      "post_spin_ankle_plantarflex": [
+        {
+          "range_s": [
+            95.6,
+            102.45
+          ],
+          "pad_s": 0.42,
+          "support_foot": "right",
+          "settle_m": 0.015,
+          "max_deg": 34.0,
+          "target_z_ramp": [
+            [
+              95.6,
+              0.015
+            ],
+            [
+              97.1,
+              0.014
+            ],
+            [
+              97.6,
+              0.006
+            ],
+            [
+              102.45,
+              0.006
+            ]
+          ],
+          "damp_residual_above_m": 0.013
+        }
+      ],
+      "post_sub_ice_clearance_lift": {
+        "min_z_target_m": -0.0012,
+        "drop_guard_s": 0.22
+      },
+      "post_skate_pair_clearance": {
+        "min_vertex_clearance_m": 0.0045,
+        "step_m": 0.0065,
+        "sigma_frames": 0.9,
+        "max_iters": 24
+      }
+    },
+    {
+      "id": "b8b_post_polish",
+      "windows": [],
+      "post_spin_los_damping": [
+        {
+          "range_s": [
+            94.75,
+            102.25
+          ],
+          "anchor_range_s": [
+            94.85,
+            97.1
+          ],
+          "pad_s": 0.4,
+          "support_foot": "right",
+          "damping": 0.85,
+          "sigma_frames": 3.5
+        }
+      ],
+      "post_spin_ankle_plantarflex": [
+        {
+          "range_s": [
+            95.6,
+            102.45
+          ],
+          "pad_s": 0.42,
+          "support_foot": "right",
+          "settle_m": 0.015,
+          "max_deg": 34.0,
+          "target_z_ramp": [
+            [
+              95.6,
+              0.015
+            ],
+            [
+              97.1,
+              0.014
+            ],
+            [
+              97.6,
+              0.006
+            ],
+            [
+              102.45,
+              0.006
+            ]
+          ],
+          "damp_residual_above_m": 0.013
+        }
+      ],
+      "post_sub_ice_clearance_lift": {
+        "min_z_target_m": -0.0012,
+        "drop_guard_s": 0.22
+      },
+      "post_skate_pair_clearance": {
+        "min_vertex_clearance_m": 0.0045,
+        "step_m": 0.0065,
+        "sigma_frames": 0.9,
+        "max_iters": 24
+      }
+    }
+  ],
+  "designated_status": "provisional_final",
+  "designated_on": "2026-12-16"
+}

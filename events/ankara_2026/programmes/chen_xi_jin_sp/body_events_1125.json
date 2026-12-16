@@ -5,6 +5,7 @@
     1,
     12800
   ],
+  "judges_side_y_sign": -1,
   "method": "源时间均为单节目原片。按连续身体动作和鞋部原图给起落冰时窗，运动模糊时保留区间。计分名称另据角标，起落时刻取自动作画面。",
   "relative_mass_per_skate": 0.02,
   "boot_appearance": "白色高帮鞋外露，肉色袜止于鞋口附近。鞋刀反光、旋转端视及近景裁切按曝光保留缺失。",
@@ -39,7 +40,9 @@
       "landing": [
         53.6,
         53.72
-      ]
+      ],
+      "takeoff_foot": "right",
+      "landing_foot": "right"
     },
     {
       "name": "3T",
@@ -51,7 +54,9 @@
       "landing": [
         54.92,
         55.02
-      ]
+      ],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
     },
     {
       "name": "2A",
@@ -62,7 +67,9 @@
       "landing": [
         77.16,
         77.26
-      ]
+      ],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
     },
     {
       "name": "3Lz",
@@ -73,7 +80,9 @@
       "landing": [
         124.96,
         125.06
-      ]
+      ],
+      "takeoff_foot": "right",
+      "landing_foot": "right"
     },
     {
       "name": "飞燕式旋转入转",
@@ -84,7 +93,37 @@
       "landing": [
         128.96,
         129.1
-      ]
+      ],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    },
+    {
+      "name": "躬身转后小跳",
+      "takeoff": [
+        148.56,
+        148.62
+      ],
+      "landing": [
+        148.8,
+        148.86
+      ],
+      "takeoff_foot": "left",
+      "landing_foot": "left",
+      "source": "原片躬身旋转滑出后 02:28.560 至 02:28.620 左刀单足跃起、右腿后展，02:28.800 至 02:28.860 仍由左刀落冰滑出。"
+    },
+    {
+      "name": "编排小跳",
+      "takeoff": [
+        151.46,
+        151.52
+      ],
+      "landing": [
+        151.72,
+        151.78
+      ],
+      "takeoff_foot": "left",
+      "landing_foot": "right",
+      "source": "原片正面近景双臂上举，02:31.460 至 02:31.520 左刀蹬离冰面并在空中换腿，02:31.720 至 02:31.780 右刀落冰。"
     },
     {
       "name": "分腿跳",
@@ -95,7 +134,9 @@
       "landing": [
         182.12,
         182.24
-      ]
+      ],
+      "takeoff_foot": "right",
+      "landing_foot": "left"
     }
   ],
   "rotations": [
@@ -105,6 +146,7 @@
     {"name":"3Lz","kind":"jump","range":[124.34,125.12],"heading_readings":[[124.38,1],[124.54,2],[124.66,3],[124.76,4],[124.86,5],[124.94,6]]},
     {
       "name": "换足联合旋转",
+      "code": "CCoSp",
       "kind": "spin",
       "range": [
         85,
@@ -112,7 +154,8 @@
       ]
     },
     {
-      "name": "飞燕式旋转",
+      "name": "跳进燕式旋转",
+      "code": "FCSp",
       "kind": "spin",
       "range": [
         129.1,
@@ -121,11 +164,69 @@
     },
     {
       "name": "躬身旋转",
+      "code": "LSp",
       "kind": "spin",
       "range": [
         139.7,
         148.2
       ]
+    }
+  ],
+  "step_sequences": [
+    {
+      "code": "StSq",
+      "range": [152.5, 193.5],
+      "pts_range": [1952000, 2476800]
+    }
+  ],
+  "spin_holds": [
+    {
+      "name": "CCoSp_camel_L",
+      "range": [85.38, 89.38],
+      "support": "left",
+      "form": "extended_camel"
+    },
+    {
+      "name": "CCoSp_sit_L",
+      "range": [90.64, 94.12],
+      "support": "left",
+      "form": "sit"
+    },
+    {
+      "name": "CCoSp_catch_I",
+      "range": [95.94, 102.04],
+      "support": "right",
+      "form": "catch",
+      "variation": "i_spin",
+      "grasp": "both"
+    },
+    {
+      "name": "FCSp_camel",
+      "range": [129.80, 135.28],
+      "support": "right",
+      "form": "extended_camel"
+    },
+    {
+      "name": "FCSp_catch",
+      "range": [135.42, 137.38],
+      "support": "right",
+      "form": "catch",
+      "variation": "camel_catch",
+      "grasp": "nearest"
+    },
+    {
+      "name": "LSp_layback",
+      "range": [139.92, 143.62],
+      "support": "left",
+      "form": "layback"
+    },
+    {
+      "name": "LSp_biellmann",
+      "range": [144.82, 147.98],
+      "support": "left",
+      "form": "catch",
+      "variation": "biellmann",
+      "grasp": "both"
     }
   ],
   "heading_definition": "以原片胸前白色饰边和后背黑色交叉带交替出现的曝光判读。相对当前相机，偶数为前胸朝向，奇数为后背朝向，单位为半圈，不把名义跳跃圈数代入轨迹。",

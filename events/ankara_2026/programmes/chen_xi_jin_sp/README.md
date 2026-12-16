@@ -8,9 +8,15 @@
 
 ## 人体与鞋刀
 
-### 2026-12-08 暂定最终版 `d4c6969f76eb`（`v4_local_b6`）
+### 2026-12-16 暂定最终版 `71c2a05f2cc9`（`v4_local_b8b_p0_fix`）
 
-2026 年 12 月 8 日，用户将 `d4c6969f76eb`（运行目录 `runs/v4_local_b6/`）指定为金晨曦（Chen Xi Jin）短节目人体与整鞋双刃轨迹的**暂定最终版**。[暂定最终版登记](body_provisional_final_1208.json)（运动包 [`body_provisional_final_1208.npz`](body_provisional_final_1208.npz)，`SHA-256 = d4c6969f76eb5d5fba8d3261f5a736046c2427fcd1d5301a91ecb2d1f3c06214`）覆盖 S01–S20、原片 `00:27.040–03:18.120`（`PTS 346112..2535936`，共 `8,555` 帧零留出），SMPL-X 中性裸足网格身高 `152.43 cm`。默认 [3D 回放](START_LATEST_3D.cmd)与连续轨迹查询均已绑定该版本；[1130 固定回放入口](START_BODY_3D.cmd)继续保留指向 [2026-11-30 参数](body_motion_pass_1130.json)（`454677be5963`）。
+2026 年 12 月 16 日，用户将 `71c2a05f2cc9`（运行目录 `runs/v4_local_b8b_p0_fix/`）指定为金晨曦（Chen Xi Jin）短节目人体与整鞋双刃轨迹的新**暂定最终版**，替换 2026-12-08 前版 `d4c6969f76eb`（作为 `previous_registration` 原件保留）。[暂定最终版登记](body_provisional_final_1216.json)（运动包 [`body_provisional_final_1216.npz`](body_provisional_final_1216.npz)，`SHA-256 = 71c2a05f2cc9af670d4563fbb64eb7467483d11d0b11ceb64dc6f65b12093205`）覆盖 S01–S20、原片 `00:27.040–03:18.120`（`PTS 346112..2535936`，共 `8,555` 帧零留出），SMPL-X 中性裸足网格身高 `152.43 cm`。默认 [3D 回放](START_LATEST_3D.cmd)、[当前回放与参数索引](../../body_fit_continuation.json)与连续轨迹查询均已绑定该版本；[1130 固定回放入口](START_BODY_3D.cmd)继续保留指向 [2026-11-30 参数](body_motion_pass_1130.json)（`454677be5963`）。[声明式精修配置](analytics_refinement_v4.json) · [前版局部精修配置](local_refinement_v4.json)
+
+- **相对 1208 版的声明式收尾精修与验证摘要**：在 `1208` 版（`d4c6969f76eb`）基础上，通过公共耦合精修器 [`coupled_local_refiner.py`](../../../../calibration/program_tracking/body_tracking/coupled_local_refiner.py) 完成：(1) 修复 `[54.82, 57.64]s` 左支撑刃短暂浮冰与直播丢帧速度尖峰，以及 `[158.85, 160.15]s` 丢帧冲击加速度（全片非跳质心加速度峰值压至 `13.86 m/s²`）；(2) `CCoSp` 第三保持段 `[94.75, 102.25]s` 以靴体可见段 `[94.85, 97.10]s` 锚定视线阻尼（`los_std` 压至 `7.7 cm`），并对画面下沿裁切段施加渐进跖屈贴冰；`LSp` `[138.00, 148.50]s` 同步阻尼视线呼吸（`los_std` `7.9 cm`）并锁定 `[142.30, 148.80]s` 双手过顶抓右刀窗口（稳态旋转 `>25 mm` 浮冰降至 `0` 帧）；(3) 经骨盆共旋单位向量分角线双靴净空（含 `77.03s` `2A` 高速空中自转中点）与增量 B 样条回投，彻底消除 `1208` 版残留的 `4` 处帧间中点擦碰，全片 `17,109` 个原生曝光与帧间 `10 ms` 中点时刻双靴刚体三维三角网格互穿 `0 / 17,109` 处，`<-3 mm` 穿冰 `0` 帧，踝-鞋刚体位置闭合误差 `max = 0.0028 mm`。
+
+### 2026-12-08 前版暂定最终版 `d4c6969f76eb`（`v4_local_b6`）
+
+2026 年 12 月 8 日指定的上一版暂定最终版 `d4c6969f76eb`（运行目录 `runs/v4_local_b6/`）作为 `previous_registration` 对照基线保留。[2026-12-08 前版登记](body_provisional_final_1208.json)（运动包 [`body_provisional_final_1208.npz`](body_provisional_final_1208.npz)，`SHA-256 = d4c6969f76eb5d5fba8d3261f5a736046c2427fcd1d5301a91ecb2d1f3c06214`）覆盖 S01–S20、原片 `00:27.040–03:18.120`（`PTS 346112..2535936`，共 `8,555` 帧零留出）。
 
 - **六批次局部精修与全片终检摘要**（详见 [`local_refinement_v4.json`](local_refinement_v4.json) 与 Data 盘 `runs/VERSION_INDEX.json`）：在 `v4_general_adaptive` 泛用耦合基线上分 6 批完成开场/侧手翻跪滑劈叉、鲍步切镜与 `2A`、`3F+3T` / `3Lz` / `FCSp` 跳入、`CCoSp` / `FCSp` / `LSp` 三组旋转、`S02` 交叉步 / `00:38.8` 屈膝大一字 / `S08` 左足转三 / `StSq` & `ChSq`，以及全片 11 处直播丢帧真实物理时步去振铃与 17,109 时刻（曝光+帧间中点）三维穿模终检。全片 `8,555` 原生曝光踝-鞋刚体位置闭合误差 `max = 0.0028 mm`，双鞋刚体三角网格相交 `0 / 8,555` 曝光帧（帧间 `10 ms` 中点仅余 `4` 处表层擦碰）。
 

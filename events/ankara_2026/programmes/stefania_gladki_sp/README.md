@@ -6,9 +6,15 @@
 
 ## 人体与鞋刀
 
-### 2026-12-13 暂定最终版 `7ace9316c017`（`v4_local_refined`）
+### 2026-12-16 暂定最终版 `e8d250ea6948`（`v4_local_b18_p0_fix`）
 
-2026 年 12 月 13 日，用户将 `7ace9316c017`（运行目录 `runs/v4_local_refined/`）指定为 Stefania GLADKI 短节目人体与整鞋双刃轨迹的**暂定最终版**。[暂定最终版登记](body_provisional_final_1213.json)（运动包 [`body_provisional_final_1213.npz`](body_provisional_final_1213.npz)，`SHA-256 = 7ace9316c017144843db14c04101a4f7eec9dced260d75775b3194430612bcb8`）在暂定最终版相机 [`camera_joint99_1201.npz`](camera_joint99_1201.npz) 与共同冰场 `lane4_side_1118` 上覆盖 S02–S10，导出起点严格对齐右下角计时器 `0:00.000`（原片 `00:36.240–03:25.740`，`PTS 463872..2633472`，共 `8,476` 帧零留出），SMPL-X 中性裸足网格身高 `158.00 cm`。默认 [3D 回放](START_LATEST_3D.cmd)与连续轨迹查询均已绑定该版本。
+2026 年 12 月 16 日，用户将 `e8d250ea6948`（运行目录 `runs/v4_local_b18_p0_fix/`）指定为 Stefania GLADKI 短节目人体与整鞋双刃轨迹的新**暂定最终版**，替换 2026-12-13 前版 `7ace9316c017`（作为 `previous_registration` 原件保留）。[暂定最终版登记](body_provisional_final_1216.json)（运动包 [`body_provisional_final_1216.npz`](body_provisional_final_1216.npz)，`SHA-256 = e8d250ea694887876e11d92de7374e4c74245fa90379ce75dae0cbfb077fc6fa`）在暂定最终版相机 [`camera_joint99_1201.npz`](camera_joint99_1201.npz) 与共同冰场 `lane4_side_1118` 上覆盖 S02–S10，导出起点严格对齐右下角计时器 `0:00.000`（原片 `00:36.240–03:25.740`，`PTS 463872..2633472`，共 `8,476` 帧零留出），SMPL-X 中性裸足网格身高 `158.00 cm`。默认 [3D 回放](START_LATEST_3D.cmd)、[当前回放与参数索引](../../body_fit_continuation.json)与连续轨迹查询均已绑定该版本。[声明式精修配置](analytics_refinement_v4.json) · [前版局部精修配置](local_refinement_v4.json)
+
+- **相对 1213 版的声明式收尾精修与验证摘要**：在 `1213` 版（`7ace9316c017`）基础上，通过公共耦合精修器 [`coupled_local_refiner.py`](../../../../calibration/program_tracking/body_tracking/coupled_local_refiner.py) 完成：(1) 修复接续步 `[142.34, 146.06]s` 区间 `7` 帧双刀短暂同时悬空，恢复单足承重贴冰；(2) 平滑 `S08→S09`（`168.86s`）切镜处的相机视线深度跳变与上肢冲击加速度（全片非跳质心加速度峰值压至 `13.38 m/s²`）；(3) 对 `CCoSp` 尾段 `[198.10, 203.90]s` 施加视线摆动阻尼（`los_std` 压至 `7.2 cm`）；(4) 经骨盆共旋分角线双靴净空与增量 B 样条回投，全片 `16,951` 个原生曝光与帧间 `10 ms` 中点时刻双靴刚体三维三角网格互穿 `0 / 16,951` 处，`<-3 mm` 穿冰 `0` 帧，踝-鞋刚体位置闭合误差 `max = 0.0027 mm`。
+
+### 2026-12-13 前版暂定最终版 `7ace9316c017`（`v4_local_refined`）
+
+2026 年 12 月 13 日指定的上一版暂定最终版 `7ace9316c017`（运行目录 `runs/v4_local_refined/`）作为 `previous_registration` 对照基线保留。[2026-12-13 前版登记](body_provisional_final_1213.json)（运动包 [`body_provisional_final_1213.npz`](body_provisional_final_1213.npz)，`SHA-256 = 7ace9316c017144843db14c04101a4f7eec9dced260d75775b3194430612bcb8`）在暂定最终版相机 [`camera_joint99_1201.npz`](camera_joint99_1201.npz) 与共同冰场 `lane4_side_1118` 上覆盖 S02–S10（原片 `00:36.240–03:25.740`，`PTS 463872..2633472`，共 `8,476` 帧零留出）。
 
 - **局部精修与定版前全片终检摘要**（详见 [`local_refinement_v4.json`](local_refinement_v4.json) 与 Data 盘 `runs/VERSION_INDEX.json`）：在重建全局耦合基底 `v4_general_adaptive_rebuilt`（`4f27d7c5f38d`）上逐批完成严格局部精修（`b2`–`b16`）：(1) 清除全片 SimCC 左右踝足互换与浮腿贴合崩塌，锁定开场冰上静坐定姿、右掌／右膝支撑起身及 `38.48–38.98s` 侧撑伸腿，并将节目起点严格对齐右下角计时起点 `00:36.240`（`PTS 463872`）；(2) 修复 `01:03.740–01:04.100` 及全片单脚滑行支撑刃异常大幅转角、`03:06.500–03:06.660` 双脚重叠跳动，以及全片 `11` 处直播丢帧真实物理时步同步；(3) 校准全部计分跳跃（`3F = +3.05r`、`+3T = +2.98r`、`2A = +2.50r`、`3Lz = +3.01r`）空中角动量、精确周数与抛物线弹道，并引入肩胛锁骨联动上举完成 `+3T` 与 `3Lz` 空中 Rippon 双手头顶自然并拢（双掌间距 `<= 3.3 cm / 2.9 cm`）；(4) 修复 `FCSp` 提刀燕式抓刀手侧别与防穿模，恢复 `FCSp` / `LSp` / `CCoSp` 全程逆时针单调连续旋转（`0` 帧停滞或反转），并在 `LSp` 引入支撑刀前弧段支点驻留与 `-56°` 踝跖屈包络，精确对齐躬身转至末尾左刀齿小跳（`02:19.080–02:19.370`）及刀齿原地转体滑出（`02:19.800–02:20.480`）的原片位移；(5) 完成 `S03→S04`、`S08→S09` 等切镜去抽动及全片 `20` 处交叉压步双靴／双腿与手部／躯干三维防穿模清零。全片 `8,476` 原生曝光踝-鞋刚体位置闭合误差 `max = 0.0027 mm`。
 

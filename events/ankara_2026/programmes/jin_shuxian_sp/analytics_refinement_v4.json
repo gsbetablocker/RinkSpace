@@ -1,0 +1,281 @@
+{
+  "schema": "rinkspace.coupled-local-refinement.v1",
+  "programme": "jin_shuxian_sp",
+  "programme_id": "jin_shuxian_sp",
+  "role": "provisional_final_declarative_refinement_spec",
+  "does_not_replace_provisional_final": false,
+  "base_version": "v4_local_b5",
+  "source_sha256": "1c1742c3381369292570f98676ff99ee4ef9caff76f06399d847fc68966bcd27",
+  "time_base": [
+    1,
+    12800
+  ],
+  "description": "Declarative mainline local refinement spec for Jin Shuxian SP 2026-12-16 provisional final (v4_local_b6_working_fix, superseding 2026-12-10 v4_local_b5): pure-glide lower-body anti-suction (auto-locking flights, spins, cuts, drops, high free-leg kicks >=16.5cm, and hand-polished opening/closing/lunge/hand-ice/Bauer/cut-cross spans), LSp_layback unobserved camera-LOS wobble damping, C2 sub-ice clearance lift, and exposure+midpoint 3D dual-skate pair clearance (0/16,843 collisions).",
+  "batches": [
+    {
+      "id": "b6_glide_antisuction_zero_collision_and_lsp",
+      "preserve_molded_toes": true,
+      "update_contact_in_windows": true,
+      "only_body_joints": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "freeze_pelvis": false,
+      "freeze_skates": false,
+      "cut_smooth_half_s": 0.09,
+      "exact_stream_drop_step": true,
+      "stream_drop_dering_radius_s": 0.1,
+      "skate_pair_pad_m": 0.018,
+      "skate_leg_pad_m": 0.014,
+      "leg_pair_rad_scale": 0.88,
+      "auto_glide_windows": {
+        "events_file": "body_events_1123.json",
+        "pad_s": 0.16,
+        "min_window_s": 0.65,
+        "stream_drop_pad_s": 0.3,
+        "shot_cut_pad_s": 0.24,
+        "lock_high_free_leg_above_m": 0.165,
+        "high_free_leg_pad_s": 0.24,
+        "exclude_ranges_s": [
+          [
+            32.3,
+            36.05
+          ],
+          [
+            74.3,
+            78.65
+          ],
+          [
+            104.0,
+            105.35
+          ],
+          [
+            130.9,
+            135.5
+          ],
+          [
+            141.05,
+            148.35
+          ],
+          [
+            155.2,
+            156.25
+          ],
+          [
+            197.3,
+            200.72
+          ]
+        ]
+      },
+      "camera_depth_order_constraints": [
+        {
+          "range_s": [
+            40.5,
+            40.74
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.15,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            46.22,
+            46.42
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.21,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            49.44,
+            49.64
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.2,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            64.86,
+            65.12
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.17,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            80.48,
+            80.7
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.18,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            102.08,
+            102.28
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.19,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            105.02,
+            105.22
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.17,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            115.38,
+            115.56
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.21,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            116.92,
+            117.16
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.17,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            119.74,
+            119.96
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.19,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            124.88,
+            125.18
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.18,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            140.18,
+            140.38
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.18,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            155.46,
+            155.72
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.17,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            166.92,
+            167.18
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.17,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            168.52,
+            168.76
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.19,
+          "seed_ik": false
+        }
+      ],
+      "observation_files": [
+        "body_glide_knee_1125.json",
+        "body_steel_rotation_1125.json",
+        "body_events_1123.json",
+        "body_source_checks_1123.json",
+        "body_hand_ice_1125.json",
+        "body_step_1123.json",
+        "body_action_checks_1123.json",
+        "body_skate_samples_1123.json",
+        "body_jump_steel_final_1125.json",
+        "body_flip_pass_1125.json",
+        "body_near_ice_returns_1125.json",
+        "body_axel_landing_1125.json",
+        "body_axel_exit_steel_1125.json",
+        "body_flying_1123.json",
+        "body_pivots_1124.json"
+      ],
+      "post_spin_los_damping": [
+        {
+          "range_s": [
+            189.7,
+            192.6
+          ],
+          "pad_s": 0.85,
+          "support_foot": "left",
+          "damping": 0.78,
+          "sigma_frames": 6.5
+        }
+      ],
+      "post_sub_ice_clearance_lift": {
+        "min_z_target_m": -0.0014,
+        "drop_guard_s": 0.22
+      },
+      "post_skate_pair_clearance": {
+        "min_vertex_clearance_m": 0.0045,
+        "step_m": 0.0065,
+        "sigma_frames": 0.9,
+        "max_iters": 24
+      }
+    },
+    {
+      "id": "b6b_post_polish",
+      "windows": [],
+      "post_spin_los_damping": [
+        {
+          "range_s": [
+            189.7,
+            192.6
+          ],
+          "pad_s": 0.85,
+          "support_foot": "left",
+          "damping": 0.78,
+          "sigma_frames": 6.5
+        }
+      ],
+      "post_sub_ice_clearance_lift": {
+        "min_z_target_m": -0.0014,
+        "drop_guard_s": 0.22
+      },
+      "post_skate_pair_clearance": {
+        "min_vertex_clearance_m": 0.0045,
+        "step_m": 0.0065,
+        "sigma_frames": 0.9,
+        "max_iters": 24
+      }
+    }
+  ],
+  "designated_status": "provisional_final",
+  "designated_on": "2026-12-16"
+}

@@ -75,6 +75,23 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("contacts_json"); p.add_argument("--plane", required=True); p.add_argument("--out", required=True)
     p = sub.add_parser("demo", help="Run synthetic-only geometry/kinematics/mosaic demo")
     p.add_argument("--out", default="outputs/synthetic_demo")
+    p = sub.add_parser("body-refine", help="Run declarative C2 local coupled body+skate window refinement batches")
+    p.add_argument("--registration", type=Path, required=True)
+    p.add_argument("--bundle", type=Path, required=True)
+    p.add_argument("--base-motion", type=Path, required=True)
+    p.add_argument("--spec", type=Path, required=True)
+    p.add_argument("--batch", type=str, required=True, help="Batch ID, comma-separated IDs, or 'all'")
+    p.add_argument("--masks-dir", type=Path, default=None)
+    p.add_argument("--output-dir", type=Path, required=True)
+    p.add_argument("--device", type=str, default="cuda")
+    p = sub.add_parser("programme-analytics", help="Generate single-programme 3D kinematics JSON and offline HTML report")
+    p.add_argument("--motion", type=Path, required=True)
+    p.add_argument("--events", type=Path, required=True)
+    p.add_argument("--camera-registration", type=Path, default=None)
+    p.add_argument("--bundle", type=Path, default=None)
+    p.add_argument("--programme-id", type=str, default=None)
+    p.add_argument("--judges-side-y-sign", type=int, choices=(-1, 0, 1), default=-1)
+    p.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "model":
@@ -169,6 +186,43 @@ def main(argv: list[str] | None = None) -> int:
             rows = load_json(args.contacts_json)
             result = {"kinematics": kinematics(rows, plane), "sensitivity": window_sensitivity(rows, plane)}
             dump_json(args.out, result)
+        elif args.command == "body-refine":
+            repo_root = str(Path(__file__).resolve().parents[2])
+            if repo_root not in sys.path:
+                sys.path.insert(0, repo_root)
+            from calibration.program_tracking.body_tracking.coupled_local_refiner import run_refinement_batches
+            result = run_refinement_batches(
+                args.registration,
+                args.bundle,
+                args.base_motion,
+                args.spec,
+                args.batch,
+                args.output_dir,
+                masks_dir=args.masks_dir,
+                device=args.device,
+            )
+        elif args.command == "programme-analytics":
+            from .programme_analytics import compute_report_from_files
+            from .programme_report_html import render_report_html
+            rep = compute_report_from_files(
+                args.motion,
+                events_json=args.events,
+                camera_reg_json=args.camera_registration,
+                bundle_npz=args.bundle,
+                programme_id=args.programme_id,
+                judges_side_y_sign=(None if args.judges_side_y_sign == 0 else args.judges_side_y_sign),
+            )
+            args.output_dir.mkdir(parents=True, exist_ok=True)
+            json_out = args.output_dir / "analysis_report.json"
+            html_out = args.output_dir / "report.html"
+            json_out.write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
+            html_out.write_text(render_report_html(rep), encoding="utf-8")
+            result = {
+                "programme_id": rep["provenance"]["programme_id"],
+                "duration_s": rep["provenance"]["duration_s"],
+                "report_json": str(json_out),
+                "report_html": str(html_out),
+            }
         else:
             from .demo import synthetic_demo
             result = synthetic_demo(args.out)

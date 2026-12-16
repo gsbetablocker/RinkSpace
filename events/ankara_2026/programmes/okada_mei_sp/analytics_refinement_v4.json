@@ -1,0 +1,1438 @@
+{
+  "schema": "rinkspace.coupled-local-refinement.v1",
+  "programme": "okada_mei_sp",
+  "programme_id": "okada_mei_sp",
+  "role": "provisional_final_declarative_refinement_spec",
+  "does_not_replace_provisional_final": false,
+  "base_version": "v4_local_refined",
+  "source_sha256": "e8b53966d56e72f3842d92c3ecbe6e9cc7e4670b7d0c9bd12f58fd2cff5ad57d",
+  "time_base": [
+    1,
+    12800
+  ],
+  "stream_drop_pts": [
+    {
+      "pts": 582400,
+      "mult": 2
+    },
+    {
+      "pts": 1315072,
+      "mult": 2
+    },
+    {
+      "pts": 1319936,
+      "mult": 2
+    },
+    {
+      "pts": 1426432,
+      "mult": 2
+    },
+    {
+      "pts": 1744128,
+      "mult": 2
+    }
+  ],
+  "description": "Declarative mainline local refinement spec for Mei Okada SP analytics working reference (v4_local_b10d_p0_fix): native T_FB molded-boot preservation (0/8,329 toe protrusions), glide-only anti-suction, guarded FCSp/LSp centering, S01 opening turn LOS anchor, and 3F pre-landing twist fix.",
+  "batches": [
+    {
+      "id": "b9v2_glide_antisuction",
+      "preserve_molded_toes": true,
+      "update_contact_in_windows": true,
+      "only_body_joints": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        7,
+        8
+      ],
+      "freeze_pelvis": false,
+      "freeze_skates": false,
+      "cut_smooth_half_s": 0.09,
+      "exact_stream_drop_step": true,
+      "stream_drop_dering_radius_s": 0.1,
+      "skate_pair_pad_m": 0.016,
+      "skate_leg_pad_m": 0.014,
+      "leg_pair_rad_scale": 0.88,
+      "auto_glide_windows": {
+        "events_file": "body_events_v4.json",
+        "pad_s": 0.16,
+        "min_window_s": 0.6,
+        "stream_drop_pad_s": 0.3,
+        "shot_cut_pad_s": 0.24,
+        "exclude_ranges_s": [
+          [
+            22.12,
+            26.2
+          ],
+          [
+            55.06,
+            56.14
+          ],
+          [
+            145.4,
+            148.2
+          ],
+          [
+            184.8,
+            188.68
+          ]
+        ]
+      },
+      "camera_depth_order_constraints": [
+        {
+          "range_s": [
+            25.44,
+            25.58
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            33.76,
+            33.98
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.14,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            34.7,
+            34.84
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            35.28,
+            35.52
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.12,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            36.44,
+            36.6
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.12,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            36.74,
+            37.0
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.14,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            41.56,
+            41.82
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            45.18,
+            45.44
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.12,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            53.72,
+            53.84
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.09,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            55.42,
+            55.78
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.14,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            62.88,
+            63.06
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            63.28,
+            63.44
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.07,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            66.86,
+            67.08
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.09,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            68.42,
+            68.66
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            70.06,
+            70.2
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            75.42,
+            75.82
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.12,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            96.62,
+            96.9
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.12,
+          "taper_s": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            98.66,
+            99.22
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.15,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            99.9,
+            100.04
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.12,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            102.58,
+            102.96
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.14,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            105.42,
+            105.78
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.12,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            111.58,
+            111.86
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            114.12,
+            114.28
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            119.22,
+            119.38
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.12,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            130.68,
+            131.02
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.16,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            133.26,
+            133.44
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            137.12,
+            137.44
+          ],
+          "front_foot": "left",
+          "min_ray_sep_m": 0.08,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            144.86,
+            145.1
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.12,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            149.12,
+            149.44
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            150.32,
+            150.56
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.12,
+          "taper_s": 0.1,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            166.16,
+            166.33
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.12,
+          "taper_s": 0.04,
+          "seed_ik": false
+        },
+        {
+          "range_s": [
+            169.54,
+            169.78
+          ],
+          "front_foot": "right",
+          "min_ray_sep_m": 0.14,
+          "seed_ik": false
+        }
+      ],
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            29.12,
+            29.3
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            48.93,
+            48.99
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            48.93,
+            48.99
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            136.23,
+            136.29
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            136.23,
+            136.29
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            156.99,
+            157.05
+          ],
+          "target": "body_slots",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "range_s": [
+            172.49,
+            172.65
+          ],
+          "target": "body_slots",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "range_s": [
+            179.03,
+            179.09
+          ],
+          "target": "body_slots",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "range_s": [
+            48.63,
+            48.65
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            48.75,
+            48.77
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            48.75,
+            48.77
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            81.51,
+            81.53
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            81.51,
+            81.53
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            81.61,
+            81.63
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            81.61,
+            81.63
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            176.83,
+            176.93
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            176.83,
+            176.93
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            177.0,
+            177.12
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            177.0,
+            177.12
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            177.21,
+            177.33
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ]
+        },
+        {
+          "range_s": [
+            177.21,
+            177.33
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            177.43,
+            177.53
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            177.43,
+            177.53
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            177.63,
+            177.77
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ]
+        },
+        {
+          "range_s": [
+            177.63,
+            177.77
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            82.33,
+            82.37
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            82.33,
+            82.37
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            82.41,
+            82.51
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            82.41,
+            82.51
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            85.35,
+            85.41
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            85.35,
+            85.63
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            85.47,
+            85.53
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            85.59,
+            85.61
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            162.88,
+            163.12
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            162.88,
+            163.12
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            178.65,
+            178.71
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            178.65,
+            178.71
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            85.35,
+            85.41
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            85.47,
+            85.53
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            85.59,
+            85.61
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            93.99,
+            94.01
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            93.99,
+            94.01
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            158.13,
+            158.17
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ]
+        },
+        {
+          "range_s": [
+            158.13,
+            158.17
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            162.95,
+            163.05
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            162.95,
+            163.05
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            177.21,
+            177.23
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            177.21,
+            177.23
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            48.11,
+            48.13
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            48.11,
+            48.13
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            78.39,
+            78.43
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            78.39,
+            78.43
+          ],
+          "target": "foot_L"
+        }
+      ]
+    },
+    {
+      "id": "b10_spin_mask_centering",
+      "preserve_molded_toes": true,
+      "only_body_joints": [],
+      "freeze_pelvis": false,
+      "freeze_skates": false,
+      "freeze_skate_rotations": true,
+      "freeze_vertical_z": true,
+      "spin_support_mask_bottom_anchor": true,
+      "spin_mask_bot_weight": 12.0,
+      "lr_pos_scale": 1.35,
+      "spin_mask_bot_min_conf": 0.48,
+      "spin_mask_bot_bottom_margin_px": 20.0,
+      "spin_foot_v_scale": 0.22,
+      "windows": [
+        {
+          "name": "fcsp_steady_core",
+          "core_range_s": [
+            108.1,
+            114.6
+          ],
+          "pad_s": 0.28,
+          "freeze_skate_rotations": true
+        },
+        {
+          "name": "lsp_steady_core",
+          "core_range_s": [
+            157.8,
+            165.4
+          ],
+          "pad_s": 0.28,
+          "freeze_skate_rotations": true
+        }
+      ],
+      "observation_files": [
+        "fit_v11/acceleration_pixels_1119.json",
+        "fit_v11/action_glides_1119.json",
+        "fit_v11/continuity_steel_1119.json",
+        "fit_v11/crossing_169_1119.json",
+        "fit_v11/limb_support_1119.json",
+        "fit_v11/overlap_bearing_1119.json",
+        "fit_v11/overlap_blades_1119.json",
+        "fit_v11/pose_observations_1120.json",
+        "fit_v11/sitspin_pixels_1119.json",
+        "fit_v11/sitspin_turn_ends_1119.json",
+        "fit_v11/spin_pair_pixels_1119.json",
+        "fit_v11/support_runner_1119.json",
+        "fit_v11/support_turn_pixels_1119.json",
+        "fit_v11/transfer_blades_1119.json",
+        "fit_v11/transfer_rims_1119.json",
+        "fit_v11/turn_boot_1119.json",
+        "fit_v11/body_first_spin_1113.json"
+      ]
+    },
+    {
+      "id": "b10d_3F_twist_and_c2_feather",
+      "preserve_molded_toes": true,
+      "windows": [
+        {
+          "name": "w_3F_upper_untwist",
+          "core_range_s": [
+            48.14,
+            48.92
+          ],
+          "pad_s": 0.2,
+          "unfreeze_joints": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        }
+      ],
+      "observation_files": [
+        "fit_v11/acceleration_pixels_1119.json",
+        "fit_v11/action_glides_1119.json",
+        "fit_v11/continuity_steel_1119.json",
+        "fit_v11/crossing_169_1119.json",
+        "fit_v11/limb_support_1119.json",
+        "fit_v11/overlap_bearing_1119.json",
+        "fit_v11/overlap_blades_1119.json",
+        "fit_v11/pose_observations_1120.json",
+        "fit_v11/sitspin_pixels_1119.json",
+        "fit_v11/sitspin_turn_ends_1119.json",
+        "fit_v11/spin_pair_pixels_1119.json",
+        "fit_v11/support_runner_1119.json",
+        "fit_v11/support_turn_pixels_1119.json",
+        "fit_v11/transfer_blades_1119.json",
+        "fit_v11/transfer_rims_1119.json",
+        "fit_v11/turn_boot_1119.json",
+        "fit_v11/body_first_spin_1113.json"
+      ],
+      "suppress_auto_obs": [
+        {
+          "range_s": [
+            29.12,
+            29.3
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            48.93,
+            48.99
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            48.93,
+            48.99
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            136.23,
+            136.29
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            136.23,
+            136.29
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            156.99,
+            157.05
+          ],
+          "target": "body_slots",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "range_s": [
+            172.49,
+            172.65
+          ],
+          "target": "body_slots",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "range_s": [
+            179.03,
+            179.09
+          ],
+          "target": "body_slots",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "range_s": [
+            48.63,
+            48.65
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            48.75,
+            48.77
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            48.75,
+            48.77
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            81.51,
+            81.53
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            81.51,
+            81.53
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            81.61,
+            81.63
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            81.61,
+            81.63
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            176.83,
+            176.93
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            176.83,
+            176.93
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            177.0,
+            177.12
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            177.0,
+            177.12
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            177.21,
+            177.33
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ]
+        },
+        {
+          "range_s": [
+            177.21,
+            177.33
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            177.43,
+            177.53
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            177.43,
+            177.53
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            177.63,
+            177.77
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ]
+        },
+        {
+          "range_s": [
+            177.63,
+            177.77
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            82.33,
+            82.37
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            82.33,
+            82.37
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            82.41,
+            82.51
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            82.41,
+            82.51
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            85.35,
+            85.41
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            85.35,
+            85.63
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            85.47,
+            85.53
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            85.59,
+            85.61
+          ],
+          "target": "body_slots",
+          "slots": [
+            9,
+            11
+          ]
+        },
+        {
+          "range_s": [
+            162.88,
+            163.12
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            162.88,
+            163.12
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            178.65,
+            178.71
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            178.65,
+            178.71
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            85.35,
+            85.41
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            85.47,
+            85.53
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            85.59,
+            85.61
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            93.99,
+            94.01
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            93.99,
+            94.01
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            158.13,
+            158.17
+          ],
+          "target": "body_slots",
+          "slots": [
+            11,
+            12
+          ]
+        },
+        {
+          "range_s": [
+            158.13,
+            158.17
+          ],
+          "target": "foot_both"
+        },
+        {
+          "range_s": [
+            162.95,
+            163.05
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            162.95,
+            163.05
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            177.21,
+            177.23
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            177.21,
+            177.23
+          ],
+          "target": "foot_L"
+        },
+        {
+          "range_s": [
+            48.11,
+            48.13
+          ],
+          "target": "body_slots",
+          "slots": [
+            12
+          ]
+        },
+        {
+          "range_s": [
+            48.11,
+            48.13
+          ],
+          "target": "foot_R"
+        },
+        {
+          "range_s": [
+            78.39,
+            78.43
+          ],
+          "target": "body_slots",
+          "slots": [
+            11
+          ]
+        },
+        {
+          "range_s": [
+            78.39,
+            78.43
+          ],
+          "target": "foot_L"
+        }
+      ],
+      "post_blend_base_ranges_s": [
+        {
+          "range_s": [
+            47.78,
+            48.14
+          ],
+          "pad_s": 0.14,
+          "mode": "smooth_delta",
+          "sigma_frames": 2.2
+        },
+        {
+          "range_s": [
+            55.28,
+            55.92
+          ],
+          "pad_s": 0.22,
+          "mode": "restore_base"
+        }
+      ]
+    }
+  ],
+  "designated_status": "provisional_final",
+  "designated_on": "2026-12-16"
+}

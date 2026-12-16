@@ -10,6 +10,7 @@
     1,
     12800
   ],
+  "judges_side_y_sign": -1,
   "evidence": "Original video Mei OKADA (JPN) ｜ Junior Women Short Program ｜ Ankara 2026.mp4 (1920x1080@50fps, 1/12800, S01-S09 PTS 283136..2415104). Broadcast technical box and ISU protocol identify scored elements (3F+3T, 2A, FCSp4, 3Lz, StSq4, LSp4, CCoSp4). Every takeoff/landing bracket, flying spin entry, spin change-of-foot hop, spin hold & grasp mode, FCSp kneeling+palm exit, S01 opening lower-body crop, and S06 user-confirmed crossover steel fragments were verified frame-by-frame on unannotated original exposures.",
   "footwear_appearance": {
     "coverage": "exposed_white_cuff",
@@ -58,6 +59,7 @@
   "flights": [
     {
       "name": "3F",
+      "group": "3F+3T",
       "takeoff": [48.16, 48.22],
       "landing": [48.72, 48.78],
       "takeoff_pts": [616448, 617216],
@@ -67,6 +69,7 @@
     },
     {
       "name": "3T",
+      "group": "3F+3T",
       "takeoff": [49.50, 49.56],
       "landing": [50.06, 50.12],
       "takeoff_pts": [633600, 634368],
@@ -134,18 +137,28 @@
     },
     {
       "name": "FCSp",
+      "code": "FCSp",
       "kind": "spin",
       "range": [81.56, 92.66]
     },
     {
       "name": "LSp",
+      "code": "LSp",
       "kind": "spin",
       "range": [156.50, 165.40]
     },
     {
       "name": "CCoSp",
+      "code": "CCoSp",
       "kind": "spin",
       "range": [171.82, 184.52]
+    }
+  ],
+  "step_sequences": [
+    {
+      "code": "StSq",
+      "range": [119.22, 155.42],
+      "pts_range": [1526016, 1989376]
     }
   ],
   "spin_holds": [
@@ -160,6 +173,7 @@
       "range": [86.12, 92.54],
       "support": "right",
       "form": "catch",
+      "variation": "camel_catch",
       "grasp": "nearest"
     },
     {
@@ -173,6 +187,7 @@
       "range": [161.32, 163.44],
       "support": "left",
       "form": "catch",
+      "variation": "side_catch",
       "grasp": "nearest"
     },
     {
@@ -180,6 +195,7 @@
       "range": [163.48, 165.34],
       "support": "left",
       "form": "catch",
+      "variation": "biellmann",
       "grasp": "both"
     },
     {
@@ -205,6 +221,7 @@
       "range": [180.68, 184.48],
       "support": "right",
       "form": "catch",
+      "variation": "i_spin",
       "grasp": "both"
     }
   ],

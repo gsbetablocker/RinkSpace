@@ -12,6 +12,7 @@
     1,
     12800
   ],
+  "judges_side_y_sign": -1,
   "evidence": "Original video aX1WpzuHJ4E.mp4 (1920x1080@50fps, 1/12800). Broadcast technical box identifies scored elements (3F+3T, 2A, FCSp, 3Lz, LSp, StSq, CCoSp). Every takeoff/landing bracket, spin hold, knee/palm ice contact, choreographic hop, and S08 lower-body crop was verified frame-by-frame on unannotated original exposures.",
   "footwear_appearance": {
     "coverage": "exposed_white_cuff",
@@ -53,6 +54,7 @@
   "flights": [
     {
       "name": "3F",
+      "group": "3F+3T",
       "takeoff": [60.36, 60.44],
       "landing": [60.88, 60.96],
       "takeoff_pts": [772608, 773632],
@@ -62,6 +64,7 @@
     },
     {
       "name": "3T",
+      "group": "3F+3T",
       "takeoff": [62.56, 62.64],
       "landing": [63.04, 63.12],
       "takeoff_pts": [800768, 801792],
@@ -156,18 +159,28 @@
     },
     {
       "name": "FCSp",
+      "code": "FCSp",
       "kind": "spin",
       "range": [88.86, 100.16]
     },
     {
       "name": "LSp",
+      "code": "LSp",
       "kind": "spin",
       "range": [130.46, 138.80]
     },
     {
-      "name": "final combination spin",
+      "name": "CCoSp",
+      "code": "CCoSp",
       "kind": "spin",
       "range": [190.40, 202.90]
+    }
+  ],
+  "step_sequences": [
+    {
+      "code": "StSq",
+      "range": [145.60, 185.60],
+      "pts_range": [1863680, 2375680]
     }
   ],
   "spin_holds": [
@@ -182,6 +195,7 @@
       "range": [92.34, 99.90],
       "support": "right",
       "form": "catch",
+      "variation": "camel_catch",
       "grasp": "nearest"
     },
     {
@@ -195,6 +209,7 @@
       "range": [135.66, 136.58],
       "support": "left",
       "form": "catch",
+      "variation": "side_catch",
       "grasp": "nearest"
     },
     {
@@ -202,6 +217,7 @@
       "range": [136.60, 138.64],
       "support": "left",
       "form": "catch",
+      "variation": "biellmann",
       "grasp": "both"
     },
     {

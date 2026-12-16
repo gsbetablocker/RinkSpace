@@ -758,7 +758,48 @@ class CoupledBodySkateSolver:
         self.idx_exp, self.b_exp, self.beta_exp = spline_basis_tensors(self.knots, self.m, self.times, device=device)
         self.idx_mid, self.b_mid, self.beta_mid = spline_basis_tensors(self.knots, self.m, mid_times, device=device)
 
+        self._init_monocular_foot_lift_cues()
         self._initialize_controls()
+
+    def _init_monocular_foot_lift_cues(self):
+        """Precompute monocular prior blade-lift & 2D ray-to-ice dual-foot span cues for both global and local solvers."""
+        b = self.bundle
+        body_dict = dict(
+            rest=self.rest, parents=self.parents,
+            mass_ids=self.mass_ids, mass_offsets=b["mass_offsets"], mass_fraction=b["mass_fraction"],
+        )
+        local55 = np.broadcast_to(np.eye(3), (self.n, 55, 3, 3)).copy()
+        local55[:, 0] = self.prior_root_np
+        local55[:, 1:22] = self.prior_local_np
+        j_rel, r_rel, gear_rel, _ = evaluate_fk(np.zeros((self.n, 3)), local55, body_dict, self.mount_local)
+        foot_mid_uv = 0.5 * (self.anat_foot_uv_np[:, :, 0] + self.anat_foot_uv_np[:, :, 2])
+        foot_mid_ok = (self.anat_foot_conf_np[:, :, 0] > 0.30) & (self.anat_foot_conf_np[:, :, 2] > 0.30)
+        C_cam, d_body = undistort_world_rays(self.cam, self.prog_indices, np.nan_to_num(b["body_uv"]))
+        _, d_foot = undistort_world_rays(self.cam, self.prog_indices, foot_mid_uv)
+        anat_mid_local = 0.5 * (self.anat_foot_local[:, 0] + self.anat_foot_local[:, 2])
+
+        self.dz_pri_ank_np = np.stack([
+            j_rel[:, 7, 2] - j_rel[:, 8, 2],
+            j_rel[:, 8, 2] - j_rel[:, 7, 2],
+        ], axis=-1)
+        blade_z_rel_foot = gear_rel[:, :, 3:, 2].min(axis=2)
+        self.dz_pri_blade_np = blade_z_rel_foot - blade_z_rel_foot.min(axis=1, keepdims=True)
+        self.d_lr_pri_np = np.linalg.norm(j_rel[:, 7, :2] - j_rel[:, 8, :2], axis=-1)
+        z_fm = (anat_mid_local[:, 1] - self.blade_pts_local[:, 1, 1]) + 0.003
+        lam_fm = (z_fm[None, :] - C_cam[:, None, 2]) / np.minimum(d_foot[:, :, 2], -0.04)
+        x_ice_fm = C_cam[:, None, :2] + lam_fm[:, :, None] * d_foot[:, :, :2]
+        z_ak = np.array([
+            float(self.body_offsets_np[0, 11, 1] - self.blade_pts_local[0, 1, 1]),
+            float(self.body_offsets_np[0, 12, 1] - self.blade_pts_local[1, 1, 1]),
+        ]) + 0.003
+        lam_ak = (z_ak[None, :] - C_cam[:, None, 2]) / np.minimum(d_body[:, 11:13, 2], -0.04)
+        x_ice_ak = C_cam[:, None, :2] + lam_ak[:, :, None] * d_body[:, 11:13, :2]
+        use_fm = foot_mid_ok & (d_foot[:, :, 2] < -0.045) & (lam_fm > 3.0) & (lam_fm < 75.0)
+        use_ak = self.body_valid_np[:, 11:13] & (d_body[:, 11:13, 2] < -0.045) & (lam_ak > 3.0) & (lam_ak < 75.0)
+        x_ice_best = np.where(use_fm[:, :, None], x_ice_fm, x_ice_ak)
+        both_ice_ok = (use_fm[:, 0] | use_ak[:, 0]) & (use_fm[:, 1] | use_ak[:, 1])
+        self.d_lr_ice_np = np.where(both_ice_ok, np.linalg.norm(x_ice_best[:, 0] - x_ice_best[:, 1], axis=-1), 99.0)
+        self._init_prior_cache = (j_rel, r_rel, gear_rel, foot_mid_uv, foot_mid_ok, C_cam, d_body, d_foot, anat_mid_local)
 
     def _proj_midpoint(self, xyz: torch.Tensor, sl=slice(None)) -> torch.Tensor:
         c = self.camera_t[sl]
@@ -784,14 +825,7 @@ class CoupledBodySkateSolver:
 
     def _initialize_controls(self):
         b = self.bundle
-        body_dict = dict(
-            rest=self.rest, parents=self.parents,
-            mass_ids=self.mass_ids, mass_offsets=b["mass_offsets"], mass_fraction=b["mass_fraction"],
-        )
-        local55 = np.broadcast_to(np.eye(3), (self.n, 55, 3, 3)).copy()
-        local55[:, 0] = self.prior_root_np
-        local55[:, 1:22] = self.prior_local_np
-        j_rel, r_rel, gear_rel, _ = evaluate_fk(np.zeros((self.n, 3)), local55, body_dict, self.mount_local)
+        j_rel, r_rel, gear_rel, foot_mid_uv, foot_mid_ok, C_cam, d_body, d_foot, anat_mid_local = self._init_prior_cache
 
         blade_z_rel = gear_rel[:, :, 3:, 2].min(axis=(1, 2))
         knee_z_rel = j_rel[:, [4, 5], 2].min(axis=1) - 0.038
@@ -803,33 +837,7 @@ class CoupledBodySkateSolver:
 
         nid = b["native_joint_ids"]
         marker_rel = j_rel[:, nid] + np.einsum("nkij,nkj->nki", r_rel[:, nid], self.body_offsets_np)
-        foot_mid_uv = 0.5 * (self.anat_foot_uv_np[:, :, 0] + self.anat_foot_uv_np[:, :, 2])
-        foot_mid_ok = (self.anat_foot_conf_np[:, :, 0] > 0.30) & (self.anat_foot_conf_np[:, :, 2] > 0.30)
-        C_cam, d_body = undistort_world_rays(self.cam, self.prog_indices, np.nan_to_num(b["body_uv"]))
-        _, d_foot = undistort_world_rays(self.cam, self.prog_indices, foot_mid_uv)
-
-        anat_mid_local = 0.5 * (self.anat_foot_local[:, 0] + self.anat_foot_local[:, 2])
         foot_rel = j_rel[:, [7, 8]] + np.einsum("nfij,fj->nfi", r_rel[:, [7, 8]], anat_mid_local)
-
-        # Precompute 3D prior ankle height difference & 2D-ray-to-ice-plane dual-foot span (distinguishes wide 2-foot carves from lifted free legs)
-        self.dz_pri_ank_np = np.stack([
-            j_rel[:, 7, 2] - j_rel[:, 8, 2],
-            j_rel[:, 8, 2] - j_rel[:, 7, 2],
-        ], axis=-1)
-        z_fm = (anat_mid_local[:, 1] - self.blade_pts_local[:, 1, 1]) + 0.003
-        lam_fm = (z_fm[None, :] - C_cam[:, None, 2]) / np.minimum(d_foot[:, :, 2], -0.04)
-        x_ice_fm = C_cam[:, None, :2] + lam_fm[:, :, None] * d_foot[:, :, :2]
-        z_ak = np.array([
-            float(self.body_offsets_np[0, 11, 1] - self.blade_pts_local[0, 1, 1]),
-            float(self.body_offsets_np[0, 12, 1] - self.blade_pts_local[1, 1, 1]),
-        ]) + 0.003
-        lam_ak = (z_ak[None, :] - C_cam[:, None, 2]) / np.minimum(d_body[:, 11:13, 2], -0.04)
-        x_ice_ak = C_cam[:, None, :2] + lam_ak[:, :, None] * d_body[:, 11:13, :2]
-        use_fm = foot_mid_ok & (d_foot[:, :, 2] < -0.045) & (lam_fm > 3.0) & (lam_fm < 75.0)
-        use_ak = self.body_valid_np[:, 11:13] & (d_body[:, 11:13, 2] < -0.045) & (lam_ak > 3.0) & (lam_ak < 75.0)
-        x_ice_best = np.where(use_fm[:, :, None], x_ice_fm, x_ice_ak)
-        both_ice_ok = (use_fm[:, 0] | use_ak[:, 0]) & (use_fm[:, 1] | use_ak[:, 1])
-        self.d_lr_ice_np = np.where(both_ice_ok, np.linalg.norm(x_ice_best[:, 0] - x_ice_best[:, 1], axis=-1), 99.0)
 
         px_obs = np.zeros((self.n, 2), dtype=np.float64)
         obs_ok = np.zeros(self.n, dtype=bool)
@@ -857,7 +865,7 @@ class CoupledBodySkateSolver:
                 continue
             ests = []
             valid_f = [f for f in (0, 1) if foot_mid_ok[i, f] and d_foot[i, f, 2] < -0.052]
-            if len(valid_f) == 2 and self.d_lr_ice_np[i] < 0.90 and abs(float(self.dz_pri_ank_np[i, 0])) < 0.065:
+            if len(valid_f) == 2 and self.standing_lock[i] and self.d_lr_ice_np[i] < 0.90:
                 for f_v in valid_f:
                     z_foot_mid = float(anat_mid_local[f_v, 1] - self.blade_pts_local[f_v, 1, 1]) + 0.003
                     lam_f = (z_foot_mid - C_cam[i, 2]) / d_foot[i, f_v, 2]
@@ -961,14 +969,11 @@ class CoupledBodySkateSolver:
             {"params": [dtheta_sag], "lr": 0.030},
         ])
         non_jump_t = _t(((~self.flight_lock) & (~self.hand_support)).astype(np.float32), device=self.device)
+        # Restrict Stage-0 dual-foot grounding strictly to explicit standing_lock so moving free legs are never pre-sucked to z=0
         two_foot_ice_w_t = _t((
-            (~self.flight_lock)
-            & (~self.spin_zone)
-            & (~self.jump_spin_zone)
-            & (~self.boots_offscreen)
+            self.standing_lock
+            & (~self.flight_lock)
             & (~self.hand_support)
-            & (self.d_lr_ice_np < 0.88)
-            & (np.abs(self.dz_pri_ank_np[:, 0]) < 0.060)
         ).astype(np.float32), device=self.device)
         air_d2_t = _t((self.flight_lock[1:-1] & (~bad2)).astype(np.float32), device=self.device)
         offscreen_w_t = _t((self.boots_offscreen | self.hand_support).astype(np.float32), device=self.device)
@@ -1085,6 +1090,8 @@ class CoupledBodySkateSolver:
             J_g, R_g = self._fk_body(P_g, local_R_g)
             s_ctrl = J_g[:, [7, 8]].cpu().numpy()
             r_sk_init = R_g[:, [7, 8]].cpu().numpy().copy()
+            # Only level pitch toward horizontal on the lower grounded skate (< 0.18 m), never flattening a lifted free skate!
+            z_ank_min = s_ctrl[:, :, 2].min(axis=1, keepdims=True)
             for f in range(2):
                 b_chord = self.blade_pts_local[f, 2] - self.blade_pts_local[f, 0]
                 b_chord /= np.linalg.norm(b_chord)
@@ -1092,8 +1099,7 @@ class CoupledBodySkateSolver:
                 horiz = w_chord.copy()
                 horiz[:, 2] = 0.0
                 hn = np.linalg.norm(horiz, axis=-1, keepdims=True)
-                # Only level pitch toward horizontal on low/grounded skates (< 0.18 m), never twisting raised spin/spiral skates!
-                valid_h = (hn[:, 0] > 0.35) & (s_ctrl[:, f, 2] < 0.18)
+                valid_h = (hn[:, 0] > 0.35) & (s_ctrl[:, f, 2] < z_ank_min[:, 0] + 0.025) & (s_ctrl[:, f, 2] < 0.18)
                 horiz[valid_h] /= hn[valid_h]
                 axis = np.cross(w_chord, horiz)
                 ang = np.arcsin(np.clip(np.linalg.norm(axis, axis=-1), 0.0, 0.85))
@@ -1157,6 +1163,9 @@ class CoupledBodySkateSolver:
             self.p_skate_base, self.q_skate_base, self.chart_skate,
             self.dp_skate, self.dw_skate, idx, b_w, beta_w,
         )
+        if getattr(self, "tie_skate_to_fk_rigid", False):
+            dP_rigid = ((self.p_body_base + self.dp_body - self.p_body_init_t)[idx_p] * b_p[:, :, None]).sum(dim=1)
+            O_sk = O_sk.detach() + dP_rigid[:, None, :]
         blade_pts = O_sk[:, :, None] + torch.einsum("nfij,fkj->nfki", R_sk, self.blade_pts_local_t)
         heights = O_sk[:, :, 2:3] + torch.einsum("nfj,fsj->nfs", R_sk[:, :, 2, :], self.steel_hull_t)
         z_low, low_id = heights.min(dim=-1)
@@ -1207,7 +1216,7 @@ class CoupledBodySkateSolver:
             self.body_rs_corr = _t(exact_uv[:, :13], device=self.device) - uv_body_mid
             self.shoe_rs_corr = _t(exact_uv[:, 13:].reshape(self.n, 2, n_proj, 2), device=self.device) - uv_shoe_mid
 
-    def update_contact_phases(self):
+    def update_contact_phases(self, *, warmstart_release: bool = False):
         """Symmetric 4-state HMM + 2D heel-lift gate + detached forward/backward glide polarity."""
         n_proj = self.shoe_proj_local.shape[1]
         with torch.no_grad():
@@ -1217,6 +1226,7 @@ class CoupledBodySkateSolver:
             o_sk = st["O_sk"].cpu().numpy()
             r_sk = st["R_sk"].cpu().numpy()
             b_mid_np = st["B_mid"].cpu().numpy()
+            j_hip_np = st["J"][:, [1, 2]].cpu().numpy()
             r_ank_fk = st["R"][:, [7, 8]].cpu().numpy()
             markers = st["J"][:, self.obs_joint_ids_t] + mv(st["R"][:, self.obs_joint_ids_t], self.body_offsets_t)
             uv_ank_pred = (self._proj_midpoint(markers) + self.body_rs_corr)[:, 11:13].cpu().numpy()
@@ -1276,6 +1286,30 @@ class CoupledBodySkateSolver:
         vel_com = np.gradient(com_smooth, DT_S, axis=0)
         speed_xy = np.linalg.norm(vel_com[:, :2], axis=-1)
         acc = np.gradient(vel_com, DT_S, axis=0)
+
+        # Non-rigid inter-foot velocity (deducting rigid pelvis yaw omega_z x dr) & per-foot swing relative to CoM
+        cut_or_drop = self.shot_cuts | self.stream_drops | self.pts_gaps
+        cut_guard = cut_or_drop.copy()
+        cut_guard[:-1] |= cut_or_drop[1:]
+        cut_guard[1:] |= cut_or_drop[:-1]
+        bL_sm = gaussian_filter1d(b_mid_np[:, 0, :2], 2.5, axis=0)
+        bR_sm = gaussian_filter1d(b_mid_np[:, 1, :2], 2.5, axis=0)
+        vL_xy = np.gradient(bL_sm, DT_S, axis=0)
+        vR_xy = np.gradient(bR_sm, DT_S, axis=0)
+        hip_lr = j_hip_np[:, 0, :2] - j_hip_np[:, 1, :2]
+        hip_yaw = np.unwrap(np.arctan2(hip_lr[:, 1], hip_lr[:, 0]))
+        om_z = gaussian_filter1d(np.gradient(hip_yaw, DT_S), 2.5)
+        dr_lr = bL_sm - bR_sm
+        v_rigid_diff = np.column_stack([-om_z * dr_lr[:, 1], om_z * dr_lr[:, 0]])
+        v_nonrigid_raw = np.linalg.norm((vL_xy - vR_xy) - v_rigid_diff, axis=-1)
+        v_nonrigid_raw[cut_guard] = 0.0
+        v_nonrigid = gaussian_filter1d(v_nonrigid_raw, 2.5)
+        v_com_xy = vel_com[:, :2]
+        v_foot_vs_com = np.stack([
+            np.linalg.norm(vL_xy - v_com_xy, axis=-1),
+            np.linalg.norm(vR_xy - v_com_xy, axis=-1),
+        ], axis=-1)
+        v_foot_vs_com[cut_guard] = 0.0
 
         # Direct 2D lift evidence + perspective-compensated pairwise ankle lift (gated when boot sole sits on the ice)
         foot_ok = (self.anat_foot_conf_np[:, :, 0] > 0.35) & (self.anat_foot_conf_np[:, :, 2] > 0.35)
@@ -1337,40 +1371,95 @@ class CoupledBodySkateSolver:
 
         z_com = np.clip(com_smooth[:, 2], 0.45, 1.35)
         p_zmp = com_smooth[:, :2] - (z_com[:, None] / GRAVITY_M_S2) * np.clip(acc[:, :2], -9.0, 9.0)
-        d_zmp_L = np.linalg.norm(o_sk[:, 0, :2] - p_zmp, axis=-1)
-        d_zmp_R = np.linalg.norm(o_sk[:, 1, :2] - p_zmp, axis=-1)
-        d_zmp_both = point_to_segment_dist_xy(p_zmp, o_sk[:, 0, :2], o_sk[:, 1, :2])
-        stance_span = np.linalg.norm(o_sk[:, 0, :2] - o_sk[:, 1, :2], axis=-1)
+        d_zmp_L = np.linalg.norm(b_mid_np[:, 0, :2] - p_zmp, axis=-1)
+        d_zmp_R = np.linalg.norm(b_mid_np[:, 1, :2] - p_zmp, axis=-1)
+        d_zmp_both = point_to_segment_dist_xy(p_zmp, b_mid_np[:, 0, :2], b_mid_np[:, 1, :2])
+        stance_span = np.linalg.norm(b_mid_np[:, 0, :2] - b_mid_np[:, 1, :2], axis=-1)
         zmp_both_rad = np.where(stance_span > 0.45, 0.30, 0.22)
 
-        wide_two_foot = (
-            (
-                (~self.spin_zone)
-                & (~self.jump_spin_zone)
-                & (~self.boots_offscreen)
-                & (~self.hand_support)
-                & both_ank_ok
-                & (self.d_lr_ice_np < 0.92)
-                & (stance_span > 0.34)
-            )[:, None]
-            & (self.dz_pri_ank_np < 0.065)
-        ).astype(np.float64)
+        # True two-foot ZMP weight-sharing cue: p_zmp lies strictly between both blades and close to the L-R segment
+        lr_vec = b_mid_np[:, 1, :2] - b_mid_np[:, 0, :2]
+        lr_len2 = np.maximum((lr_vec ** 2).sum(-1), 1e-4)
+        u_zmp = ((p_zmp - b_mid_np[:, 0, :2]) * lr_vec).sum(-1) / lr_len2
+        zmp_centered = np.clip(1.0 - np.abs(u_zmp - 0.5) / 0.42, 0.0, 1.0)
+        zmp_shared = (
+            zmp_centered
+            * np.clip((stance_span - 0.15) / 0.12, 0.0, 1.0)
+            * np.clip(1.0 - d_zmp_both / 0.24, 0.0, 1.0)
+        )
+
+        # Pointed-toe free-leg elevation: for non-toepick/non-heel-glide frames, a real gliding blade has low B_mid too
+        is_pivot_or_tip = (heel_gate > 0.35) | (toe_gate > 0.35) | (self.toe_pick_mask_np > 0.25)
+        low_eff = np.where(is_pivot_or_tip, low, np.maximum(low, 0.75 * b_mid_np[:, :, 2]))
+
+        # Perspective ray-to-ice lift cue (breaks monocular depth-height suction without penalizing wide two-foot glides)
+        d_lr_pri = getattr(self, "d_lr_pri_np", None)
+        d_lr_ice = getattr(self, "d_lr_ice_np", None)
+        if d_lr_pri is not None and d_lr_ice is not None:
+            ray_inflate = np.where(d_lr_ice < 20.0, np.clip((d_lr_ice - d_lr_pri - 0.36) / 0.30, 0.0, 1.5), 0.0)
+            obs_ft_v = 0.5 * (self.anat_foot_uv_np[:, :, 0, 1] + self.anat_foot_uv_np[:, :, 2, 1])
+            both_ft_ok = foot_ok[:, 0] & foot_ok[:, 1]
+            dv_pair_up = np.zeros((self.n, 2), dtype=np.float64)
+            dv_pair_up[both_ft_ok, 0] = np.maximum(0.0, obs_ft_v[both_ft_ok, 1] - obs_ft_v[both_ft_ok, 0])
+            dv_pair_up[both_ft_ok, 1] = np.maximum(0.0, obs_ft_v[both_ft_ok, 0] - obs_ft_v[both_ft_ok, 1])
+            ray_lift_pen = ray_inflate[:, None] * np.clip((dv_pair_up - 10.0) / 10.0, 0.0, 1.2) * 1.6
+        else:
+            ray_lift_pen = np.zeros((self.n, 2), dtype=np.float64)
+
+        dz_pri_bl = getattr(self, "dz_pri_blade_np", None)
+        if dz_pri_bl is not None:
+            pri_lift_pen = (
+                np.clip((dz_pri_bl - 0.045) / 0.055, 0.0, 1.5)
+                * np.clip((speed_xy - 1.5) / 1.5, 0.0, 1.0)[:, None]
+                * (~self.standing_lock)[:, None]
+                * 1.15
+            )
+        else:
+            pri_lift_pen = np.zeros((self.n, 2), dtype=np.float64)
+
+        v_swing_excess = np.stack([
+            np.maximum(0.0, v_foot_vs_com[:, 0] - v_foot_vs_com[:, 1] - 0.65),
+            np.maximum(0.0, v_foot_vs_com[:, 1] - v_foot_vs_com[:, 0] - 0.65),
+        ], axis=-1)
+        swing_on_pen = (
+            np.clip(v_swing_excess / 0.85, 0.0, 2.0)
+            * np.clip((v_nonrigid - 1.35) / 0.65, 0.0, 1.0)[:, None]
+            * np.clip((speed_xy - 1.5) / 1.2, 0.0, 1.0)[:, None]
+            * (~self.standing_lock)[:, None]
+            * 1.10
+        )
 
         on_cost = (
-            np.minimum(40.0, (np.abs(low) / 0.018) ** 1.60)
+            np.minimum(40.0, (np.abs(low_eff) / 0.018) ** 1.60)
             + 0.25 * np.minimum(np.abs(vel_z) / 0.65, 3.0)
             + lift_2d_pen
+            + ray_lift_pen
+            + pri_lift_pen
+            + swing_on_pen
             + 6.5 * self.knee_down_np
         )
+        # ZMP-shared co-gliding off_cost (removes one-way wide_two_foot suction ratchet while locking genuine co-gliding 2F)
+        coglide_gate = np.clip(1.0 - (v_nonrigid - 1.60) / 0.90, 0.0, 1.0)[:, None]
+        off_base = 0.28 + 0.72 * zmp_shared[:, None]
+        if warmstart_release:
+            # Break warm-start suction hysteresis on initial local-refine contact pass: do not let a previously
+            # sucked flat low_eff=2mm keep both feet locked when 2D/prior cues only modestly favor single-foot lift.
+            off_base = 0.08 + 0.62 * zmp_shared[:, None]
         off_cost = (
-            (
-                0.75 * np.clip(1.0 - np.maximum(low, 0.0) / 0.026, 0.0, 1.0) * np.clip(1.0 - lift_2d_pen / 1.50, 0.0, 1.0)
-                + 0.95 * wide_two_foot
-            )
+            off_base
+            * np.clip(1.0 - np.maximum(low_eff, 0.0) / 0.022, 0.0, 1.0)
+            * np.clip(1.0 - (lift_2d_pen + ray_lift_pen + pri_lift_pen * (0.85 if warmstart_release else 0.0) + swing_on_pen) / 1.20, 0.0, 1.0)
+            * coglide_gate
             * (1.0 - self.knee_down_np)
         )
         w_geom = np.where(self.transition_unsure[:, None], 0.35, 0.95)
-        moving_both_pen = 0.15 * np.clip((speed_xy - 2.2) / 2.0, 0.0, 1.0) * (1.0 - np.clip((stance_span - 0.34) / 0.12, 0.0, 1.0))
+        moving_both_pen = 0.20 * np.clip((speed_xy - 2.0) / 2.2, 0.0, 1.0) * (1.0 - 0.80 * zmp_shared)
+        scissor_both_pen = (
+            1.40
+            * np.clip((v_nonrigid - 1.90) / 1.00, 0.0, 3.0)
+            * np.clip((speed_xy - 1.2) / 1.0, 0.0, 1.0)
+            * (~self.standing_lock)
+        )
         any_kd_np = np.max(self.knee_down_np, axis=1)
         any_palm_np = np.max(self.palm_support_np, axis=1) if self.palm_support_np.size else np.zeros(self.n, dtype=np.float32)
         any_body_sup_np = np.maximum(any_kd_np, any_palm_np)
@@ -1380,17 +1469,21 @@ class CoupledBodySkateSolver:
             on = np.asarray(s_bits, dtype=np.float64)
             c = (w_geom * (on_cost * on + off_cost * (1.0 - on))).sum(axis=1)
             if s_idx == 1:
-                c += np.where(self.transition_unsure, 0.0, (1.0 - any_body_sup_np) * 1.8 * np.maximum(0.0, d_zmp_L - 0.28) / 0.18)
+                c += np.where(self.transition_unsure, 0.0, (1.0 - any_body_sup_np) * 1.5 * np.maximum(0.0, d_zmp_L - 0.34) / 0.20)
                 c += 2.8 * self.toe_pick_mask_np[:, 1]
                 c[self.spin_support_foot == 1] += 8.0
                 c[self.standing_lock] += 3.5
             elif s_idx == 2:
-                c += np.where(self.transition_unsure, 0.0, (1.0 - any_body_sup_np) * 1.8 * np.maximum(0.0, d_zmp_R - 0.28) / 0.18)
+                c += np.where(self.transition_unsure, 0.0, (1.0 - any_body_sup_np) * 1.5 * np.maximum(0.0, d_zmp_R - 0.34) / 0.20)
                 c += 2.8 * self.toe_pick_mask_np[:, 0]
                 c[self.spin_support_foot == 0] += 8.0
                 c[self.standing_lock] += 3.5
             elif s_idx == 3:
-                c += np.where(self.transition_unsure, 0.0, 1.8 * np.maximum(0.0, d_zmp_both - zmp_both_rad) / 0.18) + moving_both_pen
+                c += (
+                    np.where(self.transition_unsure, 0.0, 1.5 * np.maximum(0.0, d_zmp_both - zmp_both_rad) / 0.20)
+                    + moving_both_pen
+                    + scissor_both_pen
+                )
                 c[self.spin_support_foot >= 0] += 7.5
             else:
                 c[self.spin_support_foot >= 0] += 15.0
@@ -1407,7 +1500,7 @@ class CoupledBodySkateSolver:
                 c += np.where(self.flight_lock | self.hand_support, 0.0, np.where(true_hop, 0.30 * ballistic_err, base_air_pen))
             costs.append(c)
 
-        change = np.where(self.transition_unsure, 0.38, 0.075)
+        change = np.where(self.transition_unsure, 0.38, 0.085)
         cp = forward_backward_hmm(np.stack(costs, axis=1), change, self.shot_cuts)
         cp[self.spin_support_foot == 0] = np.array([0.0, 1.0, 0.0, 0.0])
         cp[self.spin_support_foot == 1] = np.array([0.0, 0.0, 1.0, 0.0])
@@ -1761,11 +1854,16 @@ class CoupledBodySkateSolver:
         # 4. Symmetric 3-Mode Straight-Blade Ice Contact + Kneeling Support & Non-Holonomic Skating Physics!
         cp = self.contact_prob
         on_foot = cp @ self.bits_t
+        # Suppress only the minority foot below 0.35 so soft L/R uncertainty never pins BOTH feet flat onto z=0,
+        # while preserving full grounding weight on the majority foot (and on both feet when cp_both is high).
+        is_majority = on_foot >= (on_foot.amax(dim=-1, keepdim=True) - 1e-6)
+        on_minor_sharp = ((on_foot - 0.35) / 0.65).clamp(0.0, 1.0).pow(1.45)
+        on_foot_eff = torch.where(is_majority, on_foot, on_minor_sharp)
         kd_w = self.knee_down_t
         any_kd = kd_w.amax(dim=-1)
         any_palm = self.palm_support_t.amax(dim=-1) if self.palm_support_t is not None else torch.zeros_like(any_kd)
         any_body_sup = torch.maximum(any_kd, any_palm)
-        ground_w = on_foot.pow(1.35) * (1.0 - kd_w)
+        ground_w = on_foot_eff.pow(1.35) * (1.0 - kd_w)
         flat_frac = (1.0 - self.heel_lift_gate - self.toe_lift_gate).clamp_min(0.0)
         flat_w = ground_w * flat_frac
         tip_w = ground_w * self.heel_lift_gate
@@ -1895,7 +1993,7 @@ class CoupledBodySkateSolver:
             )
         )
 
-        w_sup_bl = on_foot[1:-1] * (1.0 - kd_w[1:-1])
+        w_sup_bl = on_foot_eff[1:-1] * (1.0 - kd_w[1:-1])
         w_sup_kn = kd_w[1:-1]
         w_sup_sum = (w_sup_bl + w_sup_kn).sum(dim=-1, keepdim=True)
         c_sup_xy = (

@@ -35,6 +35,7 @@
     1,
     12800
   ],
+  "judges_side_y_sign": -1,
   "opening_hand_support": {
     "side": "left",
     "range": [32.30, 33.04],
@@ -97,7 +98,8 @@
       "kind": "jump"
     },
     {
-      "name": "飞燕式旋转",
+      "name": "跳进燕式旋转",
+      "code": "FCSp",
       "range": [
         90.3,
         100.86
@@ -114,7 +116,8 @@
       "kind": "jump"
     },
     {
-      "name": "节目后段第一组旋转",
+      "name": "换足联合旋转",
+      "code": "CCoSp",
       "range": [
         171.36,
         185.1
@@ -122,12 +125,20 @@
       "kind": "spin"
     },
     {
-      "name": "节目后段第二组旋转",
+      "name": "躬身旋转",
+      "code": "LSp",
       "range": [
         188.6,
         197.28
       ],
       "kind": "spin"
+    }
+  ],
+  "step_sequences": [
+    {
+      "code": "StSq",
+      "range": [124.0, 169.5],
+      "pts_range": [1587200, 2169600]
     }
   ],
   "flights": [
@@ -444,6 +455,7 @@
   ],
   "spin_holds": [
     {
+      "name": "FCSp_camel",
       "range": [
         90.98,
         95.13
@@ -453,6 +465,7 @@
       "source": "左腿直伸，在正侧面的原片中踝与髋近高；向镜头转来时按相邻周次延续。"
     },
     {
+      "name": "FCSp_bent_camel",
       "range": [
         95.6,
         95.98
@@ -462,6 +475,7 @@
       "source": "屈左膝向面包圈变姿，右脚继续支撑。"
     },
     {
+      "name": "FCSp_donut_catch",
       "range": [
         96.0,
         98.65
@@ -472,6 +486,7 @@
       "source": "01:36.000 至 01:38.650 面包圈姿态，手持续抓住左冰刀后中段随右脚旋转。"
     },
     {
+      "name": "CCoSp_camel_L",
       "range": [
         171.98,
         174.1
@@ -481,6 +496,7 @@
       "source": "右浮腿向后直伸。"
     },
     {
+      "name": "CCoSp_sit_L",
       "range": [
         175.2,
         177.94
@@ -490,16 +506,19 @@
       "source": "低蹲滑行，右浮腿向前打开。"
     },
     {
+      "name": "CCoSp_catch_R",
       "range": [
         180.34,
         184.79
       ],
       "support": "right",
       "form": "catch",
+      "variation": "i_spin",
       "grasp": "nearest",
       "source": "右脚支撑，左鞋从身前抬起至头顶，抓鞋持续过多个转向。"
     },
     {
+      "name": "LSp_layback",
       "range": [
         189.34,
         192.82
@@ -509,22 +528,26 @@
       "source": "左脚支撑，右膝弯曲、右小腿位于身后。"
     },
     {
+      "name": "LSp_catch_onehand",
       "range": [
         192.9,
         195.6
       ],
       "support": "left",
       "form": "catch",
+      "variation": "side_catch",
       "grasp": "nearest",
       "source": "02:52 后续第二组旋转中，03:12.880 手已向右鞋合拢；03:13.080 起侧视连续数圈可见手与屈膝后的右鞋一起运动，随后抬向头顶。"
     },
     {
+      "name": "LSp_biellmann",
       "range": [
         195.62,
         197.27
       ],
       "support": "left",
       "form": "catch",
+      "variation": "biellmann",
       "grasp": "both",
       "source": "双手在头顶抓住右鞋。"
     }
