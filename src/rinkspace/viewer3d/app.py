@@ -11,7 +11,7 @@ from aitviewer.renderables.meshes import Meshes
 from aitviewer.renderables.lines import Lines
 from aitviewer.renderables.skeletons import Skeletons
 from aitviewer.renderables.spheres import Spheres
-from .data import ExposureClock, ResultCatalog, CachedSequence, digest, shell_triangles, ribbon_triangles, simplify_curve, programme_body_presentation
+from .data import ExposureClock, ResultCatalog, CachedSequence, digest, shell_triangles, ribbon_triangles, simplify_curve, programme_body_presentation, uses_legacy_presentation
 from .framing import body_view_near, fit_comparison_camera, comparison_panel_sizes
 from .imgui_buffers import install_dynamic_buffers
 from .source import (SourceVideo, SupportObservations, region_outline, source_value, observation_used,
@@ -34,7 +34,7 @@ def registered_programme_presentation(catalog, variant, parameter_sha256):
             or not (bound or result_sha256)):
         raise ValueError('Saved viewer data cannot be matched to the registered programme trajectory')
     config = catalog.config
-    if config.get('programme') == 'okada_mei_sp':
+    if uses_legacy_presentation(catalog):
         return
     config.update(programme_body_presentation())
     if stature is not None and stature.shape == () and stature.dtype.kind in 'fiu' and np.isfinite(stature) and stature > 0:
@@ -1192,7 +1192,7 @@ class ResultsPlayer(Viewer):
             if bool(s['source_identity_suspect'][f]):imgui.text_colored('本帧存在左右身份疑点',1.,.45,.35)
             imgui.text('统一世界坐标：Z 向上；单位：米')
             imgui.text('显示尺度：%.9g 米 / 场景单位'%self.catalog.scale)
-            if self.catalog.config.get('programme') == 'okada_mei_sp' or 'template_version' in s:
+            if uses_legacy_presentation(self.catalog) or 'template_version' in s:
                 imgui.text_wrapped('体型沿用原实验的近似身高假设。三维显示用于查错，不代表鞋刀或接冰已准确。')
             else:
                 stature=self.catalog.config.get('stature_barefoot_m')
@@ -1206,13 +1206,14 @@ class ResultsPlayer(Viewer):
 def main():
     parser=argparse.ArgumentParser(description='RinkSpace saved result player')
     parser.add_argument('--project');parser.add_argument('--data-root');parser.add_argument('--config')
+    parser.add_argument('--event-profile', help='Event profile with a configured programme viewer')
     parser.add_argument('--variant');parser.add_argument('--fresh',action='store_true')
     parser.add_argument('--registered-parameter-sha256', help='Open the checksum-bound programme replay with shared presentation defaults')
     parser.add_argument('--registered-mesh', type=Path, help='Exact reviewed mesh named by the selected programme registration')
     parser.add_argument('--check', action='store_true', help='Read and verify the saved replay and report its footwear route without opening a window')
     parser.add_argument('--self-check',action='store_true',help='Verify this application against its own rendered frames; exits after checks')
     args=parser.parse_args()
-    catalog=ResultCatalog(args.project,args.data_root,args.config)
+    catalog=ResultCatalog(args.project,args.data_root,args.config,profile=args.event_profile)
     catalog.registered_mesh = args.registered_mesh
     variant = catalog.variant(args.variant or catalog.config['default_variant'])
     if args.registered_parameter_sha256:

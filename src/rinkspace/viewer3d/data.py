@@ -16,6 +16,18 @@ HAND_POSE_SCHEMA='rinkspace.hand-local-R.v1'
 HAND_MEAN_CONVENTION='flat_hand_mean=True; actual local rotations; no additive mean'
 
 
+def uses_legacy_presentation(catalog):
+    """Keep the original viewer layout only for the legacy event and programme."""
+    from rinkspace.event_profile import LEGACY
+
+    if LEGACY is None or LEGACY.viewer_config is None:
+        return False
+    profile = getattr(catalog, "profile", None)
+    return ((profile is None or profile.directory == LEGACY.directory)
+            and catalog.config.get("event", LEGACY.event_id) == LEGACY.event_id
+            and catalog.config.get("programme") == LEGACY.viewer_config.parent.name)
+
+
 def programme_body_presentation():
     """Body and separate footwear materials, opening in 3D perspective free view."""
     return dict(trajectory_reference='com',initial_view='free',initial_wear_inspection=False,
@@ -283,12 +295,28 @@ class ResultCatalog:
     saved scalar wins unless an equal explicit value is declared in the config).
     Omitting the new scene/scale options preserves the historical binding.
     """
-    def __init__(self,project=None,data_root=None,config=None):
+    def __init__(self,project=None,data_root=None,config=None,*,profile=None):
+        if profile is not None and config is not None:
+            raise ValueError("Choose an event profile or an explicit viewer config")
+        self.profile = None
+        if config is None:
+            from rinkspace.event_profile import resolve_profile
+            self.profile = resolve_profile(profile)
+            if self.profile.viewer_config is None:
+                raise ValueError("No viewer config for this event")
+            if profile is not None and project and Path(project).resolve() != self.profile.project:
+                raise ValueError("Viewer project differs from event profile")
+            project = project or self.profile.project
+            config = Path(project) / self.profile.viewer_config.relative_to(self.profile.project)
         self.project=Path(project or Path(__file__).resolve().parents[3]).resolve()
         self.assets=AssetStore(self.project,data_root=data_root)
         self.data_root=Path(self.assets.data)
-        self.config_path=Path(config or self.project/'events/ankara_2026/programmes/okada_mei_sp/viewer3d_s01.json')
+        self.config_path=Path(config)
         self.config=json.loads(self.config_path.read_text(encoding='utf8'))
+        if self.profile is not None:
+            if (self.config.get("event", self.profile.event_id) != self.profile.event_id
+                    or self.config.get("programme", self.config_path.parent.name) != self.config_path.parent.name):
+                raise ValueError("Viewer config differs from its event or programme")
         metric_base=self.config.get('metric_binding_base','project')
         if metric_base not in ('project','data'):raise ValueError('Invalid metric_binding_base: '+str(metric_base))
         self.root=self.data_root/self.config['source_run']
@@ -389,7 +417,14 @@ class ResultCatalog:
             if flags.shape!=self.pts.shape or flags.dtype.kind!='b':
                 raise ValueError('Source identity warnings must be boolean and match the clip exposures')
             return flags.copy(),digest(self.root/'input.npz')
-        path=self.project/'events/ankara_2026/programmes/okada_mei_sp/body_s01_joint_candidate_20261029.npz'
+        from rinkspace.event_profile import resolve_profile
+        event = resolve_profile(getattr(self, "profile", None))
+        if event.viewer_identity is None:
+            raise ValueError("Configure a source_identity_field or viewer_identity for this event")
+        if (self.config.get("event", event.event_id) != event.event_id
+                or self.config.get("programme", event.viewer_identity.parent.name) != event.viewer_identity.parent.name):
+            raise ValueError("Viewer identity belongs to a different event or programme")
+        path = self.project / event.viewer_identity.relative_to(event.project)
         raw=path.read_bytes()
         with np.load(BytesIO(raw),allow_pickle=False) as z:
             if 'pts' in z:np.testing.assert_array_equal(z['pts'],self.pts)

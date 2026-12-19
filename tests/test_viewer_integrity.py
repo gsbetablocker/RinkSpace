@@ -225,7 +225,10 @@ def test_scratch_mesh_lifecycle_through_warm_opens_and_indexed_registrations(tmp
         c.config_path = c.root / 'viewer3d.json'
         c.config = dict(source_run=str(c.root), shot='shot_' + name, variants=c.variants)
         if bound:
-            c.config.update(event='e', programme='p')
+            # This programme supplies its own warnings, independent of the historical viewer.
+            c.config.update(event='e', programme='p', source_identity_field='source_identity_suspect')
+            c.packet = dict(c.packet, source_identity_suspect=np.array([False, True, False]))
+            write_npz(c.root/'input.npz', **c.packet)
         c.config_path.write_text(json.dumps(c.config))
         c.cache_root = data / 'cache/results3d' / c.config['shot']
         return c

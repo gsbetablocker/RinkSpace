@@ -1700,10 +1700,7 @@ def test_cli_programme_analytics(tmp_path) -> None:
 
 
 def test_auto_glide_windows(tmp_path) -> None:
-    import pytest
-
-    pytest.importorskip("torch", reason="The local body refiner uses PyTorch")
-    from calibration.program_tracking.body_tracking.coupled_local_refiner import build_auto_glide_windows
+    from calibration.program_tracking.body_tracking.refinement_inputs import build_auto_glide_windows
 
     packet, events, _ = _synthetic_programme()
     (tmp_path / "events.json").write_text(json.dumps(events), encoding="utf-8")

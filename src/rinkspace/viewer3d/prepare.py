@@ -383,7 +383,15 @@ def _write_variant_cache(catalog, v, identity, staging, surface, scope=None):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--project');p.add_argument('--data-root');p.add_argument('--config');p.add_argument('--variant');p.add_argument('--all',action='store_true');a=p.parse_args();catalog=ResultCatalog(a.project,a.data_root,a.config)
+    p = argparse.ArgumentParser()
+    p.add_argument('--project')
+    p.add_argument('--data-root')
+    p.add_argument('--config')
+    p.add_argument('--event-profile', help='Event profile with a configured programme viewer')
+    p.add_argument('--variant')
+    p.add_argument('--all', action='store_true')
+    a = p.parse_args()
+    catalog = ResultCatalog(a.project, a.data_root, a.config, profile=a.event_profile)
     variants=catalog.variants if a.all else [catalog.variant(a.variant or catalog.config['default_variant'])]
     for v in variants:
         prepare_variant(catalog,v)

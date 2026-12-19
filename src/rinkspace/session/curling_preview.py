@@ -11,7 +11,8 @@ from ..review.fonts import review_font
 from ..core.native import NativeCore, NativeError
 from ..domain.entity_graph import _code
 from ..path_policy import guard_project_write
-from ..domain.measurement import POLICY_ID, required_measurement
+from ..domain.measurement import required_measurement
+from ..event_profile import resolve_profile
 
 INK = '#243c50'
 TEAL = '#087f83'
@@ -30,8 +31,9 @@ def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)+'\n', encoding='utf-8')
 
 
-def import_current(directory, output):
+def import_current(directory, output, *, profile=None):
     """Extract only curling/Lane inventory; do not resolve cameras or artwork."""
+    event = resolve_profile(profile)
     directory = Path(directory).resolve(strict=True)
     model = json.loads((directory/'model.json').read_text(encoding='utf-8-sig'))
     family = model['scene']['structural_family']
@@ -62,14 +64,14 @@ def import_current(directory, output):
         paths.append(item)
     if len(paths) != 48 or len({p['generated_code'] for p in paths}) != 48:
         raise ValueError('curling/Lane inventory must contain 32 ring paths, 4 connections and 12 physical edges')
-    scene = {'schema':'rinkspace.curling_lane.v1', 'scene_id':'ankara_2026.curling_lane', 'revision':1,
+    scene = {'schema':'rinkspace.curling_lane.v1', 'scene_id':event.event_id + '.curling_lane', 'revision':1,
              'status':'unfitted_structure_candidate', 'coordinate_unit':'rink_length_L_equals_1',
              'dimensions_status':'尚未重新拟合；米制未验证', 'source_model':str(directory/'model.json'),
              'source_parameters':str(directory/'parameters.npz'),
              'native_family':'shared_geometry_v2', 'shared_geometry_options':7, 'board':[.5,b[0]/2,*b[1:]],
              'shared_layout':sum(blocks, []), 'curling_parameters':blocks[0], 'lane_parameters':blocks[1],
              'native_layout_note':'完整33值仅匹配现有共享ABI；本子集仅求值冰壶及Lane，不导入其他实体。',
-             'measurement_policy_id':POLICY_ID, 'paths':paths, 'constraints':{'F_R_columns':True,'paired_centres_same_y':True,'equal_row_pitch':True,'equal_bottom_top_long_side_clearance':True,'lane_left_not_before_left_goal_line':True,
+             'measurement_policy_id':event.measurement_policy_id, 'paths':paths, 'constraints':{'F_R_columns':True,'paired_centres_same_y':True,'equal_row_pitch':True,'equal_bottom_top_long_side_clearance':True,'lane_left_not_before_left_goal_line':True,
              'common_four_ring_radii':True,'equal_lane_width':True,'collinear_lane_right_edges':True,
              'lane_left_closed':False,'equal_lane_lengths':False,'connection_end_equals_lane_right':False},
              'new_source_observations':0, 'fit_executed':False, 'user_approval':'not_reviewed'}

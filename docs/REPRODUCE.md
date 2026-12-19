@@ -5,6 +5,8 @@ The CPU report uses the published trajectory, camera identity and event annotati
 <a id="small-checkout"></a>
 ## 1. 只取一个示例
 
+如果已经拿到单节目 ZIP，可以跳到[核对摘要与解压复算](RELEASING.md#读者拿到-zip-后)。
+
 在新目录执行。已有完整仓库的读者从第 2 步开始。稀疏检出会改变当前副本中可见的文件，因此建议为试用单独克隆。下例只取源码、基础测试、公开清单和冈田节目的五份输入。全历史参数、原片和 LFS 模型都不参与此示例。
 
 ~~~powershell
@@ -47,6 +49,12 @@ Open `../okada-report/report.html` locally. Check `provenance` in `analysis_repo
 | `has_camera_los` / `metric_scale_verified` / `accuracy_accepted` | `false` / `false` / `false` |
 
 报告检查相机文件的身份。示例不加载相机光心进行视线分解，也不传入额外观测包。首页图从 `timeline` 取 `com_x_m`、`com_y_m`、`speed_kmh` 和 `t_prog_s`，按 30 秒分段着色，以 `lower_body_inferred` 标记虚线。时间原点为本节目人体段首个原生 PTS。质心投影和冰刀接触点是两种不同的量。
+
+### 如何读这些数值
+
+- SP 表示短节目，FS 表示自由滑。一次原生曝光对应原片上的一个图像采样时刻，由整数 PTS 和时基共同定位。
+- 冻结场地表示相机或人体拟合时沿用已登记的冰场几何。采用参考尺寸换算米制后，距离和速度仍依赖这一尺度假设。
+- 下半身推断标记指出需要借助模型补足的信息。`provisional_final` 表示当前指定版。独立尺度和精度验收分别看 `metric_scale_verified` 和 `accuracy_accepted`。
 
 ## 4. 按原片 PTS 查询三维坐标
 

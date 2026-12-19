@@ -14,10 +14,11 @@ from pathlib import Path
 
 import numpy as np
 
+from .event_profile import LEGACY_SCALE, resolve_profile
 from .storage import AssetStore
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SCALE = ROOT/'configs/rink_model/ankara_2026_metric_scale_assumed_v1.json'
+DEFAULT_SCALE = LEGACY_SCALE
 
 
 def file_sha256(path):
@@ -137,8 +138,19 @@ class AssumedMetricScale:
             raise ValueError('Design-derived metres must remain metric_assumed')
 
     @classmethod
-    def load(cls, path=DEFAULT_SCALE, *, scene_path=None):
-        assets = AssetStore(ROOT)
+    def load(cls, path=None, *, scene_path=None, profile=None):
+        if profile is not None:
+            if path is not None:
+                raise ValueError('Choose a scale path or an event profile')
+            event = resolve_profile(profile)
+            path, project = event.metric_scale, event.project
+        else:
+            project = ROOT
+            if path is None:
+                path = DEFAULT_SCALE
+        if path is None:
+            raise ValueError('No metric scale configured for this event')
+        assets = AssetStore(project)
         record = json.loads(assets.source(path).read_text(encoding='utf8'))
         version = record.get('schema_version')
         if version not in ('rinkspace.assumed-uniform-metric-scale.v1',
@@ -162,7 +174,7 @@ class AssumedMetricScale:
             raise ValueError('User design-size provenance changed')
         result = cls(scale, record)
         if scene_path is not None:
-            result.require_native_scene(scene_path)
+            result.require_native_scene(assets.source(scene_path))
         return result
 
     def require_native_scene(self, path):

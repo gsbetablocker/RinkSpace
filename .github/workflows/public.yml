@@ -40,13 +40,20 @@ jobs:
             /environments/
             **/*.md
             /events/ankara_2026/public_results.json
+            /events/ankara_2026/report_reference.json
+            /events/ankara_2026/profile.json
+            /events/ankara_2026/scene/field/model.json
+            /events/ankara_2026/scene/current_fit.json
+            /events/ankara_2026/scene/s14_boards_1118.json
+            /events/ankara_2026/scene/field/lane4_side_1118.npz
+            /events/ankara_2026/scene/field/crease_offset_1118.json
             /events/ankara_2026/programmes/okada_mei_sp/source_datasets/shot1_baseline.json
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Check documentation links
         run: python -B scripts/check_github_readiness.py --docs-only
-      - name: Select the five files per programme
+      - name: Select programme inputs and registered scene assets
         shell: python
         run: |
           import json, subprocess
@@ -56,6 +63,10 @@ jobs:
           assert len(rows) == 5
           keys = ('current', 'parameter', 'events', 'camera_registration', 'camera_parameter')
           paths = ['/' + (index.parent / row[key]).as_posix() for row in rows.values() for key in keys]
+          model = index.parent / "scene/field/model.json"
+          for ref in json.loads(model.read_bytes())["advertisement_assets"]:
+              asset = (model.parent / ref["path"]).resolve().relative_to(Path.cwd().resolve())
+              paths.append("/" + asset.as_posix())
           subprocess.run(['git', 'sparse-checkout', 'add', '--stdin'], input='\n'.join(paths) + '\n',
                          text=True, check=True)
       - name: Install reference dependencies on Windows
@@ -83,6 +94,8 @@ jobs:
           python -m pytest -q tests/test_geometry.py tests/test_motion.py tests/test_mosaic.py
           tests/test_demo.py tests/test_github_readiness.py tests/test_public_results.py
           tests/test_programme_analytics.py tests/test_registered_body_motion.py
+          tests/test_refinement_inputs.py tests/test_event_profile.py tests/test_measurement_policy.py
+          tests/test_prepare_geometry_contracts.py tests/test_public_release.py
       - name: Reproduce every registered report with the installed wheel
         env:
           RINKSPACE_DATA_ROOT: ${{ runner.temp }}/empty-data
@@ -90,8 +103,12 @@ jobs:
         run: |
           import json, subprocess, sys, tempfile
           from pathlib import Path
+          sys.path.insert(0, str(Path("scripts").resolve()))
+          from public_release import check_report
           index = Path("events/ankara_2026/public_results.json").resolve()
           rows = json.loads(index.read_bytes())["programmes"]
+          reference = json.loads(index.with_name("report_reference.json").read_bytes())
+          assert set(reference["programmes"]) == set(rows)
           total = 0
           with tempfile.TemporaryDirectory() as directory:
               for key, row in rows.items():
@@ -99,7 +116,9 @@ jobs:
                   subprocess.run([sys.executable, "-I", "-m", "rinkspace", "programme-analytics",
                                   "--public-index", str(index), "--programme-id", key, "--output-dir", str(out)],
                                  cwd=directory, check=True)
-                  result = json.loads((out / "analysis_report.json").read_bytes())["provenance"]
+                  report = json.loads((out / "analysis_report.json").read_bytes())
+                  check_report(reference, report, key)
+                  result = report["provenance"]
                   record = json.loads((index.parent / row["current"]).read_bytes())
                   assert result["programme_id"] == key
                   assert result["parameter_sha256"] == row["sha256"]

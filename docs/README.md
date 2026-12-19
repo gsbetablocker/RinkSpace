@@ -2,6 +2,7 @@
 
 | 要完成的事 | 从哪里开始 |
 |---|---|
+| 查看进展与复算包 | [项目进展](../ROADMAP.md) · [版本记录](../CHANGELOG.md) · [验证发布包](RELEASING.md) |
 | 重算一套短节目 | [轻量下载和复算](REPRODUCE.md) → [安卡拉节目索引](../events/ankara_2026/README.md) → [原片与数值来源](GITHUB_REVIEW.md) |
 | 读懂报告 | [坐标、时钟与模块](ARCHITECTURE.md) → [实际实现范围](REBUILD.md) → [验证与误差](VALIDATION.md) |
 | 处理新节目 | [建场与观测准入](rink_model/BUILD_SPEC.md) → [分镜与相机](PTZ_RECONSTRUCTION.md) → [批量自动重建和验收](PTZ_AUTOMATION.md) |

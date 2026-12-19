@@ -8,10 +8,12 @@ from dataclasses import dataclass
 import math
 import re
 from typing import Mapping
+from ..event_profile import CURRENT_POLICY, LEGACY
 from .contracts import ContractError
 from .print_assets import PrintCurveBinding
 
-POLICY_ID = 'ankara_2026.curve_measurement.user_20261024.v3'
+# Preserve identifiers in frozen inputs. Both IDs use the same v3 rules.
+POLICY_ID = LEGACY.measurement_policy_id if LEGACY else CURRENT_POLICY
 CANONICAL_MEASUREMENTS = frozenset({'centreline', 'contour', 'material_point'})
 FORBIDDEN_DEFINITION_CHANNELS = frozenset({
     'original_measurement', 'original_descriptor', 'legacy_measurement', 'measurement_definition',
@@ -43,13 +45,15 @@ def _name(label: str) -> str:
 
 def measurement_rule(label: str, feature_kind: str = 'finite_curve', *,
                      surface: str | None = None, print_binding: PrintCurveBinding | None = None,
-                     material_shape: str | None = None) -> MeasurementRule:
+                     material_shape: str | None = None, policy_id: str = POLICY_ID) -> MeasurementRule:
     """Use an identified print boundary's own meaning, never its label spelling."""
+    if policy_id not in (CURRENT_POLICY, POLICY_ID):
+        raise MeasurementPolicyError("Unknown current measurement policy", {"policy_id": policy_id})
     if material_shape is not None:
         if (material_shape != 'filled_disk' or surface != 'ice' or
                 feature_kind != 'finite_curve' or print_binding is not None):
             raise ContractError('A filled ice disk requires a finite ice material boundary')
-        return MeasurementRule('contour', ('contour',), None)
+        return MeasurementRule('contour', ('contour',), None, policy_id)
     if print_binding is not None:
         if not isinstance(print_binding, PrintCurveBinding):
             raise ContractError('Print measurement requires a resolved current template/path binding')
@@ -57,15 +61,15 @@ def measurement_rule(label: str, feature_kind: str = 'finite_curve', *,
             raise ContractError('Print material boundaries require a finite curve on the board')
         if label not in (print_binding.path_id, print_binding.template_path_id):
             raise ContractError('Print feature label must identify its bound material path')
-        return MeasurementRule('contour', ('contour',), None)
+        return MeasurementRule('contour', ('contour',), None, policy_id)
     if feature_kind in ('material_point', 'fixed_junction'):
-        return MeasurementRule('material_point', ('material_point',), None)
+        return MeasurementRule('material_point', ('material_point',), None, policy_id)
     if feature_kind != 'finite_curve':
         raise ContractError('Unsupported feature kind for measurement policy: '+feature_kind)
     name = _name(label)
     if surface in (None, 'ice') and (re.fullmatch(r'[FR][1-4]', name) or name in ('goal_crease_left', 'goal_crease_right')):
-        return MeasurementRule('contour', ('contour',), None)
-    return MeasurementRule('centreline', ('centreline',), 0.)
+        return MeasurementRule('contour', ('contour',), None, policy_id)
+    return MeasurementRule('centreline', ('centreline',), 0., policy_id)
 
 
 def required_measurement(label: str, feature_kind: str = 'finite_curve', *,
@@ -93,14 +97,15 @@ def _source_evidence_error(evidence, required):
 
 def assess_measurement_binding(label: str, measurement: str, source_measurement_evidence=None,
                                *, feature_kind: str = 'finite_curve', surface: str | None = None,
-                               print_binding: PrintCurveBinding | None = None, material_shape: str | None = None) -> dict:
+                               print_binding: PrintCurveBinding | None = None, material_shape: str | None = None,
+                               policy_id: str = POLICY_ID) -> dict:
     """Reject incompatible current meaning or incompatible source evidence.
 
     This function does not change pixels, source time, IDs, row activity or W.
     Evidence is diagnostic input only, never a second valid feature definition.
     """
     rule = measurement_rule(label, feature_kind, surface=surface, print_binding=print_binding,
-                            material_shape=material_shape)
+                            material_shape=material_shape, policy_id=policy_id)
     current_valid = measurement == rule.mode
     evidence_error = _source_evidence_error(source_measurement_evidence, rule.mode)
     compatible = current_valid and evidence_error is None
@@ -121,7 +126,7 @@ def validate_feature_bindings(features, active_feature_ids, policy_id=POLICY_ID,
     There is no inactive-conflict acceptance path. Frozen historical data must
     remain outside this current feature registry. No row or group is altered.
     """
-    if policy_id != POLICY_ID:
+    if policy_id not in (CURRENT_POLICY, POLICY_ID):
         raise MeasurementPolicyError('Unknown current measurement policy', {'policy_id':policy_id})
     records = list(features.items()) if isinstance(features, Mapping) else [
         (value.get('id', value.get('feature_id')),value) for value in features]
@@ -136,6 +141,8 @@ def validate_feature_bindings(features, active_feature_ids, policy_id=POLICY_ID,
     resolved = print_bindings or {}
     conflicts=[]
     for identity,feature in registry.items():
+        if feature.get("measurement_policy_id", policy_id) != policy_id:
+            raise MeasurementPolicyError("Feature measurement policy differs from input", {"feature_id": identity})
         forbidden=sorted(FORBIDDEN_DEFINITION_CHANNELS.intersection(feature))
         if forbidden:
             conflicts.append({'feature_id':identity,'forbidden_definition_channels':forbidden,
@@ -152,7 +159,7 @@ def validate_feature_bindings(features, active_feature_ids, policy_id=POLICY_ID,
             continue
         assessment=assess_measurement_binding(label,feature.get('measurement',''),
             feature.get('source_measurement_evidence'),feature_kind=feature.get('kind','finite_curve'),
-            surface=feature.get('surface'), print_binding=binding, material_shape=feature.get('material_shape'))
+            surface=feature.get('surface'), print_binding=binding, material_shape=feature.get('material_shape'), policy_id=policy_id)
         if not assessment['measurement_compatible']:
             conflicts.append({'feature_id':identity,'label':label,**assessment})
     if conflicts:
@@ -162,8 +169,10 @@ def validate_feature_bindings(features, active_feature_ids, policy_id=POLICY_ID,
             'all_current_features_valid':True,'source_values_rewritten':False}
 
 
-def validate_scene_measurements(scene, policy_id=POLICY_ID) -> dict:
+def validate_scene_measurements(scene, policy_id=None) -> dict:
     """Check actual current paths, including unused paths, without rewriting them."""
+    if policy_id is None:
+        policy_id = scene.get('measurement_policy_id', POLICY_ID)
     declared = scene.get('measurement_policy_id', policy_id)
     if declared != policy_id:
         raise MeasurementPolicyError('Scene measurement policy differs from current input',
@@ -215,7 +224,8 @@ def validate_observation_binding(record, feature, row_index, *, print_binding=No
             raise MeasurementPolicyError('Observation print boundary lacks a current resolved binding', context)
     assessment = assess_measurement_binding(feature['label'], record.get('measurement', ''),
         record.get('source_measurement_evidence'), feature_kind=feature.get('kind', 'finite_curve'),
-        surface=feature.get('surface'), print_binding=print_binding, material_shape=feature.get('material_shape'))
+        surface=feature.get('surface'), print_binding=print_binding, material_shape=feature.get('material_shape'),
+        policy_id=feature.get('measurement_policy_id', POLICY_ID))
     if not assessment['measurement_compatible']:
         raise MeasurementPolicyError('Current row contains an invalid measurement definition',
                                      {**context, **assessment})

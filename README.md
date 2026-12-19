@@ -39,6 +39,7 @@ python -m pytest tests/test_geometry.py tests/test_motion.py tests/test_mosaic.p
 | 核对 5 套短节目的 42,164 个曝光 | [节目目录](events/ankara_2026/README.md) · [原片来源和历史复核](docs/GITHUB_REVIEW.md) |
 | 从原片拟合、检查相机或本地回放 | [分层环境](environments/README.md) · [相机重建](docs/PTZ_RECONSTRUCTION.md) · [三维播放器](docs/RESULTS_3D_PLAYER_ZH.md) |
 | 了解误差和证据范围 | [实现状态](docs/REBUILD.md) · [验证标准](docs/VALIDATION.md) · [独立 PTZ 检验](tools/ptz_verifier/README_zh.md) |
+| 追踪版本与复算包 | [项目进展](ROADMAP.md) · [版本记录](CHANGELOG.md) · [打包与验收](docs/RELEASING.md) |
 | 开发、审阅和复用 | [架构与专题索引](docs/README.md) · [维护入口](MAINTENANCE.md) · [运动预测实验归档](events/ankara_2026/MOTION_JEPA_1219.md) |
 
 `rebuild` 是当前默认开发分支，`main` 保留早期实现。引用结果时请附提交、节目 ID 和参数 SHA-256。报告从已登记的轨迹计算指标。从原片重新拟合还需相应素材、机位确认和外部模型。

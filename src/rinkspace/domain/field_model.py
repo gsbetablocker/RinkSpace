@@ -11,7 +11,8 @@ from pathlib import Path
 import numpy as np
 from ..path_policy import guard_project_write
 from .entity_graph import _code, carrier_boundary_junctions
-from .measurement import POLICY_ID, required_measurement, validate_scene_measurements
+from .measurement import required_measurement, validate_scene_measurements
+from ..event_profile import resolve_profile
 from ..compat.d78_entities import native_definition
 
 
@@ -98,10 +99,14 @@ def constrain_symmetric_goal_ends(scene):
     return result
 
 
-def build_model(source_dir,curling_model_path,out_path=None,ellipse_parameters=None,ellipse_provenance=None):
+def build_model(source_dir,curling_model_path,out_path=None,ellipse_parameters=None,ellipse_provenance=None,*,profile=None):
+    event=resolve_profile(profile)
     source_dir=Path(source_dir).resolve(strict=True)
     curling_model_path=Path(curling_model_path).resolve(strict=True)
     original=_read(source_dir/'model.json');curling=_read(curling_model_path)
+    if profile is not None and (curling.get('scene_id') != event.event_id + '.curling_lane'
+                                or curling.get('measurement_policy_id') != event.measurement_policy_id):
+        raise ValueError('Curling geometry belongs to a different event or measurement policy')
     if curling['schema']!='rinkspace.curling_lane.v1' or not curling['constraints'].get('connection_stops_before_lane_right'):
         raise ValueError('M1 must contain the current no-crossing connection support correction')
     q=list(curling['shared_layout'])
@@ -134,7 +139,7 @@ def build_model(source_dir,curling_model_path,out_path=None,ellipse_parameters=N
         item={'id':old['id'],'label':old['label'],'entity_id':old['entity_id'],'generated_code':code,
               'layer':'ice','stage':stage,'role':role,'finite_support':[0.,1.],
               'source_observation_ids':[],'creates_source_observation':False,
-              'measurement_policy_id':POLICY_ID}
+              'measurement_policy_id':event.measurement_policy_id}
         if code in (400,401,402,403,404):
             item['measurement']='centreline'
             item['endpoint_roles']=['derived_ice_boundary_intersection']*2
@@ -173,7 +178,7 @@ def build_model(source_dir,curling_model_path,out_path=None,ellipse_parameters=N
             'trapezoid_goal_endpoint_parent':'actual_goal_line','trapezoid_board_endpoint_parent':'same_continuous_board',
             'ellipse_or_trapezoid_new_endpoint_UV':False},
       'M5':{'same_station_top_bottom_share_XY':True,'continuous_course':True,'top_bottom_height_independent_XY':False}}
-    scene={'schema':'rinkspace.field_model.v1','scene_id':'ankara_2026.field','revision':1,
+    scene={'schema':'rinkspace.field_model.v1','scene_id':event.event_id + '.field','revision':1,
            'status':'unfitted_structure_candidate','native_family':'shared_geometry_v4_rink_axes_board_attached',
            'coordinate_unit':'rink_length_L_equals_1','meters_per_unit':None,
            'dimensions_status':'全部具体尺寸与半轴数值尚未重新拟合；米制未验证',
@@ -194,7 +199,7 @@ def build_model(source_dir,curling_model_path,out_path=None,ellipse_parameters=N
     if end_sources.is_file():
         scene['endpoint_source_references']={'path':str(end_sources.resolve()),
             'role':'preserved_source_references_not_additional_measurements_or_constraints'}
-    scene['measurement_policy_id']=POLICY_ID
+    scene['measurement_policy_id']=event.measurement_policy_id
     scene['board_station_policy_id']='continuous_unwrapped_course.v1'
     scene['parameter_blocks'][0].update(tangent_size=7,independent_local_indices=[0,1,3,4,5,6,7],
         derived_local_coordinates=[{'index':2,'expression':'-1.5 * pitch','depends_on':[3]}])
@@ -206,7 +211,7 @@ def build_model(source_dir,curling_model_path,out_path=None,ellipse_parameters=N
         'same_rows':[['A1','A4'],['A2','A3']],'goal_positions_independent':True}
     for path in paths:
         mode=required_measurement(path['label'])
-        path['measurement']=mode;path['measurement_policy_id']=POLICY_ID
+        path['measurement']=mode;path['measurement_policy_id']=event.measurement_policy_id
         path['model_line_width']=0. if mode=='centreline' else None
         if path.get('generated_code') in (405,406,407,408,409):
             path['label']=path['label'].replace(':outer',':centreline')

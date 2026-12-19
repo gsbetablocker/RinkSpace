@@ -10,6 +10,29 @@ RinkSpace 输入带原生整数 `PTS` 的比赛原片、场景实体定义及像
 
 从原片重新拟合时，先确认来源与分镜，绑定同赛事的场地和机位，生成逐曝光观测与相机，再拟合人体与鞋刀。数值状态、工作版、原片回投和最终验收分别登记。[复算步骤](REPRODUCE.md) · [专题导航](README.md)
 
+[旋转姿态分析](../src/rinkspace/programme_spin.py)只依赖 NumPy 和 SciPy。[局部精修输入](../calibration/program_tracking/body_tracking/refinement_inputs.py)独立读取原片 PTS 和观测，选择滑行窗口。[精修器](../calibration/program_tracking/body_tracking/coupled_local_refiner.py)保留原导入名和求解逻辑。
+
+<a id="event-profile"></a>
+## 赛事配置与历史兼容
+
+[赛事配置读取器](../src/rinkspace/event_profile.py)从 `events/<event_id>/profile.json` 加载绑定。配置中的 `event_id` 要与目录名一致。新赛事沿用通用曲线测量规则，路径相对本赛事目录。以下字段按所需功能填写。
+
+~~~json
+{
+  "schema": "rinkspace.event-profile.v1",
+  "event_id": "second_rink",
+  "metric_scale": "model_constraints/scale.json",
+  "viewer_config": "programmes/sample/view.json"
+}
+~~~
+
+- 场地导入时，把同一份 `profile` 传给 `curling_preview.import_current` 和 `field_model.build_model`。显式指定赛事时会检查上游几何身份和测量策略。
+- `AssumedMetricScale.load(profile=profile, scene_path=scene)` 校验尺度来源与场景摘要，保持均匀尺度换算。比例和参考尺寸由本场登记给出。
+- 播放器和缓存准备入口可传 `--event-profile`，也可单独用旧的 `--config`。新节目优先用输入包的 `source_identity_field`，另表绑定通过同一节目目录内的 `viewer_identity` 明确指定。不同赛事不能共用缺省的身份警告表。
+- 未指定赛事的旧调用沿用[历史入口](../configs/legacy_event.json)及其[登记配置](../events/ankara_2026/profile.json)。历史尺度文件依赖 `USER_DESIGN_ASSUMPTION.md` 原件，缺少该文件时仍会停止核验。五套 CPU 报告不读取这份历史依据。
+
+[第二赛事隔离测试](../tests/test_event_profile.py)使用临时生成的场地、原片时钟和播放器数据。该测试不启动三维窗口。
+
 ## 程序边界
 
 系统由 `rinkspace` Python 包、CLI、人体与鞋刀拟合层以及经 C ABI 调用的原生 C++17／CUDA 数学核心组成。Python 负责数据准备、进程编排与可视化；C++ 控制数值求解生命周期，CPU 与 CUDA 共享同一套几何、相机与残差定义。
