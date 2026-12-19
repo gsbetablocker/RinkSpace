@@ -43,6 +43,10 @@ RS_API int rs_evaluate_motion_kinematics(const double* controls,size_t n_control
  * Supplied lo/hi must lie within the allocated native spline support. */
 RS_API int rs_motion_derivative_extrema(const double* controls,size_t n_controls,
     double first_control_time,double control_dt,double lo,double hi,double* output,size_t no);
+/* Optional CPU projection rig[57] extends rig[43] with full/zero log-f
+ * knots and three groups of k1,k2,p1,p2 increments in ascending order.
+ * Dispatch only with the feature check. A legacy GPU chart still uses 38/43. */
+RS_API int rs_local_lens_version(void);
 RS_API int rs_evaluate_motion_camera(const double* rig,size_t nr,
     const double* controls,size_t n_controls,double first_control_time,double control_dt,
     const double* times,size_t nt,double* output,size_t no,int* time_status,size_t ns);

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+from hashlib import sha256
 import json
 import os
 import subprocess
@@ -138,11 +139,20 @@ def detect_and_associate_legs(
     bgr_frames: list[np.ndarray],
     pretrained_dir: Path,
     shot_cache_dir: Path,
+    subject_boxes: np.ndarray | None = None,
 ) -> np.ndarray:
+    subject_digest = ""
+    if subject_boxes is not None:
+        subject_boxes = np.ascontiguousarray(subject_boxes, dtype=np.float32)
+        if (subject_boxes.shape != (len(bgr_frames), 4) or not np.isfinite(subject_boxes).all()
+                or np.any(subject_boxes[:, 2:] <= subject_boxes[:, :2])):
+            raise ValueError("Invalid subject boxes for lower-body association")
+        subject_digest = sha256(subject_boxes.tobytes()).hexdigest()
     cache_path = shot_cache_dir / "rtmw133_associated.npz"
     if cache_path.is_file():
         with np.load(cache_path, allow_pickle=False) as z:
-            if int(z["n_frames"]) == len(bgr_frames) and int(z.get("cache_version", 0)) == KP_CACHE_VERSION:
+            if (int(z["n_frames"]) == len(bgr_frames) and int(z.get("cache_version", 0)) == KP_CACHE_VERSION
+                    and str(z.get("subject_box_sha256", "")) == subject_digest):
                 kps_cached, _ = regularize_foot_keypoints(z["kps"].astype(np.float32), img_h=bgr_frames[0].shape[0])
                 return kps_cached
 
@@ -152,6 +162,11 @@ def detect_and_associate_legs(
     os.environ["YOLO_CONFIG_DIR"] = str(ultra_cfg)
 
     import torch
+    try:
+        from .programme_seed import _open_rtmw_session
+        _cuda_rtmw_sess = _open_rtmw_session(pretrained_dir / "rtmw" / "rtmw_l_384x288.onnx")
+    except Exception:
+        _cuda_rtmw_sess = None
     from ultralytics import YOLO
     from rtmlib import RTMPose
 
@@ -160,16 +175,20 @@ def detect_and_associate_legs(
     boxes = np.zeros((n, 4), dtype=np.float32)
     raw_kps = np.zeros((n, 133, 3), dtype=np.float32)
 
-    yolo = YOLO(str(pretrained_dir / "yolo11n-pose.pt"))
-    raw_dets: list[np.ndarray] = []
-    for b0 in range(0, n, 32):
-        preds = yolo.predict(bgr_frames[b0 : b0 + 32], verbose=False, conf=0.20)
-        for res in preds:
-            raw_dets.append(res.boxes.xyxy.cpu().numpy() if res.boxes is not None else np.zeros((0, 4), dtype=np.float32))
-    del yolo
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    if subject_boxes is not None:
+        # The pose pipeline has already resolved competing people in the same exposure.
+        raw_dets = subject_boxes[:, None, :]
+    else:
+        yolo = YOLO(str(pretrained_dir / "yolo11n-pose.pt"))
+        raw_dets = []
+        for b0 in range(0, n, 32):
+            preds = yolo.predict(bgr_frames[b0 : b0 + 32], verbose=False, conf=0.20)
+            for res in preds:
+                raw_dets.append(res.boxes.xyxy.cpu().numpy() if res.boxes is not None else np.zeros((0, 4), dtype=np.float32))
+        del yolo
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     prev_ctr = np.array([W * 0.5, H * 0.56], dtype=np.float32)
     for i, b in enumerate(raw_dets):
@@ -191,6 +210,8 @@ def detect_and_associate_legs(
         ]
 
     rtmw = RTMPose(str(pretrained_dir / "rtmw" / "rtmw_l_384x288.onnx"), model_input_size=(288, 384), device="cpu")
+    if _cuda_rtmw_sess is not None:
+        rtmw.session = _cuda_rtmw_sess
     in_name = rtmw.session.get_inputs()[0].name
     out_names = [o.name for o in rtmw.session.get_outputs()]
     for b0 in range(0, n, 32):
@@ -273,6 +294,7 @@ def detect_and_associate_legs(
     np.savez_compressed(
         cache_path,
         cache_version=KP_CACHE_VERSION,
+        subject_box_sha256=subject_digest,
         n_frames=n,
         kps=kps,
         boxes=boxes,
@@ -619,6 +641,7 @@ def run_programme_shots(
     attire_mode: str = "half_covered_tights",
     skip_videos: bool = False,
     sam_batch_size: int = 24,
+    subject_dir: Path | None = None,
 ) -> dict:
     if sam_batch_size < 1:
         raise ValueError("SAM batch size must be positive")
@@ -657,13 +680,44 @@ def run_programme_shots(
             t_sh = time.perf_counter()
             first_pts = int(sh["processing"]["first_pts"])
             last_pts = int(sh["processing"]["last_pts"])
+            shot_dir = out_dir / "shots" / sid
+            saved_shot_npz = shot_dir / f"{sid}_exposed_lower.npz"
+            if skip_videos and saved_shot_npz.is_file():
+                with np.load(saved_shot_npz, allow_pickle=False) as z_ex:
+                    if (
+                        int(z_ex["pts"][0]) == first_pts
+                        and int(z_ex["pts"][-1]) == last_pts
+                        and np.array_equal(z_ex["time_base"], [tb_num, tb_den])
+                    ):
+                        vm_ex = z_ex["valid"]
+                        n_f = int(len(z_ex["pts"]))
+                        total_frames += n_f
+                        sh_info = {
+                            "shot_id": sid,
+                            "frames": n_f,
+                            "first_pts": first_pts,
+                            "last_pts": last_pts,
+                            "left_valid": int(vm_ex[:, 0].sum()),
+                            "right_valid": int(vm_ex[:, 1].sum()),
+                            "elapsed_s": 0.0,
+                        }
+                        shot_summaries.append(sh_info)
+                        print(f"[{sid}] {n_f} frames (cached) | L={sh_info['left_valid']} R={sh_info['right_valid']}", flush=True)
+                        continue
             pts_arr, bgr_frames = decode_shot_frames(video_path, first_pts, last_pts, expected_tb=(tb_num, tb_den))
             n_f = len(bgr_frames)
             H_img, W_img = bgr_frames[0].shape[:2]
 
-            shot_dir = out_dir / "shots" / sid
             shot_dir.mkdir(parents=True, exist_ok=True)
-            kps = detect_and_associate_legs(bgr_frames, pretrained_dir, shot_dir)
+            subject = None
+            if subject_dir is not None:
+                with np.load(subject_dir / f"{sid}_pixels.npz", allow_pickle=False) as packet:
+                    np.testing.assert_array_equal(packet["pts"], pts_arr)
+                    np.testing.assert_array_equal(packet["source_time_base"], [tb_num, tb_den])
+                    if str(packet["source_sha256"]) != scope["source"]["sha256"]:
+                        raise ValueError("Wrong subject video")
+                    subject = packet["boxes"]
+            kps = detect_and_associate_legs(bgr_frames, pretrained_dir, shot_dir, subject)
 
             crop_boxes = np.zeros((n_f, 2, 4), dtype=np.int32)
             all_crops_bgr: list[list[np.ndarray]] = [[], []]
@@ -930,6 +984,7 @@ def run_programme_shots(
     summary = {
         "schema": SCHEMA,
         "shots": shot_ids,
+        "subject_dir": str(subject_dir) if subject_dir is not None else None,
         "total_frames": total_frames,
         "elapsed_seconds": round(time.perf_counter() - t_start, 2),
         "full_1080p50_mp4": None if skip_videos else str(full_mp4),
@@ -949,10 +1004,12 @@ def main():
     ap.add_argument("--attire-mode", default="half_covered_tights", choices=["half_covered_tights", "bare_boot"])
     ap.add_argument("--skip-videos", action="store_true")
     ap.add_argument("--sam-batch-size", type=int, default=24)
+    ap.add_argument("--subject-dir", type=Path, help="Reuse verified native subject boxes from the pose pass")
     args = ap.parse_args()
     res = run_programme_shots(
         args.scope_json, args.pretrained_dir, args.out_dir, args.shots,
         attire_mode=args.attire_mode, skip_videos=args.skip_videos, sam_batch_size=args.sam_batch_size,
+        subject_dir=args.subject_dir,
     )
     print("DONE:", json.dumps(res, ensure_ascii=False))
 

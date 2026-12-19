@@ -9,6 +9,7 @@ import ctypes as c
 from pathlib import Path
 from typing import Sequence
 from threading import Lock
+from functools import lru_cache
 
 
 _DLL_DIRECTORY_HANDLES = {}
@@ -276,6 +277,12 @@ class NativeCore:
             out.ctypes.data_as(D),out.size,status.ctypes.data_as(I),len(status))
         return dict(values=out,position=out[:,0],velocity=out[:,1],acceleration=out[:,2],jerk=out[:,3],status=status)
 
+    def _projection_backend(self, physical):
+        """Only the extended CPU rig needs the new ABI feature. Never swap the scene DLL."""
+        if physical.shape != (57,) or hasattr(self._lib, "rs_local_lens_version"):
+            return self
+        return local_lens_core()
+
     def evaluate_motion_camera(self, rig, controls, first_control_time, control_dt, times):
         """Evaluate the same native camera at explicit spline times.
 
@@ -289,12 +296,12 @@ class NativeCore:
         physical = np.ascontiguousarray(rig, dtype=np.float64)
         coefficients = np.ascontiguousarray(controls, dtype=np.float64)
         requested = np.atleast_1d(np.asarray(times, dtype=np.float64))
-        if physical.shape not in ((38,), (43,)) or coefficients.ndim != 2 or coefficients.shape[1] != 3 or requested.ndim != 1:
-            raise ValueError("camera evaluation requires rig[38], controls[M,3] and scalar or times[N]")
+        if physical.shape not in ((38,), (43,), (57,)) or coefficients.ndim != 2 or coefficients.shape[1] != 3 or requested.ndim != 1:
+            raise ValueError("camera evaluation requires rig[38/43/57], controls[M,3] and scalar or times[N]")
         requested = np.ascontiguousarray(requested)
         out = np.full((len(requested), 24), np.nan, dtype=np.float64)
         status = np.empty(len(requested), dtype=np.int32)
-        self._call("rs_evaluate_motion_camera", physical.ctypes.data_as(D), physical.size,
+        self._projection_backend(physical)._call("rs_evaluate_motion_camera", physical.ctypes.data_as(D), physical.size,
                    coefficients.ctypes.data_as(D), len(coefficients), float(first_control_time), float(control_dt),
                    requested.ctypes.data_as(D), len(requested), out.ctypes.data_as(D), out.size,
                    status.ctypes.data_as(I), len(status))
@@ -314,7 +321,7 @@ class NativeCore:
         physical = np.ascontiguousarray(rig, dtype=np.float64)
         out = np.full((len(points), 6), np.nan, dtype=np.float64)
         status = np.empty(len(points), dtype=np.int32)
-        self._call("rs_project_motion", physical.ctypes.data_as(D), physical.size,
+        self._projection_backend(physical)._call("rs_project_motion", physical.ctypes.data_as(D), physical.size,
                    coefficients.ctypes.data_as(D), len(coefficients), float(first_control_time), float(control_dt), int(image_height),
                    times.ctypes.data_as(D), len(times), points.ctypes.data_as(D), len(points),
                    out.ctypes.data_as(D), out.size, status.ctypes.data_as(I), len(status))
@@ -354,14 +361,14 @@ class NativeCore:
         points = np.ascontiguousarray(xyz, dtype=np.float64)
         coefficients = np.ascontiguousarray(controls, dtype=np.float64)
         physical = np.ascontiguousarray(rig, dtype=np.float64)
-        if (physical.shape not in ((38,), (43,)) or points.ndim != 2 or points.shape[1] != 3
+        if (physical.shape not in ((38,), (43,), (57,)) or points.ndim != 2 or points.shape[1] != 3
                 or coefficients.ndim != 2 or coefficients.shape[1] != 3):
-            raise ValueError("motion Jacobian requires rig[38 or 43], XYZ[N,3], controls[M,3]")
+            raise ValueError("motion Jacobian requires rig[38/43/57], XYZ[N,3], controls[M,3]")
         times = np.ascontiguousarray(np.broadcast_to(np.asarray(frame_times, dtype=np.float64), (len(points),)))
         out = np.full((len(points), 6), np.nan, dtype=np.float64)
         jac = np.full((len(points), 2, 3), np.nan, dtype=np.float64)
         status = np.empty(len(points), dtype=np.int32)
-        self._call("rs_project_motion_xyz_jacobian", physical.ctypes.data_as(D), physical.size,
+        self._projection_backend(physical)._call("rs_project_motion_xyz_jacobian", physical.ctypes.data_as(D), physical.size,
                    coefficients.ctypes.data_as(D), len(coefficients), float(first_control_time), float(control_dt), int(image_height),
                    times.ctypes.data_as(D), len(times), points.ctypes.data_as(D), len(points),
                    out.ctypes.data_as(D), out.size, jac.ctypes.data_as(D), jac.size,
@@ -558,3 +565,28 @@ class NativeCore:
         out=(c.c_double*len(local))()
         self._call("rs_board_stations_from_legacy",_d(board),len(board),int(segment),_d(local),len(local),out,len(out))
         return list(out)
+
+
+def local_lens_library():
+    """Resolve the CPU extension from the same storage mapping as the snapshot."""
+    import hashlib
+    import json
+    from rinkspace.storage import AssetStore
+    manifest = Path(__file__).with_name("local_lens.json")
+    entry = json.loads(manifest.read_text(encoding="utf8"))
+    assets = AssetStore(manifest.parents[3])
+    path = (assets.data / entry["path"]).resolve(strict=True)
+    if not path.is_relative_to(assets.data) or entry["schema"] != "rinkspace.local-lens/1":
+        raise ValueError("invalid zoom backend")
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != entry["sha256"]:
+            raise ValueError("changed local lens library")
+    return path
+
+
+@lru_cache(maxsize=1)
+def local_lens_core():
+    core = NativeCore(local_lens_library())
+    if core._lib.rs_local_lens_version() != 1:
+        raise ValueError("unsupported local zoom model")
+    return core

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RinkSpace · 双脚交叉重现与左右脚错跟实测</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f2;color:#17332e;font:16px/1.75 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1200px;margin:0 auto;padding:44px clamp(12px,4vw,54px)}
+h1,h2,h3{line-height:1.35;margin:0 0 12px}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.02em}
+h2{font-size:23px} h3{font-size:18px;margin-top:26px}
+p{margin:.6em 0 1em;max-width:62em}
+header{border-top:5px solid #0c6b5b;padding-top:16px}
+small{font-size:13px;letter-spacing:.1em;color:#0c6b5b;font-weight:700}
+section{margin:32px 0;border-top:1px solid #c2d2c9;padding-top:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;margin:20px 0}
+.cards div{background:#143e38;color:#f7fcfa;padding:18px;border-radius:10px}
+.cards b{font-variant-numeric:tabular-nums;font-size:26px;display:block;color:#b4f7da}
+.scroll{overflow-x:auto;background:white;border:1px solid #d9e1dc;border-radius:8px;margin:16px 0}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:9px 11px;text-align:right;border-bottom:1px solid #e8ece9}
+th{background:#dfede5;color:#21493b}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+tr:hover td{background:#f0f8ef}tr:last-child td{border:0}
+.warn{padding:12px 16px;background:#fbebdb;border-left:3px solid #ae561e}
+ul{padding-left:1.2em}li{margin-bottom:6px}li strong{display:inline-block;min-width:172px}
+a{color:#006c64;text-underline-offset:3px}code{overflow-wrap:anywhere;font-size:13px}
+nav,footer{font-size:14px}summary{cursor:pointer;font-weight:600}footer{margin:24px 0;color:#3b5751}
+@media print{body{background:white}main{padding:0}table{font-size:10px}td,th{padding:4px}.scroll{overflow:visible;break-inside:avoid}}
+</style>
+<main>
+<header>
+<small>RINKSPACE　/　运动预测　·　外部节目测试</small>
+<h1>$verdict</h1>
+<p>只用网站五套短节目训练轻量网络，冻结后测试另外 $programmes 套待验收节目。比较直接替换、保留原轨迹 80% 的混合，以及只交换左右标签的效果。所有结果都来自离线模拟。</p>
+<div class="cards">
+<div>原片估读 · $n 段<b>$before → $net px</b>原轨迹 → 网络替换</div>
+<div>原片估读 · 同一批样本<b>$before → $mix px</b>原轨迹 → 混入 20% 网络</div>
+<div>左右脚冲突 · $readable 帧可核对<b>$was → $after 帧</b>按网络换脚后与检测器的分歧</div>
+</div>
+<nav><a href="#return">交叉后重现</a>　<a href="#known">有复核记录的错跟</a>　<a href="#identity">全片换脚</a>　<a href="#evidence">原片抽查与数据</a></nav>
+</header>
+<section id="return">
+<h2>01　双脚分开后，脚位能接上吗</h2>
+<p>先从原片检测中找双踝靠近后再次分离的片段。把双侧下肢遮掉 0.30 秒或 0.60 秒，包含重新分开后的头两帧，给网络看前后动作和上身。按原片逐行曝光相机投回画面，与可见踝中心比较。双脚取两种配对中距离更小的一种，避免把左右脚互换重复算成位置误差。</p>
+<p class="warn">现有轨迹拟合时已经看过重现画面，网络在缺口处看不到双腿。这里测直接替换现有结果的代价。遮挡深处缺少独立三维真值，重现误差只计画面上的位置。</p>
+<h3>原片抽查 · 双脚重现首帧</h3>
+<p>每套从近冰面交叉候选中按时间均匀抽六段。打分前由 AI 在无标注裁幅上估读重现首帧的两处踝中心，无法分辨的留空。裁幅读点有像素级误差，未经过人工标定。每段等权，误差单位为原片像素，越低越好。</p>
+$readings
+<p>“世界”和“骨盆”分别采用冰场和随骨盆转动的坐标系做三次插值。20% 列在原三维坐标上混入各方法的预测，属于追加探索。最后两列为纯网络和混合网络优于原轨迹的段数。训练见过选手只指见过其短节目，未用这次的自由滑训练。</p>
+<h3>自动对照 · 重现后前两帧</h3>
+<p>$a 段候选中，检测器与原轨迹的平均偏差为 $auto_before 像素，网络替换后为 $auto_net，混入 20% 后为 $auto_mix。原轨迹和网络替换的第 95 百分位分别为 $p95 和 $p95_net 像素。候选中可能含快速摆腿或检测漏点，RTMW 与原拟合共用视频观测。原片抽查是这批候选的子集。</p>
+$automatic
+<details><summary>按遮掉的长度及历史版本查看</summary>
+<p>遮掉的时间包含重现帧，长于真实交叠时间。旧版使用同一批原片读点和候选，单独回测。</p>
+$splits</details>
+</section>
+<section id="known">
+<h2>02　能否找回有原片复核记录的左右脚错跟</h2>
+<p>复核记录能连续追到交叉步，选手左踝应在画面右侧。下表是满足这一脚序的帧数，越高越好。全片扫描时模型看不到复核区间，换脚只在连续三帧以上满足条件时生效。旧版和现版分开评分。</p>
+$known
+<h3>额外给出起止位置能帮多少</h3>
+<p>以已知错误区间为中心遮掉 30 帧，再分别测试原换脚规则和直接使用预测位置。最后一行只看新坐标的脚序，未检查其鞋刀朝向、接触或关节约束。所有区间来自同一套节目的连续动作。</p>
+$located
+</section>
+<section id="identity">
+<h2>03　把换脚规则用到全部节目，会多出多少冲突</h2>
+<p>全片 $frames 帧，其中 $eligible 帧满足同一分镜、连续时钟与双鞋在画内等要求。模型看前后动作，在 30 帧缺口中取中间五帧。仅当交换使双脚平均距离改善超过 10 厘米、两组脚位的间距都超过 15 厘米，并连续满足至少三帧，才提出交换。</p>
+$identity
+<p>冲突按可核对帧中 RTMW 更支持相反配对的帧数统计。“消除”“新增”“不明”针对网络的全部提示帧。检测器也会认错脚，冲突量只反映两套结果的分歧。</p>
+<p>从换脚提示中优先检查检测器持相反意见的片段，并抽取同意原轨迹的对照。在 $marked 个无标注裁幅中，AI 有 $undecided 个读不清方向，另有 $weak 个在所读方向上两踝投影相差不到 15 像素。其余 $keep 个倾向保留，$swap 个倾向交换。15 像素为事后筛查，样本按提示选取，不用于推算全片准确率。</p>
+</section>
+<section id="evidence">
+<h2>04　按原片时间复核</h2>
+<p><a href="returns.csv">重现逐段明细</a>　<a href="alerts.csv">换脚提示清单</a>　<a href="metrics.json">统计摘要</a>　<a href="field.json">逐版本记录</a>　<a href="training.json">训练清单</a>　<a href="frozen.json">训练日志</a></p>
+<p>原片时基为 1/12800 秒，保留整数 PTS。明细中 panel_row 从 1 开始，交叉重现看第四列，换脚提示看中间列。初筛保留高抬腿等误报，未用作独立读点。</p>
+<ul>$panels</ul>
+<p>训练节目为 $roster，共 $train_frames 帧，筛出 $samples 个两秒训练窗口。网络有 $params 个参数，直接预测双鞋位置，随机种子 $seed，训练 $epochs 轮。设备为 $gpu。</p>
+<p>$closures</p>
+<footer>冻结模型 SHA-256　<code>$digest</code></footer>
+</section>
+</main>
+</html>

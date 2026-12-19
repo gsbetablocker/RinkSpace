@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 
 import cv2
@@ -88,13 +89,12 @@ def test_existing_shape_reader_material_path_requires_actual_rgb_and_keeps_memor
         reader.read_material_transition_profiles(rgb, {"source_binding": bound(rgb)})
 
 
-_REAL_SOURCE = Path("D:/CodexData/.codex/visualizations/2026/10/02/"
-    "private-thread-00008/RinkSpace_tmp/low5_repair/core_ice_source")
-
-
-@pytest.mark.skipif(not (_REAL_SOURCE/"230365184_raw.png").exists(),
-                    reason="Original Ankara native RGB evidence is not installed")
 def test_two_real_exposures_recover_gray_disc_interface_without_colour_proxy_or_model():
+    av = pytest.importorskip("av")
+    config = Path(__file__).resolve().parents[1]/"configs/rink_vision.json"
+    source = Path(json.loads(config.read_text(encoding="utf-8-sig"))["source_video"])
+    if not source.is_file():
+        pytest.skip("Original Ankara native source is not installed")
     cases = [
         # These brackets and validation intervals were independently inspected
         # on original material layers. No world/camera prediction is supplied.
@@ -106,9 +106,16 @@ def test_two_real_exposures_recover_gray_disc_interface_without_colour_proxy_or_
          [[850, 862]], [[-14, 14]], [[850, 872]], None),
     ]
     for pts, digest, points, intervals, validated_support, wrong_proxy_y in cases:
-        path = _REAL_SOURCE/f"{pts}_raw.png"
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
-        rgb = cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2RGB)
+        with av.open(str(source)) as container:
+            stream = container.streams.video[0]
+            assert str(stream.time_base) == "1/15360"
+            container.seek(pts, stream=stream)
+            frame = next(f for f in container.decode(stream) if f.pts >= pts)
+            assert frame.pts == pts
+            bgr = frame.to_ndarray(format="bgr24")
+        # Match the historical raw PNG byte for byte without a private thread cache.
+        assert hashlib.sha256(cv2.imencode(".png", bgr)[1]).hexdigest() == digest
+        rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
         binding = {**bound(rgb), "source_sha256": "f685d27882e78f2446c734ceee4321dcb275a5ad1ebf81ea90bca68c2fcec891",
                    "source_pts": pts, "shot_id": "programme_shot_05"}
         result = SourceMaterialShapeReader().read_material_transition_profiles(rgb,

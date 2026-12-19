@@ -1,0 +1,45 @@
+{
+  "schema": "rinkspace.ptz-panel-depth/1",
+  "mount": "secondary",
+  "shared_sigma": [10, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2],
+  "programme_sigma": [1.5, 1.5, 1, 2, 2, 1.5, 1.5, 1.5, 1.5, 1.5, 2, 2, 2, 2],
+  "readout_interval_ms": [0, 19],
+  "readout_seed_ms": 15,
+  "iterations": 6,
+  "exterior_sigma_px": 0.5,
+  "stripes": {
+    "jin_shuxian_sp_s22": ["ice.B1:segment0", "ice.C:segment0", "ice.B2:segment0"]
+  },
+  "probe_lines": ["ice.B1", "ice.B2", "ice.C", "ice.R3", "ice.F2", "ice.F4"],
+  "probe_contours": ["ice.R3:outer", "ice.F2:outer"],
+  "focus": [
+    "jin_shuxian_sp_s22",
+    "chen_xi_jin_sp_s14",
+    "inga_gurgenidze_sp_s08"
+  ],
+  "outlines": {
+    "jin_shuxian_sp_s22": [
+      "Ad14.right",
+      "Ad7.left",
+      "Ad7.right",
+      "Ad6.left",
+      "Ad6.right",
+      "Ad4.left"
+    ],
+    "chen_xi_jin_sp_s14": [
+      "Ad14.left",
+      "Ad14.right"
+    ]
+  },
+  "blue": [
+    "Ad14",
+    "Ad7"
+  ],
+  "repair": {
+    "jin_shuxian_sp_s22": "Ad14.right"
+  },
+  "automatic": [
+    "signed_original_panel_edge",
+    "exterior_print_transition_original_source"
+  ]
+}

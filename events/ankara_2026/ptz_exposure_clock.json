@@ -1,0 +1,35 @@
+{
+  "schema": "rinkspace.ptz-exposure-clock/1",
+  "limits": {
+    "flow_px": 0.1,
+    "material_px": 0.25
+  },
+  "shots": [
+    "jin_shuxian_sp_s15",
+    "jin_shuxian_sp_s22",
+    "chen_xi_jin_sp_s14",
+    "inga_gurgenidze_sp_s09"
+  ],
+  "local": {
+    "iterations": 3,
+    "anchor": 24,
+    "precision": 210
+  },
+  "joint": {
+    "iterations": 4,
+    "texture_weight": 4,
+    "sigma": [
+      0.025,
+      0.015,
+      0.5,
+      1,
+      0.006
+    ],
+    "readout_ms": [
+      0,
+      19
+    ],
+    "precision": 180,
+    "track_precision": 120
+  }
+}

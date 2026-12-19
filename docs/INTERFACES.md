@@ -87,6 +87,40 @@ review.render.render(prepared_dir, state_path, assets_path, shot_ids, library_pa
   - `SceneParameterModel.evaluate_print(..., state=..., jacobian=True)` 返回展开面 `SZ`、世界 `XYZ`、完整存储导数 `jacobians_by_block` 以及经局部基底矩阵 `d_ambient_d_local`（`rinkspace.parameter_layout.v2`）映射后的紧凑活动导数 `active_jacobians_by_block`（末轴与 `parameter_columns[id]` 严格对应）。
   - `migrate_parameter_state(..., station_bindings=..., core=...)` 支持旧参数状态的矩匹配迁移及单调材料映射下的辅助 `station` 重编码。材料平面预览通过 `rs_sample_print_deformed_material_path` / `rs_sample_print_analytic_material_path` 求值。
 
+### PTZ 自动重建的局部广角模型和跨版本保护
+
+`ptz-reconstruct` 从确认的机位和原片开始计算。使用 `--stage freeze --output <全新目录名> --workers 4` 固定代码、输入、旧的验收表与参考相机。单节目自动拟合使用 `--stage auto --programme <节目编号>`。历史相机只用于验收。下面示例中的输出名须从未使用过。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m rinkspace ptz-reconstruct events/ankara_2026/ptz_batch.json --stage freeze --output my_new_batch --workers 4
+```
+
+- 原片相邻曝光用整数 PTS 寻址。中点保存为两端 PTS 之和除以 2，帧间没有新实测。一次重算保留全部原始读点、重算前导航与原画观测、广角候选、控制点和全镜复验记录。节目输出下的 `upstream/protected/<机位>/comparison.json` 记录各次尝试与否决原因。正常焦段镜头在上游保留原控制点，后续自动修复仍要通过整镜检查。
+- 导出相机中每个镜头的 `*_rig` 按长度分派。CPU 投影保留 38、43 项，局部模型为 57 项。前 43 项沿用原物理模型。`rig[43:45]` 存完整生效与归零的两个对数焦距，单位基于像素。`rig[45:57].reshape(3,4)` 依次给出常数、一次、二次系数，列为 `k1,k2,p1,p2`。以 `x = log(f) - rig[43]` 计算多项式，以 `u = clip(x / (rig[44] - rig[43]), 0, 1)` 计算权重 `(1-u)^3 (1+3u+6u²)`。整个机位共用系数。两个接点的增量相对于各自延拓函数保持二阶连续。
+- 57 项使用支持 `rs_local_lens_version() == 1` 的 CPU 计算库。旧库由 `core/native.py` 按 `core/local_lens.json` 选择数据盘上的扩展，校验 SHA-256。当前 GPU 求解入口仍用原模型，新增联合步骤在 CPU 端执行。不能把 57 项截为 43 项后验收或导出。重新构建 CPU 库时，在数据盘使用 MSVC C++17、`/O2 /EHsc /fp:precise /permissive- /MD /openmp /LD /DRINKSPACE_CORE_BUILD` 编译 `native/src/core_api.cpp` 与 `native/src/surface_broadphase.cpp`，包含 `native/include`。通过 `native/tests/core_smoke.cpp` 后更新扩展清单，并运行 `tests/test_ptz_local_zoom.py`。
+- 赛事级控制样本在 `ptz_protection.json`，固定原片地址、前版相机及关键文件摘要。批次验收目录为数据盘赛事目录下的 `qa/ptz_acceptance/<批次名>`。`freeze.json` 的 `finished` 表示所有自动重建结束且输入未变，`compared` 是完成对照的时间，`protection_passed` 表示专项门槛通过。只有 `release` 为真才通过该轮发布检查，进程退出码 0 也要检查此字段。工作版可能留有已定位的冲突。
+- `protected_windows.csv`、`protected_readings.csv` 和 `protected_pixels.csv` 分别检查原退化段、漏读与上版可信投影。`wide_contours.csv` 区分采样改变和相机投影改变。`fixed_repairs.csv` 按旧报警窗口逐地址计分，原超限读数缺失不计修复。`projection_conflicts.csv` 记录不同材料约束下的局部可动范围。`controls/verdicts.csv` 复核固定旧相机的低可信报警，`verification/verdicts.csv` 复核新终版，证据不足或只有局部支持的窗口保持待补测。
+
+发布前还要检查两组基准。固定窗口使用 `ptz_regressions.json` 登记的节目版本。版本对照使用 `ptz_protection.json` 的 `control`，冻结时另锁定该版的相机、验收表、掩膜和跟踪。即使固定基准已超限或没读到，回退后对上一版出现的严重退化、原超限缺读，或输入无法直接对照，都会阻止发布。见 `lineage.json`、`lineage_shots.csv`、`lineage_changes.csv`。更换参照时要一起核实基准文件与摘要，保留旧批次。
+
+### PTZ 候选求解、独立补测与选版
+
+- 在同一冷启动内，对触发局部广角模型的机位保留全焦段试解和原始解。在 PTZ 增量求解前，把另一路可靠原画读点的像素投影加入约束。原片背景运动失锁时保留失败记录。逐曝光、帧间和最终平滑后使用同一份数据复验。相机外部历史版本只在批次对照中使用。
+- `automatic/witness` 保存另一分支的原画读点、可靠区间和变化。`automatic/supplement` 保存围挡密网格、整圈各次尝试及拒绝原因。整圈至少需要两种不同的原画采样网格通过原阈值、圈心互相吻合、去掉端点的弧线也支持。单独从同轮另一分支回放的双端或冰线读数单列。复验沿用同一已测像素位置。补测不改主表，不冲抵主表缺读。
+- `automatic/windows` 按材料、方向和连续 PTS 记录候选的控制点范围。同一文字的多个笔画、同一围挡的两种采样不能充当两种独立材料。仅接受多材料支持且能通过完整复验的局部调整。反向证据在原位置施加额外限制，超出可信读点允许范围的投影冲突保留。广告低可信告警补测时复用原始时间端点，分别保留整体、局部和遮挡后的可见笔画证据。
+- 批次同时固定 `control` 和 `incumbent`。后一版的独立对照见 `incumbent/lineage_changes.csv` 和 `incumbent/verification_changes.csv`。`rechecks.csv` 对齐跨版退化与补测，`supplement.csv` 列出补充读数中的新增覆盖、超限和缺读，`units.csv` 列出局部候选。任一版本出现不可比、严重退化、丢失超限读数，或补测仍有新增超限，均阻止直接发布。以 `protection.json` 的分项检查和 `release` 为准。
+
+- 主表回退后，若密网格仍有新越界，`final_review` 只在对应控制点再回退一次。候选须保住上一个已选版本的全部可比原画读数和已恢复地址，消除目标越界，重新通过完整的主表和补测检查。未通过时保留上一版。原始补测与回退复验表分开保存。新增覆盖的超限位置按材料、方向和原片相邻 PTS 合并进 `supplement_windows.csv`，跨节目排序见 `supplement_priority.csv`。原有工作量与合并后的 `expanded_visits.csv` 分开报告。
+
+### PTZ 重新取点、同机位重算与跨帧复核
+
+- 冰面副网格用包内的 `x[col]` 确定物理列，再判断重复和材料竞争。旧包未存 `x` 时沿用默认列。旧判别规则复算的 `former_ice.csv` 与修正后的 `displaced_ice.csv` 并列保存。两者都要检查旧读数是否缺失或新越线。检查两套规则合并后的复核范围用 `both_policies.csv`。
+- 围挡按原片 PTS、上下沿和物理采样位置对齐。`footprints.csv` 的 `common`、`removed`、`added` 和 `edge_p90` 分别记录共同位置、退出位置、新增位置和同位置取边漂移。共同位置不足、取边不稳定、材料混淆或方向冲突时暂缓该项相机约束。
+- 验收时依次查 `fixed_repairs.csv`、`dual_repairs.csv` 和 `repeat_windows.csv`。最后一张表对主网格已通过的围挡和冰面窗口，从所选相机重新投影取点并解码。只有主测、固定副网格和重新取点都在原窗口每次曝光内合格，才记为 `stable`。历史漏检的重放另存 `repeat_omissions.csv`。单点记录见 `repeat_grid.csv` 和 `repeat_pending.csv`。
+- 额外采样检查在 `repeat_grid` 之后执行，单列在 `sampling.json`、`sampling_windows.csv` 和 `sampling_ticks.csv`。新冰面列距主列 15、45 px，位于原主列和 30 px 副列之间。围挡沿用 0.051 米间距、37 px 网格。只有重新取点已通过且全部额外测量可读、绝对值均小于 4 px 才标记 `robust`。该诊断保留原分母，避免把单一采样位置的改善推广到整段画面。
+- 双端与整圈同时支持的持续投影冲突，或同一围挡上相邻的可调与受阻区间，交给 `ptz_rebundle`。重启同节目同机位的全部镜头，复用所有原观测，联合更新共同机位和各镜的连续 PTZ。首轮实测触及的保护行进入第二轮约束。两个候选均未通过时整组回退。`linear_bound` 仅描述当前线性化、机位先验和条件消元下的缺口。实际取舍以整组非线性复验为准。此重启支持 43 项镜头，其他模型在 `automatic/rebundle/<机位>/result.json` 登记跳过原因。跨镜和逐地址复验分别见 `rebundle.csv`、`rebundle_targets.csv`。
+- `controls/verdicts.csv` 的 `method` 区分原轮廓、跨帧图案、同一广告竖边的亮度与色度、连续三次曝光的共同物理位置。逐帧证据在同目录下的 `<节目>/<镜头>.csv.gz`。跨帧要求直接原片读数，不填补遮挡帧。固定低可信样本按节目、镜头、原因、材料、起止 PTS、峰值 PTS 和原峰值逐项对照。确认仍超限、证实误报、待补测和证据冲突分别计数，确认仍超限不计修复。
+
 ## 4. 持久化输入与输出格式
 
 所有持久化 JSON 采用 UTF-8（禁 `NaN/Infinity`），数值数组采用 C 连续小端 `.npy`（禁 `pickle`），相对路径限制在所属资产根目录内。

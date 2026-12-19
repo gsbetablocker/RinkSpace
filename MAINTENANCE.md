@@ -27,6 +27,22 @@
    - `runtime_tools/native_core`、`runtime_tools/cudss`、`runtime_tools/ceres`、`runtime_tools/program_tracking_native`：编译后的原生库与第三方运行库
    - `events/<event_id>/`：原片、预处理观测包、求解工作目录、3D 网格缓存与回投视频（历史归档索引见 `D:\CodexData\RinkSpace_Data\maintenance\historical_archive_notes.md`）
 
+## PTZ 复核目录的存储维护
+
+从仓库根目录运行，`ptz-storage` 的范围是 `AssetStore.event / "qa"`。第一条查询只读，列出逻辑大小、估算占用、卷剩余空间、最大的十个子目录及可压缩总量。
+
+~~~powershell
+$env:PYTHONPATH='src;.'
+.\.venv\Scripts\python.exe -B -m rinkspace ptz-storage
+.\.venv\Scripts\python.exe -B -m rinkspace ptz-storage --compact --min-mib 0.125 --workers 3
+.\.venv\Scripts\python.exe -B -m rinkspace ptz-storage --inherit
+~~~
+
+- `--compact` 在 NTFS 上原地压缩未压缩的 NPZ、NPY、CSV。默认阈值为 1 MiB。单个文件在同一个禁止其他写入的句柄内核对压缩前后 SHA-256，跳过多硬链接、已变化和正在写入的文件。跳过项会写入数据盘 `maintenance/ptz_storage/*.jsonl`。重跑可继续处理。原片、观测地址和文件摘要不随压缩改变。目录联接、符号链接和 Git 元数据不参与。
+- `--inherit` 设置现有 QA 目录的 NTFS 压缩属性，随后直接在其中新建的文件和目录继承该属性。既有文件需另用 `--compact`。查看 Windows 属性时关注“占用空间”，逻辑大小包含解压后的完整字节。小文件按长度估算，刚写入的数据可能尚未刷盘。
+- `ptz-experiment` 启停时报告输出目录及卷可用空间。可按次加 `--max-new-npz-gib N` 限制公共数组写入器发布的 NPZ 逻辑净增量。并发线程及拟合、重放子进程共享上限。超限保留上一版目标和此前已完成的文件，清掉该次临时文件。临时写入峰值、图表、CSV、视频以及其他进程单独占用空间。未指定时仅报告。
+- 大型冰线试算可按[投影导数缓存维护](docs/PTZ_EXPERIMENT.md#ptz-cache)核验、回收和恢复。先确认目标实验已停止写入。带原始采样、未通过读数、人工复核、相机参数或重放的目录应按清单依赖保留。文件名、大小和日期都无法判定是否仍被使用。
+
 ## 开发检查
 
 ~~~console

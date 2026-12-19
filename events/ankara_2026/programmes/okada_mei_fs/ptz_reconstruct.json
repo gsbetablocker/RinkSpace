@@ -1,0 +1,38 @@
+{
+  "schema": "rinkspace.ptz-reconstruct/1",
+  "output": "s01_s14_auto01",
+  "scope": "rebuild_scope.json",
+  "context_pts": {},
+  "mount_seed": "stefania_gladki_sp",
+  "references": "ptz_audit.json",
+  "materials": "ptz_quality.json",
+  "wide_lines": {
+    "ice.C:segment0": "red",
+    "ice.B1:segment0": "blue",
+    "ice.B2:segment0": "blue"
+  },
+  "hud_xyxy": [
+    [
+      0,
+      0,
+      590,
+      225
+    ],
+    [
+      1580,
+      0,
+      1920,
+      160
+    ],
+    [
+      1470,
+      895,
+      1920,
+      1080
+    ]
+  ],
+  "person_weights": {
+    "path": "cache/pretrained/yolo11n-pose.pt",
+    "sha256": "869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0"
+  }
+}

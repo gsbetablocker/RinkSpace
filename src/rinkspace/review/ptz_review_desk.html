@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>RinkSpace · 原片复核</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d151d;color:#e6edf4;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:14px 22px;border-bottom:1px solid #2b3a47}header b{letter-spacing:2px;color:#7cdecf}
+button,select{font:inherit;color:inherit;background:#1a2836;border:1px solid #425264;border-radius:7px;padding:8px 13px;cursor:pointer}
+button:hover{background:#2d4356}button.primary{background:#7be1cc;color:#10272b;font-weight:bold}
+button:disabled{opacity:.43;cursor:default}#progress{margin-left:auto;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;padding:18px 22px}
+h1,h2,p{margin:0 0 12px}h1{font-size:20px}h2{font-size:16px}aside{border-left:1px solid #2b3a47;padding-left:18px}
+#stage{background:#060c11;position:relative;width:100%;aspect-ratio:16/9;margin:12px 0;overflow:hidden}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#stage canvas{pointer-events:none}#stage:fullscreen{margin:0;background:black}
+#status,.soft,small{font-size:13px;color:#b0becb}.warm{color:#ffd190}.teal{color:#7be1cc}
+aside button{width:100%;text-align:left}aside #answers{display:grid;gap:9px;margin:15px 0}
+#materials,#file{overflow-wrap:anywhere;font-size:13px;user-select:text}#file{color:#859cae}
+#time,#clock,#stats{font:14px/1.6 Consolas,monospace}
+hr{border:0;border-top:1px solid #2c3945;margin:18px 0}
+#cover{position:absolute;inset:0;display:grid;place-content:center;padding:7%;background:#13212c;text-align:center}
+#cover[hidden]{display:none}#cover h1{font-size:25px}strong{color:#ffcf8c}#answer{white-space:pre-line}
+@media(max-width:990px){main{grid-template-columns:1fr}aside{border:0;padding:0}aside #answers{grid-template-columns:1fr 1fr}}
+.sample [hidden],.sample #mode,.sample #stats,.sample aside hr,.sample #materials,.sample #evidence,
+.sample #clock,.sample #active,.sample #file,.sample #how~p,.sample #how~h2,.sample aside #answers[hidden]{display:none}
+.sample header{padding:9px 18px}
+.sample main{max-width:1750px;margin:auto;align-items:start;padding:14px 18px}
+.sample .row{justify-content:space-between;gap:4px}
+.sample #name{margin:0}.sample #time{color:#a7bcca;font:13px system-ui}
+.sample #stage{margin:9px auto;border-radius:7px;max-width:calc((100vh - 218px)*16/9)}
+.sample #stage:fullscreen{max-width:none}
+.sample #cover{background:linear-gradient(145deg,#192f38,#101e2b);padding:5%;gap:12px;justify-items:center}
+.sample #cover h1{margin:0}.sample #hint{max-width:32em;color:#c6d6df;white-space:pre-line}
+.sample #cover .primary{min-width:170px;padding:10px 22px;margin-top:6px}
+.sample #status{margin:10px 0}.sample #how{white-space:pre-line}
+.sample #answers button{padding:11px 14px}
+.sample #answers button:not(:disabled):hover{border-color:#7be1cc}
+.sample #fallback{width:100%;max-width:385px}
+.sample nav{gap:8px}.sample nav button{padding:7px 11px;font-size:14px}
+@media(min-width:930px){.sample main{grid-template-columns:minmax(0,1fr) 265px;gap:18px}
+.sample aside{border-left:1px solid #2b3a47;padding-left:18px}.sample aside #answers{grid-template-columns:1fr}}
+@media(max-width:929px){.sample main{gap:5px;padding:10px 14px}.sample header{padding:8px 14px;gap:9px}
+.sample #stage{max-width:calc((100vh - 350px)*16/9);min-width:min(100%,380px)}
+.sample #status,.sample #reason{display:none}.sample #answer{margin:5px 0}.sample #answers{margin:8px 0}
+.sample #how{white-space:normal;margin:3px 0}
+.sample #answers button{padding:8px 10px}.sample #cover{gap:8px;padding:3%}.sample #cover h1{font-size:20px}}
+@media(max-width:620px){.sample #dataset,.sample #time{display:none}.sample #stage:has(#cover:not([hidden])){min-height:240px}
+.sample button,.sample #hint{font-size:13px}.sample nav button{padding:5px;font-size:12px}.sample #name{font-size:17px}}
+#insets[hidden],#focusBox[hidden],nav[hidden]{display:none}
+#insets{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:5px auto 8px;max-width:min(1080px,125vh)}
+#insets figure{margin:0;background:#080d12;border-radius:5px;overflow:hidden;min-width:0}
+#insets canvas{display:block;width:100%}
+#insets figcaption{padding:1px 9px;font-size:13px;background:#1e303b;color:#cce6ee}
+#focusBox{position:absolute;outline:1px dashed #ffe9a9;pointer-events:none}
+#cursor{color:#a0d9da;font:13px Consolas,monospace;white-space:nowrap}
+.step nav{gap:5px;justify-content:center}.step nav button{padding:6px 9px;font-size:14px}
+.step #freeze{min-width:106px;border-color:#65b8b0;color:#9be7dc}
+.step #stage:has(#cover[hidden]){cursor:pointer}
+.step #status{margin:4px 0;text-align:center}.step #stage:fullscreen{max-width:none}
+.step #stage:not(:fullscreen):has(~#insets:not([hidden])){max-width:calc((100vh - 235px - min(21vh,180px))*16/9)}
+@media(max-width:929px){
+ .step #stage:not(:fullscreen):has(~#insets:not([hidden])){max-width:calc((100vh - 376px - min(16vw,140px))*16/9)}
+ .step nav button{font-size:13px;padding:5px}.step #how{font-size:12px}
+}
+@media(max-width:620px){.step #how{display:none}.step #full{display:none}}
+</style></head><body>
+<header><b>RINKSPACE</b><span id="dataset"></span>
+<select id="mode"><option value="after">优先复核</option><option id="costly" value="costly" hidden>只看长段和多材料</option><option id="counter" value="counter" hidden>只看反证不足</option><option id="rings" value="rings" hidden>只看靶圈待判</option><option id="returned" value="returned" hidden>只看复测退回</option><option value="pilot">抽样计时对照</option><option value="before">原始清单</option></select>
+<button id="start" class="primary">开始 / 继续</button><button id="stop" disabled>结束本次计时</button>
+<span id="progress"></span><button id="save">导出记录</button><small class="warm" id="storage" hidden>无法保存跨页进度，请在关闭前导出。</small></header>
+<main><section>
+<div class="row"><h1 id="name">原片与投影</h1><span class="teal" id="time"></span></div>
+<div id="stage"><video id="video" playsinline muted preload="none"></video><canvas width="1920" height="1080" id="guide"></canvas>
+<div id="focusBox" hidden></div>
+<div id="cover"><h1 id="welcome">每次只判断一个片段</h1><div id="hint"></div>
+<button hidden id="copy">下载不便？复制记录</button><textarea hidden readonly id="fallback" aria-label="计时记录"></textarea></div></div>
+<div id="insets" hidden>
+<figure><figcaption id="rawTitle">原画</figcaption><canvas id="rawCrop" width="960" height="320"></canvas></figure>
+<figure><figcaption id="lineTitle">同帧投影</figcaption><canvas id="lineCrop" width="960" height="320"></canvas></figure>
+</div>
+<nav><button id="previous" hidden>← 上帧</button><button id="freeze" hidden>空格 · 暂停</button><button id="forward" hidden>下帧 →</button>
+<button id="again">空格 · 回放</button><button id="switch">G · 隐藏投影</button>
+<button id="peak">P · 查看关键帧</button><button id="cue" hidden>N · 下一疑点</button><button id="full">全屏</button><span id="cursor" hidden></span><span id="clock"></span></nav>
+<p class="warm" id="active"></p><p id="status"></p><p id="file"></p>
+</section><aside>
+<h2 class="warm" id="reason">复核任务</h2><p id="answer">切换原片和投影，查看标记是否贴合实物以及相邻帧有无跳变。</p>
+<div id="materials"></div><p class="soft" id="evidence"></p><div id="answers">
+<button disabled>1　贴合正常</button><button disabled>2　可见错位或跳变</button>
+<button disabled>3　材料或边缘认错</button><button disabled>4　证据不足</button></div>
+<p class="soft" id="how">先完整播放一次。按数字提交后进入下一段。切换窗口暂停计时，返回后继续当前段。停止后会保存进度。</p>
+<hr><h2>计时状态</h2><div id="stats"></div>
+<p class="soft">分开记录切换、定位、播放、回看与判断。判断计时从完整播放结束算到提交，扣除定位、回放和后台时间。记录只保存在本机。完成后请导出记录。</p>
+<p class="soft"><span style="color:#46efff">冰面</span>　<span style="color:#ffb33f">围挡</span>　<span style="color:#ee8dff">广告</span>　显示线按屏幕简化，仅供对照。</p>
+</aside></main>
+<script>
+"use strict";
+const data=__PAYLOAD__;
+const sample=!!data.sample;
+const post=!!data.post, stepMode=post||!sample;
+const el=id=>document.getElementById(id), v=el("video"), canvas=el("guide"), ctx=canvas.getContext("2d");
+const choices=["match","mismatch","identity","uncertain"], buttons=[...el("answers").children];
+const explanations={
+ reread_missing:"复测缺少双向跟踪或足够的同类读数。确认材料是否可见，有无真实偏差。",
+ reread_border:"复测在阈值附近或未持续足够帧数。查看偏差是否稳定存在。",
+ reread_conflict:"原报警与复测方向或幅度不一致。检查材料身份、遮挡、拖影和实际偏移。",
+ identity:"同一处边缘有多种解释。确认读到的是哪条实体边缘。",
+ opposed:"多种测量互相矛盾。检查材料身份、遮挡和偏移方向。",
+ unsupported_motion:"运动越线，纹理复查未能确认。查看连续画面是否整体跳动。",
+ unsupported_geometry:"持续偏移较大。核实实物和投影是否同向偏离。",
+ severe:"相较旧解偏差扩大。检查画面是否明显变差。",
+ lost:"此前有读数，本轮失读。核对遮挡和材料可见性。",
+ historical_change:"历史异常未被当前测量重现。确认现场是否仍有偏移。",
+ motion_conflict:"广告纹理运动与其他读数有分歧。查看画面各区是否一起滑动。",
+ no_geometry:"缺少直接几何约束。检查整体投影能否稳定跟随。"};
+let mode="after", row=null, begin=null, elapsed=0, show=true, ready=false, seen=false, busy=false, generation=0;
+let guide=null, guideName="", pending=false, watch=false, lastTick=-1, guideElement, playFrom=null, replay=0;
+let segments=[],phase="",phaseStart=0,phasePTS=null;
+let toggles=0,resumes=0,autoReplays=0;
+let pausedByUser=false, queuedStep=0, stepCount=0, pauseCount=0, playingPhase="play", seekType="";
+const storeKey="ptz-review/1/"+data.study;
+let cache={schema:"ptz-review-time/1",study:data.study,events:[],partial:{}};
+try{cache=JSON.parse(localStorage.getItem(storeKey))||cache}catch(e){el("storage").hidden=false}
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(cache))}catch(e){el("storage").hidden=false}}
+function sum(){return elapsed+(begin===null?0:performance.now()-begin)}
+function transition(next,pts=null){
+ if(begin===null)return elapsed;
+ const total=sum();
+ if(phase)segments.push({phase,ms:total-phaseStart,pts:phasePTS});
+ phase=next;phaseStart=total;phasePTS=pts;
+ return total
+}
+function fmt(seconds){return String(Math.floor(seconds/60)).padStart(2,"0")+":"+(seconds%60).toFixed(3).padStart(6,"0")}
+function ts(t){return t*row.tb_num/row.tb_den}
+const filters={returned:data.modes.after.filter(x=>x.kind==="returned"),rings:data.modes.after.filter(x=>x.ring_question),
+ costly:data.modes.after.filter(x=>x.cost_review==="1"),counter:data.modes.after.filter(x=>x.counter_reasons)};
+const subsets=new Map();
+let filter="";
+for(const [key,items] of Object.entries(filters)){
+ if(!items.length)continue;
+ subsets.set(key,new Set(items.map(x=>x.id)));
+ el(key).hidden=false;el(key).textContent+=" · "+items.length+" 段";
+ if(!sample&&window.location?.hash==="#"+key){filter=key;el("mode").value=key}
+}
+function current(){return filter?filters[filter]:data.modes[mode]}
+function included(e){return e.mode===mode&&(!filter||subsets.get(filter).has(e.id))}
+function completed(){return new Set(cache.events.filter(included).map(e=>e.id))}
+function status(){
+ const done=completed(), tot=current().length;
+ el("progress").textContent=done.size+" / "+tot+" 段";
+ if(sample){
+  el("progress").textContent=row?"第 "+(done.size+1)+" / "+tot+" 段":"已完成 "+done.size+" / "+tot;
+  return
+ }
+ const secs=cache.events.filter(included).reduce((s,r)=>s+r.elapsed_ms,0)/1000;
+ let label="已提交 "+fmt(secs)+(row?" · 本段 "+fmt(sum()/1000):"");
+ const full=["before","after"].map(h=>cache.events.filter(r=>r.mode===h));
+ if(full[0].length===data.modes.before.length&&full[1].length===data.modes.after.length){
+  const [a,b]=full.map(g=>g.reduce((s,r)=>s+r.elapsed_ms,0));
+  label+=" · 全量耗时降幅 "+(100*(1-b/a)).toFixed(1)+"%";
+ }
+ const recent=cache.events.filter(included).at(-1);
+ if(recent?.segments){
+  const ms=key=>Math.round(recent.segments.filter(x=>x.phase===key).reduce((a,x)=>a+x.ms,0));
+  label+=" · 上段切换 "+ms("switch")+" ms，片头定位 "+ms("start_seek")+" ms，判断 "+ms("decision")+" ms";
+ }
+ el("stats").textContent=label;
+}
+function home(){
+ el("insets").hidden=true;el("focusBox").hidden=true;el("cursor").textContent="";
+ el("active").textContent="";el("cue").hidden=true;
+ el("evidence").textContent="";el("materials").textContent="";el("name").textContent="原片与投影";el("time").textContent="";el("file").textContent="";el("status").textContent="";el("clock").textContent="";el("reason").textContent="复核任务";el("answer").textContent="切换原片和投影，检查标记是否贴合实物以及相邻帧有无跳变。";
+ status();el("cover").hidden=false;
+ const active=current().length>completed().size;
+ el("welcome").textContent=active?"点击开始，逐段查看原片":"本组已完成";
+ el("hint").textContent=active?(mode==="pilot"?"随机交替两套清单，按相同方式判断。用于估计平均耗时。":"可切换原片与投影。每一段保留原速和镜头内的上下文。"):"请导出本机计时和判断记录。";
+ if(filter)el("hint").textContent=active?"已提交的结果同步计入优先复核，切换清单无需重复判断。":"本组已完成。切换到优先复核可继续其他任务。";
+ el("start").disabled=!active;
+ if(sample){
+  const done=completed().size;
+  el("name").textContent=active?"首轮复核":"已完成复核";el("name").style.color="";
+  el("welcome").textContent=active?(done?"还剩 "+(current().length-done)+" 段":"每段只做一次判断"):"已记录 "+done+" 段";
+  el("hint").textContent=active?"每段约 1 秒，按提示看一处。\n播完按 1–4 或点击答案，自动进入下一段。\n按平常速度判断，拿不准选 4。":
+   "点击下方按钮，把文件保存到默认下载目录。\n回到对话说“已导出”，也可以直接拖入文件。";
+  el("reason").textContent="判断方法";
+  el("answer").textContent="青线对靶圈，紫线对字母，橙线对围挡。只看标题所指的地方，无需量像素。方位以关键帧为准。";
+  el("how").textContent="空格回放，P 看关键帧，G 切换投影。\n切走窗口会暂停计时。";
+  if(post&&active){
+   el("name").textContent="第二轮复核";
+   el("welcome").textContent=done?"还剩 "+(current().length-done)+" 段":"播完自动停在关键帧";
+   el("hint").textContent="空格暂停或继续，← → 逐帧看，R 从头回放。\n靶圈和广告可对照下方原画与投影。\n看完按 1–4。每 8 段自动停表，可休息后继续。";
+   el("how").textContent="小圆点保留在原画中，只看提示的轮廓。\n切换窗口暂停计时。";
+  }
+  el("start").hidden=!active;el("stop").hidden=true;
+  el("start").textContent=done?"继续复核":"开始复核";
+  el("save").hidden=!done;
+  el("save").textContent=active?"导出已完成部分":"导出计时记录";
+  el("copy").hidden=active;el("fallback").hidden=true;
+  if(!active){
+   el("cover").insertBefore(el("save"),el("copy"));el("save").classList.add("primary");
+   el("reason").textContent="计时记录";
+   el("answer").textContent="只保存判断、片段编号和操作时间。原片和相机参数均保持不变。";
+   el("how").textContent="下载遇到问题时，点击「复制记录」后粘贴到对话。";
+  }
+  el("answers").hidden=!active;
+  document.querySelector("nav").hidden=true;
+ }
+}
+function setGuide(first,step,frames){guide={first,step,frames}}
+function drawLines(t){
+ ctx.clearRect(0,0,1920,1080);
+ if(!show||!row||!ready||!guide)return;
+ const s=guide.frames[(t-guide.first)/guide.step];if(!s)return;
+ const bytes=atob(s), buf=new Uint8Array(bytes.length);
+ for(let i=0;i<bytes.length;i++)buf[i]=bytes.charCodeAt(i);
+ const a=new Int16Array(buf.buffer);
+ let i=0;ctx.lineWidth=1.6;ctx.globalAlpha=.92;
+ while(i<a.length){
+  const c=-a[i++],n=a[i++];
+  ctx.strokeStyle=["","#46efff","#ffb33f","#ee8dff"][c];ctx.beginPath();
+  ctx.moveTo(a[i++]/8,a[i++]/8);
+  for(let j=1;j<n;j++)ctx.lineTo(a[i++]/8,a[i++]/8);
+  ctx.stroke();
+ }
+}
+function paint(t){
+ drawLines(t);
+ if(!row||!ready)return;
+ const index=(t-row.start_pts)/row.step;
+ if(stepMode)el("cursor").textContent=(1+index)+" / "+row.frames+" 帧 · "+fmt(ts(t));
+ if(!post||!row.detail?.length)return;
+ const box=row.detail[index], marker=el("focusBox");
+ marker.hidden=!box||!show;
+ el("rawTitle").textContent=box?"原画":"该帧目标已出画";
+ el("lineTitle").textContent=!box?"回到关键帧请按 P":show?"同帧投影":"投影已隐藏";
+ if(box){
+  const [x,y,w]=box;
+  Object.assign(marker.style,{left:100*x/1920+"%",top:100*y/1080+"%",width:100*w/1920+"%",height:100*w/3240+"%"});
+ }
+ for(const id of ["rawCrop","lineCrop"]){
+  const c=el(id), g=c.getContext("2d");
+  g.clearRect(0,0,c.width,c.height);
+  if(!box||v.readyState<2)continue;
+  const [x,y,w]=box;
+  g.drawImage(v,x,y,w,w/3,0,0,c.width,c.height);
+  if(id==="lineCrop"&&show)g.drawImage(canvas,x,y,w,w/3,0,0,c.width,c.height);
+ }
+}
+function lock(){
+ const disabled=!(row&&seen&&ready&&!busy);
+ buttons.forEach(b=>b.disabled=disabled);el("cue").disabled=disabled
+ if(sample){
+  el("peak").disabled=disabled;
+  el("again").disabled=!(row&&ready&&!busy);
+ }
+ if(stepMode){
+  const waiting=!row||!ready||busy;
+  el("previous").disabled=waiting||lastTick<=row.start_pts;
+  el("forward").disabled=waiting||lastTick>=row.end_pts;
+  el("freeze").disabled=waiting;
+  el("freeze").textContent=watch?"空格 · 暂停":row&&lastTick===row.end_pts?"空格 · 回放":"空格 · 继续";
+  el("peak").disabled=disabled;
+ }
+}
+function mark(t){
+ if(sample)return;
+ const labels=(row.cues||[]).filter(x=>x.lo<=t&&t<=x.hi).map(x=>
+  (x.state==="conflict"?"读数冲突 · ":"待核实 · ")+x.label.replace(/^\w+/,h=>names[h]||h));
+ const msg=[...new Set(labels)].join("　");
+ if(el("active").textContent!==msg)el("active").textContent=msg
+}
+function reviewComplete(){
+ // While paused one can also walk the entire native sequence. A keyframe jump is
+ // disabled until completion, so only contiguous steps or timed playback count.
+ const played=segments.reduce((s,x)=>s+(x.phase==="play"||x.phase==="replay"?x.ms:0),0);
+ return Math.min(played+stepCount*ts(row.step)*1000,sum())+80>=row.frames*ts(row.step)*1000;
+}
+function frame(t){
+ if(!row||!ready||busy||!watch)return;
+ const tick=Math.round(t/ts(row.step))*row.step;
+ if(tick<row.start_pts)return;
+ lastTick=Math.min(tick,row.end_pts);paint(lastTick);mark(lastTick);
+ el("clock").textContent=fmt(ts(lastTick))+" · PTS "+lastTick;
+ if(stepMode)lock();
+ if(watch&&tick>=row.end_pts){
+   watch=false;v.pause();
+   const initial=!seen;
+   transition("inspect");
+   if(seen||reviewComplete()){
+    seen=true;el("status").textContent=post?"已看完整段。可逐帧检查，或按数字提交。":"已完整播放。可以回放、查看关键帧或直接判断。";
+   }else{el("status").textContent="播放中断，请重新回放。";if(sample)el("how").textContent=el("status").textContent}
+   transition(seen?"decision":"inspect");
+   if(post&&seen&&initial)seek(row.focus_pts??row.peak_pts,false,"auto_seek");
+   else if(tick>row.end_pts)seek(row.end_pts,false,"end_seek");
+   else lock();
+ }
+}
+function sync(_,meta){frame(meta.mediaTime);v.requestVideoFrameCallback(sync)}
+if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(sync);
+else el("hint").textContent="请使用支持逐帧回调的 Edge 或 Chrome。";
+function problem(s){busy=false;watch=false;ready=false;v.pause();el("cover").hidden=false;el("welcome").textContent=s;el("hint").textContent="请保留原片和 guides 文件夹的相对位置，可按下方地址定位原片。";lock()}
+function seek(t,play,kind="cue_seek"){
+ if(!row||!ready)return;
+ seekType=kind;
+ transition(kind,t);
+ const gen=generation;
+ watch=false;busy=true;lock();v.pause();
+ const go=()=>{
+  if(gen!==generation||!row)return;
+  busy=false;lastTick=t;paint(t);mark(t);el("clock").textContent=fmt(ts(t))+" · PTS "+t;
+  if(kind==="step_seek"&&!seen&&t===row.end_pts&&reviewComplete())seen=true;
+  if(queuedStep&&begin!==null){
+   const direction=Math.sign(queuedStep);queuedStep-=direction;
+   if(stepFrame(direction))return;
+   queuedStep=0;
+  }
+  if(play&&!document.hidden&&begin!==null){
+   if(kind!=="resume_seek")playingPhase=kind==="start_seek"?"play":"replay";
+   transition(playingPhase,t);
+   v.playbackRate=1;watch=true;playFrom=performance.now();
+   v.play().catch(e=>{if(gen===generation&&e.name!=="AbortError")problem("浏览器无法播放原片")});
+  }else transition(seen?"decision":"inspect",t);
+  lock();
+ };
+ v.onseeked=()=>{v.onseeked=null;go()};
+ if(Math.abs(v.currentTime-ts(t))<ts(row.step)*.05&&!v.seeking&&v.readyState>=2){v.onseeked=null;go()}
+ else v.currentTime=ts(t)+ts(row.step)*.03;
+}
+function prepare(){
+ const gen=++generation;busy=true;lastTick=-1;
+ el("cover").hidden=false;el("welcome").textContent="正在定位原片";el("hint").textContent="";
+ let videoReady=v.getAttribute("src")===row.url&&v.readyState>=1,guideReady=false;
+ function check(){
+  if(gen!==generation||!videoReady||!guideReady)return;
+  const ix=(row.start_pts-guide.first)/guide.step;
+  if(v.videoWidth!==1920||v.videoHeight!==1080||!v.requestVideoFrameCallback)return problem("画面尺寸不符合，或浏览器不支持逐帧定位");
+  if(!Number.isInteger(ix)||ix<0||ix+row.frames>guide.frames.length||guide.step!==row.step)return problem("投影与画面时钟不一致");
+  ready=true;el("cover").hidden=true;seek(row.start_pts,true,"start_seek")
+ }
+ v.onerror=()=>{if(gen===generation)problem("无法解码原片")};
+ if(!videoReady){
+  v.onloadedmetadata=()=>{v.onloadedmetadata=null;videoReady=true;check()};
+  v.preload="auto";v.src=row.url;v.load()
+ }
+ const name=row.guideFile??((row.guideBase??data.guideBase)+"/"+row.programme+"/"+row.shot+".js");
+ if(name===guideName&&guide){guideReady=true;check();return}
+ guide=null;guideName="";
+ if(guideElement)guideElement.remove();
+ const s=document.createElement("script");guideElement=s;
+ s.onload=()=>{if(gen===generation){guideName=name;guideReady=true;check()}};
+ s.onerror=()=>{if(gen===generation)problem("缺少本镜头的投影")};s.src=name;document.body.appendChild(s)
+}
+const names={ice_vs_blue:"冰线与上沿",ice_offset:"冰线位置",ring_contour:"靶圈轮廓",ring_width:"靶圈宽度",ring_shift:"靶圈位置",ring_tips:"靶圈端点",rail_offset:"围挡边缘",flow:"帧间位移",reversal:"反向跳变",drift:"漂移",short_side:"短边材料",print:"广告文字",stripe_spacing:"线间距"};
+const ringReasons={
+ edges:"当前帧看不清足够的两侧边缘。检查出画、遮挡和拖影。",
+ tracking:"前后跟踪不足或位置分歧。连续观察两侧弧段是否一起移动。",
+ threshold:"复测没有持续复现原报警。请判断原片上的偏差是否稳定。",
+ conflict:"复测与原报警方向相反。请核对靶圈身份和偏移方向。",
+ protected:"存在历史问题或读数冲突，保留原判断任务。"};
+function samplePrompt(r){
+ const material=r.return_material.split("|").map(x=>x.split(" ")[1]);
+ const target=material[0], type=r.alarm_types;
+ let title=names[type], color="#ffb33f", prompt="检查投影线与对应的实物轮廓是否贴合。";
+ if(type==="ring_contour"){
+  const [id,edge]=target.split(":");
+  color="#46efff";title="靶圈 · "+id.replace(/^ice\./,"")+" "+({inner:"内圈",outer:"外圈",middle:"中圈"}[edge]||edge);
+  prompt="看青色弧线是否贴着"+(edge==="inner"?"紧挨中心圆外面的那一圈":"最外圈")+"的色块边界。";
+  if(post&&edge==="inner")prompt="看最内侧的青色弧线是否贴合色块边界。正中间的小圈不用看。";
+ }else if(type==="print"){
+  const [,word,,axis]=target.split("/");
+  const letters=[...new Set(material.map(m=>m.split("/")[2]))].sort((a,b)=>b.length-a.length);
+  const part=r.suffix?" 末尾的 "+letters[0]:" 中的 "+letters.join("、");
+  color="#ee8dff";title="广告 · "+word+(letters[0]===word?"":part);
+  prompt=axis.startsWith("change")?"看紫色轮廓和指定字母在移动中是否左右滑开。":
+      "看紫色轮廓和指定字母的"+(axis.endsWith("y")?"上下":"左右")+"位置是否对齐。";
+ }else if(type==="rail_offset"||type==="short_side"){
+  const edge=target==="bottom"?"下沿":target==="near_ice_dy"?"近端冰面交界":"上沿";
+  title="围挡 · "+edge;prompt="看橙色投影线是否贴着围挡"+edge+"，有没有上下错位。";
+ }else if(type==="ice_vs_blue"){
+  title="冰线与围挡上沿";prompt="看青线是否对准冰面宽线的中间，橙线是否同时对准围挡上沿。";
+ }else if(type==="reversal"){
+  const [zone,axis]=target.split(".");
+  title="背景 · "+({left:"左侧",middle:"中部",right:"右侧"}[zone]||zone);
+  prompt="看固定背景与投影之间有没有突然"+(axis==="y"?"上下":"左右")+"跳动。忽略运动员的动作。";
+ }
+ el("name").textContent=(r.region?r.region+" · ":"")+title;el("name").style.color=color;
+ el("time").textContent=r.title+" · "+r.shot.toUpperCase()+" · "+fmt(ts(r.focus_pts));
+ el("reason").textContent="这一段看哪里";
+ el("answer").textContent=prompt;
+ el("cue").hidden=new Set(r.cues.map(c=>c.peak)).size<2;
+ el("how").textContent="方位以关键帧为准，按 P 定格。"+(el("cue").hidden?"":"按 N 切换疑点。")+"\n同一对象有偏差选 2，线跟着别的对象走选 3。";
+ if(post){
+  el("insets").hidden=!r.detail?.length;
+  el("focusBox").hidden=true;
+  for(const id of ["rawCrop","lineCrop"])el(id).getContext("2d").clearRect(0,0,960,320);
+  el("how").textContent="自动停在关键帧，← → 逐帧看。"+(el("cue").hidden?"":"按 N 切换疑点。")+"\n同一对象有偏差选 2，跟错对象选 3。";
+ }
+ el("status").textContent="按正常速度看完，播完后可按 P 查看关键帧。";
+ el("stop").hidden=false;el("save").hidden=true;document.querySelector("nav").hidden=false;
+ show=true;el("switch").textContent="G · 隐藏投影";
+}
+function next(started){
+ const stamp=Number.isFinite(started)?started:performance.now();
+ v.pause();ready=seen=watch=false;playFrom=null;replay=0;el("mode").disabled=true;
+ const done=completed();row=current().find(x=>!done.has(x.id));lock();
+ if(!row){stop();return}
+ el("active").textContent="";el("cue").hidden=!row.cues?.length;
+ const saved=cache.partial[mode+row.id];
+ pausedByUser=false;queuedStep=0;stepCount=saved?.stepCount||0;pauseCount=saved?.pauseCount||0;
+ toggles=saved?.toggles||0;resumes=(saved?.resumes||0)+(saved?1:0);autoReplays=saved?.autoReplays||0;
+ segments=saved?.segments?.slice()||[];
+ elapsed=typeof saved==="number"?saved:saved?.elapsed||0;
+ if(!segments.length&&elapsed)segments.push({phase:"legacy",ms:elapsed,pts:null});
+ replay=saved?.replays||0;begin=stamp;phaseStart=elapsed;phase="switch";phasePTS=row.start_pts;status();
+ el("name").textContent=row.programme+" / "+row.shot.toUpperCase();
+ el("time").textContent=fmt(ts(row.start_pts))+" – "+fmt(ts(row.end_pts+row.step));
+ el("file").textContent=row.source;
+ el("reason").textContent=row.arm==="before"?"检查画面与投影":row.question?"需要判断":"抽查";
+ el("answer").textContent=row.arm==="after"&&row.question?row.question.split("|").map(x=>explanations[x]||x).join("\n"):"检查原片中的线、边缘和广告是否贴合。注意漂移、跳变或遮挡。";
+ el("materials").textContent=(row.arm==="after"?row.material:row.signals).split("|").map(x=>x.replace(/^\w+/,h=>names[h]||h)).join(" · ");
+ const cm=Number(row.dy4_cm);
+ el("evidence").textContent=row.arm==="after"?("本段 "+row.exposures+" 帧，其中 "+row.support+" 帧有同类测量支持。"+(cm>0?"人物框底部附近上下移动 4 像素，冰面反投影约改变 "+cm.toFixed(1)+" 厘米。":"")):"";
+ if(row.kind==="returned")el("evidence").textContent="本段 "+row.exposures+" 帧。共 "+row.alarms+" 项报警，复测确认 "+row.confirmed+" 项。请判断上面列出的疑点。按 P 定位到待核实的峰值。";
+ if(row.arm==="after"&&row.ring_question){
+  el("reason").textContent="靶圈待判";
+  const protectedCase=row.ring_question.split("|").includes("protected");
+  const prior=protectedCase?"\n"+el("answer").textContent:"";
+  el("answer").textContent=row.ring_question.split("|").map(x=>ringReasons[x]).join("\n")+prior;
+  if(!protectedCase&&row.unresolved_material)el("materials").textContent=row.unresolved_material.split("|").map(x=>x.replace(/^\w+/,h=>names[h]||h)).join(" · ");
+  el("evidence").textContent="待查 "+row.triggers+" 项，跟踪和目标帧共同复现 "+row.reproduced+" 项。按 P 定位到待判时刻。";
+  if(row.counter_reasons){
+   const why=new Set(row.counter_reasons.split("|"));
+   const tips=[];
+   if(why.has("protected")||why.has("confirmed"))tips.push("本段还涉及已确认的报警或其他复核条件。");
+   if(why.has("tips"))tips.push("请核对两个端点，注意遮挡和拖影。");
+   if(why.has("width"))tips.push("请分别查看圆心偏移与直径变化。");
+   if(why.has("unverified")||why.has("quality"))tips.push("部分曝光缺少清晰边缘或可靠的前后匹配。");
+   if(why.has("shift")||why.has("prior"))tips.push("部分读数仍有偏差。检查整段偏移方向。");
+   if(!tips.length)tips.push("可见弧段不足以排除原报警，核对上下边缘与投影。");
+   el("reason").textContent="反证不足";
+   el("answer").textContent=tips.join("\n");
+  }
+ }
+ if(row.arm==="after"&&row.cost_review==="1"){
+  el("materials").textContent=row.review_material.split("|").map(x=>x.replace(/^\w+/,h=>names[h]||h)).join(" · ");
+  if(!row.ring_question&&!Number(row.locked)){
+   el("answer").textContent="逐项核对下方材料。检查实物与投影有无持续偏移或跳动，注意遮挡和拖影。";
+  }
+  let info=Number(row.issues)?"复测确认 "+row.confirmed_issues+"/"+row.issues+" 项。":"";
+  if(Number(row.extra_issues))info+="补查确认 "+row.extra_confirmed+"/"+row.extra_issues+" 项。";
+  el("evidence").textContent="原任务 "+fmt(ts(Number(row.original_start)))+" – "+fmt(ts(Number(row.original_end)+row.step))+
+   "。"+info+"保留 "+row.needed+" 个待查时刻及附近画面。按 P 定位关键帧。"+(row.cues?.length?"播完后按 N 逐项定位。":"");
+ }
+ if(row.return_state){
+  if(row.return_material)el("materials").textContent=row.return_material.split("|").map(x=>x.replace(/^\w+/,h=>names[h]||h)).join(" · ");
+  const blocked=row.return_state==="protected"||row.return_state==="conflict";
+  el("reason").textContent=blocked?"保留复核 · 保护或冲突":"复测退回";
+  el("evidence").textContent="上轮确认 "+row.confirmed+" 项，本轮确认 "+row.return_confirmed+" 项，未决 "+row.return_open+" 项。"+
+   (blocked?"请核对整段及原报警。":"按 P 定位关键帧，播完后按 N 逐项查看。");
+ }
+ el("status").textContent="原片中待核实的范围为 "+fmt(ts(row.first_pts))+" – "+fmt(ts(row.last_pts+row.step));
+ if(sample)samplePrompt(row);
+ el("start").disabled=true;el("stop").disabled=false;prepare()
+}
+function submit(i){
+ if(!row||!seen||busy||buttons[i].disabled||document.hidden||begin===null)return;
+ const total=transition(""),stamp=performance.now();
+ cache.events.push({mode,id:row.id,elapsed_ms:Math.round(total),segments,answer:choices[i],complete_view:true,replays:replay,at:new Date().toISOString(),
+                    ...(sample?{toggles,resumes,autoReplays}:{}),...(stepMode?{stepCount,pauseCount}:{})});
+ delete cache.partial[mode+row.id];persist();
+ if(post&&completed().size%8===0){
+  // The answer has already closed the interval. No partial time for the next group.
+  begin=null;stop();return
+ }
+ next(stamp)
+}
+function pause(){
+ if(row&&begin!==null){
+  elapsed=transition("");begin=null;
+  cache.partial[mode+row.id]={elapsed,segments:segments.slice(),replays:replay,toggles,resumes,autoReplays,stepCount,pauseCount};persist()
+ }
+ queuedStep=0;watch=false;v.pause()
+}
+function stop(){
+ generation++;pause();busy=false;ready=false;row=null;begin=null;elapsed=0;lock();
+ el("mode").disabled=false;el("stop").disabled=true;el("start").disabled=false;home();
+}
+function again(){if(row&&ready&&!busy){pausedByUser=false;replay++;seek(row.start_pts,true,"replay_seek")}}
+function stepFrame(direction){
+ if(!stepMode||!row||!ready||begin===null)return false;
+ if(busy){
+  if(seekType==="step_seek"||seekType==="pause_seek")queuedStep+=direction;
+  return false
+ }
+ const target=lastTick+direction*row.step;
+ if(target<row.start_pts||target>row.end_pts)return false;
+ pausedByUser=true;stepCount++;
+ seek(target,false,"step_seek");return true
+}
+function togglePlayback(){
+ if(!stepMode||!row||!ready||busy||begin===null)return;
+ if(watch){
+  pausedByUser=true;pauseCount++;
+  seek(lastTick,false,"pause_seek")
+ }else if(lastTick>=row.end_pts)again();
+ else{
+  if(seen&&playingPhase!=="replay"){replay++;playingPhase="replay"}
+  pausedByUser=false;seek(lastTick,true,"resume_seek")
+ }
+}
+if(stepMode){
+ document.body.classList.add("step");
+ for(const id of ["previous","forward","freeze","cursor"])el(id).hidden=false;
+ el("previous").onclick=()=>stepFrame(-1);el("forward").onclick=()=>stepFrame(1);
+ el("freeze").onclick=togglePlayback;v.onclick=togglePlayback;el("again").textContent="R · 回放";
+ lock()
+}
+el("switch").onclick=()=>{toggles++;show=!show;paint(lastTick);el("switch").textContent=show?"G · 隐藏投影":"G · 显示投影"};
+el("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():el("stage").requestFullscreen();
+el("peak").onclick=()=>{if(row&&ready&&!busy)seek(row.focus_pts??row.peak_pts,false)};
+el("cue").onclick=()=>{
+ if(row?.cues?.length&&seen&&ready&&!busy){
+  const nextPoint=row.cues.find(x=>x.peak>lastTick)||row.cues[0];
+  seek(nextPoint.peak,false)
+ }
+};
+el("mode").onchange=e=>{filter=subsets.has(e.target.value)?e.target.value:"";mode=filter?"after":e.target.value;home()};
+el("again").onclick=again;el("start").onclick=next;el("stop").onclick=stop;
+buttons.forEach((b,i)=>b.onclick=()=>submit(i));
+document.onkeydown=e=>{
+ if(!row||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(stepMode&&["ArrowLeft","ArrowRight"].includes(e.key)){
+  e.preventDefault();if(!e.repeat||!busy)stepFrame(e.key==="ArrowLeft"?-1:1);return
+ }
+ if(e.key===" ")e.preventDefault();
+ if(e.repeat)return;
+ if(e.key===" "){if(stepMode)togglePlayback();else again()}
+ if(stepMode&&e.key.toLowerCase()==="r")again();
+ if(e.key.toLowerCase()==="g")el("switch").click();
+ if(e.key.toLowerCase()==="p")el("peak").click();
+ if(e.key.toLowerCase()==="n")el("cue").click();
+ if(/^[1-4]$/.test(e.key))submit(Number(e.key)-1)
+};
+function foreground(){
+ if(document.hidden||document.hasFocus?.()===false){pause();return}
+ if(row&&begin===null){
+  resumes++;
+  begin=performance.now();phaseStart=elapsed;phasePTS=null;
+  phase=!ready?"switch":busy?seekType:seen?"decision":"inspect";
+  if(!seen&&ready&&!busy&&!pausedByUser){autoReplays++;again()}
+  else lock()
+ }
+}
+document.onvisibilitychange=foreground;
+window.addEventListener("blur",pause);
+window.addEventListener("focus",foreground);
+window.addEventListener("pageshow",foreground);
+window.addEventListener("pagehide",pause);
+el("save").onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify(cache)],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download=post?"rinkspace-review-B.json":sample?"rinkspace-review-A.json":"ptz-"+data.arm+"-timing.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+el("dataset").textContent=data.arm==="existing"?"已有节目":"新节目";
+if(sample){
+ document.body.classList.add("sample");
+ const heading=post?"第二轮复核":"首轮复核";
+ document.title="RinkSpace · "+heading;
+ el("dataset").textContent=heading+" · "+current().length+" 段";
+ el("cover").insertBefore(el("start"),el("copy"));
+ el("stop").textContent=post?"暂停计时":"暂停";el("peak").textContent="P · 关键帧";
+ ["1　贴合正常","2　错位或跳动","3　系统认错对象或边缘","4　看不清或拿不准"].forEach((s,i)=>buttons[i].textContent=s);
+ el("copy").onclick=async()=>{
+  const text=JSON.stringify(cache);
+  try{await navigator.clipboard.writeText(text);el("copy").textContent="已复制，粘贴到对话即可"}
+  catch{const box=el("fallback");box.value=text;box.hidden=false;box.focus();box.select();el("copy").textContent="按 Ctrl+C 复制下方记录"}
+ };
+}
+setInterval(status,300);home();
+</script></body></html>

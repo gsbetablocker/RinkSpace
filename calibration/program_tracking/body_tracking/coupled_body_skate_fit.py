@@ -262,7 +262,7 @@ def point_to_segment_dist_xy(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> np.
 class CoupledBodySkateSolver:
     """GPU solver coupling continuous SMPL-X body splines with dual-endpoint rigid whole-skate splines."""
 
-    def __init__(self, reg_path: Path, bundle_path: Path, device: str = "cuda"):
+    def __init__(self, reg_path: Path, bundle_path: Path, device: str = "cuda", *, projection_test=None):
         self.device = device
         self.reg_path = Path(reg_path)
         self.record, all_pts, _, self.cam = calibration(self.reg_path)
@@ -293,9 +293,21 @@ class CoupledBodySkateSolver:
         self.scale = float(self.cam.info["metres_per_scene_unit"])
 
         cam_vals = self.cam.midpoint["values"][self.prog_indices]
-        self.camera_t = _t(cam_vals, device=device)
         self.cam_nodes = camera_nodes(self.cam)
         self.readout_s = self.cam.readout_times(self.prog_indices)
+        self.projection_test = None
+        if projection_test is not None:
+            # Diagnostic only. Add the same image-plane discrepancy at all sensor rows.
+            # Keep the source measurements and the registered trajectory immutable.
+            from .programme_trajectory_impact import read_offsets
+            self.projection_test = read_offsets(projection_test, b, self.record)
+            cam_vals = cam_vals.copy()
+            cam_vals[:, 18:20] += self.projection_test
+            for pose in self.cam_nodes:
+                for axis, field in enumerate(("cx", "cy")):
+                    pose[field] = pose[field].copy()
+                    pose[field][self.prog_indices] += self.projection_test[:, axis]
+        self.camera_t = _t(cam_vals, device=device)
 
         # Skeleton & 24-segment mass geometry
         self.rest = b["rest"].astype(np.float64)
@@ -774,8 +786,9 @@ class CoupledBodySkateSolver:
         j_rel, r_rel, gear_rel, _ = evaluate_fk(np.zeros((self.n, 3)), local55, body_dict, self.mount_local)
         foot_mid_uv = 0.5 * (self.anat_foot_uv_np[:, :, 0] + self.anat_foot_uv_np[:, :, 2])
         foot_mid_ok = (self.anat_foot_conf_np[:, :, 0] > 0.30) & (self.anat_foot_conf_np[:, :, 2] > 0.30)
-        C_cam, d_body = undistort_world_rays(self.cam, self.prog_indices, np.nan_to_num(b["body_uv"]))
-        _, d_foot = undistort_world_rays(self.cam, self.prog_indices, foot_mid_uv)
+        shift = 0.0 if self.projection_test is None else self.projection_test[:, None]
+        C_cam, d_body = undistort_world_rays(self.cam, self.prog_indices, np.nan_to_num(b["body_uv"]) - shift)
+        _, d_foot = undistort_world_rays(self.cam, self.prog_indices, foot_mid_uv - shift)
         anat_mid_local = 0.5 * (self.anat_foot_local[:, 0] + self.anat_foot_local[:, 2])
 
         self.dz_pri_ank_np = np.stack([
@@ -2311,6 +2324,9 @@ class CoupledBodySkateSolver:
             relative_mass_per_skate=b["relative_mass_per_skate"],
             source_sha256=b["source_sha256"],
             camera_sha256=b["camera_sha256"],
+            **({} if self.projection_test is None else dict(
+                diagnostic_only=True, projection_test_offset_px=self.projection_test,
+            )),
             skate_upper_binding=np.array("rigid_registered_ankle"),
             body_curve_knots_s=self.knots_p,
             curve_knots_s=self.knots,
@@ -2390,18 +2406,20 @@ def main():
     parser.add_argument("--registration", type=Path, required=True)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--projection-test", type=Path, help="Isolated image-plane sensitivity test packet")
     args = parser.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    log_path = args.output_dir / "coupled_fit_log.jsonl"
+    stem = "projection_test" if args.projection_test is not None else "coupled"
+    log_path = args.output_dir / f"{stem}_fit_log.jsonl"
     if log_path.exists():
         log_path.unlink()
 
-    solver = CoupledBodySkateSolver(args.registration, args.bundle)
+    solver = CoupledBodySkateSolver(args.registration, args.bundle, projection_test=args.projection_test)
     run_info = solver.run(log_path=log_path)
-    out_npz = args.output_dir / "coupled_motion.npz"
+    out_npz = args.output_dir / f"{stem}_motion.npz"
     summary = solver.export_motion(out_npz, run_info)
-    (args.output_dir / "coupled_fit_summary.json").write_text(
+    (args.output_dir / f"{stem}_fit_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf8"
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)

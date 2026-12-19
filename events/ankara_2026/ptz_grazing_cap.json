@@ -1,0 +1,162 @@
+{
+  "schema": "rinkspace.grazing-cap/1",
+  "base": "ptz_grazing_arcs.json",
+  "sha256": "b1c4b8c22a25a32561f6d1dcfc93eac1861c0c210ce8de95e923a16b37c40a00",
+  "reference": {
+    "key": "2dc04a8f561d",
+    "systems": "6b9416a6ce5b70ed72c01697f8475c2b780a611b61f825987d05059fbf77689e",
+    "sha256": "fe38958d271e3bf1b5f5accaddff02d236fff7f10eb8f27726c96d688f3f871e",
+    "cameras": "003278f0596c35ba4ca5ebd97837f3c4c7d4e70597c7d1e3e8e438441ff23778"
+  },
+  "cap": {
+    "face_cm": 5.2,
+    "taper_m": 1.0,
+    "uncertainty_cm": 0.3,
+    "minimum_incidence": 0.1,
+    "pixels_per_cm": 1.6,
+    "spacing_m": 5.5,
+    "max_cm": 1.25,
+    "min_programmes": 2,
+    "min_samples": 6,
+    "spread_cm": 0.8,
+    "weight": 64
+  },
+  "installation": {
+    "rms_slack": 0.02,
+    "instances": [
+      "print_instance/Ad7",
+      "print_instance/Ad20"
+    ],
+    "prior": [
+      3600,
+      4400,
+      3200,
+      3800,
+      5200,
+      3200,
+      3800,
+      5200
+    ]
+  },
+  "cases": [
+    {
+      "programme": "jin_shuxian_sp",
+      "shot": "s15",
+      "pts": 1599232,
+      "first": 1598976,
+      "last": 1599488,
+      "labels": ["board.top","board.bottom","Ad14"]
+    },
+    {
+      "programme": "jin_shuxian_sp",
+      "shot": "s21",
+      "pts": 1883904,
+      "first": 1883648,
+      "last": 1884160,
+      "labels": [
+        "board.top",
+        "board.bottom",
+        "Ad17",
+        "Ad20"
+      ]
+    },
+    {
+      "programme": "jin_shuxian_sp",
+      "shot": "s21",
+      "pts": 1891072,
+      "first": 1890816,
+      "last": 1891328,
+      "labels": [
+        "board.top",
+        "board.bottom",
+        "Ad17",
+        "Ad20"
+      ]
+    },
+    {
+      "programme": "jessica_jurka_sp",
+      "shot": "s08",
+      "pts": 1671168,
+      "first": 1670912,
+      "last": 1671424,
+      "labels": [
+        "board.top",
+        "board.bottom",
+        "Ad16"
+      ]
+    },
+    {
+      "programme": "okada_mei_sp",
+      "shot": "s05",
+      "pts": 1015552,
+      "first": 1015296,
+      "last": 1015808,
+      "labels": [
+        "board.top",
+        "board.bottom",
+        "Ad17",
+        "Ad20"
+      ]
+    },
+    {
+      "programme": "jin_shuxian_sp",
+      "shot": "s20",
+      "pts": 1858304,
+      "first": 1858048,
+      "last": 1858560,
+      "labels": [
+        "board.top",
+        "board.bottom",
+        "Ad20"
+      ]
+    },
+    {
+      "programme": "inga_gurgenidze_sp",
+      "shot": "s06",
+      "pts": 1677312,
+      "first": 1677056,
+      "last": 1677568,
+      "labels": [
+        "board.top",
+        "board.bottom",
+        "Ad7"
+      ]
+    },
+    {
+      "programme": "chen_xi_jin_sp",
+      "shot": "s08",
+      "pts": 880384,
+      "first": 880128,
+      "last": 880640,
+      "labels": [
+        "board.top",
+        "board.bottom",
+        "Ad7"
+      ]
+    },
+    {
+      "programme": "nayeon_ko_sp",
+      "shot": "s06",
+      "pts": 1251328,
+      "first": 1251072,
+      "last": 1251584,
+      "labels": [
+        "board.top",
+        "board.bottom",
+        "Ad16"
+      ]
+    },
+    {
+      "programme": "stefania_gladki_sp",
+      "shot": "s03",
+      "pts": 619264,
+      "first": 619008,
+      "last": 619520,
+      "labels": [
+        "board.top",
+        "board.bottom",
+        "Ad7"
+      ]
+    }
+  ]
+}

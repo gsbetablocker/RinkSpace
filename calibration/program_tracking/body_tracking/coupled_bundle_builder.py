@@ -1562,6 +1562,87 @@ def fuse_and_unwrap_priors(
     return root_out, local_out
 
 
+def temporal_leg_identity(rtm, shot_ids, pts, px_per_m, spin_support):
+    """Infer the permutation of a bilateral track before consulting a single-frame fit.
+
+    Use left-minus-right vectors to remove camera translation. The two-state
+    second-order path pays for both speed and acceleration, so a genuine
+    crossover can continue through overlap. Invalid pairs supply no motion
+    evidence. Never carry screen coordinates across a cut or missing frame.
+    """
+    n = len(pts)
+    if n < 3:
+        return np.zeros(n, dtype=bool)
+    scale = np.maximum(120., px_per_m)
+    pair = rtm[:, [[13, 14], [15, 16], [19, 22]]]
+    w = np.clip((np.nan_to_num(pair[..., 2]).min(2) - 1.5) / 2.4, 0., 1.)
+    w *= np.isfinite(pair[..., :2]).all(axis=(2, 3))
+    w *= np.array([0.65, 1.0, 0.36])
+    delta = np.nan_to_num(pair[:, :, 0, :2] - pair[:, :, 1, :2]) / scale[:, None, None]
+    prev = (shot_ids[1:] == shot_ids[:-1]) & (np.diff(pts) == np.median(np.diff(pts)))
+    w1 = np.minimum(w[:-1], w[1:]) * prev[:, None]
+    w2 = np.minimum(w1[:-1], w1[1:])
+    def cost(d, weight, sigma):
+        return (np.log1p(np.sum(d*d, axis=-1)/sigma**2) * weight).sum(-1)
+
+    # The detector labels serve as a weak anchor, especially after a cut.
+    unary = np.stack((np.zeros(n), 0.18 + 0.26*w.sum(1)), axis=1)
+    support = np.where(spin_support == 0, 1., -1.)
+    cue = np.clip(delta[:, 1, 1] * support, -1., 1.)
+    for k, sign in enumerate((1., -1.)):
+        unary[:, k] += (spin_support >= 0) * w[:, 1] * np.maximum(-sign*cue - .22, 0) * 25
+    speed = np.zeros((n, 2, 2))
+    accel = np.zeros((n, 2, 2, 2))
+    for i in range(2):
+        for j in range(2):
+            speed[1:, i, j] = cost(delta[1:] - (-1)**(i+j)*delta[:-1], w1, .12)
+            for k in range(2):
+                d2 = delta[2:] - 2*(-1)**(j+k)*delta[1:-1] + (-1)**(i+k)*delta[:-2]
+                accel[2:, i, j, k] = 1.35*cost(d2, w2, .085)
+    back = np.zeros((n, 2, 2), dtype=np.int8)
+    score = unary[0, :, None] + unary[1, None, :] + speed[1]
+    for i in range(2, n):
+        candidates = score[:, :, None] + accel[i]
+        back[i] = candidates.argmin(0)
+        score = candidates.min(0) + speed[i] + unary[i]
+    states = np.zeros(n, dtype=np.int8)
+    states[-2:] = np.unravel_index(score.argmin(), (2, 2))
+    for i in range(n - 1, 1, -1):
+        states[i-2] = back[i, states[i-1], states[i]]
+    return states.astype(bool)
+
+
+def reconcile_leg_tracks(body_uv, body_conf, rtm, swapped, scale):
+    """Resolve agreement of the two sensors without overwriting original input files."""
+    order = [12, 11, 14, 13, 16, 15, 20, 21, 22, 17, 18, 19]
+    rtm[swapped, 11:23] = rtm[swapped][:, order]
+    scores = np.clip((rtm[:, 13:17, 2] - 1.7) / 2.2, 0., 1.)
+    raw = rtm[:, 13:17, :2]
+    old = body_uv[:, 9:13]
+    paired = scores * (body_conf[:, 9:13] > .22)
+    paired *= np.isfinite(old).all(-1) & np.isfinite(raw).all(-1)
+    same = np.linalg.norm(old - raw, axis=-1)
+    reverse = np.linalg.norm(old[:, [1, 0, 3, 2]] - raw, axis=-1)
+    gain = np.nansum((same-reverse)*paired, axis=1)
+    ok = (scores[:, 2:].min(1) > .2) | (scores.min(1) > .1)
+    wrong = ok & (gain > .11*scale + 9.)
+    for obs in (body_uv, body_conf):
+        obs[wrong, 7:13] = obs[wrong][:, [8, 7, 10, 9, 12, 11]]
+    # Recover a separated pair when an occluded shoe has snapped to its
+    # partner. Reuse the actual pixels, never fill these observations with FK.
+    for left in (9, 11):
+        sl = slice(left, left+2)
+        xy = rtm[:, left+4:left+6, :2]
+        sc = scores[:, left-9:left-7]
+        gap = np.linalg.norm(xy[:, 0] - xy[:, 1], axis=-1)
+        trusted = (sc.min(1) > .42) & (gap > .14*scale)
+        far = np.linalg.norm(body_uv[:, sl]-xy, axis=-1) > (.105*scale + 7)[:, None]
+        use = trusted[:, None] & (far | (body_conf[:, sl] < .25))
+        body_uv[:, sl][use] = xy[use]
+        body_conf[:, sl][use] = (.64 + .24*sc)[use]
+    return ok, wrong
+
+
 def build_bundle(
     reg_path: Path,
     user_rig_path: Path | None,
@@ -2017,6 +2098,13 @@ def build_bundle(
     rtm_ftR = 0.5 * (rtm_kps[:, 20, :2] + rtm_kps[:, 22, :2])
     d_rtm_same = np.where(both_ft, d_rtm_same + 0.35 * (np.linalg.norm(rtm_ftL - guide_ank_uv[:, 0], axis=-1) + np.linalg.norm(rtm_ftR - guide_ank_uv[:, 1], axis=-1)), d_rtm_same)
     d_rtm_swap = np.where(both_ft, d_rtm_swap + 0.35 * (np.linalg.norm(rtm_ftR - guide_ank_uv[:, 0], axis=-1) + np.linalg.norm(rtm_ftL - guide_ank_uv[:, 1], axis=-1)), d_rtm_swap)
+    if events.get("temporal_leg_identity", False):
+        temporal_swap = temporal_leg_identity(rtm_kps, shot_ids, pts, px_per_m, spin_support_foot)
+        anchored, repaired = reconcile_leg_tracks(body_uv, body_conf, rtm_kps, temporal_swap, px_per_m)
+        for arr in (contours_uv, mask_valid, mask_area):
+            arr[temporal_swap] = arr[temporal_swap][:, ::-1]
+        both_bo_ank &= ~anchored & ~temporal_swap
+        print(f"  Temporal leg identity: {temporal_swap.sum()} detector and {repaired.sum()} body corrections.")
     rtm_lr_swapped = np.flatnonzero(both_bo_ank & (d_rtm_swap + 18.0 < d_rtm_same))
     for gi in rtm_lr_swapped:
         for a, b_id in [(11, 12), (13, 14), (15, 16), (17, 20), (18, 21), (19, 22)]:
@@ -2229,6 +2317,12 @@ def build_bundle(
     # Handle off-screen lower-body crop (e.g. S01 waist-up opening) & near-board foreground occlusion (e.g. S19/S20)
     boots_offscreen_mask = np.zeros(n, dtype=bool)
     standing_lock_mask = np.zeros(n, dtype=bool)
+    # A stationary stance may continue into the full-length view. Keep the
+    # visible knees, ankles and lower-leg masks active throughout that part.
+    for start_s, end_s in events.get("standing_ranges_s", []):
+        if not np.isfinite([start_s, end_s]).all() or start_s > end_s:
+            raise ValueError("Invalid stationary stance interval")
+        standing_lock_mask |= (times_s >= start_s) & (times_s <= end_s)
     for lc in events.get("lower_body_crop", []):
         if lc.get("both_boots_below_image", True):
             t_c0, t_c1 = float(lc["range"][0]), float(lc["range"][1])

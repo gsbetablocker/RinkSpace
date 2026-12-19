@@ -158,7 +158,13 @@ def _actual_profile_candidates(point, normal, offsets, profile, smooth, *, opera
         if entering is None or leaving is None:
             continue
         center = .5*(entering[1]+leaving[1])
-        cropped = lo == 0 or hi == len(offsets)-1
+        # The ten-sample integration margin can touch the window even
+        # when both interfaces and their background are fully visible.
+        # Keep truncated, noisy or still-sloping shoulders vetoed.
+        def plateau(x):
+            return len(x) >= 4 and np.ptp(x) <= min(material_floor, 3.)
+        cropped = ((lo == 0 and not plateau(smooth[:a])) or
+                   (hi == len(offsets)-1 and not plateau(smooth[b+1:])))
         item = (center, np.asarray([entering[1], leaving[1]]), cropped)
         candidates.append((*item, np.asarray([entering, leaving])) if with_quantiles else item)
     return candidates

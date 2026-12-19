@@ -222,13 +222,14 @@ int rs_evaluate_motion_kinematics(const double* controls,size_t n_controls,
         if(!status[i])std::copy(values,values+12,output+12*i);}
     }catch(...){nan_out(output,no);return code(Status::invalid_argument);}return 0;
 }
+int rs_local_lens_version(void){return 1;}
 int rs_evaluate_motion_camera(const double* rig,size_t nr,const double* controls,size_t n_controls,
     double first,double dt,const double* times,size_t nt,double* output,size_t no,int* status,size_t ns){
     if(!counts(nt,24,no)||ns!=nt||(nt&&(!times||!output||!status)))return code(Status::invalid_argument);
     nan_out(output,no);for(size_t i=0;i<nt;++i)status[i]=code(Status::invalid_argument);
-    if((nr!=38&&nr!=43)||!rig||!finite_array(rig,nr)||!motion_rig(rig,nr==43?rig+38:nullptr).valid())return code(Status::invalid_argument);
+    if((nr!=38&&nr!=43&&nr!=57)||(nr==57&&rig&&!(rig[44]>rig[43]))||!rig||!finite_array(rig,nr)||!projection_rig(rig,nr).valid())return code(Status::invalid_argument);
     const MotionSpline spline{controls,n_controls,first,dt};if(!spline.valid())return code(Status::invalid_argument);
-    const auto physical=motion_rig(rig,nr==43?rig+38:nullptr);
+    const auto physical=projection_rig(rig,nr);
     try{for(size_t i=0;i<nt;++i){MotionCameraState state{};
         status[i]=code(evaluate_motion_camera(physical,spline,times[i],state));
         if(!status[i]){double* p=output+24*i;const auto& c=state.camera;
@@ -241,10 +242,10 @@ int rs_evaluate_motion_camera(const double* rig,size_t nr,const double* controls
 int rs_project_motion(const double* rig,size_t nr,const double* controls,size_t n_controls,
     double first,double dt,int height,const double* times,size_t nt,const double* xyz,size_t count,
     double* output,size_t no,int* status,size_t ns){
-    if((nr!=38&&nr!=43)||!rig||!finite_array(rig,nr)||!motion_rig(rig,nr==43?rig+38:nullptr).valid()||height<2||!counts(count,6,no)||nt!=count||ns!=count||
+    if((nr!=38&&nr!=43&&nr!=57)||(nr==57&&rig&&!(rig[44]>rig[43]))||!rig||!finite_array(rig,nr)||!projection_rig(rig,nr).valid()||height<2||!counts(count,6,no)||nt!=count||ns!=count||
         count>std::numeric_limits<size_t>::max()/3||(count&&(!times||!xyz||!output||!status)))return code(Status::invalid_argument);
     const MotionSpline spline{controls,n_controls,first,dt};if(!spline.valid())return code(Status::invalid_argument);
-    nan_out(output,no);const auto physical=motion_rig(rig,nr==43?rig+38:nullptr);
+    nan_out(output,no);const auto physical=projection_rig(rig,nr);
     try{for(size_t i=0;i<count;++i){MotionProjection p{};status[i]=code(project_motion(physical,spline,height,load3(xyz+3*i),times[i],p));
         if(!status[i]){output[6*i]=p.uv.x;output[6*i+1]=p.uv.y;output[6*i+2]=p.depth;output[6*i+3]=p.row;output[6*i+4]=p.equality;output[6*i+5]=p.contraction;}}
     }catch(...){nan_out(output,no);return code(Status::invalid_argument);}return 0;
@@ -260,14 +261,14 @@ int rs_project_motion_xyz_jacobian(const double* rig,size_t nr,
     const double* controls,size_t n_controls,double first,double dt,int height,
     const double* times,size_t nt,const double* xyz,size_t count,
     double* output,size_t no,double* jacobian_xyz,size_t njac,int* status,size_t ns,int threads){
-    if((nr!=38&&nr!=43)||!rig||!finite_array(rig,nr)||
-        !motion_rig(rig,nr==43?rig+38:nullptr).valid()||height<2||threads<1||
+    if((nr!=38&&nr!=43&&nr!=57)||(nr==57&&rig&&!(rig[44]>rig[43]))||!rig||!finite_array(rig,nr)||
+        !projection_rig(rig,nr).valid()||height<2||threads<1||
         !counts(count,6,no)||!counts(count,6,njac)||nt!=count||ns!=count||
         count>static_cast<size_t>(std::numeric_limits<std::ptrdiff_t>::max())||
         (count&&(!times||!xyz||!output||!jacobian_xyz||!status)))return code(Status::invalid_argument);
     const MotionSpline spline{controls,n_controls,first,dt};
     if(!spline.valid())return code(Status::invalid_argument);
-    const auto physical=motion_rig(rig,nr==43?rig+38:nullptr);
+    const auto physical=projection_rig(rig,nr);
     nan_out(output,no);nan_out(jacobian_xyz,njac);
 #ifdef _OPENMP
     const int workers=static_cast<int>(std::min<size_t>(static_cast<size_t>(threads),count?count:1));

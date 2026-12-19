@@ -12,6 +12,7 @@ from .rebuild_prepare import digest, load
 from .source_visible_model import camera_centres
 
 SHARED_SNAPSHOT_SCHEMAS = (
+    'rinkspace.frozen_ptz_programme.v1',
     'rinkspace.ankara_shared_trapezoid_programme_fit.v1',
     'rinkspace.programme_joint_refinement.v1',
     'rinkspace.provisional_final_programme_fit.v1',
@@ -21,17 +22,24 @@ SHARED_SNAPSHOT_SCHEMAS = (
 def registered_camera_arrays(record_path, record):
     """Read packed or per-shot native camera parameters in the same exposure order."""
     data = load(record['camera']['path'])
-    if 'shot_ids' in data:
+    if 'shot_ids' in data and 'source_pts' in data:
         return data
     scope = json.loads(Path(record_path).with_name('rebuild_scope.json').read_text(encoding='utf8'))
     if scope['source']['sha256'] != record['source']['sha256']:
         raise ValueError('Per-shot camera scope and registration refer to different sources')
     names = scope['required_shot_ids']
-    if len(set(names)) != len(names) or {key[:-4] for key in data if key.endswith('_pts')} != set(names):
+    native = 'shot_ids' in data
+    if native:
+        np.testing.assert_array_equal(data['shot_ids'], names)
+        if (str(data['source_sha256']) != record['source']['sha256'] or
+                str(data['geometry_sha256']) != record['geometry_binding']['value_sha256']):
+            raise ValueError('Native PTZ camera does not match source or scene')
+    pts_keys = {key[:-4] for key in data if key.endswith('_pts') and not key.endswith('_context_pts')}
+    if len(set(names)) != len(names) or pts_keys != set(names):
         raise ValueError('Per-shot camera does not cover the registered programme')
     np.testing.assert_array_equal(data['native_time_base'], [1, 12800])
     shots = {shot['id']: shot for shot in scope['shots']}
-    pts, controls, rigs, times = [], [], [], []
+    pts, controls, rigs, times, first, dt = [], [], [], [], [], []
     for name in names:
         stamps = data[name + '_pts']
         span = shots[name]['processing']
@@ -41,14 +49,25 @@ def registered_camera_arrays(record_path, record):
         controls.append(data[name + '_controls'])
         rig = data[name + '_rig']
         rigs.append(np.broadcast_to(rig, (len(stamps), len(rig))))
-        times.append(data.get(name + '_exposure_times', (stamps - stamps[0]) / 12800.))
-    # The per-shot Ankara export uses the grid renderer's fixed 20 ms spline
-    # spacing and 60 ms leading support. Some shots carry a distinct exposure clock.
+        if native:
+            if name + '_context_pts' in data:
+                np.testing.assert_array_equal(stamps, data[name + '_context_pts'][data[name + '_live']])
+            if str(data[name + '_rig_id']) != shots[name]['rig_id']:
+                raise ValueError('Native PTZ camera has a different physical rig in ' + name)
+            times.append(data[name + '_times'])
+            np.testing.assert_equal(times[-1].shape, stamps.shape)
+            first.append(float(data[name + '_first']))
+            dt.append(float(data[name + '_dt']))
+        else:
+            # Legacy grid exports have fixed control spacing and padding.
+            times.append(data.get(name + '_exposure_times', (stamps - stamps[0]) / 12800.))
+            first.append(-.06)
+            dt.append(.02)
     return dict(data, shot_ids=np.asarray(names), camera_indices=np.array([shots[s]['camera_index'] for s in names]),
                 source_pts=np.concatenate(pts), source_offsets=np.r_[0, np.cumsum(list(map(len, pts)))],
                 controls=np.concatenate(controls), control_offsets=np.r_[0, np.cumsum(list(map(len, controls)))],
                 rig_by_source_pts=np.concatenate(rigs), local_exposure_seconds=np.concatenate(times),
-                first_control_time=np.full(len(names), -.06), control_dt=np.full(len(names), .02))
+                first_control_time=np.asarray(first), control_dt=np.asarray(dt))
 
 
 def registered_camera_binding(record_path, record, packet, shot_ids, *, native_library=None):

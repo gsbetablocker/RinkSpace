@@ -1,0 +1,160 @@
+{
+  "schema": "rinkspace.body-working-replay.v1",
+  "programme_id": "stefania_gladki_sp",
+  "designation": {
+    "status": "provisional_final",
+    "label_zh": "Stefania GLADKI 短节目人体轨迹暂定最终版",
+    "designated_on": "2026-12-17",
+    "authority": "user_requested_revision",
+    "scope": "Stefania GLADKI 安卡拉站短节目 S02–S10（严格对齐右下角计时起点 00:36.240–03:25.740）全节目人体轨迹及随踝刚体双鞋双刃装配",
+    "version": "d85468f84b52",
+    "run_version": "v4_source_review_1217",
+    "parameter_sha256": "d85468f84b52847a26a11d0a1d3172c9ed94172288764a816fb0a879de26a0eb"
+  },
+  "query": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
+  "source": {
+    "id": "aX1WpzuHJ4E",
+    "url": "https://www.youtube.com/watch?v=aX1WpzuHJ4E",
+    "title": "Stefania GLADKI (FRA) | Junior Women Short Program | Ankara 2026",
+    "registered_path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\aX1WpzuHJ4E.mp4",
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\media\\originals\\aX1WpzuHJ4E.mp4",
+    "sha256": "ec4f087bc71f8b494461776636d702ee035fb425070f01cf49deb3c7db479fbe",
+    "bytes": 57424692,
+    "format_id": "399",
+    "codec": "av1",
+    "width": 1920,
+    "height": 1080
+  },
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "source_pts": [
+    463872,
+    2633472
+  ],
+  "frames": 8476,
+  "trajectory_reference": "com",
+  "parameters": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\body_provisional_final_1217b.npz",
+  "parameter": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\body_provisional_final_1217b.npz",
+  "sha256": "d85468f84b52847a26a11d0a1d3172c9ed94172288764a816fb0a879de26a0eb",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\review\\player",
+  "runtime_parameters": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\coupled_motion.npz",
+  "launcher": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\START_LATEST_3D.cmd",
+  "clean_global_baseline_parameter": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_general_adaptive_rebuilt\\coupled_motion.npz",
+  "clean_global_baseline_sha256": "4f27d7c5f38d95045306970de4f05352d676c92acb459577609b2b58a272bb55",
+  "status": "provisional_final",
+  "official": false,
+  "withdrawn": false,
+  "accuracy_accepted": false,
+  "source_range_seconds": [
+    36.24,
+    205.74
+  ],
+  "camera_registration": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\provisional_final_1201.json",
+  "camera_sha256": "420a55cb110b518cb2a0d6b6993614b29b6dc677677c80e8ce1b69a0565f12a7",
+  "model": {
+    "body": "SMPL-X neutral",
+    "asset_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+    "rest_vertices": 10475,
+    "body_nodes": 55,
+    "shape_coefficients": [
+      -1.680556297302246,
+      -1.3722296953201294,
+      -0.8769664168357849,
+      0.3065955638885498,
+      0.21653519570827484,
+      0.22364161908626556,
+      0.1138562336564064,
+      0.3482764959335327,
+      -0.28725096583366394,
+      -0.057970184832811356
+    ],
+    "barefoot_rest_height_m": 1.5799999952487531,
+    "isu_height_m": 1.58,
+    "scale_evidence": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\body_events_v4.json",
+    "skate_parts": [
+      "front_mount_plate",
+      "front_nose_post",
+      "front_post",
+      "heel_block",
+      "outsole",
+      "rear_mount_plate",
+      "rear_post",
+      "steel_runner",
+      "toe_pick_head",
+      "upper"
+    ],
+    "material_nodes_per_foot": 6,
+    "boot_attachment": "rigid_registered_ankle",
+    "geometry": "individual whole-skate assembly with dual edges and full steel runner [B_tail - 0.018*u, B_pick]"
+  },
+  "protected_native_exposures_excluded_from_source_fit": 0,
+  "local_refinement_spec": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\local_refinement_v4.json",
+  "local_refinement_spec_sha256": "029ed5c731e4f293c199482fb41e8922e0a0d2ab887d5aafef92ffa9988a77bc",
+  "completed_refinement_batches": [
+    {
+      "version": "b2..b7",
+      "motion_sha256": "1cd62ebab562fe8a6c567dde6733c9826d654a2ddc26039e91873a6cbc75f050",
+      "summary": "在重建全局耦合基底（v4_general_adaptive_rebuilt，4f27d7c5f38d）上系统清除全片 SimCC 左右踝足互换与浮腿贴合崩塌，锁定开场冰上静坐定姿与右掌/右膝支撑起身，消除结尾定姿误判腾空。"
+    },
+    {
+      "version": "b8..b14",
+      "motion_sha256": "340ca2bdf9514d437bb10c99c98f5408c4a2046f8e89950dc6ef89df64ddc439",
+      "summary": "将节目导出起点严格对齐右下角计时器 0:00.000（PTS 463872 / 36.240s，较 0:01 首次跳秒 PTS 476672 / 37.240s 精确提前 1.000s，共 8,476 帧）；修复 38.48–38.98s 侧撑伸腿双脚互换、1:03.74–1:04.10 及全片滑行支撑刃异常大幅转角、3:06.50–3:06.66 双脚重叠跳动与全片 11 处直播丢帧真实时步同步；校准全部计分跳跃（3F=+3.05r、+3T=+2.98r、2A=+2.50r、3Lz=+3.01r）空中角动量与抛物线物理；修复 FCSp 提刀燕式抓刀手侧别与防穿模，并恢复 FCSp / LSp / CCoSp 全程逆时针单调连续旋转（0 帧停滞或反转）。"
+    },
+    {
+      "version": "b15",
+      "motion_sha256": "246f6abe1bf8fb0efa8ab64b747d946205c54c0c6fca86e89c0a3fb12f708019",
+      "summary": "全片切镜、关节局部异动与三维穿模终检微修：消除 S03->S04、S08->S09 等切镜及单帧 2D 跳点引起的肢体抽动，并对全片 20 处交叉压步双靴/双腿及手部与躯干擦碰窗口完成三维刚体与蒙皮防穿模清零。"
+    },
+    {
+      "version": "b16",
+      "motion_sha256": "7ace9316c017144843db14c04101a4f7eec9dced260d75775b3194430612bcb8",
+      "summary": "冻结已验收骨盆与双刀轨迹（0.000000000 mm 零改动），引入肩胛锁骨联动上举自由度完成 +3T（62.56–63.10s）与 3Lz（125.12–125.75s）空中 Rippon 双手头顶自然并拢（双掌间距 <= 3.3 cm / 2.9 cm，前臂零穿模）；并在 LSp（130.40–140.62s）引入支撑刀前弧段支点驻留约束与 -56° 踝跖屈包络，精确贴合躬身转至末尾左刀齿小跳（139.08–139.37s）及刀齿原地转体滑出（139.80–140.48s）的原片位移，窗口外 7,859 帧保持逐比特零改动。"
+    },
+    {
+      "version": "v4_local_b18_p0_fix",
+      "motion_sha256": "e8d250ea694887876e11d92de7374e4c74245fa90379ce75dae0cbfb077fc6fa",
+      "summary": "在 v4_local_refined（b16，7ace9316c017）基础上完成声明式主干局部精修（analytics_refinement_v4.json）：(1) 纯滑行窗口释放单目双足伪吸附，显式保护全部高抬自由腿滑行/燕式区间（63.2–64.8s、75.0–77.4s、125.8–128.9s、150.2–151.6s、164.0–167.2s、186.6–190.4s）与已验收 Rippon/旋转窗口，清晰单足支撑占比升至 77.6%（T2）、未核实近冰双足降至 12.5%；(2) 3T 与 3Lz 腾空刚体质心抛物线精修（保持旋转与踝鞋闭环逐位精确），C2 冰下净空抬升（最低刀刃 -2.53 mm，<-3 mm 0 帧）及全片 16,951 个曝光与帧间中点时刻双鞋三维网格互穿 0 处（最小顶点间距 7.66 mm）。"
+    }
+  ],
+  "pending_local_refinements": [],
+  "limits": "原片 8476 个曝光。逐段对照前版 226 帧复查标记及跳跃衔接，共 381 帧。修正幅度超过 1 mm 的曝光共 393 帧。保留前版标记和大幅调整的相邻帧，共 316 帧提示存疑，37 帧下肢推断。接触先验沿用原始拟合。遮挡、手与鞋重叠、左右身份、深度和尺度仍影响估计。全程提供连续水平速度，存疑帧不用于峰值筛选。 原生与网页插值分别按 0.1 ms 核验 1695001 个时刻，整鞋最低 -1.65 和 -1.83 mm，未检出越过 −3 mm 筛查线。",
+  "original_audio_track": false,
+  "review": {
+    "local_fit_summary": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\local_fit_summary.json",
+    "viewer3d": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\review\\player\\viewer3d.json",
+    "analysis_report_json": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\analysis_report\\analysis_report.json",
+    "analysis_report_html": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\analysis_report\\report.html",
+    "clearance": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\acceptance.json",
+    "projection": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\projection_review.json",
+    "headless": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\headless.json",
+    "source_review": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\v4_source_review_1217\\source_review.json",
+    "version_index": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\runs\\VERSION_INDEX.json"
+  },
+  "previous_registration": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\body_provisional_final_1217.json",
+  "previous_parameter_sha256": "e85ff171a703703291e349af27306060ed6d27adbe41a995e5f8a359766d0711",
+  "analytics_refinement_spec": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\stefania_gladki_sp\\analytics_refinement_v4.json",
+  "analytics_refinement_spec_sha256": "3b5f2e09525f470d534ba8440578eea680309110f090db37b23926ec2861df13",
+  "clearance_revision": {
+    "method": "calibration.program_tracking.body_tracking.programme_clearance",
+    "source_fit": "previous_registration",
+    "controls": "resynced warm start",
+    "interpolation": "ProgrammeMotion",
+    "identity_validation": "targeted source review with unresolved occlusions",
+    "review": 316,
+    "visibility": 37,
+    "source_review_count": 381,
+    "previous_review": 226,
+    "exposure_threshold_m": 0.05,
+    "neighbour_frames": 1,
+    "web_sha256": "499c3422564c50406698cc762c3e9aebd02b57d89535f58507eb71b23486e741",
+    "web_low_m": -0.001832626042120783,
+    "clock": "native integer PTS",
+    "sampling_step_s": 0.0001,
+    "reference_observations": "inherited full source fit, zero holdout",
+    "source_review_sha256": "161ffefb3ce03ebd4e3bff60fa61e372b930d436c79707b4cfc20e6d9244ac7c",
+    "total_screened_including_extensions": 395
+  }
+}

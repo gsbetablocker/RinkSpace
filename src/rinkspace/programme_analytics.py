@@ -81,31 +81,16 @@ _CHOREO_FLIGHT_TOKENS = (
     "旋转", "换足", "小跳", "分腿", "劈叉", "fly", "spin", "hop", "split", "leap", "stag", "waltz",
 )
 
-TIER_DEFINITIONS: dict[str, dict[str, str]] = {
-    "T1": {
-        "label_zh": "稳健测量",
-        "label_en": "Robust",
-        "summary_zh": "主要由多帧像素轨迹与明确物理定律（冰场几何/重力）锁定，口径透明且数值稳健。",
-        "summary_en": "Anchored by multi-frame visual tracking and explicit rink/gravity physics.",
-    },
-    "T2": {
-        "label_zh": "模型反演",
-        "label_en": "Modeled",
-        "summary_zh": "结合三维骨架与刚体鞋刀模型及物理先验联合反演，宏观趋势与分布可靠，单点含合理区间。",
-        "summary_en": "Inferred jointly from 3D skeleton, rigid skates, and physical priors; trends are reliable within stated bounds.",
-    },
-    "T3": {
-        "label_zh": "实验探索",
-        "label_en": "Experimental",
-        "summary_zh": "受 50 fps 采样量化、单目视线景深或短时平滑窗口制约，误差带较宽，仅用于技术现象探索。",
-        "summary_en": "Constrained by 50 fps sampling, monocular depth, or short smoothing windows; exploratory with wide bounds.",
-    },
-    "T4": {
-        "label_zh": "边界探针",
-        "label_en": "Boundary Probe",
-        "summary_zh": "逼近 1080p50 单目转播可分辨极限，仅呈现原始连续物理曲线与误差带，绝不给出裁判式离散判定。",
-        "summary_en": "Near monocular 1080p50 observability limit; displays continuous physical curves and bands without discrete judging calls.",
-    },
+TIER_DEFINITIONS = {
+    "T1": dict(label_zh="条件稳健", label_en="Conditional",
+               summary_zh="在给定尺度、分段和滤波口径下较稳定。没有标定绝对误差。",
+               summary_en="Stable under stated assumptions. Absolute accuracy is uncalibrated."),
+    "T2": dict(label_zh="模型反演", label_en="Modeled", summary_zh="依赖三维模型、标定或接触假设。",
+               summary_en="Depends on the fitted model, calibration or contact assumptions."),
+    "T3": dict(label_zh="实验探索", label_en="Exploratory", summary_zh="对视角、局部轨迹或分段敏感。",
+               summary_en="Sensitive to viewing angle, local pose or segmentation."),
+    "T4": dict(label_zh="边界探针", label_en="Probe", summary_zh="只供定位复看，不作技术判定。",
+               summary_en="For review only. No technical calls."),
 }
 
 
@@ -182,6 +167,8 @@ def _metric(
         "unit": unit,
         "tier": tier,
         "uncertainty": uncertainty,
+        "uncertainty_type": "assumptions_or_sensitivity",
+        "statistically_calibrated": False,
         "method_card": {
             "definition": definition,
             "inputs_priors": inputs_priors,
@@ -697,7 +684,7 @@ def _resolve_spin_hold_posture(
         l_zh, l_en = "躬身姿态", "Layback"
         arch_d = upper_arch_deg if upper_arch_deg is not None else trunk_tilt_deg
         arch_s = upper_arch_std_deg if upper_arch_std_deg is not None else trunk_std_deg
-        d_zh = f"上体拱仰 {arch_d:.1f}° · 稳定 ±{arch_s:.1f}°"
+        d_zh = f"上体拱仰 {arch_d:.1f}° · 段内标准差 {arch_s:.1f}°"
         d_en = f"Upper-back arch {arch_d:.1f}° · ±{arch_s:.1f}°"
     elif key == "side_catch":
         family = "catch_layback"
@@ -718,7 +705,7 @@ def _resolve_spin_hold_posture(
     else:
         family = "upright"
         l_zh, l_en = "直立姿态", "Upright"
-        d_zh = f"直立轴倾 {trunk_tilt_deg:.1f}° · 稳定 ±{trunk_std_deg:.1f}°"
+        d_zh = f"直立轴倾 {trunk_tilt_deg:.1f}° · 段内标准差 {trunk_std_deg:.1f}°"
         d_en = f"Axis tilt {trunk_tilt_deg:.1f}° · ±{trunk_std_deg:.1f}°"
 
     return {
@@ -1006,11 +993,21 @@ def build_programme_report(
         sm = np.asarray(packet["stream_drop_mult"], dtype=np.int32).reshape(-1)
         drop_mult = np.maximum(drop_mult, np.clip(sm, 1, 6))
     stream_drops = drop_mult > 1
-    # Native PTS clock (`t` / `t_prog` / `dt_pts_node`) is the strict master timeline for all timestamps,
-    # phase durations, and programme wall-clock bounds; `t_phys` / `dt_arr` is used exclusively for local
-    # physical time derivatives (velocity, acceleration, angular velocity, and airborne ballistic fits).
-    dt_arr = dt_pts * drop_mult[1:].astype(np.float64)
-    t_phys = np.r_[t[0], t[0] + np.cumsum(dt_arr)] if stream_drops[1:].any() else t
+    # Image jumps are evidence of a suspect interval, never a measurement of elapsed time.
+    # Apply the same presentation clock to derivatives, averages and flight fits.
+    if not np.all(dt_pts > 0):
+        raise ValueError("Exposure PTS must increase")
+    dt_arr = dt_pts
+    t_phys = t
+    lower_inferred = np.asarray(packet.get("source_lower_body_inferred", np.zeros(n)), dtype=bool)
+    suspect = np.asarray(packet.get("source_identity_suspect", np.zeros(n)), dtype=bool)
+    review_mask = np.asarray(packet.get("geometry_review_mask", np.zeros(n)), dtype=bool)
+    if any(mask.shape != (n,) for mask in (lower_inferred, suspect, review_mask)):
+        raise ValueError("Invalid exposure quality mask")
+    speed_ok = np.ones(n, dtype=bool)
+    for i in np.flatnonzero(stream_drops):
+        speed_ok[np.searchsorted(t, t[max(i-1, 0)] - .32):np.searchsorted(t, t[i] + .32, side="right")] = False
+    speed_ok &= ~(lower_inferred | suspect | review_mask)
     dt_med = float(np.median(dt_pts))
     native_fps = 1.0 / max(dt_med, 1e-6)
     dt_pts_node = np.r_[dt_pts[0] * 0.5, 0.5 * (dt_pts[:-1] + dt_pts[1:]), dt_pts[-1] * 0.5]
@@ -1044,7 +1041,7 @@ def build_programme_report(
 
     def _smooth_phys(arr: np.ndarray, sigma_s: float) -> np.ndarray:
         sig_fr = max(sigma_s / max(dt_med, 1e-6), 1.0)
-        if not stream_drops[1:].any():
+        if np.allclose(dt_pts, dt_med):
             return gaussian_filter1d(arr, sigma=sig_fr, axis=0)
         n_uni = max(int(round((t_phys[-1] - t_phys[0]) / dt_med)) + 1, 2)
         t_uni = np.linspace(t_phys[0], t_phys[-1], n_uni)
@@ -1145,10 +1142,10 @@ def build_programme_report(
     active_avg_hi_kmh = float(ds_all[act_hi_e].sum() / max(dt_arr[act_hi_e].sum(), 1e-6) * 3.6)
 
     # Peak speed during active skating
-    act_spd = np.where(active_mask, spd_xy, -1.0)
-    i_peak = int(np.argmax(act_spd))
-    peak_kmh = float(spd_xy[i_peak] * 3.6)
-    peak_t_prog = float(t_prog[i_peak])
+    peak_pool = active_mask & speed_ok
+    i_peak = int(np.argmax(np.where(peak_pool, spd_xy, -np.inf))) if peak_pool.any() else None
+    peak_kmh = float(spd_xy[i_peak] * 3.6) if i_peak is not None else None
+    peak_t_prog = float(t_prog[i_peak]) if i_peak is not None else None
 
     # Rink geometry & coverage
     rg = rink_geometry_m or {"length": 60.0, "width": 30.0, "corner_radius": 8.5}
@@ -1179,7 +1176,7 @@ def build_programme_report(
             "active_duration_s": round(wt_pts, 2),
             "active_distance_m": round(wd, 1),
             "active_mean_kmh": round(wd / max(wt_phys, 1e-6) * 3.6, 2) if wt_phys > 0 else 0.0,
-            "peak_kmh": round(float(spd_xy[wm].max() * 3.6), 2) if wm.any() else 0.0,
+            "peak_kmh": round(float(spd_xy[wm & speed_ok].max() * 3.6), 2) if (wm & speed_ok).any() else None,
             "high_speed_gt18_pct": round(float(dt_pts_node[wm & (spd_xy >= 18.0 / 3.6)].sum() / max(wt_pts, 1e-6) * 100.0), 1) if wt_pts > 0 else 0.0,
         }
 
@@ -1193,6 +1190,14 @@ def build_programme_report(
     z_mid = be[:, :, 1, 2]              # (N, 2) blade midpoint height
     z_hi = be[:, :, :, 2].max(axis=2)   # (N, 2) highest blade station (heel when toe-pointed)
     z_max = np.maximum(z_low[:, 0], z_low[:, 1])
+    contact_geometry = "four_stations"
+    if all(k in packet for k in ("skate_mesh_parts","skate_mesh_faces","skate_mesh_local_m","skate_world_rotation")):
+        hard = np.isin(packet["skate_mesh_parts"], ["steel_runner","toe_pick_head"])
+        vertices = np.unique(packet["skate_mesh_faces"][hard])
+        if len(vertices):
+            blade = packet["skate_mesh_local_m"][:,vertices]
+            z_low = (packet["skate_world_rotation"][:,:,2:3] @ blade.transpose(0,2,1)).min(-1)[:,:,0] + O_sk[:,:,2]
+            contact_geometry = "steel_and_pick_vertices"
     z_min = np.minimum(z_low[:, 0], z_low[:, 1])
     b_chord_vec = be[:, :, 2, :] - be[:, :, 0, :]
     b_chord_len = np.maximum(np.linalg.norm(b_chord_vec, axis=-1), 1e-6)
@@ -1201,7 +1206,8 @@ def build_programme_report(
     st_hmm = cp.argmax(axis=1) if cp is not None else np.where(flight_mask, 0, np.where(z_max < 0.025, 3, np.where(z_mid[:, 0] < z_mid[:, 1], 1, 2)))
 
     # Active non-spin, non-air gliding frames
-    glide_active = active_mask & (~flight_mask) & (st_hmm != 0)
+    leg_unknown = lower_inferred | suspect | review_mask
+    glide_active = active_mask & (~flight_mask) & (st_hmm != 0) & ~leg_unknown
 
     # Flat-blade ice contact vs clearly lifted/pitched free skate (captures pointed-toe free legs!)
     flat_on = (z_low < 0.020) & (z_mid < 0.025) & (np.abs(blade_pitch_deg) < 10.0)
@@ -1276,14 +1282,15 @@ def build_programme_report(
         )
         for mm in (10, 20, 40, 50)
     }
-    foot_support_tier = "T3" if unver_2f_pct > 18.0 else "T2"
+    foot_support_tier = "T2" if unver_2f_pct < 2 and trans_pct < 2 and not leg_unknown.any() else "T3"
     one_foot_clear_total = round(clear_L_pct + clear_R_pct, 1)
     one_foot_upper_bound = round(min(100.0, clear_L_pct + clear_R_pct + unver_2f_pct), 1)
 
     # Longest continuous one-foot glide (using non-sustained-both on the same supporting foot; prefer flat_on / lower z_mid)
     sup_foot_geom = np.where(flat_on[:, 0] & (~flat_on[:, 1]), 0, np.where(flat_on[:, 1] & (~flat_on[:, 0]), 1, np.where(z_mid[:, 1] < z_mid[:, 0], 1, 0)))
     sup_foot_all = np.where(st_hmm == 2, 1, np.where(st_hmm == 1, 0, sup_foot_geom))
-    one_foot_any = glide_active & (~sustained_both)
+    one_foot_any = clear_L | clear_R
+    sup_foot_all = np.where(clear_L,0,np.where(clear_R,1,sup_foot_all))
     longest_1f_s, longest_1f_m, longest_1f_info = 0.0, 0.0, None
     for f_id in (0, 1):
         fm = one_foot_any & (sup_foot_all == f_id)
@@ -1326,7 +1333,7 @@ def build_programme_report(
     dot_bv = (b_fwd_xy_u[idx_n, sup_foot_all] * v_xy_u).sum(axis=-1)
     slip_deg = np.degrees(np.arccos(np.clip(np.abs(dot_bv), 0.0, 1.0)))
 
-    moving_1f = one_foot_any & (spd_xy > 1.5)
+    moving_1f = one_foot_any & (spd_xy > 1.5) & speed_ok
     clean_glide = moving_1f & (spd_xy > 2.5) & (slip_deg < 15.0)
     if clean_glide.sum() >= 30:
         r_body = _safe_corr(lean_theory_deg[clean_glide], body_lean_deg[clean_glide])
@@ -1382,12 +1389,12 @@ def build_programme_report(
     body_lean_p95 = float(np.percentile(abs_body_lean[moving_1f], 95)) if moving_1f.any() else 0.0
     skate_roll_tier = "T2" if (r_boot >= 0.80 and agree_boot_pct >= 90.0) else "T3"
 
-    # Pure 3D geometric lean for in-plane O/I classification; fall back to centripetal sign ONLY when lean aligns with monocular LOS (>=0.78)
+    # Do not infer O/I from curvature when lateral lean points along the line of sight.
     has_3d_boot_roll = bool(np.percentile(abs_boot_lean[moving_1f], 90) > 1.0) if moving_1f.any() else False
     geom_3d_lean = (0.5 * boot_lean_deg + 0.5 * body_lean_deg) if has_3d_boot_roll else body_lean_deg
     los_depth_degraded = (camera_centers_m is not None) & (lean_los_align >= 0.78)
-    los_sign_fallback_pct = float(dt_node[moving_1f & los_depth_degraded].sum() / max(m1_dt, 1e-6) * 100.0)
-    edge_sign_lean = np.where(los_depth_degraded, lean_theory_deg, geom_3d_lean)
+    los_unresolved_pct = float(dt_node[moving_1f & los_depth_degraded].sum() / max(m1_dt, 1e-6) * 100.0)
+    edge_sign_lean = geom_3d_lean
     # Keep `fused_lean` alias pointing to `edge_sign_lean` strictly for turn/crossover O/I sign classification (never reported as a fused angle!)
     fused_lean = edge_sign_lean
     abs_lean = np.abs(edge_sign_lean)
@@ -1403,7 +1410,9 @@ def build_programme_report(
     s_foot = np.where(sup_foot_all == 0, 1.0, -1.0)
     s_dir = np.where(dot_bv >= 0.0, 1.0, -1.0)
     s_lean = np.sign(fused_lean)
-    clear_edge = moving_1f & (abs_lean >= 8.0) & (slip_deg < 35.0)
+    clear_edge = moving_1f & (abs_lean >= 8.0) & (slip_deg < 35.0) & ~los_depth_degraded
+    if has_3d_boot_roll:
+        clear_edge &= (np.sign(boot_lean_deg) == np.sign(body_lean_deg)) & (abs_boot_lean >= 5.)
     is_out = (s_foot * s_dir * s_lean) > 0.0
     edge_code[clear_edge & (s_dir > 0) & is_out] = 1
     edge_code[clear_edge & (s_dir > 0) & (~is_out)] = 2
@@ -1433,7 +1442,8 @@ def build_programme_report(
         s_foot_l = 1.0 if f_id == 0 else -1.0
         cv_l = com[idx_arr] - be[idx_arr, f_id, 1]
         bl_l = np.degrees(np.arctan2((cv_l * v_left[idx_arr]).sum(-1), np.maximum(cv_l[:, 2], 0.1)))
-        fl_l = float(np.median(np.where(los_depth_degraded[idx_arr], lean_theory_deg[idx_arr], bl_l)))
+        supported = (~los_depth_degraded[idx_arr]) & (~leg_unknown[idx_arr])
+        fl_l = float(np.median(bl_l[supported])) if supported.any() else 0.
         k_l = float(np.median(kappa[idx_arr]))
         side_l = "L" if f_id == 0 else "R"
         fb_l = "F" if s_dir_l > 0.0 else "B"
@@ -1505,7 +1515,7 @@ def build_programme_report(
                 else:
                     edge_chg = bool(fb_flip and (not curve_chg) and c_in != 0 and c_out != 0)
 
-                # F1 + F4: Strict ISU one-foot turn classification
+                # F1 + F4: Geometric one-foot turn candidates
                 is_low_exit_or_choreo = bool(
                     (post_spin_exit_mask[i_mid] and mean_turn_kmh < 6.5)
                     or (mean_turn_kmh < 4.5 and disp_t < 0.65 and d_deg >= 260.0)
@@ -1515,7 +1525,7 @@ def build_programme_report(
                 if is_low_exit_or_choreo:
                     kind = "multi_turn_or_pivot"
                     t_tier = "T3"
-                elif d_deg >= 480.0 and peak_dps >= 650.0 and mean_dps >= 420.0 and mean_turn_kmh >= 5.0 and disp_t >= 0.75:
+                elif d_deg >= 720.0 and peak_dps >= 650.0 and mean_dps >= 420.0 and mean_turn_kmh >= 5.0 and disp_t >= 0.75:
                     kind = "twizzle"
                     t_tier = "T2"
                     is_difficult_isu = True
@@ -1674,10 +1684,22 @@ def build_programme_report(
         key=lambda x: x["t_prog_s"],
     )
 
-    # One-foot difficult turn clusters (2+ consecutive difficult ISU one-foot turns on the same foot without putting the other foot down)
-    difficult_1f_kinds = {"rocker", "counter", "bracket", "loop_or_multi_turn", "twizzle"}
+    for ev in turn_events:
+        ii = int(ev["frame"])
+        ev["in_registered_step_sequence"] = any(a["range"][0] <= t[ii] <= a["range"][1]
+                                                 for a in events.get("step_sequences", []))
+        ev["review_only"] = True
+        ev["tier"] = "T3"
+        reliable = not (leg_unknown[ii] or los_depth_degraded[ii])
+        if ev["foot_mode"] == "one_foot":
+            reliable = reliable and one_foot_any[ii]
+        ev["is_difficult_candidate"] = bool(ev.pop("is_difficult_isu") and reliable)
+
+    # One-foot turn candidate clusters (3+ consecutive difficult one-foot candidates on the same foot without putting the other foot down)
+    difficult_1f_kinds = {"rocker", "counter", "bracket", "loop", "twizzle"}
     one_foot_clusters: list[dict[str, Any]] = []
-    diff_1f_items = [item for item in one_foot_spans_sorted if item[3]["kind"] in difficult_1f_kinds]
+    diff_1f_items = [item for item in one_foot_spans_sorted if item[3]["kind"] in difficult_1f_kinds
+                     and item[3]["is_difficult_candidate"] and item[3]["in_registered_step_sequence"]]
     ci_cl = 0
     while ci_cl < len(diff_1f_items):
         chain_cl = [diff_1f_items[ci_cl]]
@@ -1697,7 +1719,7 @@ def build_programme_report(
                     break
             chain_cl.append(nxt_item)
             ci_cl += 1
-        if len(chain_cl) >= 2:
+        if len(chain_cl) >= 3 and len({item[3]["kind"] for item in chain_cl}) >= 3:
             s_first = chain_cl[0][0]
             e_last = chain_cl[-1][1]
             seq_labels = [f"{it[3]['entry_edge']} {it[3]['kind']}" for it in chain_cl]
@@ -1728,7 +1750,7 @@ def build_programme_report(
         "multi_turn_or_pivot": sum(1 for x in turn_events if x["kind"] == "multi_turn_or_pivot"),
         "unclassified_turn": sum(1 for x in turn_events if x["kind"] == "unclassified_turn"),
     }
-    difficult_turn_count = sum(1 for x in turn_events if x.get("is_difficult_isu"))
+    difficult_turn_count = sum(1 for x in turn_events if x.get("is_difficult_candidate"))
     one_foot_turn_count = sum(1 for x in turn_events if x.get("foot_mode") == "one_foot")
     foot_change_turn_count = sum(1 for x in turn_events if x.get("foot_mode") == "foot_change")
 
@@ -1751,7 +1773,7 @@ def build_programme_report(
         st1 = min(total_dur_s, float(reg_stsq[0]["range"][1]) - t0)
         if st1 > st0 + 5.0:
             best_fw_ta, best_fw_tb = st0, st1
-            best_fw_cnt = max(int(((fw_turn_ts >= st0) & (fw_turn_ts <= st1)).sum()), 6)
+            best_fw_cnt = int(((fw_turn_ts >= st0) & (fw_turn_ts <= st1)).sum())
     elif len(fw_turn_ts) >= 6 and total_dur_s >= 35.0:
         clusters_fw: list[list[float]] = [[float(fw_turn_ts[0])]]
         for tv in fw_turn_ts[1:]:
@@ -1964,7 +1986,7 @@ def build_programme_report(
     for rk_i in range(1, len(deb_runs)):
         prev_s, prev_e, _ = deb_runs[rk_i - 1]
         cur_s, cur_e, _ = deb_runs[rk_i]
-        if not (active_mask[cur_s] and (not jump_guard_mask[cur_s]) and (not spin_guard_mask[cur_s]) and (not flight_mask[cur_s])):
+        if not (speed_ok[cur_s] and active_mask[cur_s] and (not jump_guard_mask[cur_s]) and (not spin_guard_mask[cur_s]) and (not flight_mask[cur_s])):
             continue
         if float(spd_xy[cur_s]) < 1.40:
             continue
@@ -2009,7 +2031,7 @@ def build_programme_report(
     # Union of debounced active weight-transfer strokes and same-foot acceleration surges (>= 0.35 s apart)
     push_indices = list(valid_foot_stroke_indices)
     for pk in accel_surge_indices:
-        if all(abs(float(t[pk] - t[sw_i])) >= 0.35 for sw_i in valid_foot_stroke_indices):
+        if speed_ok[pk] and all(abs(float(t[pk] - t[sw_i])) >= 0.35 for sw_i in valid_foot_stroke_indices):
             push_indices.append(int(pk))
     push_indices.sort()
     pushes_count = len(push_indices)
@@ -2149,6 +2171,17 @@ def build_programme_report(
         t_to_phys = float(np.interp(t_to, t, t_phys))
         t_la_phys = float(np.interp(t_la, t, t_phys))
         T = t_la_phys - t_to_phys
+        boundary_scenarios = {}
+        for mm in (5, 10, 15, 20):
+            a_to, ok_to = _refine_flight_boundary_time(t,z_min,t0_a,t0_b,rising=True,z_thr=mm/1000)
+            a_la, ok_la = _refine_flight_boundary_time(t,z_min,t1_a,t1_b,rising=False,z_thr=mm/1000)
+            boundary_scenarios[str(mm)] = round(a_la-a_to,4) if ok_to and ok_la else None
+        near_flight = (t >= t0_a-.04) & (t <= t1_b+.04)
+        review_reasons = [reason for reason,mask in (("image_step",stream_drops),
+                          ("visibility",lower_inferred),("identity",suspect),("local_pose",review_mask))
+                          if mask[near_flight].any()]
+        if not (to_subframe and la_subframe):
+            review_reasons.append("no_clear_crossing")
         if T <= 0.04:
             continue
         in_air = (t >= t_to + 0.004) & (t <= t_la - 0.004)
@@ -2178,8 +2211,8 @@ def build_programme_report(
         z_apex_fit = float(coef_b[0, 2] + (coef_b[1, 2] ** 2) / (2.0 * GRAVITY_M_S2))
         h_com_rise_m = z_apex_fit - 0.5 * (float(com_to[2]) + float(com_la[2]))
         h_ballistic_m = 0.125 * GRAVITY_M_S2 * (T ** 2)
-        dt_unc_base = max(0.015, 0.5 * max(t0_b - t0_a, t1_b - t1_a))
-        dt_unc = min(dt_unc_base, 0.020) if (to_subframe and la_subframe) else dt_unc_base
+        dt_unc_base = max(dt_med, 0.5 * max(t0_b - t0_a, t1_b - t1_a))
+        dt_unc = dt_med if (to_subframe and la_subframe) else dt_unc_base
         h_unc_cm = round((0.25 * GRAVITY_M_S2 * T * dt_unc) * 100.0 + rms_mm / 10.0, 1)
         blade_peak_cm = float(np.max(z_min[in_air]) * 100.0)
 
@@ -2224,15 +2257,19 @@ def build_programme_report(
         cand_out = np.flatnonzero((t >= t_la + 0.05) & (t <= t_la + 0.32))
         out_keep: list[int] = []
         for ci_o in cand_out:
-            if len(out_keep) >= 3 and float(z_low[ci_o, free_la_f]) < 0.022:
+            if z_low[ci_o, free_la_f] < 0.022 or leg_unknown[ci_o] or not speed_ok[ci_o]:
                 break
             out_keep.append(int(ci_o))
-        v_in_kmh = float(spd_fast_xy[m_in].mean() * 3.6) if m_in.any() else None
-        if out_keep:
+        # Always keep the continuous trajectory available. A window mean may
+        # include a push or a foot switch and cannot replace a single-foot exit.
+        approach_window = _round(float(spd_fast_xy[m_in].mean() * 3.6), 1) if m_in.any() else None
+        landing_window = _round(float(spd_fast_xy[cand_out].mean() * 3.6), 1) if cand_out.size else None
+        m_in &= speed_ok
+        v_in_kmh = float(spd_fast_xy[m_in].mean() * 3.6) if m_in.sum() >= 3 else None
+        if len(out_keep) >= 3:
             v_out_kmh: float | None = float(spd_fast_xy[out_keep].mean() * 3.6)
         else:
-            m_out_fb = (t >= t_la + 0.05) & (t <= t_la + 0.30)
-            v_out_kmh = float(spd_fast_xy[m_out_fb].mean() * 3.6) if m_out_fb.any() else None
+            v_out_kmh = None
         is_scored_jump = (cat == "scored_jump")
         exit_ratio = (
             (v_out_kmh / v_in_kmh * 100.0)
@@ -2246,7 +2283,7 @@ def build_programme_report(
         cam_dist_xy = 0.0
         cos_los = 0.0
         dist_los_extra: dict[str, Any] = {}
-        dist_unc_basis = "由 ±10 ms 起落量化（约 ±5 cm）与约 3% 条件米制尺度误差合成。"
+        dist_unc_basis = "假设起落时刻变化 10 ms 和尺度变化 3%，用于情景分析。"
         if camera_centers_m is not None:
             i_mid_fl = int(np.argmin(np.abs(t - 0.5 * (t_to + t_la))))
             cam_pos_fl = camera_centers_m[i_mid_fl]
@@ -2270,7 +2307,7 @@ def build_programme_report(
                 }
                 dist_unc_basis = (
                     f"飞行方向与相机视线夹角 {round(fl_vs_los_deg, 1)}°（机距 {round(cam_dist_xy, 1)} m）："
-                    f"合成横向量化/比例误差与沿视线单目纵深误差（±{dist_unc_m:.2f} m）。"
+                    f"合成计时、尺度与深度的经验量级 {dist_unc_m:.2f} m，仅作敏感性提示。"
                 )
         los_depth_degraded_jump = bool(
             dist_unc_m >= 0.35
@@ -2293,10 +2330,10 @@ def build_programme_report(
             takeoff_angle_tier = "T3"
             dist_unc_m = max(dist_unc_m, 0.38)
             dist_unc_basis += f" 远景/沿视线单目纵深对水平跨度敏感（空中水平均速 {round(v_air_kmh, 1)} km/h），降阶为 T3。"
-        angle_unc_str = ("±6.5°（远景视线纵深敏感）" if takeoff_angle_tier == "T3" else "±2.5°") if ballistic_valid else "不适用"
+        angle_unc_str = "对速度比、离冰时间与视线深度敏感" if ballistic_valid else "不适用"
         angle_unc_basis = (
             (
-                f"受远景或沿视线单目纵深不确定度（±{dist_unc_m:.2f} m）影响，水平初速度分量存在透视压缩/拉伸敏感性，降阶为 T3。"
+                f"在远景或沿视线的经验敏感性情景下，水平初速度分量存在透视压缩/拉伸敏感性，降阶为 T3。"
                 if takeoff_angle_tier == "T3"
                 else "依赖腾空段水平与竖直初速度比值，对绝对米制尺度不敏感。"
             )
@@ -2474,8 +2511,8 @@ def build_programme_report(
             "t_rel_to_s": [round(float(t[ci] - t_to), 3) for ci in pr_idx],
             "signed_edge_deg": edge_seq,
             "boot_lean_deg": edge_seq,
-            "uncertainty_half_band_deg": 6.5,
-            "note_zh": f"锁定进跳滑行{'左' if glide_f == 0 else '右'}脚{probe_phase_zh}单足稳态连续刃倾角（刀身局部横滚：外刃为正 + / 内刃为负 −，±6.5° 误差带），不作 e/! 错刃判定。",
+            "last_sample_before_takeoff_ms": round((t_to-t[pr_idx[-1]])*1000),
+            "note_zh": f"进跳{probe_phase_zh}刀身横滚，正为外刃，负为内刃。相对过阈时间见 t_rel_to_s。只分析已取样区间。",
         }
         # A1: T4 Probe 2 — centered on physical touchdown t_la + exact sub-frame blade angle at t_la
         la_sl = slice(max(0, i_la - 2), min(n, i_la + 4))
@@ -2489,8 +2526,9 @@ def build_programme_report(
             "t_rel_land_s": [round(float(x - t_la), 3) for x in t[la_sl]],
             "blade_vs_exit_axis_deg": [round(float(x), 1) for x in rel_yaw_la],
             "touchdown_blade_vs_exit_deg": round(td_yaw_deg, 1),
-            "single_frame_quantization_deg": round(peak_rps * 360.0 * dt_med, 1),
-            "note_zh": "以物理触冰时刻为 0 点呈现落冰前后冰刀偏角与单帧量化宽度，不作 q/< 周数裁判判定。",
+            "single_frame_quantization_deg": round(float(np.max(abs(np.diff(np.degrees(np.unwrap(np.radians(rel_yaw_la))))))),1),
+            "reference_frame": min(n-1, i_la+6),
+            "note_zh": "以 10 mm 过阈为零点，比较刀向与约六帧后质心速度反向。列出序列最大相邻帧角差，不作 q/< 周数裁判判定。",
         }
 
         prior_element_ends_t.append(float(t_la))
@@ -2526,35 +2564,40 @@ def build_programme_report(
             "takeoff_foot": takeoff_foot_resolved,
             "landing_foot": land_foot_str,
             "ballistic_rms_mm": round(rms_mm, 1),
+            "quality_flags": review_reasons,
+            "contact_geometry": contact_geometry,
+            "threshold_sensitivity_s": boundary_scenarios,
+            "source_takeoff_s": round(t_to,6),
+            "source_landing_s": round(t_la,6),
             "metrics": {
                 "flight_time": _metric(
-                    round(T, 3), "s", "T1",
-                    uncertainty=f"±{round(dt_unc, 3)} s",
-                    definition="起跳离冰时刻至首次触冰时刻的腾空总时长（核验区间内结合冰刀高度亚帧精修）。",
+                    round(T, 3), "s", "T3" if review_reasons else "T2",
+                    uncertainty=f"5 / 10 / 15 / 20 mm 过阈情景（秒）{list(boundary_scenarios.values())}",
+                    definition="以模型刀刃及刀齿最低点上穿和下穿 10 mm 的时差估计腾空时长。未找到过阈时使用登记窗估计，并标记复查。",
                     inputs_priors="原片 50 fps 起落核验区间 + 最低钢刃高度 1.0 cm 过阈亚帧插值。",
                     uncertainty_basis=f"由 50 fps 采样间隔与核验区间宽度（{round((t0_b - t0_a) * 1000)}/{round((t1_b - t1_a) * 1000)} ms）决定。",
-                    upgrade_path="采用 120–240 fps 高速原片可将边界不确定度压至 ±4 ms 以内。",
+                    upgrade_path="用原片独立读点复核过阈区间及遮挡。",
                 ),
                 "com_height_rise": _metric(
                     round(h_com_rise_m * 100.0, 1) if ballistic_valid else None, "cm", "T2",
-                    uncertainty=f"±{h_unc_cm} cm" if ballistic_valid else "不适用弹道模型",
+                    uncertainty="受起落窗、质量分布、重力先验和条件尺度影响" if ballistic_valid else "不适用弹道模型",
                     definition="24 质量段合成质心在抛物线最高点相对亚帧起落均值高度的垂直净抬升（不受空中蜷腿虚高干扰）。",
                     inputs_priors="全身 SMPL-X 24 段质量模型 + 空中重力抛物线拟合。",
                     uncertainty_basis=(
-                        f"本跳质心抛物线 3D RMS = {round(rms_mm, 1)} mm，理论 1/8 gT² = {round(h_ballistic_m * 100, 1)} cm。"
+                        f"本跳质心抛物线 3D RMS = {round(rms_mm, 1)} mm，等高起落参照 1/8 gT² = {round(h_ballistic_m * 100, 1)} cm。"
                         if ballistic_valid
                         else f"短促低幅衔接小跳（冰刀离冰峰仅 {round(blade_peak_cm, 1)} cm，3D RMS = {round(rms_mm, 1)} mm），不输出弹道高度。"
                     ),
-                    upgrade_path="高速原片缩短起落时间不确定度，配合实测冰场尺度标定可升至 T1。",
+                    upgrade_path="比较多种质量分布和边界条件，另用已知尺度作验证。",
                     extra={"theoretical_gT2_cm": round(h_ballistic_m * 100.0, 1), "lowest_blade_peak_cm": round(blade_peak_cm, 1)},
                 ),
                 "horizontal_distance": _metric(
                     round(dist_m, 2), "m", dist_tier,
-                    uncertainty=f"±{dist_unc_m:.2f} m",
+                    uncertainty=f"经验误差模型尺度 {dist_unc_m:.2f} m，未校准覆盖率",
                     definition="起跳时刻至落冰时刻质心冰面投影的直线跨越距离。",
                     inputs_priors="冻结冰场标定相机下的质心水平坐标 + 相机光心视线夹角投影误差模型。",
                     uncertainty_basis=dist_unc_basis,
-                    upgrade_path="横切机位或双机位立体标定可将沿视线跳跃由 T2 升至 T1。",
+                    upgrade_path="用独立标定和同步机位复核沿视线分量。",
                     extra=dist_los_extra,
                 ),
                 "takeoff_angle_deg": _metric(
@@ -2566,21 +2609,23 @@ def build_programme_report(
                     upgrade_path="高速帧率与横切/双机位视角可收窄水平初速度分量与仰角区间。",
                 ),
                 "entry_exit_speed": _metric(
-                    round(exit_ratio, 1) if exit_ratio is not None else None, "%", "T1",
-                    uncertainty="±4%" if exit_ratio is not None else "不适用",
-                    definition="计分跳跃纯单刃落冰滑出速度（触冰后 0.05–0.32 s 单足滑流均速，严格截断于浮足触冰/补蹬之前）占起跳进速（起跳前 0.45–0.12 s 均速）的比例。",
+                    round(exit_ratio, 1) if exit_ratio is not None else None, "%", "T3" if review_reasons or exit_ratio is None else "T2",
+                    uncertainty=f"落冰后有效采样 {len(out_keep)} 帧" if exit_ratio is not None else "可用单足滑出样本不足或不适用",
+                    definition="落冰后 0.05–0.32 s 滑出均速与起跳前 0.45–0.12 s 进速之比。浮刀低于 22 mm 或样本不可判读即中断。需连续至少 3 帧。样本不足时另列对应时间窗的质心均速，可能含换脚或蹬冰，仅供参考。",
                     inputs_priors="轻度平滑（σ=0.04 s）质心水平速度曲线 + 浮足触冰门控。",
                     uncertainty_basis=(
-                        "无量纲比值自动抵消绝对米制尺度系统误差，且剔除落冰后换足压步二次加速。"
+                        "同一尺度的比值削弱比例影响，取样窗、触冰识别及速度平滑仍会改变结果。"
                         if is_scored_jump
                         else f"非计分编排跳跃/衔接跳入（进速 {_round(v_in_kmh, 1)} → 出速 {_round(v_out_kmh, 1)} km/h），落冰常伴随跨步推进或入转制动，不适用多周跳落冰保持率。"
                     ),
-                    upgrade_path="已达 T1 稳健测量级。",
-                    extra={"entry_kmh": _round(v_in_kmh, 1), "exit_kmh": _round(v_out_kmh, 1), "air_xy_kmh": round(v_air_kmh, 1), "applicable": is_scored_jump},
+                    upgrade_path="保留样本与阈值设置，复核假设敏感性。",
+                    extra={"entry_kmh": _round(v_in_kmh, 1), "exit_kmh": _round(v_out_kmh, 1), "air_xy_kmh": round(v_air_kmh, 1),
+                           "approach_window_kmh": approach_window, "landing_window_kmh": landing_window,
+                           "exit_qualified_frames": len(out_keep), "applicable": is_scored_jump},
                 ),
                 "prep_telegraphing_time": _metric(
                     round(prep_dur, 2) if prep_dur is not None else None, "s", "T2",
-                    uncertainty="±0.15 s" if prep_dur is not None else "不适用",
+                    uncertainty="未校准绝对误差，参见模型与窗口假设" if prep_dur is not None else "不适用",
                     definition="起跳前自最近一次换足上刃、压步结束、单足转体或前序技术动作结束至离冰的连续单足稳态滑行时长（连跳非首跳及旋转内小跳不适用）。",
                     inputs_priors="消抖单足支撑切换 + 几何压步区间 + 单足急转事件轴 + 前序动作边界。",
                     uncertainty_basis=prep_unc_basis,
@@ -2589,7 +2634,7 @@ def build_programme_report(
                 ),
                 "peak_rotational_speed": _metric(
                     round(peak_rps, 2), "rev/s", "T2",
-                    uncertainty="±0.3 rev/s",
+                    uncertainty="未校准绝对误差，参见模型与窗口假设",
                     definition="腾空期内骨盆绕世界铅垂轴的峰值转体角速度（每秒圈数）。",
                     inputs_priors="C2 连续李群姿态样条 + 空中角动量守恒软约束。",
                     uncertainty_basis=f"空中平均转速 {round(mean_rps, 2)} rev/s；50 fps 下每帧跨度约 {round(peak_rps * 360 * dt_med, 0)}°。",
@@ -2597,8 +2642,8 @@ def build_programme_report(
                     extra={"mean_rps": round(mean_rps, 2)},
                 ),
                 "inertia_compression_ratio": _metric(
-                    round(I_comp, 2) if is_scored_jump else None, "×", "T2",
-                    uncertainty="±15%" if is_scored_jump else "不适用",
+                    round(I_comp, 2) if is_scored_jump else None, "×", "T3",
+                    uncertainty="未校准绝对误差，参见模型与窗口假设" if is_scored_jump else "不适用",
                     definition="多周计分跳跃自起跳展臂蓄力窗口（离冰前 0.14 s）至腾空结束期间，绕铅垂轴最大与最小质量归一化比转动惯量 k_zz² = I_zz / M（单位 m²）之比；非计分编排跳不适用此收紧比。",
                     inputs_priors="24 质量段 SMPL-X 骨架与双冰鞋质量归一化比惯量模型（k_zz² = I_zz / M）。",
                     uncertainty_basis=(
@@ -2617,7 +2662,7 @@ def build_programme_report(
                 ),
                 "air_axis_tilt": _metric(
                     round(float(np.mean(tilt_air)), 1), "deg", "T2",
-                    uncertainty="±3.5°",
+                    uncertainty="未校准绝对误差，参见模型与窗口假设",
                     definition="腾空期内躯干中轴（骨盆至胸廓）相对世界铅垂线的平均倾角。",
                     inputs_priors="3D 骨架骨盆与胸廓关节位置。",
                     uncertainty_basis=f"本跳空中最大轴倾角 {round(float(np.max(tilt_air)), 1)}°。",
@@ -2627,10 +2672,10 @@ def build_programme_report(
                 "air_revolutions": _metric(
                     round(air_rev_hip, 2), "rev", "T3",
                     uncertainty=f"[{round(rev_lo, 2)}, {round(rev_hi, 2)}] rev (±1 帧)",
-                    definition="从亚帧物理离冰时刻至首次触冰时刻的纯空中骨盆实转圈数（不含冰上预转与落冰滑转）。",
+                    definition="在登记起落窗口内按刀具过阈时刻计算骨盆净转圈数，边界无法定位时标记回退。",
                     inputs_priors="连续 3D 骨盆偏航角解卷绕 + 亚帧起落边界。",
-                    uncertainty_basis=f"仅变动 ±1 帧（20 ms）即波动 {round((rev_hi - rev_lo) * 360, 0)}°；同段肩部实转为 {round(air_rev_sh, 2)} 圈。",
-                    upgrade_path="120–240 fps 高速画面可将单帧量化压至 <10°，有望由 T3 升至 T1。",
+                    uncertainty_basis=f"仅变动 ±1 帧（20 ms）即波动 {round((rev_hi - rev_lo) * 360, 0)}°；同段肩轴净转为 {round(air_rev_sh, 2)} 圈。",
+                    upgrade_path="更高帧率有助于缩小时窗，仍需验证边界和刀向。",
                     extra={
                         "shoulder_rev": round(air_rev_sh, 2),
                         "pm1_frame_band": [round(rev_lo, 2), round(rev_hi, 2)],
@@ -2640,7 +2685,7 @@ def build_programme_report(
                 ),
                 "takeoff_x_factor_deg": _metric(
                     round(xf_deg, 1), "deg", "T3",
-                    uncertainty="±10°",
+                    uncertainty="未校准绝对误差，参见模型与窗口假设",
                     definition="起跳前 0.25 s 内胸廓与骨盆水平偏航角的最大反拧差（蓄力扭转幅度）。",
                     inputs_priors="3D 骨架肩线与髋线水平偏航角差。",
                     uncertainty_basis="受单目侧视/背视下躯干扭转遮挡与衣料轮廓影响。",
@@ -2648,11 +2693,11 @@ def build_programme_report(
                 ),
                 "landing_equiv_g_force": _metric(
                     _round(equiv_g, 1), "G", "T3",
-                    uncertainty="±25%（缓冲行程均值）" if equiv_g is not None else "不适用",
+                    uncertainty="未校准绝对误差，参见模型与窗口假设" if equiv_g is not None else "不适用",
                     definition="由落冰竖直速度与落冰后 0.35 s 内质心下沉缓冲全行程估算的做功平均等效过载 1 + vz²/(2gΔz)，表征屈膝吸收全过程的平均载荷（非 <15 ms 冰刀触冰瞬时测力台冲击尖峰 5–9 G）。",
                     inputs_priors="重力落地速度 + 质心下沉行程与支撑膝屈曲缓冲角。",
                     uncertainty_basis=(
-                        f"实测落冰质心缓冲行程 {round(dz_cush * 100, 1)} cm，支撑膝屈曲增量 {_round(knee_cush_deg, 1)}°；为全行程做功均值而非瞬时冲击尖峰。"
+                        f"模型估计落冰质心缓冲行程 {round(dz_cush * 100, 1)} cm，支撑膝屈曲增量 {_round(knee_cush_deg, 1)}°；为全行程做功均值而非瞬时冲击尖峰。"
                         if ballistic_valid
                         else "短促低幅衔接小跳不适用落冰等效冲击过载估算。"
                     ),
@@ -2786,6 +2831,8 @@ def build_programme_report(
             "transition_glide_distance_m": trans_glide_m,
             "speed_chain_kmh": {
                 "entry_kmh": v_entry,
+                "approach_window_kmh": parts_j[0]["metrics"]["entry_exit_speed"]["approach_window_kmh"],
+                "landing_window_kmh": parts_j[-1]["metrics"]["entry_exit_speed"]["landing_window_kmh"],
                 "transition_kmh": v_trans,
                 "exit_kmh": v_exit,
                 "retention_pct": ret_el_pct,
@@ -2822,6 +2869,10 @@ def build_programme_report(
         revs_sp = abs(float(hip_yaw[m_sp][-1] - hip_yaw[m_sp][0])) / (2.0 * np.pi)
         dur_sp = float(t[m_sp][-1] - t[m_sp][0])
         dur_sp_phys = float(t_phys[m_sp][-1] - t_phys[m_sp][0])
+        shoulder_revs = abs(float(sh_yaw[m_sp][-1]-sh_yaw[m_sp][0]))/(2*np.pi)
+        core_phases = hip_yaw[m_sp & (t >= a+.1) & (t <= b-.1)]
+        inner_revs = abs(float(core_phases[-1]-core_phases[0]))/(2*np.pi) if len(core_phases) else 0.
+        spin_risk = bool((leg_unknown[m_sp] | stream_drops[m_sp]).any())
         rps_sp = np.abs(omega_spin_rps[m_sp])
         sustained_1p2_revs = float(np.sum(rps_sp[rps_sp >= 1.2] * dt_phys_node[m_sp][rps_sp >= 1.2]))
 
@@ -2867,6 +2918,11 @@ def build_programme_report(
             else:
                 accel_ratio = 1.0
                 last_to_first_rps = 1.0
+            for hold in holds_analyzed:
+                lo,hi=hold["frame_range"]
+                if leg_unknown[lo:hi+1].any():
+                    hold["centering_tier"]="T3"
+                    hold["pose_review"]=True
             any_t3 = any(h["centering_tier"] == "T3" for h in holds_analyzed)
             trans_vals = [h["los_decomposition_cm"]["transverse_std_cm"] for h in holds_analyzed if h["los_decomposition_cm"]]
             los_vals = [h["los_decomposition_cm"]["los_std_cm"] for h in holds_analyzed if h["los_decomposition_cm"]]
@@ -2939,25 +2995,27 @@ def build_programme_report(
             "center_xy_m": [round(float(sp_origin[0]), 2), round(float(sp_origin[1]), 2)],
             "metrics": {
                 "total_revolutions": _metric(
-                    round(revs_sp, 2), "rev", "T1",
-                    uncertainty="±0.15 rev",
-                    definition="整组旋转窗口（入转至出转）内骨盆单调累计物理总圈数；区别于 ISU 仅从姿态定型后起计的定级有效圈数。",
-                    inputs_priors="全视角正/侧/端连续旋转相位解卷绕（与原片逐帧对齐验证）。",
-                    uncertainty_basis=f"各稳态姿态段累计 {holds_sum_revs} 圈，核心高速段（≥1.2 rev/s）累计 {round(sustained_1p2_revs, 2)} 圈；累计相位误差 ≤0.15 圈。",
-                    upgrade_path="已达 T1 稳健测量级。",
+                    round(revs_sp, 2), "rev", "T2" if spin_risk or abs(revs_sp-shoulder_revs)>.15 else "T1",
+                    uncertainty=f"固定窗口髋肩净转差 {abs(revs_sp-shoulder_revs):.2f} 圈。两端各收 0.1 秒得 {inner_revs:.2f} 圈",
+                    definition="整组登记时间窗首尾骨盆航向净转角的绝对值除以 360°。合格姿态的认定另需技术审查。",
+                    inputs_priors="原片整数时间戳、登记窗口和重建骨盆航向展开。",
+                    uncertainty_basis=f"各姿态累计 {holds_sum_revs} 圈，核心高速段累计 {sustained_1p2_revs:.2f} 圈。窗口变化为敏感性对照。",
+                    upgrade_path="保留样本与阈值设置，复核假设敏感性。",
                     extra={
                         "holds_sum_revolutions": holds_sum_revs,
                         "sustained_gt1p2rps_revolutions": round(sustained_1p2_revs, 2),
                     },
                 ),
                 "mean_rps": _metric(
-                    round(revs_sp / max(dur_sp_phys, 1e-6), 2), "rev/s", "T1",
-                    uncertainty="±4%",
+                    round(revs_sp / max(dur_sp_phys, 1e-6), 2), "rev/s", "T3" if spin_risk else "T2",
+                    uncertainty="依赖计时窗口和髋肩相位。峰值用平滑后绝对转速 P98 与均速的较大值",
                     definition="旋转总圈数除以旋转持续时长（并附 98 分位峰值转速）。",
-                    inputs_priors="原生整数 PTS 时间轴 + 连续骨盆偏航角导数。",
-                    uncertainty_basis="对场地尺度与相机焦距无敏感性。",
-                    upgrade_path="已达 T1 稳健测量级。",
+                    inputs_priors="均速用骨盆净转和原片时间。峰值用髋肩各半的展开相位，平滑 σ=0.14 秒。",
+                    uncertainty_basis="圈数与角速度受姿态深度、相位解卷绕和时间步异常影响。",
+                    upgrade_path="保留样本与阈值设置，复核假设敏感性。",
                     extra={
+                        "window_inner_revs": round(inner_revs,2),
+                        "shoulder_revs": round(shoulder_revs,2),
                         "peak_rps": round(max(revs_sp / max(dur_sp_phys, 1e-6), float(np.percentile(rps_sp, 98))), 2),
                         "acceleration_ratio": round(accel_ratio, 2),
                         "last_to_first_rps_ratio": round(last_to_first_rps, 2),
@@ -2968,8 +3026,8 @@ def build_programme_report(
                     uncertainty=f"横向 σ≈{_round(med_trans, 1)} cm / 视线轴 σ≈{_round(med_los, 1)} cm" if med_trans is not None else "视镜头景深而定",
                     definition="在各单姿态稳态段内，经速度门控裁切（首尾至少裁去 0.20 s，且当平滑冰面移速 > 0.45 m/s 时单端最多裁切 25% 以剔除入转减速与换姿滑移）后，支撑冰刀前掌旋转弧（B_rocker = 0.65·B_front + 0.35·B_mid）到各自稳态中心的中位半径加权均值。",
                     inputs_priors="支撑冰刀前掌旋转弧冰面坐标（0.65·B_front + 0.35·B_mid）+ 相机光心视线分解（若有）。",
-                    uncertainty_basis="长焦特写且冰线稀少时，沿相机视线方向易产生 15–30 cm 透视漂移，垂直视线轴精度约 4–8 cm。",
-                    upgrade_path="引入双机位同步三角化可彻底消除旋转特写视线景深漂移，升至 T1。",
+                    uncertainty_basis="横向及视线方向 σ 是段内位置散布，含实际移动及反演误差。前掌点是固定刀身代理点。",
+                    upgrade_path="结合独立同步视角与接触标注，核查视线漂移及支点位置。",
                     extra={"transverse_std_cm": _round(med_trans, 1), "los_std_cm": _round(med_los, 1)},
                 ),
             },
@@ -3068,7 +3126,12 @@ def build_programme_report(
 
     # ---- Compact 10 Hz Timeline for Interactive 2D Rink & Multi-Track Chart ----
     step_tl = max(1, int(round(native_fps / max(timeline_hz, 1.0))))
-    tl_idx = np.arange(0, n, step_tl)
+    # Keep the last exposure and both sides of every quality transition, even
+    # if a review interval is shorter than one compact timeline step.
+    boundaries = np.flatnonzero(speed_ok[1:] != speed_ok[:-1])
+    tl_idx = np.unique(np.r_[np.arange(0, n, step_tl), boundaries, boundaries + 1, n - 1])
+    if not np.isfinite(spd_xy).all():
+        raise ValueError("Speed must be finite on every exposure")
     phase_arr = np.zeros(n, dtype=np.int32)  # 0=active_glide, 1=spin, 2=stationary, 3=flight
     phase_arr[spin_mask] = 1
     phase_arr[stat_mask] = 2
@@ -3081,31 +3144,12 @@ def build_programme_report(
     sup_tri[sustained_both] = 4
     sup_tri[unverified_2f] = 5
 
-    # Smoothed 3-color display support for clean 2D rink map arcs: 0=air, 1=left, 2=right, 3=two_foot_or_crossover
-    sup_disp_raw = np.where(
-        sup_tri == 0,
-        0,
-        np.where(
-            (sup_tri == 4) | (sup_tri == 5) | crossover_mask,
-            3,
-            np.where(sup_foot_all == 0, 1, 2),
-        ),
-    )
-    tl_sup_raw = sup_disp_raw[tl_idx]
-    tl_sup_disp: list[int] = []
-    for k_tl in range(len(tl_sup_raw)):
-        v_cur = int(tl_sup_raw[k_tl])
-        if v_cur == 0:
-            tl_sup_disp.append(0)
-            continue
-        win_v = tl_sup_raw[max(0, k_tl - 1) : min(len(tl_sup_raw), k_tl + 2)]
-        non_air = [int(x) for x in win_v if int(x) != 0]
-        if non_air:
-            counts_v = {c: non_air.count(c) for c in set(non_air)}
-            best_c = max(counts_v.items(), key=lambda kv: (kv[1], 1 if kv[0] == v_cur else 0))[0]
-            tl_sup_disp.append(best_c)
-        else:
-            tl_sup_disp.append(v_cur)
+    # Keep unknown/ambiguous samples out of the two single-foot colours.
+    # A majority filter would turn short transitions into apparent continuous support.
+    sup_tri[leg_unknown] = 6
+    sup_disp_raw = np.where(sup_tri <= 2, sup_tri, 3)
+    sup_disp_raw[leg_unknown | (~active_mask)] = 6
+    tl_sup_disp = sup_disp_raw[tl_idx].tolist()
 
     timeline = {
         "hz": round(native_fps / step_tl, 2),
@@ -3116,6 +3160,12 @@ def build_programme_report(
         "com_y_m": [round(float(x), 3) for x in com_sm[tl_idx, 1]],
         "com_z_m": [round(float(x), 3) for x in com[tl_idx, 2]],
         "speed_kmh": [round(float(x * 3.6), 2) for x in spd_xy[tl_idx]],
+        # Compatibility field used for statistics, never for display availability.
+        "speed_valid": speed_ok[tl_idx].tolist(),
+        "speed_review": (~speed_ok[tl_idx]).tolist(),
+        "edge_valid": moving_1f[tl_idx].tolist(),
+        "lower_body_inferred": lower_inferred[tl_idx].tolist(),
+        "geometry_review": review_mask[tl_idx].tolist(),
         "phase": [int(x) for x in phase_arr[tl_idx]],
         "support_tri_state": [int(x) for x in sup_tri[tl_idx]],
         "support_display_state": tl_sup_disp,
@@ -3130,47 +3180,47 @@ def build_programme_report(
     overview = {
         "active_average_speed": _metric(
             round(active_avg_kmh, 2), "km/h", "T1",
-            uncertainty=f"±0.8 km/h（原地阈值敏感 +{round(active_avg_hi_kmh - active_avg_kmh, 2)} km/h）",
+            uncertainty=f"静止阈值从 0.60 改至 0.90 m/s 的变化 {active_avg_hi_kmh - active_avg_kmh:+.2f} km/h",
             definition="排除旋转段及明确原地静止/站立舞蹈段后，有效滑行距离除以有效滑行时长。",
             inputs_priors="原生 50 fps 质心水平平滑轨迹 + 旋转区间登记 + 原地速度规则（v < 0.60 m/s 持续 ≥ 0.50 s）。",
             uncertainty_basis=f"有效滑行 {round(active_dur_s, 1)} s / {round(active_dist_m, 1)} m；剔除旋转 {round(spin_dur_s, 1)} s 与原地 {round(stat_dur_s, 1)} s；全片均速为 {round(all_avg_kmh, 2)} km/h。",
-            upgrade_path="已达 T1 稳健测量级；核实绝对场地尺度可进一步收窄约 3% 比例不确定度。",
+            upgrade_path="结合独立场地尺度及同片分段复查。",
             extra={"all_programme_mean_kmh": round(all_avg_kmh, 2), "threshold_09mps_kmh": round(active_avg_hi_kmh, 2)},
         ),
         "peak_speed": _metric(
-            round(peak_kmh, 1), "km/h", "T1",
-            uncertainty="±1.0 km/h",
-            definition="有效滑行段内平滑质心水平速度的最大值。",
+            _round(peak_kmh, 1), "km/h", "T1",
+            uncertainty="平滑峰值对滤波尺度、时间异常排除窗口和米制比例敏感",
+            definition="非旋转、非静止且可判读段内平滑质心水平速度的最大值。排除图像异常步及前后各 0.32 秒。",
             inputs_priors="质心位置 σ=0.08 s 滤波、速度 σ=0.14 s 滤波后的原生时钟导数。",
-            uncertainty_basis=f"出现在节目第 {round(peak_t_prog, 2)} s。",
-            upgrade_path="已达 T1 稳健测量级。",
-            extra={"t_prog_s": round(peak_t_prog, 2), "frame": int(i_peak)},
+            uncertainty_basis=f"出现在节目第 {peak_t_prog:.2f} s。" if i_peak is not None else "没有可用的速度峰值样本。",
+            upgrade_path="保留样本与阈值设置，复核假设敏感性。",
+            extra={"t_prog_s": _round(peak_t_prog, 2), "frame": i_peak},
         ),
         "active_distance": _metric(
             round(active_dist_m, 1), "m", "T1",
-            uncertainty=f"±{round(active_dist_m * 0.03, 0):.0f} m (~3%)",
+            uncertainty="距离随假定冰场尺度变化，未独立核实绝对尺度",
             definition="排除旋转与原地段后，质心在冰面投影的累计有效滑行路径长度。",
             inputs_priors="冻结冰场标定坐标下的质心水平弧长积分。",
             uncertainty_basis=f"全片总路径（含旋转及原地微动）为 {round(total_dist_m, 1)} m。",
-            upgrade_path="现场激光标定冰场绝对尺度可消除条件米制比例误差。",
+            upgrade_path="使用独立的场地测量检查条件尺度。",
             extra={"total_distance_m": round(total_dist_m, 1)},
         ),
         "ice_coverage_geometric": _metric(
             cov["sweep_r15_pct"], "%", "T1",
             uncertainty="口径透明（另附 r=2.0 m 与 2 m 网格）",
-            definition="以质心冰面轨迹为中心的 1.5 m 几何扫掠并集面积占冰场有效总面积的百分比（免高斯魔法阈值）。",
+            definition="全片平滑质心轨迹按约 0.15 m 间距抽点，以 0.25 m 格心统计半径 1.5 m 的覆盖面积占圆角冰面比例。",
             inputs_priors=f"冰场几何 {rg['length']:.1f}×{rg['width']:.1f} m（圆角 {rg['corner_radius']:.1f} m，面积 {cov['ice_area_m2']} m²）。",
             uncertainty_basis=f"对照：r=2.0 m 扫掠 {cov['sweep_r20_pct']}%，2×2 m 网格触达 {cov['grid_2m_pct']}%，高速(≥18 km/h)扫掠 {cov['high_speed_sweep_r15_pct']}%；四象限时间极差 {cov['quadrant_max_minus_min_pp']} pp。",
-            upgrade_path="已达 T1 稳健测量级。",
+            upgrade_path="保留样本与阈值设置，复核假设敏感性。",
             extra=cov,
         ),
         "high_speed_ratio": _metric(
             round(high_spd_pct, 1), "%", "T1",
-            uncertainty="±2.5 pp",
+            uncertainty="门槛附近的分类对尺度及速度滤波敏感",
             definition="有效滑行时间中，瞬时水平速度达到或超过 18 km/h（5.0 m/s）的时间占比。",
             inputs_priors="有效滑行段平滑质心水平速度序列。",
             uncertainty_basis="对单帧局部抖动不敏感，边界误差主要来自条件米制尺度。",
-            upgrade_path="已达 T1 稳健测量级。",
+            upgrade_path="保留样本与阈值设置，复核假设敏感性。",
         ),
     }
 
@@ -3180,10 +3230,18 @@ def build_programme_report(
     lr_sum = tri_pct["clear_one_foot_left"] + tri_pct["clear_one_foot_right"]
     lr_balance = round(tri_pct["clear_one_foot_left"] / max(lr_sum, 1e-6) * 100.0, 1)
 
+    for jump in jumps_out:
+        if jump["quality_flags"]:
+            for metric in jump["metrics"].values():
+                if metric.get("tier") in ("T1","T2"):
+                    metric["tier"] = "T3"
+                    metric["quality_flags"] = jump["quality_flags"]
     return {
         "schema": SCHEMA_VERSION,
         "policy": {
             "single_programme_only": True,
+            "accuracy_statement": "T1–T4 describe evidence and sensitivity, not calibrated probabilities.",
+            "active_includes_flight": True,
             "cross_programme_comparison_allowed": False,
             "tier_definitions": TIER_DEFINITIONS,
         },
@@ -3194,6 +3252,15 @@ def build_programme_report(
             "camera_sha256": str(packet["camera_sha256"]) if "camera_sha256" in packet else "",
             "has_camera_los": camera_centers_m is not None,
             "stream_drop_frames_count": int(stream_drops.sum()),
+            "clock_policy": "native_integer_pts",
+            "suspect_step_end_pts": pts[stream_drops].tolist(),
+            "inferred_extra_time_s_not_applied": round(float(dt_pts @ (drop_mult[1:] - 1)), 6),
+            "lower_body_inferred_count": int(lower_inferred.sum()),
+            "identity_suspect_count": int(suspect.sum()),
+            "geometry_review_count": int(review_mask.sum()),
+            "peak_sample_count": int(peak_pool.sum()),
+            "metric_scale_verified": False,
+            "accuracy_accepted": False,
             "frames": n,
             "native_fps": round(native_fps, 2),
             "time_base": [int(tb[0]), int(tb[1])],
@@ -3262,18 +3329,20 @@ def build_programme_report(
             "foot_support": _metric(
                 one_foot_clear_total, "%", foot_support_tier,
                 uncertainty=(
-                    f"单足区间 [{one_foot_clear_total}%, {one_foot_upper_bound}%]（贴冰存疑 {unver_2f_pct}%；双刃平贴 10–50 mm 敏感 [{sens_2f['10mm']}%, {sens_2f['50mm']}%]）"
+                    f"单足分类情景 [{one_foot_clear_total}%, {one_foot_upper_bound}%]（贴冰存疑 {unver_2f_pct}%；双刃平贴 10–50 mm 敏感 [{sens_2f['10mm']}%, {sens_2f['50mm']}%]）"
                 ),
-                definition="采用平刃四态分级：明确单足（单刃平贴且浮脚刀中≥3 cm / 任一刃端≥4.5 cm / 俯仰≥12°）/ 换足过渡带 / 贴冰存疑压步（双刃平贴但不满足共滑动力学）/ 稳态共滑双足（≥0.24 s 且双脚非刚体相对速度<1.9 m/s、ZMP比<2.4）。",
+                definition="采用平刃四态分级：明确单足（单刃平贴且浮脚刀中≥3 cm / 任一刃端≥4.5 cm / 俯仰≥12°）/ 换足过渡带 / 双刀近冰存疑（双刃平贴但不满足共滑动力学）/ 稳态共滑双足（≥0.24 s 且双脚非刚体相对速度<1.9 m/s、ZMP比<2.4）。",
                 inputs_priors="刚体双钢刃四站世界高度、刀身俯仰角、非刚体相对足速与动力学 ZMP 承重比。",
                 uncertainty_basis=(
-                    f"稳态真双足 {sust_2f_pct}%，贴冰存疑/压步区 {unver_2f_pct}%（超过 18% 自动降阶为 T3 提示上游单目吸冰风险）；平刃口径可正确识别绷脚背抬起浮脚。"
+                    f"持续双足 {sust_2f_pct}%，双刀近冰存疑 {unver_2f_pct}%。两种单足情景均不含过渡状态。"
                 ),
-                upgrade_path="采用去吸冰主干求解或双视角提升近冰浮脚分辨力后，贴冰存疑区可压至 15% 以内并稳居 T2。",
+                upgrade_path="用同片独立接触读点、遮挡顺序和不同拟合版本对照。",
                 extra={
                     "four_state_active_pct": four_state_pct,
                     "tri_state_active_pct": tri_pct,
-                    "one_foot_bound_pct": [one_foot_clear_total, one_foot_upper_bound],
+                    "eligible_duration_s": round(ga_dt,3),
+                    "excluded_unknown_frames": int(leg_unknown.sum()),
+                    "one_foot_scenario_pct": [one_foot_clear_total, one_foot_upper_bound],
                     "threshold_sensitivity_two_foot_pct": sens_2f,
                     "left_share_of_clear_one_foot_pct": lr_balance,
                     "one_foot_mean_kmh": round(one_foot_mean_kmh, 1),
@@ -3281,24 +3350,24 @@ def build_programme_report(
                 },
             ),
             "edgework": _metric(
-                round(deep_gt20_pct, 1), "%", "T1",
+                round(deep_gt20_pct, 1), "%", "T3",
                 uncertainty=f"纯轨迹动力学 arctan(v²κ/g) · P95={round(lean_p95, 1)}°（≥25° 占 {round(deep_gt25_pct, 1)}%）",
                 definition="有效单足滑行（>1.5 m/s）中，完全由质心冰面轨迹速度与曲率导出的向心等效倾角 |arctan(v²κ/g)| ≥ 20° 时间占比（0% 混入 3D 姿态或鞋刀滚转先验）。",
                 inputs_priors="原生 50 fps 质心平滑冰面速度 v(t) 与水平轨迹曲率 κ(t)，与 3D 肢体/冰鞋倾角完全解耦。",
                 uncertainty_basis=(
-                    f"独立交叉核验：与纯 3D 冰鞋滚转角相关 r={round(r_boot, 3)}（中位差 {round(mae_boot, 1)}°、>10° 符号一致率 {round(agree_boot_pct, 1)}%），"
+                    f"同源模型对照：与纯 3D 冰鞋滚转角相关 r={round(r_boot, 3)}（中位差 {round(mae_boot, 1)}°、>10° 符号一致率 {round(agree_boot_pct, 1)}%），"
                     f"与纯 3D 质心体倾相关 r={round(r_body, 3)}（中位差 {round(mae_body, 1)}°、上身相对冰鞋额外内倾中位数 {round(body_minus_boot_deg, 1)}°）；"
                     + (
-                        f"四刃内外符号在视线退化段（|v_left·LOS|≥0.78，占 {round(los_sign_fallback_pct, 1)}%）回退至轨迹向心符号。"
+                        f"四刃内外符号在视线退化段（|v_left·LOS|≥0.78，占 {round(los_unresolved_pct, 1)}%）不分配内外刃。"
                         if camera_centers_m is not None
                         else "四刃内外符号完全取自 3D 几何倾角。"
                     )
                 ),
-                upgrade_path="轨迹动力学等效倾角已达 T1；实测物理冰鞋滚转角独立汇报于 skate_geometric_roll。",
+                upgrade_path="按平滑尺度和支撑样本选择复算，同时披露不能区分刃向的占比。",
                 extra={
                     "decoupled_kinematic_vs_geometric": True,
                     "los_weighted_fusion": False,
-                    "los_sign_disambiguation_pct": round(los_sign_fallback_pct, 1),
+                    "los_unresolved_pct": round(los_unresolved_pct, 1),
                     "physics_consistency": {
                         "corr_theory_vs_body_lean": round(r_body, 3),
                         "corr_theory_vs_boot_lean": round(r_boot, 3),
@@ -3315,17 +3384,17 @@ def build_programme_report(
                     "skate_geometric_roll": _metric(
                         round(boot_deep_gt20_pct, 1), "%", skate_roll_tier,
                         uncertainty=(
-                            f"鞋刀倾角中位差 ±{round(mae_boot, 1)}°（P95={round(boot_lean_p95, 1)}° · >10° 符号一致率 {round(agree_boot_pct, 1)}% · 3D 体倾≥20° 为 {round(body_deep_gt20_pct, 1)}%）"
+                            f"与鞋刀倾角的中位绝对差 {round(mae_boot, 1)}°（P95={round(boot_lean_p95, 1)}° · >10° 符号一致率 {round(agree_boot_pct, 1)}% · 3D 体倾≥20° 为 {round(body_deep_gt20_pct, 1)}%）"
                         ),
-                        definition="有效单足滑行（>1.5 m/s）中，纯 3D 支撑冰鞋/钢刃法向相对铅垂面的实测几何滚转角 |θ_boot| ≥ 20° 时间占比（0% 混入轨迹曲率向心倾角）。",
-                        inputs_priors="刚体支撑冰鞋原点至钢刃中点轴（扣除刀身俯仰分量）在横切面内的实测 3D 滚转角。",
+                        definition="有效单足滑行（>1.5 m/s）中，纯 3D 支撑冰鞋/钢刃法向相对铅垂面的模型估计几何滚转角 |θ_boot| ≥ 20° 时间占比（0% 混入轨迹曲率向心倾角）。",
+                        inputs_priors="刚体支撑冰鞋原点至钢刃中点轴（扣除刀身俯仰分量）在横切面内的模型估计 3D 滚转角。",
                         uncertainty_basis=(
-                            f"与轨迹向心角独立相关 r={round(r_boot, 3)}（像面可见段 r={in_plane_phys['corr_theory_vs_boot_lean']}）；"
+                            f"与轨迹向心角相关 r={round(r_boot, 3)}（像面可见段 r={in_plane_phys['corr_theory_vs_boot_lean']}）；"
                             f"纯 3D 质心—冰刀体倾 ≥20° 占 {round(body_deep_gt20_pct, 1)}%（P95={round(body_lean_p95, 1)}°），上身相对冰鞋额外内倾中位数 {round(body_minus_boot_deg, 1)}°。"
                             if in_plane_phys
-                            else f"与轨迹向心角独立相关 r={round(r_boot, 3)}；纯 3D 质心—冰刀体倾 ≥20° 占 {round(body_deep_gt20_pct, 1)}%（P95={round(body_lean_p95, 1)}°）。"
+                            else f"与轨迹向心角相关 r={round(r_boot, 3)}；纯 3D 质心—冰刀体倾 ≥20° 占 {round(body_deep_gt20_pct, 1)}%（P95={round(body_lean_p95, 1)}°）。"
                         ),
-                        upgrade_path="引入近景双机位足靴轮廓约束可将横切机位下的单目冰鞋滚转精度全面升至 T1/T2。",
+                        upgrade_path="可结合已同步和标定的多视角足靴轮廓复核横滚。",
                         extra={
                             "boot_deep_edge_gt20_pct": round(boot_deep_gt20_pct, 1),
                             "boot_deep_edge_gt25_pct": round(boot_deep_gt25_pct, 1),
@@ -3353,16 +3422,16 @@ def build_programme_report(
                 },
             ),
             "efficiency": _metric(
-                round(meters_per_push, 1), "m/push", "T2",
-                uncertainty="±10%（消抖换足蹬冰 + 同足浮刀/功率加速脉冲并集）",
-                definition="有效滑行总距离除以经冰刀验证的推进蹬冰总次数（包含 ≥0.18 s 有效滑行支撑换足蹬冰及同足浮刃/高功率加速推蹬脉冲），衡量单步蹬冰续航距离。",
-                inputs_priors="消抖左右支撑足切换（v≥5 km/h、每侧持续 ≥0.18 s）+ 平滑切向加速度/机械比功率脉冲（已排除旋转/跳跃缓冲与站立微动）。",
+                round(meters_per_push, 1) if pushes_count else None, "m/push", "T3",
+                uncertainty="受换足和加速阈值、接触推断以及分段影响",
+                definition="有效移动总距离除以推定推进事件数量。连续支撑换足与间隔至少 0.35 s 的额外加速峰并入计数。",
+                inputs_priors="消抖左右支撑足切换（v≥5 km/h、每侧持续 ≥0.22 s）+ 平滑切向加速度/机械比功率脉冲（已排除旋转/跳跃缓冲与站立微动）。",
                 uncertainty_basis=(
                     f"共检出 {pushes_count} 次推进蹬冰（{round(pushes_per_100m, 1)} 次/百米，压步区 {crossover_pushes_count} 次，其中强加速脉冲 {accel_surges_count} 次）；"
                     + (
-                        f"严格单足无推自由滑行减速(T3)中位 {round(free_glide_decel, 2)} m/s²（{fg_segments_count} 段）。"
+                        f"筛选后的单足减速自由滑行减速(T3)中位 {round(free_glide_decel, 2)} m/s²（{fg_segments_count} 段）。"
                         if free_glide_decel is not None
-                        else f"严格单足无推自由滑行段不足（仅 {fg_segments_count} 段）。"
+                        else f"筛选后的单足减速自由滑行段不足（仅 {fg_segments_count} 段）。"
                     )
                 ),
                 upgrade_path="结合冰刀压力/高频足部近景可进一步量化每次换足蹬冰的法向冲量。",
@@ -3381,7 +3450,7 @@ def build_programme_report(
                             if fg_iqr is not None
                             else f"干净无推单足长滑段不足 3 段（仅 {fg_segments_count} 段）"
                         ),
-                        definition="严格按同一支撑足切分、且同时排除推冰、压步、步法转体及旋转/跳跃进出窗口后（单段 ≥0.80 s、滑速 ≥9 km/h）的自由滑行线性减速率中位数。",
+                        definition="严格按同一支撑足切分、且同时排除推冰、压步、步法转体及旋转/跳跃进出窗口后（单段 ≥0.70 s、滑速 ≥9 km/h）的自由滑行线性减速率中位数。",
                         inputs_priors="平滑质心速度线性斜率 + 同足连续单足掩码 + 全动作排除门控。",
                         uncertainty_basis="短节目高密编排下干净无推单足长滑样本有限，且单目短时速度抖动与深刃弧线阻力并存，故定级 T3。",
                         upgrade_path="在长直线滑行测试或长节目长展滑段配合多机位测速可收窄至 T2。",
@@ -3396,9 +3465,9 @@ def build_programme_report(
                     "crossover_ratio_t3": _metric(
                         round(crossover_pct, 1), "%", "T3",
                         uncertainty=f"共检出 {crossover_strokes_count} 次几何压步（正 {forward_crossover_strokes} / 倒 {backward_crossover_strokes} · 同向连续串 {multi_stroke_runs} 组 · 核心交叉 {round(core_cross_pct, 1)}%）",
-                        definition="基于 3D 几何腿交叉判据（弧线倾角≥9°、滑速≥11.5 km/h、鞋原点/钢刃中点横向负交叉、浮脚近身跨步且伴随换足，仅屏蔽真实检出步法转体核心，严格按同前/后向与同弧向拼接压步串）统计的压步时间占比。",
+                        definition="基于 3D 几何腿交叉判据（弧线倾角≥9°、滑速≥11.5 km/h、鞋原点/钢刃中点横向负交叉、浮脚近身跨步且伴随换足，仅屏蔽真实检出步法候选核心，按同前/后向与同弧向拼接压步串）统计的压步时间占比。",
                         inputs_priors="3D 骨盆左右轴 + 双鞋原点/双钢刃中点横向交错 + 跨步距离与浮脚高度门控 + 同向成串(≤1.35 s, ±0.22 s)。",
-                        uncertainty_basis="用真实步法核心掩码取代宽幅角速度模糊，找回高速正/倒压步串并杜绝前/后向跨段误拼；步法区高速交叉步仍具语义过渡性，保持 T3。",
+                        uncertainty_basis="用真实步法核心掩码取代宽幅角速度模糊，找回高速正/倒压步串并减少前后向跨段误拼；步法区高速交叉步仍具语义过渡性，保持 T3。",
                         upgrade_path="结合冰刀内/外刃压步后推相位与步法区标注可升级为 T2。",
                         extra={
                             "crossover_strokes_count": crossover_strokes_count,
@@ -3412,17 +3481,18 @@ def build_programme_report(
                 },
             ),
             "footwork_and_turns": _metric(
-                len(turn_events), "turns", "T2",
-                uncertainty=f"单足 {one_foot_turn_count} 次 + 换足 {foot_change_turn_count} 次（ISU 难度步法 {difficult_turn_count} 次 · 单足难度串 {len(one_foot_clusters)} 组）",
-                definition="结合单足支撑连续急转（≥200°/s、≥110°）与 L↔R 换足前↔后转向（Mohawk/Choctaw），依据接地入/出刃与 C/S 弧线几何按严格 ISU 规则细分为 Rocker/Counter/Bracket/Three-turn/Loop/Twizzle/Choctaw/Mohawk。",
+                len(turn_events), "turns", "T3",
+                uncertainty=f"单足 {one_foot_turn_count} 次 + 换足 {foot_change_turn_count} 次（难度动作候选 {difficult_turn_count} 次 · 单足难度串 {len(one_foot_clusters)} 组）",
+                definition="依据支撑、冰刀航向转动、入出方向和轨迹弧形推断的转体或换足候选。全片计数与接续步窗内候选分列。",
                 inputs_priors="刚体支撑冰刀前后纵轴偏航角速度 + 接地入出刃向心/3D 融合倾角 + 轨迹曲率 (k_in, k_out) + 骨盆偏航。",
-                uncertainty_basis="C 形弯（k_in·k_out>0）换内外刃为三字步/括弧步；S 形反弯（k_in·k_out<0）保同刃为摇滚步/反括弧步；Twizzle 严格要求高速连续行进 ≥480°；平刃与旋转出口低速转降级 T3。",
+                uncertainty_basis="Twizzle 检测窗要求净角至少 720°，连续串筛选至少三种难度转体。完成质量、干净刃及规则计数需人工判断。",
                 upgrade_path="结合多视角冰刀滚转角可将浅刃(<5°)换足/单足步法由 T3 提升至 T2。",
                 extra={
                     "turns_per_active_minute": round(len(turn_events) / max(active_dur_s / 60.0, 1e-6), 1),
                     "one_foot_turn_count": one_foot_turn_count,
                     "foot_change_turn_count": foot_change_turn_count,
-                    "difficult_isu_turn_count": difficult_turn_count,
+                    "difficult_candidate_count": difficult_turn_count,
+                    "step_sequence_candidate_count": sum(e["is_difficult_candidate"] and e["in_registered_step_sequence"] for e in turn_events),
                     "one_foot_difficult_clusters": one_foot_clusters,
                     "classification_summary": turn_counts,
                     "events": turn_events,
@@ -3431,12 +3501,12 @@ def build_programme_report(
         },
         "spatial_and_3d_expression": {
             "vertical_levels": _metric(
-                round(float(com[:, 2].max() - com[:, 2].min()), 2), "m", "T1",
-                uncertainty="±0.03 m",
+                round(float(com[:, 2].max() - com[:, 2].min()), 2), "m", "T2",
+                uncertainty="未校准绝对误差，参见模型与窗口假设",
                 definition="全片质心高度总跨度及扣除冰鞋跟刃抬高后按裸足身高归一化（0.56 / 0.46 / 0.34）的五档垂直空间层次分布。",
                 inputs_priors=f"24 质量段合成质心世界高度 z_CoM(t)、裸足身高与冰鞋抬高估计（h_skate≈{round(h_skate_m * 100, 1)} cm）。",
                 uncertainty_basis=f"质心高度范围 [{round(float(com[:, 2].min()), 2)}, {round(float(com[:, 2].max()), 2)}] m；低姿档涵盖深刃压低、弓步滑行与蹲转。",
-                upgrade_path="已达 T1 稳健测量级。",
+                upgrade_path="保留样本与阈值设置，复核假设敏感性。",
                 extra={
                     "com_z_range_m": [round(float(com[:, 2].min()), 2), round(float(com[:, 2].max()), 2)],
                     "skate_elevation_m": round(h_skate_m, 3),
@@ -3446,7 +3516,7 @@ def build_programme_report(
             ),
             "kinesphere": _metric(
                 round(float(distal_r.mean()), 3), "m", "T2",
-                uncertainty="±0.03 m",
+                uncertainty="未校准绝对误差，参见模型与窗口假设",
                 definition="头顶、双腕、双踝五个肢体末端相对质心的平均空间伸展半径（个人空间展幅），及 P90/P10 张合对比度。",
                 inputs_priors="3D SMPL-X 骨架关节坐标。",
                 uncertainty_basis=f"P10={round(kin_p10, 3)} m, P90={round(kin_p90, 3)} m，张合对比 {round(kin_p90 / max(kin_p10, 1e-4), 2)}×。",
@@ -3460,7 +3530,7 @@ def build_programme_report(
             ),
             "upper_body_wrist_path_t3": _metric(
                 round(upper_indep_m, 1), "m", "T3",
-                uncertainty="±20%（取决于单目腕部去噪平滑窗口 σ=0.08 s）",
+                uncertainty="未校准绝对误差，参见模型与窗口假设",
                 definition="将双腕坐标转入胸廓局部旋转坐标系 R_chestᵀ(wrist − chest) 并经 σ=0.08 s 平滑后的累计运动弧长，剥离全身平移与旋转/转体公转。",
                 inputs_priors="3D SMPL-X 胸廓局部旋转矩阵与双腕关节坐标 + σ=0.08 s 高斯去噪。",
                 uncertainty_basis=f"其中非旋转滑行段 {round(upper_indep_glide_m, 1)} m、旋转段 {round(upper_indep_spin_m, 1)} m；受单目远端手臂景深抖动影响较大，故定级 T3。",
@@ -3474,7 +3544,7 @@ def build_programme_report(
             "facing_judges_pct": (
                 _metric(
                     facing_judges_pct, "%", "T2",
-                    uncertainty="±5 pp",
+                    uncertainty="未校准绝对误差，参见模型与窗口假设",
                     definition="全片非旋转段（有效滑行与原地造型）中，胸廓正面法向量朝向裁判席一侧（余弦 > 0.35）的时间占比。",
                     inputs_priors="3D 双肩向量叉积正面法向 + 赛事登记裁判席长边符号。",
                     uncertainty_basis=(
@@ -3493,6 +3563,15 @@ def build_programme_report(
                 if facing_judges_pct is not None
                 else None
             ),
+        },
+        "speed_series": {
+            "m_s": np.round(spd_xy, 6).tolist(),
+            "valid": speed_ok.tolist(),
+            "valid_scope": "analytical_selection_only",
+            "display": "continuous_all_exposures",
+            "peak_pool": peak_pool.tolist(),
+            "filter_sigma_s": [0.08, 0.14],
+            "suspect_step_padding_s": 0.32,
         },
         "timeline": timeline,
     }
@@ -3597,7 +3676,7 @@ def _try_load_camera_centers(camera_reg_path: Path | None, target_pts: np.ndarra
 
 
 def _try_load_stream_drops(bundle_npz: Path | None, target_pts: np.ndarray) -> np.ndarray | None:
-    """Optionally load verified broadcast single-frame drop mask aligned to `target_pts`."""
+    """Optionally load suspect broadcast step mask aligned to `target_pts`."""
     if bundle_npz is None or not bundle_npz.is_file():
         return None
     try:
@@ -3631,12 +3710,31 @@ def compute_report_from_files(
         packet = {k: z[k] for k in z.files}
     events = json.loads(Path(events_json).read_text(encoding="utf8")) if events_json and Path(events_json).is_file() else {}
     target_pts = np.asarray(packet["pts"], dtype=np.int64)
+    for supplied in (events_json, camera_reg_json, bundle_npz):
+        if supplied is not None and not Path(supplied).is_file():
+            raise FileNotFoundError(supplied)
+    if camera_reg_json is not None and "camera_sha256" in packet:
+        binding = json.loads(Path(camera_reg_json).read_text(encoding="utf-8-sig"))
+        if binding.get("camera", {}).get("sha256") != str(packet["camera_sha256"]):
+            raise ValueError("Camera registration does not match the motion packet")
     cam_centers, cam_drop_mult = _try_load_camera_info(camera_reg_json, target_pts)
+    if camera_reg_json is not None and cam_centers is None:
+        raise ValueError("Supplied camera is unreadable or does not cover the motion PTS")
     stream_drops = _try_load_stream_drops(bundle_npz, target_pts)
+    if bundle_npz is not None and stream_drops is None:
+        raise ValueError("Supplied source bundle has missing or unaligned timing flags")
+    if bundle_npz is not None and Path(bundle_npz).is_file():
+        with np.load(bundle_npz, allow_pickle=False) as data:
+            if "boots_offscreen_mask" in data:
+                idx = np.searchsorted(data["pts"], target_pts)
+                if np.any(idx >= len(data["pts"])) or not np.array_equal(data["pts"][idx], target_pts):
+                    raise ValueError("Visibility observations do not cover the motion PTS")
+                packet["source_lower_body_inferred"] = np.logical_or(
+                    packet.get("source_lower_body_inferred", False), data["boots_offscreen_mask"][idx])
     pid = programme_id or str(events.get("programme_id") or events.get("programme") or motion_npz.stem)
     if judges_side_y_sign is None and events.get("judges_side_y_sign") in (-1, 1):
         judges_side_y_sign = int(events["judges_side_y_sign"])
-    return build_programme_report(
+    report = build_programme_report(
         packet,
         events,
         programme_id=pid,
@@ -3647,6 +3745,12 @@ def compute_report_from_files(
         rink_geometry_m=rink_geometry_m,
         judges_side_y_sign=judges_side_y_sign,
     )
+    report["provenance"]["input_sha256"] = {
+        key: sha256(Path(path).read_bytes()).hexdigest()
+        for key, path in (("events", events_json), ("camera_registration", camera_reg_json),
+                          ("source_observations", bundle_npz)) if path is not None
+    }
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:

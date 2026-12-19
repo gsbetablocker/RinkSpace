@@ -26,11 +26,16 @@ def verified_bytes(reference, relocation=None):
     return raw
 
 
-@lru_cache(maxsize=4)
-def qualified_index(path, sha256, relocation=None):
+def qualified_manifest(path, sha256):
     manifest = json.loads(verified_bytes(dict(path=path, sha256=sha256)))
     if not manifest.get('accepted_for_final_source_qualification'):
         raise ValueError('Near-board generation is not source-qualified')
+    return manifest
+
+
+@lru_cache(maxsize=4)
+def qualified_index(path, sha256, relocation=None):
+    manifest = qualified_manifest(path, sha256)
     rows = [json.loads(s) for s in gzip.decompress(verified_bytes(manifest['index'], relocation)).splitlines()]
     if len(rows) != manifest['frames'] or len({r['native_pts'] for r in rows}) != len(rows):
         raise ValueError('Near-board native exposure inventory differs')
@@ -149,27 +154,35 @@ def profiles(b,m,bb,guard):
   else:unknown.append(dict(navigation_y=y,navigation_x=x,reason='no_complete_current_gray_to_lighter_material_transition_or_occluded'))
  return pts,unknown
 
-def reread_qualified_near_board(bgr, binding, reference, *, person_mask=None):
-    if reference is None:
-        return None
-    relocation = None
-    if reference.get('recorded_directory'):
-        relocation = (Path(reference['recorded_directory']), Path(reference['path']).parent)
-    manifest, index = qualified_index(reference['path'], reference['sha256'], relocation)
-    source = manifest['source']
-    if (binding['source_sha256'] != source['sha256'] or binding['time_base'] != source['time_base']
-            or binding['source_pts'] not in index):
-        return None
+def verify_qualified_pixels(bgr, binding, row):
+    """Check native exposure identity before touching any visibility masks."""
     if (not isinstance(binding['source_pts'], int) or bgr.shape != (1080,1920,3)
             or bgr.dtype != np.uint8):
         raise ValueError('Exact native near-board RGB/PTS required')
-    entry=index[binding['source_pts']]
-    row=json.loads(verified_bytes(dict(file=entry['frame_file'],sha256=entry['frame_sha256']), relocation))
     if (row['native_pts']!=binding['source_pts'] or row['time_base']!=binding['time_base']
             or str(binding.get('shot_id',row['shot_id'])).lower()!=row['shot_id'].lower()
             or hashlib.sha256(bgr.tobytes()).hexdigest()!=row['source_BGR_sha256']
             or hashlib.sha256(np.ascontiguousarray(bgr[...,::-1]).tobytes()).hexdigest()!=row['source_RGB_sha256']):
         raise ValueError('Qualified near-board evidence belongs to different native source pixels')
+
+
+def reread_qualified_near_board(bgr, binding, reference, *, person_mask=None):
+    if reference is None:
+        return None
+    # The verified source identity is in the manifest. An index of native
+    # exposures from a different recording cannot answer this query.
+    source = qualified_manifest(reference['path'], reference['sha256'])['source']
+    if binding['source_sha256'] != source['sha256'] or binding['time_base'] != source['time_base']:
+        return None
+    relocation = None
+    if reference.get('recorded_directory'):
+        relocation = (Path(reference['recorded_directory']), Path(reference['path']).parent)
+    _, index = qualified_index(reference['path'], reference['sha256'], relocation)
+    if binding['source_pts'] not in index:
+        return None
+    entry=index[binding['source_pts']]
+    row=json.loads(verified_bytes(dict(file=entry['frame_file'],sha256=entry['frame_sha256']), relocation))
+    verify_qualified_pixels(bgr, binding, row)
     hw=bgr.shape[:2]
     person=mask_image(row['current_person_mask_ref'],hw,relocation)
     if person_mask is not None:

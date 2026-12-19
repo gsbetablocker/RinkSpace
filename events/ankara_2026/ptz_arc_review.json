@@ -1,0 +1,20 @@
+{
+  "schema": "rinkspace.ptz-arc-review/1",
+  "revision": "ptz_revision.json",
+  "policy": "ptz_identity.json",
+  "circle": "ice.C0:centreline",
+  "families": {"C0": "ice.C0:centreline", "B1": "ice.B1:segment0"},
+  "producer": {
+    "revision": "55ebfc07cc4e1bae2a3a9f560586adf0de467dd7",
+    "reader": "events/ankara_2026/tools/joint_refine_1117/feedback_fit.py#stripe_evidence",
+    "writer": "events/ankara_2026/tools/joint_refine_1117/feedback_update.py#prepare",
+    "material": "review_verified_stripe",
+    "admission": "source_review_verified",
+    "origin_base": -70000000,
+    "programme_record": "review_fixes_1118.json"
+  },
+  "edits": "feedback/manual",
+  "seed_feedback": "feedback/seed_cases.jsonl",
+  "cases": "ptz_quality_cases.json",
+  "protected": []
+}

@@ -1,8 +1,75 @@
 # Inga GURGENIDZE 安卡拉站短节目
 
-正式表演共 10 镜，覆盖单节目原片 00:30.800–03:24.800，对应全场回放 01:14:29.133–01:17:23.167。使用用户确认的三套机位和完整冻结的 1210 冰场几何。原片全部 8,701 个曝光均按整数 PTS 量测，8,663 帧在全场回放中有双向画面匹配，另 38 帧登记单向最佳匹配。[节目登记及机位](rebuild_scope.json)
+正式表演共 10 镜，覆盖单节目原片 00:30.800–03:24.800，对应全场回放 01:14:29.133–01:17:23.167。沿用用户确认的三套机位和原生 1/12800 秒时基。原片共 8,701 个曝光，8,663 帧在全场回放中有双向画面匹配，另 38 帧登记单向最佳匹配。[原节目登记及机位](rebuild_scope.json)
 
-本节目在取点与拟合期间按原片时间查看网格和局部误差，贴合核实后再生成完整回放。已按用户要求清除此前导出的 6 个回放。历史清单中的视频哈希保留用于识别当时的核验对象。
+## 2026-12-18 暂定最终版登记（相机与人体双刀轨迹）
+
+### 网格与相机参数暂定最终版 `grid_auto_1218_r1`
+
+2026 年 12 月 18 日，用户指定 `grid_auto_1218_r1`（相机参数 [`camera_auto_1218_r1.npz`](camera_auto_1218_r1.npz)，`SHA-256 = f4fcdb21be7d6d106a3ff8c61e24cd774dc0a20f6b2db025fb17cb3d146d09be`）为本节目网格与相机参数**暂定最终版**，覆盖 S01–S10 原片 `00:30.800–03:24.800`（`PTS 394240..2621440`，`8,701` 帧，零留出）。[暂定最终版登记](provisional_final_1218.json) · [拟合绑定](grid_auto_1218_r1.json) · [复核入口](audit_auto_1218_r1.json) · [全片网格对照视频](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/auto_1218_r1/review/Inga_SP_auto_1218_r1_grid.mp4>)
+
+- **全片复投指标**：3,658,680 条观测零留出参与并逐行复现（中位数 `1.142 px`、`P95 = 4.284 px`、`RMS = 2.276 px`）；8,690 个镜内区间帧间背景光流误差中位 `0.221 px`、`P95 = 0.636 px`、`max = 1.464 px`；8,691 个样条中点偏离 `P95 = 0.196 px`。
+- **已知相机与共同场地残差**：沿用冻结共同场地 `lane4_side_1118`，黄色踢脚板底部积冰圆角仍有约 `4–8 px` 表观竖差；长边副机位（S05、S08）同帧双圈 `R2/R3` 间距与主机位 `R3` 存在几何折中（S08 斜视 `R3` 内缘约 `18–22 px` 横差）；S03 低位端机远端 `B2 × lane1` 极浅掠射角（竖向约 `12.9 cm/px`）平面反投对亚像素竖差敏感；S01 `00:36.940–00:36.960` 与 S10 跪姿特写背景弱纹理区段依赖连续样条与邻近观测约束。
+
+### 人体与整鞋双刃轨迹暂定最终版 `67486bda960d`（`v4_clearance_1218_p3`）
+
+2026 年 12 月 18 日同步登记全节目连续人体与随踝刚体双鞋双刃轨迹**暂定最终版** `67486bda960d`（运动包 [`body_provisional_final_1218.npz`](body_provisional_final_1218.npz)，`SHA-256 = 67486bda960d58708c0944d526a5129b58c6587d94d99be52dd963eb009a9489`），严格对齐转播右下角计时器 `0:00.000 -> 2:48`（原片 `00:35.660–03:23.660`，`PTS 456448..2606848`，`8,401` 帧，`168.000 s`，SMPL-X 中性裸足身高 `153.0 cm`）。[人体暂定最终版登记](body_provisional_final_1218.json) · [动作事件配置](body_events_v4.json) · [声明式精修配置](analytics_refinement_v4.json) · [本地 3D 回放](START_LATEST_3D.cmd) · [数据报告 HTML](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/runs/v4_clearance_1218_p3/analysis_report/report.html>) · [全节目整鞋反投影视频](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/runs/v4_clearance_1218_p3/review/inga_gurgenidze_sp_whole_shoe_1080p50.mp4>)
+
+- **拟合与异常修正摘要**：在通用耦合基线 `v4_general_adaptive`（`6ec70a5e008c`）上经声明式五批精修（`b1..b5`）同步 6 处直播丢帧真实步长，修正 `S01` 开场右膝跪姿弓步（清除伪掌触与左膝伪触冰）及 `37.80–39.20 s` 右膝 `360°` 跪转以消除开场乱晃，解开 `S02–S09` 全片 18 处短时 2D 左右脚互换与 5 处上肢互换，修复 `3F` 腾空逆时针三周解缠（空中净转 `2.37 rev`），将 `CCoSp` 真实出转时刻对齐至 `94.80 s`（消除 `94.80–96.40 s` 双足退滑段伪自转，`20.02 rev`、定心中位 `10.4 cm`），逐圈锁定 `FCSp`（飞燕→抓刀环→双手过顶 `I-spin`，`14.36 rev`、定心中位 `12.9 cm`）与 `LSp`（补齐侧抓冰刀漏转 9 圈及贝尔曼漏转 2 圈，`17.72 rev`、定心中位 `3.3 cm`），释放纯滑行单目双足伪吸附（有效均速 `14.01 km/h`、峰值 `24.8 km/h`、有效滑行距离 `509.6 m`、明确单足支撑 `76.6%`），并锁定 `S09→S10` 跪姿收尾驻姿（全片人体关节冰下帧 `0 / 8,401`）。
+- **0.1 ms 净空核验与残差说明**：原生模型与网页四元数球面插值各按 `0.1 ms` 核验 `1,680,001` 个时刻，双鞋网格互穿、骨轴穿越及肢体碰鞋均为 `0` 处，整鞋最低顶点分别为 `-1.801 mm` 与 `-1.809 mm`（均高于 `-3 mm` 筛查线）。单目遮挡、快速旋转手鞋重叠、视线深度、接触先验过渡及上述暂定相机残差仍影响局部三维估计（`519` 帧标记姿态复查）。
+
+## 2026-12-13 冰面修订版 ice_1213
+
+[相机参数](camera_ice_1213.npz) · [登记](grid_ice_1213.json) · [复核入口](audit_ice_1213.json) · [原片、读点和两版投影](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/compare/index.html>) · [分镜检查](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/review/index.html>) · [全片叠加](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/review/projection.mp4>)，原片 00:30.800–03:24.800
+
+本版用于冰面定位对照。整体仍保留联合版 `joint_1213g`。沿用冻结的 `lane4_side_1118`、原机位和原片整数 PTS。前版的 3,587,764 条主观测与 2,642,241 条历史记录全部保留，新增 13,788 条浅角度横线和 623 个弧尖，共 6,244,416 条，零留出。历史记录使用原 1210 广告路径。两批读数可能来自同一图像纹理。
+
+| 同一批证据 | joint_1213g | ice_1213 |
+|---|---:|---:|
+| 主观测 P95，像素 | 4.306 | 4.284 |
+| 历史记录按解算站位复投 P95，像素 | 4.819 | 4.797 |
+| 主观测中广告超过 10 像素的行数 | 4,851 | 5,103 |
+| 横线补读绝对误差中位数，像素 | 1.858 | 1.664 |
+| 275 条固定交点反投中位数 / P95，厘米 | 8.30 / 20.00 | 6.82 / 18.38 |
+| S03 的 142 条固定交点反投中位数 / P95，厘米 | 10.88 / 25.29 | 7.68 / 26.21 |
+| S03 最远 B2 × lane1 的 5 条反投中位数，厘米 | 69.01 | 63.90 |
+| S08 的 R3 左右弧尖中点横差绝对值中位数，48 帧，像素 | 34.81 | 21.70 |
+| S08 的 R2 同指标，60 帧，像素 | 3.18 | 10.11 |
+| 帧间背景位移误差 P95，像素 | 0.745 | 0.758 |
+
+- S04 01:21.880 的 F3–R3 连线 5 个争议点全部降到原残差权重的 5%。全片主观测中共有 12,136 条约束降权，历史包中另有 108 条同帧同线重合，终版另检出 368 条新冲突。
+- S03 最远五帧仍差于 R25 的 52.85 厘米。01:01.680–01:01.880 有四帧在旧点左右 175 像素内能读出两侧横线。由这些补读拟合出线心，旧点在其下方 2.19–3.53 像素，投影到线心的绝对竖差中位数从 1.74 降至 1.00 像素。01:02.800 局部无补读，旧点反投仍差 93.09 厘米。S04 主机用前版投影和旧残差还原同一交点的 20 次宽剖面复核位置，反投中位数两版均为 2.26 厘米，单列于 275 条之外。
+- S08 早期 30 帧双侧剖面的 R3 中点向左偏差中位数为 34.73 → 33.09 像素。沿用两帧原记录的像素坐标，02:56.720、02:57.040 的右弧尖分别从偏左 19.55、20.94 降至 18.80、17.96 像素。按本次补读坐标，两帧分别偏左 18.80、17.80 像素。R2 和 R3 同时有双侧读数的 21 帧里，两圈都投得过宽，中点间距却偏小，中位数差 43.61 像素。其中 13 帧四处均避开人物框。S04 主机另查 354 帧，R3 中点横差绝对值中位数为 0.60 → 0.61 像素。副机广告退步主要集中在 Ad3，可查看 02:50.060。
+- 8,701 个原片曝光和 8,691 个模型中点均已复查。00:36.940–00:36.960 缺可靠背景匹配，332 帧主观测支撑弱。低速窗口中仍有 15 个超过 1 像素。按登记参数逐行复投主观测，沿解算站位偏差完全复现。从初始站位重搜时 292 行差异超过 0.01 像素，105 行超过 1 像素，最大 29.16 像素。
+- 对历史包另按前版比较表的初始位置重新寻点，P95 为 4.829 → 4.807 像素，超过 10 像素的记录从 25,471 条变为 25,927 条。表中按本轮各自解算站位复投的结果单独保留。
+
+[同点复算](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/compare/paired.csv>) · [历史包两种口径](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/compare/history.csv>) · [275 条交点](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/compare/ground.csv>) · [远端五帧](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/compare/far_B2.csv>) · [主机二十帧](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/compare/main_B2.csv>) · [同帧双圈](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/compare/pair_gap.csv>) · [广告越界变化](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/compare/print_cost.csv>) · [复投核对](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/roundtrip_registered/inga_gurgenidze_sp/verified.csv>) · [重搜差异](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/ice_1213/roundtrip_registered/inga_gurgenidze_sp/restart_difference.csv>)
+
+## 当前工作版 joint_1213g
+
+[相机及观测登记](grid_joint_1213g.json) · [参数](camera_joint_1213g.npz) · [审阅入口](audit_joint_1213g.json) · [原片与三版网格对照](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/auto_1213/compare/index.html>) · [全片叠加回放](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/joint_1213g/review/projection.mp4>) · [逐镜巡检](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/joint_1213g/review/index.html>)
+
+[自动重建配置](reconstruct.json) 使用与 Jurka 相同的 [lane4_side_1118 冻结场地](rebuild_scope_1118.json)。与 R25 的 1210 场地逐条比对，70 条冰面及围挡路径完全相同。两批广告各按自己的版本解释。共用场地和 R25 的参数、登记与读点均保留。
+
+独立版 `auto_1213` 从另外四个节目的 62 镜、937 张参考画面定位，排除本节目原片，沿用机位分配，不使用 R25 的相机或读点。首尾镜借用同镜的节目外原画辅助定位。联合版在末轮加入全部 2,642,241 条历史记录，与 3,587,764 条新观测共同求解。两批可能重复取到同一纹理，含推断交点。无留出。使用新登记参数按解算站位复投，两批记录逐行复现。全片 8,691 个镜内区间均检查模型中点，00:36.940 到 00:36.960 缺可靠背景匹配。
+
+| 同一批证据复算 | R25 | 独立版 | 联合版 |
+|---|---:|---:|---:|
+| 新观测 P95，像素 | 5.641 | 4.244 | 4.306 |
+| 原记录 P95，像素 | 4.810 | 5.288 | 4.829 |
+| 原记录超过 10 像素的行数 | 12,964 | 32,610 | 25,471 |
+| 帧间背景位移误差 P95，像素 | 1.032 | 0.715 | 0.745 |
+| 低速背景局部漂移超过 1 像素的窗口，共 2,478 个 | 347 | 26 | 15 |
+| 275 条原片固定交点反投中位数 / P95，厘米 | 8.62 / 29.97 | 14.72 / 26.23 | 8.30 / 20.00 |
+
+- S09 的 Ad4 JUNIOR 在 03:19.720–03:22.840 取同一批新读数，误差中位数由 13.37 降到 1.26 像素。直接合并旧点会回到 10.42 像素。全片有 16,284 条原记录与可靠笔画方向相反，保留并降权。新观测在 S02、S04、S06 的逐镜 P95 略升。
+- S03 的 142 条交点反投中位数由 11.02 降至 10.88 厘米，最远 B2 的 5 条却由 52.85 增至 69.01 厘米。S08 的 R3 内缘在 02:56.720 和 02:57.040 仍向左偏 19.55 和 20.94 像素。S04 的 01:21.880 可见 F3–R3 连线与圆环色带争抢读数。[固定交点逐条对照](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/auto_1213/compare/fixed_ground.csv>) · [两节目线环冲突局部](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/auto_1213/compare/causes.jpg>)
+- 同一个 B2 × lane1 交点，S03 窄剖面 5 个旧点对应的投影偏高中位数从 4.08 增至 5.08 像素，每个竖向像素约 12.86 厘米。原有宽剖面双侧检查在 S03 没有通过点。S04 主机有 20 个宽剖面复核点，联合版反投中位误差为 2.26 厘米，每个竖向像素约 1.60 厘米。主机复核单列，与上表 275 条固定交点分开。[同点两机原画对照](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/auto_1213/compare/b2-both.jpg>) · [端机五帧](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/auto_1213/compare/far_b2.csv>) · [主机二十帧](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/inga_gurgenidze_sp/auto_1213/compare/main_b2.csv>)
+- 335 帧新观测支撑弱，S10 的 03:23.760、03:23.840、03:23.920 依靠原记录。低速窗口仍有 S01 5 个、S10 10 个超限。
+
+按[公共流程](../../../../docs/PTZ_RECONSTRUCTION.md)给 `--output` 指定新目录。独立版运行 `--stage all`，联合版运行 `--stage all --use-registered`。本节目原审阅配置仍指向 R25，给联合重建提供历史材料。复查新工作版请用 `audit_joint_1213g.json`。
+
+以下为历史记录。此前按用户要求清除的 6 个回放仍保留当时的视频哈希。
 
 ## 长边副机位联合校正
 

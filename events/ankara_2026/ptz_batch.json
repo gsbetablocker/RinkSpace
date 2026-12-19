@@ -1,0 +1,138 @@
+{
+  "schema": "rinkspace.ptz-batch/1",
+  "event_id": "ankara_2026",
+  "output": "auto_1216",
+  "geometry": {
+    "path": "scene/s14_boards_1118.json",
+    "sha256": "cc58b6b0a069ab21f17f7ac660442cf8ab7060e5fb9c08aaf88f0a9959b8c7eb"
+  },
+  "version": "lane4_side_1118",
+  "mount_seeds": [
+    "stefania_gladki_sp",
+    "inga_gurgenidze_sp"
+  ],
+  "installations": {
+    "main": {
+      "rig_id": "main",
+      "camera_index": 0,
+      "physical_rig_alias": "main_long_side",
+      "installation_id": "ankara_2026/main_long_side/broadcast_session",
+      "label_zh": "\u957f\u8fb9\u4e3b\u673a\u4f4d"
+    },
+    "secondary": {
+      "rig_id": "secondary",
+      "camera_index": 1,
+      "physical_rig_alias": "secondary_long_side",
+      "installation_id": "ankara_2026/secondary_long_side/broadcast_session",
+      "label_zh": "\u957f\u8fb9\u526f\u673a\u4f4d"
+    },
+    "end": {
+      "rig_id": "end",
+      "camera_index": 2,
+      "physical_rig_alias": "low_end",
+      "installation_id": "ankara_2026/low_end/broadcast_session",
+      "label_zh": "\u4f4e\u4f4d\u7aef\u90e8"
+    }
+  },
+  "settings": {
+    "references": "ptz_audit.json",
+    "materials": "ptz_quality.json",
+    "wide_lines": {
+      "ice.C:segment0": "red",
+      "ice.B1:segment0": "blue",
+      "ice.B2:segment0": "blue"
+    },
+    "hud_xyxy": [
+      [
+        0,
+        0,
+        590,
+        225
+      ],
+      [
+        1580,
+        0,
+        1920,
+        160
+      ],
+      [
+        1470,
+        895,
+        1920,
+        1080
+      ]
+    ],
+    "person_weights": {
+      "path": "cache/pretrained/yolo11n-pose.pt",
+      "sha256": "869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0"
+    }
+  },
+  "programmes": {
+    "nayeon_ko_sp": {
+      "scope": {
+        "path": "rebuild_scope.json",
+        "sha256": "c5fe7fe0fbc01c73f534311650c7a81dae0cf354c0c224b4ec42ebb80a4f9267"
+      }
+    },
+    "jessica_jurka_sp": {
+      "scope": {
+        "path": "rebuild_scope.json",
+        "sha256": "edf6c99db89121d6f9ed6783b34719cee81f83e3dec9cb06b4c25b24b208b0cd"
+      },
+      "context_pts": {
+        "s01": [
+          405760,
+          494080
+        ],
+        "s12": [
+          2617856,
+          2706944
+        ]
+      }
+    },
+    "inga_gurgenidze_sp": {
+      "scope": {
+        "path": "rebuild_scope_1118.json",
+        "sha256": "01ba7b25ebc5241ef458f027fbbd9870c89e637d868fd8cf55d7f6bf9ce22edd"
+      },
+      "context_pts": {
+        "s01": [
+          364800,
+          519168
+        ],
+        "s10": [
+          2596608,
+          2695680
+        ]
+      }
+    },
+    "stefania_gladki_sp": {
+      "scope": {
+        "path": "rebuild_scope.json",
+        "sha256": "1c0793a4beb16a73e0f46db069830c1b8c563111abee446f97c7eb441ee61941"
+      }
+    },
+    "chen_xi_jin_sp": {
+      "scope": {
+        "path": "rebuild_scope.json",
+        "sha256": "619dace0dc270a2b825472f8c445aa4ad18fd80e4473e9807b0e915f8cdcfdb8"
+      }
+    },
+    "jin_shuxian_sp": {
+      "scope": {
+        "path": "rebuild_scope.json",
+        "sha256": "6dd498ebf36e97b32fb81d8eef6a2057054b7cd04895ce9784357f9878ce6fd7"
+      }
+    },
+    "okada_mei_sp": {
+      "scope": {
+        "path": "rebuild_scope.json",
+        "sha256": "0a91bb99ee7fe283ac567081e77544a1d7b81c0b9fbed35ac3975bf273d35352"
+      },
+      "assignment_registry": {
+        "path": "review/model.json",
+        "sha256": "42bae4e2a75ab9af91f7591ffb9c02ef797dcca820d7eebdcda2996547969c96"
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "rinkspace.ptz-ice-corners/1",
+  "source": "oxXu1avhrvs.mp4",
+  "sha256": "f685d27882e78f2446c734ceee4321dcb275a5ad1ebf81ea90bca68c2fcec891",
+  "tb": [1, 15360],
+  "duration": 300441600,
+  "step": 256,
+  "discovery": {
+    "proxy": "oxXu1avhrvs.f134.mp4",
+    "sha256": "ff70be0ccebd06f0f4a2cc43d110de96fb5b7e9f569117eb6d12ce80fbb4f152",
+    "step": 5120,
+    "pts_checked": 58680,
+    "method": "Proxy wall template search. Anchors and rough PTZ are seeds only."
+  },
+  "print_paths": [
+    "print_instance/Ad14::Ad1.top_edge",
+    "print_instance/Ad14::Ad1.right_vertical",
+    "print_instance/Ad14::Ad1.bottom_edge",
+    "print_instance/Ad14::Ad1.left_vertical",
+    "print_instance/Ad12::Ad12.shield_print_component001",
+    "print_instance/Ad13::Ad13.print.outer_circle_print_stroke",
+    "print_instance/Ad11::Ad11.outer_ring.outer"
+  ],
+  "outer": ["ice.F1:outer", "ice.F2:outer"],
+  "hud": [[0, 0, 600, 260], [1540, 0, 1920, 160], [1670, 925, 1880, 1010]],
+  "mounts": {
+    "secondary": ["okada_mei_sp_s06", "jin_shuxian_sp_s06", "chen_xi_jin_sp_s14", "nayeon_ko_sp_s04"],
+    "main": ["inga_gurgenidze_sp_s09", "jessica_jurka_sp_s09"]
+  },
+  "windows": [
+    {
+      "anchor": 19466240, "first": 19453952, "last": 19472384, "mount": "secondary",
+      "seed": [-0.38228, 0.03592, 8.79828], "exclude": [[670, 230, 1230, 1079]]
+    },
+    {
+      "anchor": 24934400, "first": 24923648, "last": 24945920, "mount": "secondary",
+      "seed": [-0.38143, 0.02803, 8.81859], "exclude": [[670, 230, 1230, 1079]]
+    },
+    {
+      "anchor": 98293760, "first": 98286080, "last": 98302976, "mount": "secondary",
+      "seed": [-0.36518, 0.0227, 9.08556], "exclude": [[670, 230, 1230, 1079]]
+    },
+    {
+      "anchor": 59402240, "first": 59393024, "last": 59406848, "mount": "main",
+      "seed": [-1.81158, 0.03038, 8.44337], "exclude": [[430, 240, 960, 1079]]
+    },
+    {
+      "anchor": 23992320, "first": 23990784, "last": 23997696, "mount": "main",
+      "seed": [-1.82016, 0.01623, 8.64018], "exclude": [[430, 240, 960, 1079]]
+    }
+  ]
+}

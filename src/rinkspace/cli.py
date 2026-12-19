@@ -24,6 +24,221 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--library", required=True); m.add_argument("--out", required=True)
     m.add_argument("--source-binding"); m.add_argument("--shot")
     m.add_argument("--unverified-replay", action="store_true", help="Explicit replay only; never a fit input")
+    p = sub.add_parser("ptz-repair-print", help="Fit and audit independent PTZ candidates against stationary ink")
+    p.add_argument("job", type=Path)
+    p.add_argument("--parent", required=True)
+    p.add_argument("--output", required=True)
+    p.add_argument("--stage", choices=["solve", "validate", "compare", "screen", "report"], required=True)
+    p.add_argument("--profile", choices=["regional", "conservative"], default="regional",
+                   help="Constraints for solve and validate. Use the same profile for both stages.")
+    p.add_argument("--sample", help="Folder of previously collected judgments, only used by report")
+    p.add_argument("--alternative", help="Second audited run on the identical frozen input")
+    p.add_argument("--workers", type=int, default=4)
+    p = sub.add_parser("ptz-review", help="Audit a frozen PTZ export and compare review queues")
+    p.add_argument("job", type=Path)
+    p.add_argument("--output", required=True)
+    p.add_argument("--stage", choices=["evidence", "control", "queue", "guides", "desk", "timing",
+                                       "reread", "adjudicate", "ring-frames", "ring-track", "ring-queue",
+                                       "ring-counter", "material-frames", "material-support", "material-queue",
+                                       "return-frames", "return-queue"], required=True)
+    p.add_argument("--parent", help="Frozen comparison for an independent veto audit")
+    p.add_argument("--arm", choices=["existing", "fresh"], default="existing")
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--sessions", type=Path, nargs="+")
+    p.add_argument("--sample", help="Matched sample folder under this review output (desk or timing)")
+    p.add_argument("--post", action="store_true", help="Use the second half of a paired review sample")
+    p = sub.add_parser("ptz-reconstruct", help="Reconstruct a programme from confirmed camera assignments")
+    p.add_argument("job", type=Path)
+    p.add_argument("--output", help="Run directory name under the programme's data root")
+    p.add_argument("--programme", help="Select a programme in an event batch manifest")
+    p.add_argument("--ring-houses", nargs="+", help="Paint groups for an isolated ring-trial replay")
+    p.add_argument("--from-navigation", help="Reuse source masks and cross-programme feature matches only")
+    p.add_argument("--mount", help="Repeat a stage for all shots of one installation")
+    p.add_argument("--use-registered", action="store_true",
+                   help="Also fit the target's archived source measurements at close (not its camera)")
+    p.add_argument("--source-ice", action="store_true",
+                   help="Supplement the final fit with validated native columns on shallow ice")
+    p.add_argument("--calibrate-head", action="store_true",
+                   help="Use supported depth pairs, zoom extrapolation checks and native motion at close")
+    p.add_argument("--marking-depth-mm", type=float, default=0.,
+                   help="Trial optical depth of all ice markings at close. Physical contact stays at zero")
+    p.add_argument("--stage", default="all", choices=(
+        "all", "masks", "bank", "track", "match", "seed", "preview", "read", "recover", "side", "panels",
+        "packets", "fit", "verify", "refine", "ink", "confirm", "groups", "close", "stabilize", "replay", "video", "report",
+        "visual", "compare", "benchmark", "reference", "freeze", "cold", "loop", "auto", "batch", "batch-report",
+        "ring-audit", "ring-report", "ring-trial", "transfer-check", "motion-trial", "material-geometry",
+        "calibration-trial", "motion-tracks", "recover-motion", "motion-verify", "motion-video", "register",
+        "ground-tracks", "ground-baseline", "ground-fit", "ground-protect", "ground-audit",
+        "trajectory-refine", "trajectory-video"))
+    p.add_argument("--ground-reference", type=Path, help="Frozen camera manifest for a metric replay")
+    p.add_argument("--ground-motion", type=Path, help="Read-only motion for sampling locations")
+    p.add_argument("--ground-refit", nargs="+", help="Only allow local control changes in these shots")
+    p.add_argument("--trial-id", default="joint", help="Isolated experiment output name")
+    p.add_argument("--geometry-reference", help="Same-field batch ring-audit tag for material-geometry")
+    p.add_argument("--calibration-baseline", help="Material-geometry trial name for calibration-trial")
+    p.add_argument("--motion-profile", choices=("standard", "spatial"), default="standard")
+    p.add_argument("--workers", type=int, default=5)
+    p.add_argument("--shot")
+    for command, source, help_text in (
+            ("ptz-continuity", "review", "Track interrupted ice markings on repeated native profiles"),
+            ("ptz-junctions", "continuity", "Resolve crossing paint from four visible arms"),
+            ("ptz-crossview", "junctions", "Check the same ice stations across programmes"),
+            ("ptz-lanes", "crossview", "Trace long-line alarms to measured paint and original source rows"),
+            ("ptz-contours", "lanes", "Read outside rims and painted goal arcs on native exposures"),
+            ("ptz-offsets", "contours", "Compare synchronous material offsets across native views"),
+            ("ptz-depth", "offsets", "Check camera height, rail and ice depth on native exposures"),
+            ("ptz-sweep", "depth", "Match same-shot sweeps and isolate mount versus lens effects")):
+        p = sub.add_parser(command, help=help_text)
+        for key in ("spec", source, "out"):
+            p.add_argument("--"+key, type=Path, required=True)
+        if command not in ("ptz-offsets", "ptz-depth", "ptz-sweep"):
+            p.add_argument("--focus", action="append", help="Programme/shot to report separately from transfer cases")
+        p.add_argument("--workers", type=int, default=4)
+        operation = "compare" if command in ("ptz-offsets", "ptz-sweep") else "fit"
+        stages = ("all", "read", "report") if command == "ptz-depth" else ("all", "read", operation, "report")
+        p.add_argument("--stage", choices=stages, default="all")
+        p.add_argument("--resume", action="store_true")
+    p = sub.add_parser("ptz-arc-review", help="Verify historical automatic readings against complete arcs and straight lines")
+    for key in ("spec", "segments", "out"):
+        p.add_argument("--"+key, type=Path, required=True)
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--stage", choices=("all", "read", "fit", "report"), default="all")
+    p.add_argument("--resume", action="store_true")
+    p = sub.add_parser("ptz-segments", help="Trace ambiguous ice markings across native exposures and refit PTZ")
+    for key in ("spec", "policy", "identity", "out"):
+        p.add_argument("--"+key, type=Path, required=True)
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--stage", choices=("all", "read", "fit", "report"), default="all")
+    p.add_argument("--resume", action="store_true")
+    p = sub.add_parser("ptz-identity", help="Check visible materials, reread conflicting stripes and refit PTZ")
+    for key in ("spec", "policy", "guard", "out"):
+        p.add_argument("--"+key, type=Path, required=True)
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--stage", choices=("all", "read", "fit", "report"), default="all")
+    p.add_argument("--resume", action="store_true")
+    p = sub.add_parser("ptz-guard", help="Check picture borders and constrain local PTZ regressions")
+    for key in ("spec", "direction", "out"):
+        p.add_argument("--"+key, type=Path, required=True)
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--stage", choices=("all", "read", "fit", "report"), default="all")
+    p.add_argument("--resume", action="store_true")
+    p = sub.add_parser("ptz-direction", help="Trace horizontal constraints and compare PTZ with source edge tracks")
+    for key in ("spec", "revision", "out"):
+        p.add_argument("--"+key, type=Path, required=True)
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--stage", choices=("all", "read", "fit", "report"), default="all")
+    p.add_argument("--scope", choices=("spikes", "all"), default="spikes")
+    p.add_argument("--resume", action="store_true")
+    p = sub.add_parser("ptz-revise", help="Reread paired boundaries, write separate packets and refit PTZ")
+    p.add_argument("--spec", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--stage", choices=("all", "reference", "repair", "fit", "report"), default="all")
+    p.add_argument("--programme")
+    p.add_argument("--shot")
+    p.add_argument("--resume", action="store_true")
+    p = sub.add_parser("ptz-quality", help="Check source pixels, observation quality and visibility against a PTZ audit")
+    for key in ("spec", "audit", "out"):
+        p.add_argument("--"+key, type=Path, required=True)
+    p.add_argument("--stage", choices=("all", "sample", "classify", "report"), default="all")
+    p.add_argument("--cases", type=Path, help="Read only during reporting, after classification")
+    p.add_argument("--compare", type=Path, help="Optional immutable camera candidates to replay against supported pixels")
+    p.add_argument("--programme")
+    p.add_argument("--shot")
+    p.add_argument("--workers", type=int, default=3)
+    p.add_argument("--resume", action="store_true")
+    p = sub.add_parser("ptz-optics", help="Profile pupil motion, lens distortion and near/far weights")
+    for key in ("spec", "experiment", "evidence", "out"):
+        p.add_argument("--"+key, type=Path, required=True)
+    p.add_argument("--stage", choices=("all", "normals", "fit", "replay", "report"), default="all")
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--resume", action="store_true")
+    p = sub.add_parser("ptz-evidence", help="Check ring material edges and screen shared camera seeds")
+    p.add_argument("--spec", required=True, type=Path)
+    p.add_argument("--experiment", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--resume", action="store_true")
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--stage", choices=("all", "sample", "direct", "screen", "refit", "report"), default="all")
+    p = sub.add_parser("ptz-storage", help="Inspect the configured event QA disk usage (read-only by default)")
+    p.add_argument("--compact", action="store_true", help="Use transparent NTFS compression and verify SHA-256")
+    p.add_argument("--inherit", action="store_true", help="Enable NTFS compression for future QA files")
+    p.add_argument("--min-mib", type=float, default=1, help="Minimum size of a QA array or CSV to compress")
+    p.add_argument("--workers", type=int, default=3)
+    p = sub.add_parser("ptz-experiment", help="Compare field and camera hypotheses in an isolated data directory")
+    p.add_argument("--max-new-npz-gib", type=float, help="Limit net growth of experiment NPZ files in GiB")
+    p.add_argument("--spec", required=True, type=Path)
+    p.add_argument("--grid", action="append", type=Path,
+                   help="Repeat for registered full programmes on a common rink to compare paired circles")
+    p.add_argument("--joint-from", type=Path,
+                   help="Use a completed multi-grid comparison to resolve stripe identities and iterate the joint fit")
+    p.add_argument("--balance-from", type=Path,
+                   help="Balance native verticals and cross-view rings from a completed --joint-from fit")
+    p.add_argument("--shift-from", type=Path,
+                   help="Refine lateral camera alignment and reread ice alerts from a completed balance comparison")
+    p.add_argument("--depth-from", type=Path,
+                   help="Fit relative depth on a completed lateral comparison, then audit persistent ice identities")
+    p.add_argument("--reconcile-from", type=Path,
+                   help="Recheck main-view rings and shared ice marks from a completed depth experiment")
+    p.add_argument("--oblique-from", type=Path,
+                   help="Protect simultaneous side-view contrasts and verify low-angle paint from a reconciled fit")
+    p.add_argument("--faceoff-from", type=Path,
+                   help="Jointly refine one faceoff circle and cameras from a completed oblique experiment")
+    p.add_argument("--faceoff", help="Exact measured faceoff centreline label in the shared field")
+    p.add_argument("--circle-view", action="append",
+                   help="For --stage circles repeat for a stripe, house outer, middle and optional inner")
+    p.add_argument("--circle-control", action="append", metavar="HOUSE",
+                   help="Another house for matching directions (repeatable for circles, exactly one for metric)")
+    p.add_argument("--lane-pair", nargs=2, metavar=("LOW", "HIGH"),
+                   help="For --stage scale, two longitudinal ice markings bracketing the measured house")
+    p.add_argument("--line-controls", type=Path, help="Line identities and native calibration archive")
+    p.add_argument("--line-from", type=Path, help="Previous faceoff fit used for line measurements")
+    p.add_argument("--line-recipe", type=Path, help="Joint native line, circle and PTZ refinement recipe")
+    p.add_argument("--house-fit", type=Path, help="Fit one shared painted house with continuous PTZ, then verify transfer")
+    p.add_argument("--house-radius", action="append", choices=("inner", "middle", "outer"),
+                   help="With --house-fit --stage compare only release these radii, repeatable")
+    p.add_argument("--grazing", type=Path, help="Weak ice and relative depth audit of a verified line trial")
+    p.add_argument("--line-identity", type=Path, help="Prior programme identity audit under the configured data root")
+    p.add_argument("--circle-from", type=Path,
+                   help="Fit a common stripe and house from a verified scale comparison under this faceoff output")
+    p.add_argument("--circle-prior", choices=("standard", "conservative"),
+                   help="Damping for the shared field, mount and PTZ updates with --circle-from")
+    p.add_argument("--view", action="append", metavar="PROGRAMME/PTS", default=[],
+                   help="Also show this exact original exposure in a multi-grid comparison")
+    p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--resume", action="store_true")
+    p.add_argument("--stage", choices=("all", "normals", "fit", "replay", "compare", "circles", "scale", "metric", "lines", "grazing",
+                                       "aperture", "opening-joint", "house-separation", "house-local", "house-blue",
+                                       "house-anchors", "house-support", "house-step", "house-depth", "house-corners",
+                                       "house-identity", "house-zoom", "house-edge-motion", "house-arc-scale",
+                                       "house-convergence", "house-transverse", "house-panel", "house-panel-joint",
+                                       "house-panel-motion", "house-panel-recovery",
+                                       "house-panel-blur",
+                                       "house-panel-depth",
+                                       "house-focal-transfer",
+                                       "house-rig-balance",
+                                       "house-panel-height",
+                                       "house-panel-sweep",
+                                       "house-motion-steps",
+                                       "house-motion-repair",
+                                       "house-exposure-clock",
+                                       "house-lens-depth",
+                                       "house-ring-scale",
+                                       "house-ice-contact",
+                                       "house-ring-controls",
+                                       "house-ring-transfer",
+                                       "cache-check", "cache-trim",
+                                       "cache-restore"), default="all")
+    p.add_argument("--workers", type=int, default=4)
+    p = sub.add_parser("ptz-audit", help="Read-only native exposure and camera audit")
+    p.add_argument("--job", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path, help="New directory under the configured data root")
+    p.add_argument("--programme")
+    p.add_argument("--shot")
+    p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--resume", action="store_true")
+    p.add_argument("--stage", choices=("all", "geometry", "pixels", "report"), default="all")
+    p.add_argument("--cases", type=Path, help="Optional historical checks used only by the report")
     p = sub.add_parser("prepare", help="Compile current immutable observations and scope")
     p.add_argument("--input", required=True); p.add_argument("--scope", required=True)
     p.add_argument("--shots", required=True); p.add_argument("--out", required=True)
@@ -127,6 +342,223 @@ def main(argv: list[str] | None = None) -> int:
                 result = preview(args.scene, args.library, args.out)
             print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
             return 0
+        if args.command == "ptz-repair-print":
+            if args.stage in ("screen","report"):
+                from .review import ptz_print_results as results
+                return results.run(args) if args.stage=="screen" else results.report(args)
+            if args.stage == "compare":
+                from .review.ptz_print_validation import compare
+                return compare(args)
+            from .session.ptz_print_repair import run
+            return run(args)
+        if args.command == "ptz-review":
+            from .review import ptz_review_audit as audit
+            if args.post and not args.sample:
+                raise ValueError("--post needs --sample")
+            if args.sample:
+                from .review.ptz_review_sample import run
+                return run(args)
+            if args.stage == "ring-frames":
+                from .review.ptz_review_tracking import run
+                return run(args)
+            if args.stage in ("ring-track", "ring-queue"):
+                from .review.ptz_review_tracked import run
+                return run(args)
+            if args.stage == "ring-counter":
+                from .review.ptz_review_counterproof import run
+                return run(args)
+            if args.stage == "material-frames":
+                from .review.ptz_review_materials import run
+                return run(args)
+            if args.stage in ("return-frames", "return-queue"):
+                from .review.ptz_review_returns import run
+                return run(args)
+            if args.stage in ("material-support", "material-queue"):
+                from .review.ptz_review_cost import run
+                return run(args)
+            if args.stage == "reread":
+                from .review.ptz_review_reread import run
+                return run(args)
+            if args.stage == "adjudicate":
+                from .review.ptz_review_decisions import run
+                return run(args)
+            if args.stage == "control":
+                from .review.ptz_acceptance import benchmark
+                return benchmark(args.job.parent / audit.read(args.job)["benchmark"], args.workers,
+                                 destination=audit.root(args.job, args.output)/"control")
+            if args.stage == "evidence":
+                audit.acquire(args.job, args.output, args.arm, args.workers)
+                return 0
+            if args.stage == "guides":
+                from .review.ptz_review_guides import run
+            elif args.stage == "queue":
+                from .review.ptz_review_queue import run
+            else:
+                from .review.ptz_review_desk import run
+            return run(args)
+        if args.command == "ptz-reconstruct":
+            if args.stage in ("trajectory-refine", "trajectory-video"):
+                from .review import ptz_trajectory_refine
+                return ptz_trajectory_refine.run(args)
+            if args.stage in ("ground-tracks", "ground-baseline", "ground-fit", "ground-protect", "ground-audit"):
+                from .review import ptz_ground_motion
+                return ptz_ground_motion.run(args)
+            if args.stage in ("motion-verify", "motion-video"):
+                from .review import ptz_motion_recovery
+                return ptz_motion_recovery.run(args)
+            if args.stage in ("motion-tracks", "recover-motion"):
+                from .session import ptz_motion_recovery
+                return ptz_motion_recovery.run(args)
+            if args.stage == "ring-trial":
+                from .review.ptz_ring_trials import run_trial
+                return run_trial(args)
+            if args.ring_houses:
+                raise ValueError("--ring-houses requires ring-trial")
+            if args.stage == "ring-audit":
+                from .review.ptz_ring_audit import run
+                return run(args)
+            if args.stage == "motion-trial":
+                from .review import ptz_motion_report, ptz_motion_trial
+                return ptz_motion_trial.run(args) or ptz_motion_report.run(args)
+            if args.stage == "material-geometry":
+                from .review.ptz_material_report import run
+                return run(args)
+            if args.stage == "calibration-trial":
+                from .review.ptz_calibration_trial import run
+                return run(args)
+            if args.stage == "transfer-check":
+                from .review.ptz_transfer_check import run
+                return run(args)
+            if args.stage == "ring-report":
+                from .review.ptz_ring_model import run
+                return run(args)
+            from .session.ptz_reconstruct import run
+            return run(args)
+        if args.command == "ptz-sweep":
+            from .session.ptz_sweep import run
+            return run(args)
+        if args.command == "ptz-depth":
+            from .session.ptz_depth import run
+            return run(args)
+        if args.command == "ptz-offsets":
+            from .session.ptz_offsets import run
+            return run(args)
+        if args.command == "ptz-contours":
+            from .session.ptz_contours import run
+            return run(args)
+        if args.command == "ptz-lanes":
+            from .session.ptz_lanes import run
+            return run(args)
+        if args.command == "ptz-crossview":
+            from .session.ptz_crossview import run
+            return run(args)
+        if args.command == "ptz-junctions":
+            from .session.ptz_junctions import run
+            return run(args)
+        if args.command == "ptz-continuity":
+            from .session.ptz_continuity import run
+            return run(args)
+        if args.command == "ptz-arc-review":
+            from .session.ptz_arc_review import run
+            return run(args)
+        if args.command == "ptz-segments":
+            from .session.ptz_segments import run
+            return run(args)
+        if args.command == "ptz-identity":
+            from .session.ptz_identity import run
+            return run(args)
+        if args.command == "ptz-guard":
+            from .session.ptz_guard import run
+            return run(args)
+        if args.command == "ptz-direction":
+            from .session.ptz_direction import run
+            return run(args)
+        if args.command == "ptz-revise":
+            from .session.ptz_revision import run
+            return run(args)
+        if args.command == "ptz-quality":
+            from .review.ptz_quality import run
+            return run(args)
+        if args.command == "ptz-optics":
+            from .session.ptz_optics import run
+            return run(args)
+        if args.command == "ptz-evidence":
+            from .review.ptz_evidence import run
+            return run(args)
+        if args.command == "ptz-storage":
+            from .ptz_storage import run
+            return run(args)
+        if args.command == "ptz-experiment":
+            from .ptz_storage import experiment
+            if args.stage == "house-identity":
+                from .review.ptz_material_audit import run
+            elif args.stage == "house-zoom":
+                from .session.ptz_zoom_fit import run
+            elif args.stage == "house-edge-motion":
+                from .session.ptz_edge_motion import run
+            elif args.stage == "house-arc-scale":
+                from .session.ptz_arc_scale import run
+            elif args.stage == "house-convergence":
+                from .session.ptz_convergence import run
+            elif args.stage == "house-transverse":
+                from .session.ptz_transverse import run
+            elif args.stage == "house-panel":
+                from .session.ptz_panel_shape import run
+            elif args.stage == "house-panel-joint":
+                from .session.ptz_panel_join import run
+            elif args.stage == "house-panel-motion":
+                from .session.ptz_panel_motion import run
+            elif args.stage == "house-panel-recovery":
+                from .session.ptz_panel_recovery import run
+            elif args.stage == "house-panel-blur":
+                from .session.ptz_panel_blur import run
+            elif args.stage == "house-panel-depth":
+                from .session.ptz_panel_depth import run
+            elif args.stage == "house-focal-transfer":
+                from .session.ptz_focal_transfer import run
+            elif args.stage == "house-rig-balance":
+                from .review.ptz_rig_balance import run
+            elif args.stage == "house-panel-height":
+                from .session.ptz_panel_height import run
+            elif args.stage == "house-panel-sweep":
+                from .session.ptz_panel_sweep import run
+            elif args.stage == "house-motion-steps":
+                from .review.ptz_motion_steps import run
+            elif args.stage == "house-motion-repair":
+                from .session.ptz_curve_repair import run_motion_repair as run
+            elif args.stage == "house-exposure-clock":
+                from .session.ptz_exposure_clock import run
+            elif args.stage == "house-lens-depth":
+                from .session.ptz_lens_depth import run
+            elif args.stage == "house-ring-scale":
+                from .session.ptz_ring_scale import run
+            elif args.stage == "house-ice-contact":
+                from .session.ptz_ice_contact import run
+            elif args.stage == "house-ring-controls":
+                from .session.ptz_ring_controls import run
+            elif args.stage == "house-ring-transfer":
+                from .session.ptz_ring_transfer import run
+            elif args.stage == "house-corners":
+                from .review.ptz_house_corners import run
+            elif args.stage == "house-depth":
+                from .review.ptz_house_depth import run
+            elif args.stage == "house-step":
+                from .session.ptz_house_step import run
+            elif args.stage == "house-support":
+                from .session.ptz_house_support import run
+            elif args.stage == "house-anchors":
+                from .review.ptz_house_anchors import run
+            elif args.stage == "house-blue":
+                from .review.ptz_house_blue import run
+            elif args.stage == "house-local":
+                from .review.ptz_house_profile import run
+            else:
+                from .session.ptz_experiment import run
+            with experiment(args):
+                return run(args)
+        if args.command == "ptz-audit":
+            from .review.ptz_audit import run
+            return run(args)
         if args.command == "prepare":
             from dataclasses import asdict
             from .session.prepare import prepare
@@ -231,3 +663,7 @@ def main(argv: list[str] | None = None) -> int:
     except (RuntimeError, ValueError, OSError, KeyError) as exc:
         print(f"RinkSpace: {exc}", file=sys.stderr)
         return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

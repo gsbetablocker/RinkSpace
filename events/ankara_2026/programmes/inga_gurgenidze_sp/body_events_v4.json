@@ -1,0 +1,347 @@
+{
+  "schema": "rinkspace.programme_body_events.v1",
+  "programme_id": "inga_gurgenidze_sp",
+  "source_sha256": "a612272d284b0226d83ba5df7483e687ef03ee9d2181f603dae7fb39380a68c9",
+  "stature_prior": {
+    "metres": 1.53,
+    "role": "official ISU biography stature (153 cm), cross-checked against calibrated 3D camera ruler on upright standing exposures across S01/S05/S06/S07/S08 (1.595 m P75 in skates minus ~0.065 m skate stack)",
+    "source": "https://www.isuresults.com/bios/isufs00114624.htm"
+  },
+  "source_time_base": [
+    1,
+    12800
+  ],
+  "judges_side_y_sign": -1,
+  "broadcast_clock": {
+    "first_0_01_pts": 469248,
+    "first_0_01_seconds": 36.66,
+    "programme_start_pts": 456448,
+    "programme_start_seconds": 35.66,
+    "programme_end_pts": 2606848,
+    "programme_end_seconds": 203.66,
+    "stopped_display": "2:48"
+  },
+  "evidence": "Original video pg4-SZqS0gk.mp4 (1920x1080@50fps, 1/12800). Broadcast technical box identifies all 7 scored elements (3F+3T, 2A, CCoSp3, 3Lz, FCSp3, LSp3, StSq2). Broadcast bottom-right timer first ticks to 0:01 at 00:36.660 (PTS 469248 -> exact 0:00.000 at 00:35.660 / PTS 456448) and stops at 2:48 at 03:23.660 (PTS 2606848). Every takeoff/landing bracket, flying butterfly spin entry, spin hold & grasp mode, choreographic hop, and kneeling/palm ice contact was verified frame-by-frame on unannotated original exposures.",
+  "footwear_appearance": {
+    "coverage": "exposed_white_cuff",
+    "description": "Bare white Edea figure skating boots with full exposed white cuff, grey laces, heel block, mount plates, and steel runner visible across S01-S10."
+  },
+  "athlete_search_regions": [
+    {
+      "pts": 1144064,
+      "xyxy": [644, 461, 1066, 903],
+      "reason": "missing full-frame detection during CCoSp3 sit tuck"
+    },
+    {
+      "pts": 2577920,
+      "xyxy": [781, 398, 1187, 863],
+      "reason": "full-frame track switched to spectator filming behind boards during S09 kneeling transition"
+    }
+  ],
+  "palm_support": [
+    {
+      "side": "left",
+      "range": [30.80, 35.30],
+      "pts_range": [394240, 451840],
+      "evidence": "S01 pre-programme setup before opening lunge wait."
+    },
+    {
+      "side": "right",
+      "range": [30.80, 35.30],
+      "pts_range": [394240, 451840],
+      "evidence": "S01 pre-programme setup before opening lunge wait."
+    },
+    {
+      "side": "right",
+      "range": [197.08, 197.44],
+      "pts_range": [2522624, 2527232],
+      "evidence": "S09 pre-leap knee slide: right hand touches the ice at 197.08-197.44s before springing into choreographic leap."
+    },
+    {
+      "side": "left",
+      "range": [198.24, 199.18],
+      "pts_range": [2537472, 2549504],
+      "evidence": "S09 post-leap kneeling slide: left palm supports on the ice during 198.24-199.18s."
+    },
+    {
+      "side": "right",
+      "range": [198.24, 198.88],
+      "pts_range": [2537472, 2545664],
+      "evidence": "S09 post-leap kneeling slide: right palm supports on the ice alongside left palm during 198.24-198.88s."
+    },
+    {
+      "side": "right",
+      "range": [200.80, 204.80],
+      "pts_range": [2570240, 2621440],
+      "evidence": "S09-S10 kneeling spin and final kneeling pose: right palm contacts the ice from 200.80s through the ending pose."
+    },
+    {
+      "side": "left",
+      "range": [202.40, 204.80],
+      "pts_range": [2590720, 2621440],
+      "evidence": "S09-S10 final crouched kneeling pose: left palm plants on the ice from 202.40s through 204.80s."
+    }
+  ],
+  "knee_contacts": [
+    {
+      "side": "right",
+      "range": [30.80, 39.26],
+      "pts_range": [394240, 502528],
+      "evidence": "S01 opening kneeling lunge and 360-deg kneeling pivot: right knee stays in continuous contact on the ice while left skate is planted in lunge/extension until standing up at 39.30s."
+    },
+    {
+      "side": "right",
+      "range": [167.36, 168.16],
+      "pts_range": [2142208, 2152448],
+      "evidence": "S08 StSq knee slide: right knee touches and slides on the ice from 167.36s to 168.16s."
+    },
+    {
+      "side": "left",
+      "range": [196.60, 197.44],
+      "pts_range": [2516480, 2527232],
+      "evidence": "S09 pre-leap knee slide: left knee slides on the ice from 196.60s until 197.44s."
+    },
+    {
+      "side": "right",
+      "range": [198.12, 204.80],
+      "pts_range": [2535936, 2621440],
+      "evidence": "S09-S10 post-leap kneeling sequence and final pose: right knee stays on the ice from 198.12s through 204.80s."
+    },
+    {
+      "side": "left",
+      "range": [201.12, 204.80],
+      "pts_range": [2574336, 2621440],
+      "evidence": "S09-S10 kneeling pivot into final crouched pose: left knee joins right knee on the ice from 201.12s through 204.80s."
+    }
+  ],
+  "lower_body_crop": [],
+  "flights": [
+    {
+      "name": "开场小跳",
+      "takeoff": [39.62, 39.68],
+      "landing": [39.84, 39.90],
+      "takeoff_pts": [507136, 507904],
+      "landing_pts": [509952, 510720],
+      "takeoff_foot": "right",
+      "landing_foot": "left"
+    },
+    {
+      "name": "3F",
+      "group": "3F+3T",
+      "takeoff": [56.58, 56.66],
+      "landing": [57.20, 57.28],
+      "takeoff_pts": [724224, 725248],
+      "landing_pts": [732160, 733184],
+      "takeoff_foot": "right",
+      "landing_foot": "right"
+    },
+    {
+      "name": "3T",
+      "group": "3F+3T",
+      "takeoff": [57.98, 58.06],
+      "landing": [58.54, 58.62],
+      "takeoff_pts": [742144, 743168],
+      "landing_pts": [749312, 750336],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    },
+    {
+      "name": "2A",
+      "takeoff": [73.26, 73.34],
+      "landing": [73.84, 73.92],
+      "takeoff_pts": [937728, 938752],
+      "landing_pts": [945152, 946176],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    },
+    {
+      "name": "编排小跳1",
+      "takeoff": [101.76, 101.82],
+      "landing": [101.98, 102.04],
+      "takeoff_pts": [1302528, 1303296],
+      "landing_pts": [1305344, 1306112],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    },
+    {
+      "name": "编排小跳2",
+      "takeoff": [103.64, 103.72],
+      "landing": [103.98, 104.06],
+      "takeoff_pts": [1326592, 1327616],
+      "landing_pts": [1330944, 1331968],
+      "takeoff_foot": "left",
+      "landing_foot": "left"
+    },
+    {
+      "name": "3Lz",
+      "takeoff": [112.94, 113.02],
+      "landing": [113.56, 113.64],
+      "takeoff_pts": [1445632, 1446656],
+      "landing_pts": [1453568, 1454592],
+      "takeoff_foot": "right",
+      "landing_foot": "right"
+    },
+    {
+      "name": "飞燕旋转跳入",
+      "takeoff": [119.04, 119.12],
+      "landing": [119.38, 119.46],
+      "takeoff_pts": [1523712, 1524736],
+      "landing_pts": [1528064, 1529088],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    },
+    {
+      "name": "躬身转后小跳",
+      "takeoff": [144.84, 144.92],
+      "landing": [145.14, 145.22],
+      "takeoff_pts": [1853952, 1854976],
+      "landing_pts": [1857792, 1858816],
+      "takeoff_foot": "left",
+      "landing_foot": "right"
+    },
+    {
+      "name": "编排小跳3",
+      "takeoff": [168.38, 168.44],
+      "landing": [168.58, 168.66],
+      "takeoff_pts": [2155264, 2156032],
+      "landing_pts": [2157824, 2158848],
+      "takeoff_foot": "right",
+      "landing_foot": "left"
+    },
+    {
+      "name": "结尾跪起小跳",
+      "takeoff": [197.48, 197.56],
+      "landing": [197.76, 197.84],
+      "takeoff_pts": [2527744, 2528768],
+      "landing_pts": [2531328, 2532352],
+      "takeoff_foot": "right",
+      "landing_foot": "left"
+    }
+  ],
+  "rotations": [
+    {
+      "name": "3F",
+      "kind": "jump",
+      "range": [56.54, 57.32]
+    },
+    {
+      "name": "3T",
+      "kind": "jump",
+      "range": [57.94, 58.66]
+    },
+    {
+      "name": "2A",
+      "kind": "jump",
+      "range": [73.22, 73.96]
+    },
+    {
+      "name": "CCoSp",
+      "code": "CCoSp",
+      "kind": "spin",
+      "range": [81.64, 94.80]
+    },
+    {
+      "name": "3Lz",
+      "kind": "jump",
+      "range": [112.90, 113.68]
+    },
+    {
+      "name": "FCSp",
+      "code": "FCSp",
+      "kind": "spin",
+      "range": [119.46, 129.10]
+    },
+    {
+      "name": "LSp",
+      "code": "LSp",
+      "kind": "spin",
+      "range": [136.10, 144.20]
+    }
+  ],
+  "step_sequences": [
+    {
+      "code": "StSq",
+      "range": [151.00, 189.00],
+      "pts_range": [1932800, 2419200]
+    }
+  ],
+  "spin_holds": [
+    {
+      "name": "CCoSp_camel_L",
+      "range": [81.64, 86.44],
+      "support": "left",
+      "form": "extended_camel"
+    },
+    {
+      "name": "CCoSp_upright_L",
+      "range": [86.52, 87.84],
+      "support": "left",
+      "form": "upright"
+    },
+    {
+      "name": "CCoSp_sit_R",
+      "range": [88.90, 90.88],
+      "support": "right",
+      "form": "sit"
+    },
+    {
+      "name": "CCoSp_catch_I",
+      "range": [91.36, 93.84],
+      "support": "right",
+      "form": "catch",
+      "variation": "i_spin",
+      "grasp": "both"
+    },
+    {
+      "name": "CCoSp_upright_R",
+      "range": [93.96, 94.80],
+      "support": "right",
+      "form": "upright"
+    },
+    {
+      "name": "FCSp_camel",
+      "range": [119.46, 121.64],
+      "support": "right",
+      "form": "extended_camel"
+    },
+    {
+      "name": "FCSp_donut",
+      "range": [121.80, 123.60],
+      "support": "right",
+      "form": "catch",
+      "variation": "camel_catch",
+      "grasp": "nearest"
+    },
+    {
+      "name": "FCSp_catch_overhead",
+      "range": [124.20, 128.96],
+      "support": "right",
+      "form": "catch",
+      "variation": "i_spin",
+      "grasp": "both"
+    },
+    {
+      "name": "LSp_layback",
+      "range": [136.10, 137.46],
+      "support": "left",
+      "form": "layback"
+    },
+    {
+      "name": "LSp_catch_side",
+      "range": [137.54, 141.00],
+      "support": "left",
+      "form": "catch",
+      "variation": "side_catch",
+      "grasp": "nearest"
+    },
+    {
+      "name": "LSp_biellmann",
+      "range": [141.44, 144.16],
+      "support": "left",
+      "form": "catch",
+      "variation": "biellmann",
+      "grasp": "both"
+    }
+  ],
+  "relative_mass_per_skate": 0.02
+}

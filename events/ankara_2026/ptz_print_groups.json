@@ -1,0 +1,47 @@
+{
+  "schema": "rinkspace.ptz-print-groups/1",
+  "field_sha256": "e23d7c0fc0b0af7e69d3691ce2726537b9655b08c822b8feb94b26a752e6a050",
+  "alarm_px": 5.0,
+  "jump_px": 3.0,
+  "min_spread_px": 160.0,
+  "min_pitch_px": 7.0,
+  "plates": [{
+    "labels": ["Ad4", "Ad17"],
+    "light": true,
+    "words": [
+      {
+        "name": "ANKARA",
+        "min_units": 1,
+        "units": {
+          "AN": ["Ad4.ANKARA.native440.boundary_4", "Ad4.ANKARA.native440.boundary_5"],
+          "KARA": ["Ad4.ANKARA.native440.boundary_0", "Ad4.ANKARA.native440.boundary_1", "Ad4.ANKARA.native440.boundary_2", "Ad4.ANKARA.native440.boundary_3"]
+        },
+        "tail": {"unit": "KARA", "name": "RA", "cuts": [0.495, 0.525], "anchor": "Ad4.ANKARA.native440.boundary_3"},
+        "last": {"unit": "KARA", "name": "A", "cuts": [0.730, 0.760], "anchor": "Ad4.ANKARA.native440.boundary_2"}
+      },
+      {
+        "name": "JUNIOR",
+        "min_units": 2,
+        "edge_units": ["J", "R"],
+        "units": {
+          "J": ["Ad4.print.shot4_JUNIOR_J/path0"],
+          "U": ["Ad4.print.shot4_JUNIOR_U/path0"],
+          "N": ["Ad4.print.shot4_JUNIOR_N/path0"],
+          "I": ["Ad4.print.shot4_JUNIOR_I/path0"],
+          "O": ["Ad4.print.shot4_JUNIOR_O/path0", "Ad4.print.shot4_JUNIOR_O_inner/path0"],
+          "R": ["Ad4.print.shot4_JUNIOR_R/path0", "Ad4.print.shot4_JUNIOR_R_inner/path0"]
+        }
+      },
+      {
+        "name": "PRIX",
+        "min_units": 2,
+        "units": {
+          "P": ["Ad4.print.shot4_PRIX_P/path0", "Ad4.print.shot4_PRIX_P_inner/path0"],
+          "R": ["Ad4.print.shot4_PRIX_R/path0", "Ad4.print.shot4_PRIX_R_inner/path0"],
+          "I": ["Ad4.print.shot4_PRIX_I/path0"],
+          "X": ["Ad4.print.shot4_PRIX_X/path0"]
+        }
+      }
+    ]
+  }]
+}

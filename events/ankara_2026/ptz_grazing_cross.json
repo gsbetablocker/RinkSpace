@@ -1,0 +1,370 @@
+{
+  "schema": "rinkspace.grazing/1",
+  "trial": "inkAC",
+  "mounts": [
+    "end",
+    "secondary"
+  ],
+  "stripes": [
+    "ice.B1:segment0",
+    "ice.B2:segment0"
+  ],
+  "rings": [
+    "ice.F1:outer",
+    "ice.F2:outer",
+    "ice.F3:outer",
+    "ice.F4:outer",
+    "ice.R1:outer",
+    "ice.R2:outer",
+    "ice.R3:outer",
+    "ice.R4:outer"
+  ],
+  "hud": [
+    [
+      0,
+      0,
+      600,
+      260
+    ],
+    [
+      1540,
+      0,
+      1920,
+      160
+    ],
+    [
+      1670,
+      925,
+      1880,
+      1010
+    ]
+  ],
+  "min_focal": 5500,
+  "fit": {
+    "seconds": 0.106,
+    "ice_weight": 67,
+    "anchor": 1.05,
+    "smooth": 1,
+    "tail": 3,
+    "relative": 305,
+    "flow": 13200,
+    "print_guard": 4.0
+  },
+  "grid": {
+    "pan": [
+      -0.55,
+      -0.44,
+      -0.33,
+      -0.22,
+      -0.11,
+      0,
+      0.11,
+      0.22,
+      0.33,
+      0.44,
+      0.55
+    ],
+    "zoom": [
+      8.37,
+      8.56,
+      8.75,
+      8.94,
+      9.13,
+      9.32,
+      9.51,
+      9.7,
+      9.89,
+      10.08,
+      10.27
+    ],
+    "pan_width": 0.0638,
+    "zoom_width": 0.1121
+  },
+  "prior": {
+    "rig": 2000,
+    "plane": 10000,
+    "response": 140,
+    "profile": 1800,
+    "carrier": 1400
+  },
+  "alerts": {
+    "threshold": 4,
+    "minimum": 5
+  },
+  "profile": {
+    "bands": [
+      "ice.B1:segment0",
+      "ice.B2:segment0",
+      "ice.C:segment0"
+    ],
+    "x": [
+      -30,
+      -25,
+      -20,
+      -15,
+      -10,
+      -5,
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30
+    ],
+    "y": [
+      -15,
+      -10,
+      -5,
+      0,
+      5,
+      10,
+      15
+    ],
+    "width": 2.4,
+    "guard": 2.35,
+    "band_weight": 68,
+    "branch_precision": 0.56,
+    "word_weight": 78,
+    "pair_weight": 2400,
+    "lag_ms": 100,
+    "cross": {
+      "label": "ice.B2:segment0",
+      "mounts": [
+        "main"
+      ],
+      "min_focal": 1000.0,
+      "slope": 0.95,
+      "added_weight": [
+        320,
+        1850
+      ],
+      "base_weight": [
+        460,
+        6400
+      ]
+    },
+    "recheck": {
+      "reference": "a4377b205800",
+      "verified": "0ee85188b933922add93366efe84eb157cc57b7a1b62e3e54853af53bb73623b",
+      "cameras": "837173265b1a10e14c974f1748abb02a4d346ac9cc393a9135a4943081190a8f",
+      "threshold": 8.0,
+      "inspect": [
+        "ice.B1:segment0",
+        "ice.B2:segment0",
+        "ice.C:segment0",
+        "ice.C0:centreline"
+      ],
+      "targets": [
+        "ice.B1:segment0",
+        "ice.B2:segment0",
+        "ice.C:segment0"
+      ]
+    },
+    "recheck_weight": 460.0,
+    "competition": {
+      "reference": "6dd48e5d1a9a",
+      "verified": "c122bcae396e84bd2b8101891c93bd851782e4bddb9360d09a9707627c775678",
+      "cameras": "229f9df854b224f3ee72c1f0cd5f78ccf6a87b7c3758c8038bea25924de7be79",
+      "margin": 2.0
+    }
+  },
+  "review": {
+    "lag_ms": 100,
+    "working": [
+      "programmes/inga_gurgenidze_sp/grid_joint_1213g.json",
+      "programmes/jessica_jurka_sp/grid_fit_1213d.json"
+    ],
+    "cases": [
+      {
+        "programme": "jin_shuxian_sp",
+        "shot": "s08",
+        "pts": 917760,
+        "first": 916736,
+        "last": 918784,
+        "cross": true,
+        "labels": [
+          "ice.B2:segment0"
+        ]
+      },
+      {
+        "programme": "jin_shuxian_sp",
+        "shot": "s06",
+        "pts": 730112,
+        "first": 729088,
+        "last": 731136,
+        "cross": true,
+        "labels": [
+          "ice.B2:segment0"
+        ]
+      },
+      {
+        "programme": "chen_xi_jin_sp",
+        "shot": "s07",
+        "pts": 793088,
+        "first": 792064,
+        "last": 794112,
+        "cross": true
+      },
+      {
+        "programme": "inga_gurgenidze_sp",
+        "shot": "s03",
+        "pts": 629760,
+        "first": 628736,
+        "last": 630784,
+        "cross": true
+      },
+      {
+        "programme": "jessica_jurka_sp",
+        "shot": "s05",
+        "pts": 952320,
+        "first": 951296,
+        "last": 953344,
+        "cross": true
+      },
+      {
+        "programme": "jin_shuxian_sp",
+        "shot": "s20",
+        "pts": 1846528,
+        "first": 1845504,
+        "last": 1847552,
+        "cross": true,
+        "labels": [
+          "ice.B2:segment0"
+        ]
+      },
+      {
+        "programme": "jin_shuxian_sp",
+        "shot": "s22",
+        "pts": 1977856,
+        "first": 1976832,
+        "last": 1978880,
+        "labels": [
+          "ice.B1:segment0",
+          "ice.C:segment0"
+        ]
+      },
+      {
+        "programme": "jin_shuxian_sp",
+        "shot": "s22",
+        "pts": 1980928,
+        "first": 1979904,
+        "last": 1981952,
+        "labels": [
+          "ice.B1:segment0",
+          "ice.C:segment0"
+        ]
+      },
+      {
+        "programme": "okada_mei_sp",
+        "shot": "s05",
+        "pts": 1214208,
+        "first": 1213184,
+        "last": 1215232,
+        "labels": [
+          "ice.C0:centreline",
+          "ice.B2:segment0"
+        ]
+      },
+      {
+        "programme": "okada_mei_sp",
+        "shot": "s05",
+        "pts": 1296640,
+        "first": 1295616,
+        "last": 1297664,
+        "labels": [
+          "ice.C0:centreline",
+          "ice.B1:segment0",
+          "ice.C:segment0"
+        ]
+      },
+      {
+        "programme": "nayeon_ko_sp",
+        "shot": "s06",
+        "pts": 1420032,
+        "first": 1419008,
+        "last": 1421056,
+        "labels": [
+          "ice.C0:centreline",
+          "ice.B1:segment0"
+        ]
+      },
+      {
+        "programme": "chen_xi_jin_sp",
+        "shot": "s06",
+        "pts": 641024,
+        "first": 640000,
+        "last": 642048,
+        "labels": [
+          "ice.C0:centreline",
+          "ice.B2:segment0",
+          "ice.C:segment0"
+        ]
+      },
+      {
+        "programme": "nayeon_ko_sp",
+        "shot": "s02",
+        "pts": 286720,
+        "first": 285696,
+        "last": 287744
+      },
+      {
+        "programme": "stefania_gladki_sp",
+        "shot": "s04",
+        "pts": 715520,
+        "first": 714496,
+        "last": 716544
+      },
+      {
+        "programme": "inga_gurgenidze_sp",
+        "shot": "s08",
+        "pts": 2329600,
+        "first": 2328576,
+        "last": 2330624
+      },
+      {
+        "programme": "chen_xi_jin_sp",
+        "shot": "s14",
+        "pts": 1647104,
+        "first": 1646080,
+        "last": 1648128
+      },
+      {
+        "programme": "jin_shuxian_sp",
+        "shot": "s08",
+        "pts": 923392,
+        "first": 922368,
+        "last": 924416,
+        "labels": [
+          "ice.A2:centreline"
+        ]
+      },
+      {
+        "programme": "jin_shuxian_sp",
+        "shot": "s10",
+        "pts": 1079808,
+        "first": 1078784,
+        "last": 1080832,
+        "labels": [
+          "ice.A2:centreline"
+        ]
+      },
+      {
+        "programme": "jin_shuxian_sp",
+        "shot": "s22",
+        "pts": 1908480,
+        "first": 1908480,
+        "last": 1909504,
+        "labels": [
+          "ice.goal_crease_left"
+        ]
+      }
+    ],
+    "samples": 3,
+    "reference": {
+      "key": "a4377b205800",
+      "sha256": "0ee85188b933922add93366efe84eb157cc57b7a1b62e3e54853af53bb73623b",
+      "cameras": "837173265b1a10e14c974f1748abb02a4d346ac9cc393a9135a4943081190a8f"
+    }
+  }
+}

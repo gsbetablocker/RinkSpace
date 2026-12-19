@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RinkSpace · 花滑运动预测实验</title>
+<style>
+:root{--ink:#112e3a;--soft:#506a73;--ice:#e9f2f2;--teal:#007869;--blue:#425ebe;--line:#d6e2e3;--warm:#af4726}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f8f8;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f3e;color:#f6fbfb;border-top:5px solid #46c1ad;padding:28px 0 34px}
+main,.wrap{max-width:1160px;margin:auto;padding:0 28px}
+.eyebrow{letter-spacing:.15em;font-size:12px;text-transform:uppercase;color:#8ce0ce;font-weight:700}
+h1{font-size:clamp(25px,3.3vw,39px);letter-spacing:-.02em;line-height:1.35;margin:9px 0 12px}
+h2{font-size:21px;line-height:1.4;margin:0 0 8px}
+p{margin:6px 0}header p{color:#daeaee}
+small,.note{font-size:13px;color:var(--soft)}.note{margin:0 0 16px}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:22px 0 16px}
+button,select{font:inherit;border-radius:7px;padding:6px 11px;border:1px solid #bbcfd2;color:var(--ink);background:white;cursor:pointer}
+button[aria-pressed=true]{background:#125962;border-color:#125962;color:#fff}
+button:hover,select:hover{border-color:#127a6c}button:focus-visible,select:focus-visible{outline:3px solid #61a999}
+section{background:white;border:1px solid var(--line);border-radius:13px;margin:0 0 17px;padding:23px 26px;break-inside:avoid}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.lead{background:#e4f4ef;border:1px solid #bfded7;padding:18px 24px;border-radius:12px;margin-bottom:17px}
+.lead h2{font-size:23px;color:#0d6056}
+.split section{min-width:0}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #e3ebec}
+th:first-child,td:first-child{text-align:left;padding-left:4px}
+th{font-weight:500;font-size:13px;color:#526872;background:#f5f9fa}
+tr:last-child td{border:none}tr:hover td{background:#f2f6f7}
+.tuned{font-weight:700;color:var(--teal)}.direct{color:var(--blue);font-weight:700}
+.gain{color:var(--teal)}.loss{color:var(--warm)}
+.bar{height:12px;min-width:55px;width:100%;background:#edf3f4;border-radius:3px}
+.bar span{display:block;height:100%;background:#8fa9b2;border-radius:3px}
+.tuned span{background:var(--teal)}.direct span{background:var(--blue)}
+legend{font-size:13px;color:var(--soft)}.spread{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+a{color:#006f65;text-underline-offset:3px} footer{padding:10px 0 38px;color:var(--soft)}
+details{margin:15px 0}summary{font-weight:600;cursor:pointer}
+@media(max-width:940px){.split{display:block}main,.wrap{padding:0 15px}section{padding:17px}th,td{padding:9px 10px}}
+@media print{body{background:white;font-size:10pt}header{background:white;color:var(--ink);padding:8px 0}header p,.eyebrow{color:var(--ink)}
+section{border:0;padding:9px 0}.split{display:block}button[aria-pressed=false],select,footer{display:none}th,td{padding:5px}.scroll{overflow:visible}*{print-color-adjust:exact}}
+</style>
+<header><div class="wrap">
+<div class="eyebrow">RinkSpace &nbsp; / &nbsp; Motion JEPA &nbsp; · &nbsp; Local experiment</div>
+<h1>遮住双腿后，能把冰鞋找回来吗？</h1>
+<p id="context"></p>
+</div></header>
+<main>
+<nav id="cases" aria-label="选择测试任务"></nav>
+<div class="lead" aria-live="polite"><h2 id="headline"></h2><div id="takeaway"></div></div>
+<section>
+<div class="spread"><h2>鞋体原点的三维误差</h2><small>单位为毫米，越低越好</small></div>
+<p class="note" id="description"></p>
+<div class="scroll" id="overview"></div>
+<p class="note" style="margin:15px 0 0">主指标先算每位选手的平均欧氏距离，再给各位选手相同权重。中位数、P95 和超过 100 mm 的比例汇总所有被遮挡的鞋与曝光，包括各次重复实验。每次先算误差，再取平均。</p>
+</section>
+<section>
+<h2>逐位选手对照</h2>
+<p class="note">每折用其余选手训练，表中选手的整套节目只用于当折测试。末列比较 JEPA 微调和延长训练的直接预测，两者的参数更新次数相同。</p>
+<div class="scroll" id="folds"></div>
+</section>
+<section><h2>按节目动作区间查看</h2>
+<p class="note">按缺口中点的节目标签分组。这里各窗口等权，跳跃区间含进出衔接。少量片段对该组均值的影响较大。</p>
+<div class="scroll" id="groups"></div></section>
+<div class="split">
+<section><h2>重复训练能否复现</h2>
+<p class="note">每个随机种子使用相同的测试分组和遮挡位置。</p>
+<div class="scroll" id="seeds"></div></section>
+<section><h2>微调与延长训练的差距</h2>
+<p class="note">每次都在相同窗口比较，逐次统计各折均值的变化。</p>
+<p id="variation"></p>
+<p>不同随机种子反映初始化和训练顺序带来的波动。重复实验仍然来自同一批节目。</p>
+</section>
+</div>
+<section>
+<div class="spread"><h2>回到原片定位误差</h2>
+<select id="order" aria-label="误差排序"><option value="max">JEPA 误差最大</option><option value="worse">JEPA 相对退步最多</option><option value="better">JEPA 相对改善最多</option></select></div>
+<p class="note" id="where"></p>
+<div class="scroll" id="examples"></div>
+</section>
+<section><h2>实验口径</h2>
+<p>测试时人工遮挡登记轨迹，用同一段原有三维运动计算恢复误差。合格窗口会避开切镜、存疑时间步、标记为待复查或下肢推断的帧。因此，这里衡量的是对已有拟合的恢复能力。真实遮挡中的左右腿身份、冰刀触冰和绝对三维精度还需另行核对。</p>
+<p id="methods"></p>
+<details><summary>查看训练配置与输出说明</summary><p id="runtime"></p>
+<p>网络接收可见的运动、两种几何候选、遮挡位置与持续时间。它预测相对世界坐标基线的偏移，并可混入随骨盆移动的候选。输入排除接触概率、质心、节目身份、时间戳和动作标签。每次训练采用最后一个检查点。</p>
+<p>每折目录的 fit.json 包含训练过程和文件哈希，predictions.npz 保存局部坐标系的预测偏移。对应 reference 文件保留原始 PTS、片段和参考值。定量误差单位为毫米，数组坐标和偏移单位为米。</p></details>
+</section>
+<footer class="spread"><span>RinkSpace · 本地复核</span>
+<span><a href="metrics.json">全部指标</a>　<a href="folds.csv">各折与种子</a>　<a href="windows.csv">窗口与 PTS</a>　<a href="protocol.json">输入与配置</a></span></footer>
+</main>
+<script>
+const [run,rows]=/*DATA*/;
+const $=id=>document.getElementById(id);
+const names={both_05:'双腿 0.1 s',both_10:'双腿 0.2 s',both_15:'双腿 0.3 s',both_20:'双腿 0.4 s',both_30:'双腿 0.6 s',left_15:'左腿 0.3 s',right_15:'右腿 0.3 s',future_10:'未来 0.2 s'};
+const group={spin:'旋转',step:'步法',element:'跳跃区间',other:'其余'};
+const f=x=>Number(x).toFixed(2);
+const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const td=x=>'<td>'+x+'</td>';
+function delta(x){return '<span class="'+(x>0?'gain':'loss')+'">'+(x>0?'降低 ':'增加 ')+f(Math.abs(x))+'</span>'}
+function table(id,headers,data){
+ $(id).innerHTML='<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+ data.map(r=>'<tr>'+r.map(td).join('')+'</tr>').join('')+'</tbody></table>';
+}
+const picks=run.cases[run.primary].windows;
+$('context').textContent=run.athletes.length+' 套短节目　 /　'+run.frames.toLocaleString('en-US')+' 个曝光　 /　'+picks+' 个互不重叠的测试窗口　 /　'+run.seeds.length+' 个随机种子';
+$('methods').textContent='每段 2 秒，训练候选步长 0.2 秒，测试窗口互不重叠。直接预测训练 '+run.epochs+' 轮，延长对照共 '+2*run.epochs+' 轮。JEPA 用完整动作的移动平均教师网络提供目标表征，先预训练 '+run.epochs+' 轮，再冻结或微调编码器训练 '+run.epochs+' 轮。输入信息和测试窗口对各学习方法一致。';
+$('runtime').textContent=run.device+'，每批 '+run.batch+' 段。预测网络 '+run.params.toLocaleString('en-US')+' 个参数。全套训练与评估用时 '+(run.training.seconds/60).toFixed(1)+' 分钟。PyTorch 峰值分配显存 '+(run.training.peak_torch_bytes/2**30).toFixed(2)+' GiB。';
+let current=run.primary;
+function examples(){
+ const how=$('order').value;
+ const rank=w=>how==='max'?w.tuned:how==='better'?w.direct_long-w.tuned:w.tuned-w.direct_long;
+ const list=rows.filter(w=>w.case===current).sort((a,b)=>rank(b)-rank(a)).slice(0,6);
+ $('where').textContent='显示 6 段。每行按被遮挡时段和脚取平均，原片帧号从零开始。PTS 时基为 '+list[0].tb_num+'/'+list[0].tb_den+' 秒。';
+ table('examples',['选手','镜头','区间','原片秒','帧号','首帧 PTS','直接预测延长','JEPA 微调'],list.map(w=>[escape(w.athlete),escape(w.shot),escape(w.element||'—'),w.source_s.toFixed(3),w.start_frame+'–'+w.end_frame,w.first_pts,f(w.direct_long),f(w.tuned)]));
+}
+function display(key){
+ current=key;
+ for(const b of $('cases').querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.case===key));
+ const c=run.cases[key],m=c.methods,g=c.comparisons.direct_long,fw=key==='future_10',n=run.athletes.length;
+ const labels={world:fw?'匀速外推':'世界坐标三次插值',pelvis:fw?'骨盆相对运动外推':'随骨盆三次插值',direct:'直接预测 · '+run.epochs+' 轮',direct_long:'直接预测 · '+run.epochs*2+' 轮',frozen:'JEPA · 冻结',tuned:'JEPA · 微调'};
+ $('headline').textContent=names[key]+'　JEPA 微调的平均误差为 '+f(m.tuned.mean)+' mm';
+ $('takeaway').textContent='直接预测训练 '+run.epochs+' 轮的平均误差为 '+f(m.direct.mean)+' mm，延长至 '+2*run.epochs+' 轮为 '+f(m.direct_long.mean)+' mm。相同训练步数下，JEPA 在 '+g.skaters_won+' / '+n+' 位选手、'+g.windows_won+' / '+c.windows+' 个测试窗口上误差更低。';
+ $('description').textContent=(fw?'最后 10 帧所有状态均隐藏，预测不读取后续的骨盆与上身。末帧单列第 10 帧误差。':'连续隐藏指定侧的膝、踝、脚和整鞋，允许观察骨盆、上身及遮挡前后。')+' 每次共比较 '+c.points_per_seed.toLocaleString('en-US')+' 个鞋体位置。';
+ const max=Math.max(...run.methods.map(k=>m[k].mean));
+ const headers=['方法','均值对比','选手等权均值','中位数','P95','超过 100 mm'];
+ if(fw) headers.push('末帧');
+ table('overview',headers,run.methods.map(k=>{
+  const a=m[k],cls=k==='tuned'?'tuned':k==='direct_long'?'direct':'';
+  const parts=['<span class="'+cls+'">'+labels[k]+'</span>','<div class="bar '+cls+'"><span style="width:'+a.mean/max*100+'%"></span></div>','<b class="'+cls+'">'+f(a.mean)+'</b>',f(a.median),f(a.p95),f(a.over100)+'%'];
+  if(fw) parts.push(f(a.last)); return parts;
+ }));
+ table('folds',['测试选手','窗口','世界坐标','随骨盆','直接预测','延长训练','JEPA 冻结','JEPA 微调','误差变化'],
+ run.athletes.map((a,i)=>[escape(a),run.test_windows[i],...run.methods.map(k=>f(m[k].by_fold[i])),delta(g.skaters_mm[i])]));
+ table('seeds',['种子','直接预测','延长训练','JEPA 微调','误差变化'],run.seeds.map((s,i)=>[s,f(m.direct.by_seed[i]),f(m.direct_long.by_seed[i]),f(m.tuned.by_seed[i]),delta(g.seeds_mm[i])]));
+ table('groups',['区间','窗口','世界坐标','随骨盆','直接预测','延长训练','JEPA 冻结','JEPA 微调'],Object.entries(c.groups).map(([k,v])=>[group[k],v.count,...run.methods.map(m=>f(v.pooled[m]))]));
+ const wins=g.seeds_mm.filter(v=>v>0).length;
+ $('variation').textContent='共 '+run.seeds.length+' 次重复，JEPA 微调在其中 '+wins+' 次平均误差较低。汇总后，JEPA 微调相对延长训练的直接预测，平均误差'+(g.reduction_mm>0?'降低':'增加')+' '+f(Math.abs(g.reduction_mm))+' mm，幅度为 '+f(Math.abs(g.reduction_pct))+'%。';
+ examples();
+}
+for(const [k,v] of Object.entries(names)){
+ const b=document.createElement('button'); b.textContent=v;b.dataset.case=k;b.onclick=()=>display(k);$('cases').appendChild(b);
+}
+$('order').onchange=examples;
+display(current);
+</script>
+</html>

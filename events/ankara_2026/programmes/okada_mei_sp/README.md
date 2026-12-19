@@ -19,7 +19,19 @@
 
 ## 人体与足鞋结果
 
-### 2026-12-16 暂定最终版 `b30704a0b485`（`v4_local_b10d_p0_fix`）
+### 2026-12-17 原片复查版 `25c5cd00ff7c`
+
+[当前登记](body_provisional_final_1217b.json) · [五套验收](../../SOURCE_REVIEW_1217.md) · [本地回放](START_LATEST_3D.cmd)
+
+原片 8329 个曝光。逐段对照前版 145 帧复查标记及跳跃衔接，共 212 帧。修正幅度超过 1 mm 的曝光共 274 帧。保留前版标记和大幅调整的相邻帧，共 186 帧提示存疑，102 帧下肢推断。接触先验沿用原始拟合。遮挡、手与鞋重叠、左右身份、深度和尺度仍影响估计。全程提供连续水平速度，存疑帧不用于峰值筛选。 原生与网页插值分别按 0.1 ms 核验 1665601 个时刻，整鞋最低 -1.82 和 -1.82 mm，未检出越过 −3 mm 筛查线。
+
+### 2026-12-17 复查前版本 `deb1e895b4aa`
+
+[前版登记](body_provisional_final_1217.json) · [五套验收](../../REVALIDATION_1217.md) · [本地回放](START_LATEST_3D.cmd)
+
+原片 8329 个曝光。保留全片原始观测拟合，约束局部姿态与鞋刀。原生模型与网页插值各按 0.1 ms 采样 1665601 次，未检出双鞋网格穿越、受检骨轴穿越、手臂或对侧腿骨轴与鞋具相交。整鞋最低顶点相对模型冰面分别为 -1.817 和 -1.818 mm。网页按原片曝光播放，帧间检查采用线性位移和四元数球面插值。相对 12 月 16 日登记版，单关节最大改动 27.3 cm。较大改动、腕点跳变、复查片段和相邻曝光共 145 帧标记姿态复查，另有 102 帧下肢推断，两类可重叠。接触概率沿用源拟合先验，遮挡下的左右身份、深度、实际触冰与绝对尺度仍不确定。
+
+### 2026-12-16 前版 `b30704a0b485`（`v4_local_b10d_p0_fix`）
 
 2026 年 12 月 16 日，用户将 `b30704a0b485`（运行目录 `runs/v4_local_b10d_p0_fix/`）指定为冈田芽衣短节目人体与整鞋双刃轨迹的新**暂定最终版**，替换 2026-12-15 前版 `5d7fa230fbf2`（作为 `previous_registration` 原件保留）。[暂定最终版登记](body_provisional_final_1216.json)（运动包 [`body_provisional_final_1216.npz`](body_provisional_final_1216.npz)，`SHA-256 = b30704a0b485e0c482270bfb84bf42455b3a30daae216f75d0a34cee09ab452b`）在冻结相机 [`camera_lane4_side_1118.npz`](camera_lane4_side_1118.npz) 与共同冰场 `lane4_side_1118` 上覆盖 `S01–S09`（原片 `00:22.120–03:08.680`，`PTS 283136..2415104`，共 `8,329` 帧零留出），SMPL-X 中性裸足网格身高 `152.67 cm`。默认 [3D 回放](START_LATEST_3D.cmd)、[全节目 3D 播放](START_REFITTED_3D.cmd)、[当前回放与参数索引](../../body_fit_continuation.json)与[连续轨迹查询](../../../../calibration/program_tracking/body_tracking/registered_motion.py)均已绑定该版本。[声明式精修配置](analytics_refinement_v4.json) · [动作事件定义](body_events_v4.json) · [前版局部精修配置](local_refinement_v4.json)
 

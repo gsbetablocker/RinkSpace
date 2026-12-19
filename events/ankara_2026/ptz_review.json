@@ -1,0 +1,65 @@
+{
+  "schema": "rinkspace.ptz-review/1",
+  "existing": [
+    {
+      "job": "ptz_batch.json",
+      "output": "auto_1217_l3",
+      "visits": "combined_visits.csv",
+      "history": "lineage_changes.csv",
+      "supplement": [
+        "supplement_windows.csv",
+        "displaced_windows.csv"
+      ],
+      "identity": "identity_routes.csv"
+    },
+    {
+      "job": "programmes/stefania_gladki_fs/ptz_reconstruct.json",
+      "output": "auto_1217_fs2",
+      "reference": "shared_calibration/physical01/queue.csv"
+    }
+  ],
+  "fresh": [
+    {
+      "job": "programmes/jin_shuxian_fs/ptz_reconstruct.json",
+      "output": "review_1217_b"
+    }
+  ],
+  "benchmark": "ptz_acceptance.json",
+  "challenges": [
+    {
+      "programme": "stefania_gladki_fs",
+      "shot": "s11",
+      "reason": "ice_vs_blue",
+      "material": "ice.B2:segment0/centre",
+      "first_pts": 2264576,
+      "last_pts": 2443264,
+      "panel": "Ad4",
+      "min_dual": 647
+    },
+    {
+      "programme": "chen_xi_jin_sp",
+      "shot": "s10",
+      "reason": "ring_contour",
+      "material": "ice.R2:inner",
+      "first_pts": 1216768,
+      "last_pts": 1220352,
+      "independent": true
+    },
+    {
+      "programme": "stefania_gladki_fs",
+      "shot": "s08",
+      "reason": "flow",
+      "material": "",
+      "first_pts": 1677568,
+      "last_pts": 1678080
+    },
+    {
+      "programme": "jin_shuxian_sp",
+      "shot": "s22",
+      "reason": "reversal",
+      "material": "middle.x",
+      "first_pts": 1956096,
+      "last_pts": 1956352
+    }
+  ]
+}

@@ -227,7 +227,10 @@ def test_synthetic_programme_analytics_exact_physics() -> None:
 
     # Arc edgework: left foot forward CCW arc => LFO should dominate curved glide
     ew = report["skating_quality"]["edgework"]
-    assert ew["four_edges_pct"]["FO"] > 40.0
+    # Exclude near-axial windows even on a known arc. Never fill their sign from curvature.
+    assert 30.0 < ew["four_edges_pct"]["FO"] < 40.0
+    assert ew["four_edges_pct"]["neutral_or_flat"] > 60.0
+    assert all(ew["four_edges_pct"][k] == 0 for k in ("FI", "BO", "BI"))
     assert ew["physics_consistency"]["deep_edge_gt10deg_sign_agreement_pct"] > 95.0
 
     # JSON serialization & offline HTML rendering
@@ -287,7 +290,15 @@ def test_rbo_backward_edge_and_twizzle_detection() -> None:
     assert ew["four_edges_pct"]["BO"] > 42.0
     assert ew["four_edges_pct"]["FI"] > 38.0
     fw = report["skating_quality"]["footwork_and_turns"]
-    assert fw["classification_summary"]["twizzle"] >= 1
+    assert fw["classification_summary"]["twizzle"] == 0  # Only 540 degrees.
+    assert fw["classification_summary"]["multi_turn_or_slow_twizzle"] >= 1
+    # Increase the same travelling rotation to 2.5 turns.
+    extra = np.clip((t - 8.0) / 0.8, 0, 1) * (2 * np.pi)
+    spin = Rotation.from_euler("z", extra[:, None]).as_matrix()
+    be[:] = be[:, :, 1:2] + np.einsum("nij,nfkj->nfki", spin, be - be[:, :, 1:2])
+    lq[:, 0] = Rotation.from_euler("z", (blade_yaw + extra)[:, None]).as_quat()
+    report = build_programme_report(packet, {}, programme_id="two_turn_threshold")
+    assert report["skating_quality"]["footwork_and_turns"]["classification_summary"]["twizzle"] == 1
 
 
 def test_pointed_toe_one_foot_and_suction_tier_demotion() -> None:
@@ -782,7 +793,8 @@ def test_footwork_isu_turns_mohawk_choctaw_clusters_and_crossover_filter() -> No
         skate_world_origin_m=O_sk,
         contact_state_probabilities=cp,
     )
-    rep = build_programme_report(pkt, {}, programme_id="isu_footwork_unit_test")
+    events = {"step_sequences": [{"range": [0., 1.e6]}]}
+    rep = build_programme_report(pkt, events, programme_id="isu_footwork_unit_test")
     fw = rep["skating_quality"]["footwork_and_turns"]
     cs = fw["classification_summary"]
     evs = fw["events"]
@@ -806,7 +818,7 @@ def test_footwork_isu_turns_mohawk_choctaw_clusters_and_crossover_filter() -> No
     assert cs["mohawk"] == 1
     assert ev_by_kind["choctaw"]["foot"] == "L→R"
     assert ev_by_kind["choctaw"]["edge_change_detected"] is True
-    assert ev_by_kind["choctaw"]["is_difficult_isu"] is True
+    assert ev_by_kind["choctaw"]["is_difficult_candidate"] is True
     assert ev_by_kind["mohawk"]["foot"] == "R→L"
     assert ev_by_kind["mohawk"]["edge_change_detected"] is False
 
@@ -876,12 +888,12 @@ def test_edgework_los_fusion_turn_split_and_t3_slip() -> None:
     ed0 = rep_no_cam["skating_quality"]["edgework"]
     assert ed0["decoupled_kinematic_vs_geometric"] is True
     assert ed0["los_weighted_fusion"] is False
-    assert ed0["tier"] == "T1"
+    assert ed0["tier"] == "T3"
     assert ed0["deep_edge_gt20_pct"] > 80.0  # pure trajectory arctan(v^2*k/g) ~ 25.7 deg
     assert ed0["skate_geometric_roll"]["boot_deep_edge_gt20_pct"] == 0.0  # pure 3D boot roll (vertical O_sk -> 0 deg!)
     assert ed0["four_edges_pct"]["FI"] > 60.0  # without LOS camera info, corrupted -10 deg 3D body lean flips O/I to FI
 
-    # Place camera directly along -v_left so |v_left · LOS| ~ 1.0 (pure depth lean!) -> LOS sign disambiguation restores true LFO!
+    # Place camera directly along -v_left so |v_left · LOS| ~ 1.0 (pure depth lean!) -> ambiguous depth must not be filled from curvature.
     cam_centers = np.zeros((n, 3), dtype=np.float64)
     for i in range(n):
         v_left = np.array([-np.sin(psi[i]), np.cos(psi[i]), 0.0])
@@ -890,10 +902,11 @@ def test_edgework_los_fusion_turn_split_and_t3_slip() -> None:
     ed1 = rep_cam["skating_quality"]["edgework"]
     assert rep_cam["provenance"]["has_camera_los"] is True
     assert ed1["los_weighted_fusion"] is False
-    assert ed1["los_sign_disambiguation_pct"] > 70.0
+    assert ed1["los_unresolved_pct"] > 70.0
     assert ed1["deep_edge_gt20_pct"] > 80.0
     assert ed1["skate_geometric_roll"]["boot_deep_edge_gt20_pct"] == 0.0
-    assert ed1["four_edges_pct"]["FO"] > 60.0
+    assert ed1["four_edges_pct"]["FO"] == 0.0
+    assert ed1["four_edges_pct"]["neutral_or_flat"] > 70.0
     assert ed1["curve_direction_pct"]["left_ccw"] > 80.0
     assert "in_turn_transition" in ed1["four_edges_pct"]
     assert ed1["carving_alignment_t3"]["tier"] == "T3"
@@ -1296,11 +1309,13 @@ def test_stream_drop_physical_clock_d1() -> None:
     assert rep_nodrop["jumps"][0]["ballistic_rms_mm"] > 10.0
     assert rep_nodrop["overview"]["peak_speed"]["value"] > 18.8
 
-    # With stream_drop_mask: exact parabola RMS (< 2 mm), exact air time (~0.52 s), smooth 18.0 km/h speed!
+    # Image anomalies exclude nearby peaks without altering PTS or concealing ballistic residuals.
     rep_drop = build_programme_report(pkt, events, programme_id="d1_with_drop", stream_drop_mask=drops)
     assert rep_drop["provenance"]["stream_drop_frames_count"] == 2
-    assert rep_drop["jumps"][0]["ballistic_rms_mm"] < 2.0
-    assert abs(rep_drop["jumps"][0]["metrics"]["flight_time"]["value"] - T_true) < 0.025
+    assert rep_drop["jumps"][0]["ballistic_rms_mm"] == rep_nodrop["jumps"][0]["ballistic_rms_mm"]
+    assert "image_step" in rep_drop["jumps"][0]["quality_flags"]
+    assert rep_drop["jumps"][0]["metrics"]["flight_time"]["tier"] == "T3"
+    assert rep_drop["jumps"][0]["metrics"]["flight_time"]["value"] == rep_nodrop["jumps"][0]["metrics"]["flight_time"]["value"]
     assert abs(rep_drop["overview"]["peak_speed"]["value"] - 18.0) < 0.6
 
 
@@ -1399,14 +1414,17 @@ def test_multiframe_drop_clock_d1b() -> None:
     pkt.update(pts=pts, pelvis_world_m=P, local_quaternion=lq, blade_endpoints_world_m=be, skate_world_origin_m=O_sk, contact_state_probabilities=cp)
 
     rep_2x_only = build_programme_report(pkt, {}, programme_id="d1b_2x", stream_drop_mask=(mult > 1))
-    assert rep_2x_only["overview"]["peak_speed"]["value"] > 18.8  # 2x under-corrects a 3x double drop!
+    assert not rep_2x_only["speed_series"]["valid"][100]
 
     rep_3x = build_programme_report(pkt, {}, programme_id="d1b_3x", stream_drop_mult=mult)
     assert rep_3x["provenance"]["stream_drop_frames_count"] == 1
     assert abs(rep_3x["overview"]["peak_speed"]["value"] - 18.0) < 0.5
     # Master programme duration must remain strictly anchored to native PTS (4.00 s, NOT inflated to 4.04 s)
     assert rep_3x["provenance"]["duration_s"] == 4.00
-    assert rep_3x["provenance"]["physical_kinematic_duration_s"] == 4.04
+    assert rep_3x["provenance"]["physical_kinematic_duration_s"] == 4.00
+    assert rep_3x["provenance"]["inferred_extra_time_s_not_applied"] == .04
+    assert rep_3x["speed_series"] == rep_2x_only["speed_series"]
+    assert not any(rep_3x["speed_series"]["peak_pool"][84:116])
     seg3 = rep_3x["segmentation"]
     assert round(seg3["spin_duration_s"] + seg3["stationary_duration_s"] + seg3["active_skating_duration_s"], 2) == seg3["total_duration_s"]
     # a_tan differentiated on t_phys produces 0 false pushes on constant-speed glide across a 3x drop
@@ -1617,6 +1635,12 @@ def test_p1_combo_float_gap_strict_loop_forward_spin_accel_and_passive_decel() -
         ],
     }
     cam_centers = np.tile(np.array([sp_ctr[0], sp_ctr[1] - 25.0, 2.0]), (n, 1))
+    # A depth-aligned exit is unresolved even on a synthetic loop.
+    oblique = build_programme_report(pkt, events, programme_id="loop_depth", camera_centers_m=cam_centers)
+    assert oblique["skating_quality"]["footwork_and_turns"]["classification_summary"]["loop"] == 0
+    # Test the positive case with lean transverse to the viewing direction on the loop.
+    mask = (t >= 6.0) & (t < 9.0)
+    cam_centers[mask, :2] = P[mask, :2] + 25 * np.column_stack([np.cos(psi[mask]), np.sin(psi[mask])])
     rep = build_programme_report(pkt, events, programme_id="p1_all_checks", camera_centers_m=cam_centers)
 
     # P1-5: 60.96 -> 62.56 IEEE-754 gap groups 3F+3T into combo and suppresses 3T prep telegraphing!
@@ -1647,7 +1671,8 @@ def test_p1_combo_float_gap_strict_loop_forward_spin_accel_and_passive_decel() -
     assert fg["value"] is None or fg["value"] >= 0.0
     html = render_report_html(rep)
     assert "姿间顺时提速比" in html
-    assert "实测 3D 鞋刀几何深刃占比" in html
+    assert "模型鞋刀横滚占比" in html
+    assert "实测 3D 鞋刀" not in html
 
 
 def test_p2_cli_programme_analytics_and_auto_glide_windows(tmp_path) -> None:
@@ -1990,6 +2015,15 @@ def test_a1_a6_b1_b3_biomechanics_calibrations() -> None:
 
     # A2: Landing speed captures single-blade flow (~10.1 km/h), NOT post-5.34s push (18.7 km/h), and far-LOS distance/angle demote to T3!
     assert j["metrics"]["entry_exit_speed"]["exit_kmh"] < 13.0
+    # An uncertain landing retains the window's speed but loses the
+    # single-foot retention statistic.
+    mask = np.zeros(n, dtype=bool)
+    mask[j["landing_frame"]:j["landing_frame"]+20] = True
+    no_exit = build_programme_report(dict(pkt, geometry_review_mask=mask), events, programme_id="reviewed_landing", camera_centers_m=cam_centers)
+    flow = no_exit["jumps"][0]["metrics"]["entry_exit_speed"]
+    assert flow["value"] is None and flow["exit_kmh"] is None
+    assert flow["landing_window_kmh"] == j["metrics"]["entry_exit_speed"]["landing_window_kmh"] > 0
+    assert no_exit["jump_elements"][0]["speed_chain_kmh"]["landing_window_kmh"] == flow["landing_window_kmh"]
     assert j["metrics"]["horizontal_distance"]["tier"] == "T3"
     assert j["metrics"]["takeoff_angle_deg"]["tier"] == "T3"
 
@@ -2013,3 +2047,64 @@ def test_a1_a6_b1_b3_biomechanics_calibrations() -> None:
     vl = rep["spatial_and_3d_expression"]["vertical_levels"]["levels_pct"]
     assert vl["low_sit_or_lunge"] > 5.0
     assert vl["ice_level_kneel_or_slide"] == 0.0
+
+
+def test_visibility_timing_and_local_repairs_cannot_create_peaks():
+    packet, events, cameras = _synthetic_programme()
+    n = len(packet["pts"])
+    packet["geometry_review_mask"] = np.zeros(n, bool)
+    packet["source_lower_body_inferred"] = np.zeros(n, bool)
+    packet["source_lower_body_inferred"][130:151] = True
+    packet["geometry_review_mask"][180:191] = True
+    packet["stream_drop_mask"] = np.zeros(n, bool)
+    packet["stream_drop_mask"][110] = True
+    report = build_programme_report(packet, events, camera_centers_m=cameras)
+    series = report["speed_series"]
+    assert series["display"] == "continuous_all_exposures"
+    assert series["valid_scope"] == "analytical_selection_only"
+    assert np.isfinite(series["m_s"]).all()
+    frames = np.asarray(report["timeline"]["frame_idx"])
+    assert frames[0] == 0 and frames[-1] == len(series["m_s"]) - 1
+    changes = np.flatnonzero(np.diff(series["valid"]))
+    assert set(np.r_[changes, changes + 1]).issubset(frames)
+    np.testing.assert_array_equal(report["timeline"]["speed_review"], ~np.array(series["valid"])[frames])
+    np.testing.assert_allclose(
+        report["timeline"]["speed_kmh"], np.asarray(series["m_s"])[frames] * 3.6, atol=.00501
+    )
+    assert not any(series["valid"][100:124])
+    assert not any(series["valid"][130:151])
+    assert not any(series["peak_pool"][180:191])
+    peak = report["overview"]["peak_speed"]
+    speeds = np.array(series["m_s"])
+    allowed = np.array(series["peak_pool"])
+    assert peak["frame"] == np.argmax(np.where(allowed, speeds, -np.inf))
+    assert abs(peak["value"] - speeds[peak["frame"]] * 3.6) <= 0.051
+    tl = report["timeline"]
+    for index, frame in enumerate(tl["frame_idx"]):
+        if packet["source_lower_body_inferred"][frame] or packet["geometry_review_mask"][frame]:
+            assert tl["support_display_state"][index] == 6
+            assert not tl["edge_valid"][index]
+
+
+def test_unusable_speed_window_has_no_peak():
+    packet, events, cameras = _synthetic_programme()
+    packet["source_lower_body_inferred"] = np.ones(len(packet["pts"]), bool)
+    report = build_programme_report(packet, events, camera_centers_m=cameras)
+    peak = report["overview"]["peak_speed"]
+    assert peak["frame"] is None and peak["value"] is None
+    assert report["provenance"]["peak_sample_count"] == 0
+    json.dumps(report, allow_nan=False)
+
+
+def test_supplied_inputs_fail_closed_on_mismatched_camera(tmp_path):
+    import pytest
+    from rinkspace.programme_analytics import compute_report_from_files
+
+    packet, _, _ = _synthetic_programme()
+    packet["camera_sha256"] = "a" * 64
+    motion = tmp_path / "motion.npz"
+    np.savez(motion, **packet)
+    bad = tmp_path / "camera.json"
+    bad.write_text(json.dumps({"camera": {"sha256": "b" * 64}}), encoding="utf8")
+    with pytest.raises(ValueError, match="Camera registration"):
+        compute_report_from_files(motion, camera_reg_json=bad)

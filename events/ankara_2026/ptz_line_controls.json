@@ -1,0 +1,78 @@
+{
+  "schema": "rinkspace.ptz-line-controls/1",
+  "calibration": {
+    "root": "events/ankara_2026/calibration/joint227_native_1206",
+    "solution": {
+      "path": "material_fixed.npz",
+      "sha256": "5183acd43c47a835f388cad1fff1bd9f4978711c7e4e50c4e3a35f514ce4a4ef"
+    },
+    "dataset": {
+      "path": "observations/dataset_manifest.json",
+      "sha256": "23ab6395c66bae0f5eacfadda7b123851d72b3010eb77a16eb721cd3071404d4"
+    },
+    "review": {
+      "path": "checked_exposures.csv",
+      "sha256": "3e5a622e50517b17f5d9097251602e9d05ac591364fe85374c9e437df5f2480e"
+    },
+    "mounts": [
+      "main",
+      "secondary",
+      "end"
+    ],
+    "hud": [
+      [
+        0,
+        0,
+        600,
+        253
+      ],
+      [
+        1550,
+        0,
+        1920,
+        150
+      ],
+      [
+        1440,
+        875,
+        1920,
+        1080
+      ]
+    ]
+  },
+  "stride": 4,
+  "focus": [
+    "ice.B1:segment0",
+    "ice.lane2:F_transverse",
+    "ice.lane2:edge2"
+  ],
+  "carriers": [
+    "ice.B1:segment0",
+    "ice.C:segment0",
+    "ice.B2:segment0"
+  ],
+  "transverse": [
+    "ice.lane1:F_transverse",
+    "ice.lane2:F_transverse",
+    "ice.lane3:F_transverse",
+    "ice.lane4:F_transverse"
+  ],
+  "nearby": [
+    "ice.lane2:edge0",
+    "ice.lane3:edge2",
+    "ice.lane1:edge0",
+    "ice.house_connection_F2_R2:segment0",
+    "ice.house_connection_F3_R3:segment0"
+  ],
+  "metric": "metric/step4/metric/F3",
+  "views": [
+    "inga_gurgenidze_sp/776704",
+    "inga_gurgenidze_sp/800256",
+    "inga_gurgenidze_sp/1926656",
+    "jessica_jurka_sp/2132224",
+    "F144",
+    "F206",
+    "F164",
+    "F145"
+  ]
+}

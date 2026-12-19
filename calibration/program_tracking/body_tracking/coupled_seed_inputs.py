@@ -42,6 +42,24 @@ def shape_at_stature(betas, target):
     return fit.x.astype(np.float32)
 
 
+def subject_shape(events_path, stature, initial):
+    """Bind a previous shape for the same subject without reading any pose or root history."""
+    reference = stature.get("shape_reference")
+    if not reference:
+        return shape_at_stature(initial, float(stature["metres"]))
+    path = (events_path.parent / reference["path"]).resolve()
+    if _sha256(path) != reference["sha256"]:
+        raise ValueError("Changed subject reference")
+    with np.load(path, allow_pickle=False) as z:
+        shared = z["betas"].astype(np.float32)
+        height = float(z["stature_barefoot_m"])
+    if shared.shape != (10,) or not np.all(np.isfinite(shared)) or not np.isclose(
+        height, float(stature["metres"]), rtol=0, atol=1.e-5
+    ):
+        raise ValueError("Invalid subject reference or inconsistent stature")
+    return shared
+
+
 def pack_seed(registration: Path, source: Path, output: Path, events: Path | None = None):
     record, pts, shots, cam = calibration(registration)
     registration_sha = _sha256(registration)
@@ -53,7 +71,7 @@ def pack_seed(registration: Path, source: Path, output: Path, events: Path | Non
         with np.load(source / f"{shots[0]}_smplx_skates.npz") as first:
             if str(first["source_sha256"]) != source_sha or str(first["camera_sha256"]) != camera_sha:
                 raise ValueError("Body shape seed belongs to another registration")
-            shared = shape_at_stature(first["betas"], float(stature["metres"]))
+            shared = subject_shape(events, stature, first["betas"])
         fitted = output.parent / "stature_seed"
         fitted.mkdir(parents=True, exist_ok=True)
         refine(source, cam, pts, cam.shot_ids, shots, record, [], False, False,
@@ -158,7 +176,8 @@ def pack_seed(registration: Path, source: Path, output: Path, events: Path | Non
                  registration_sha256=registration_sha, seed_paths=seed_paths, seed_sha256=seed_hashes,
                  betas=betas, **shape, mount_local_m=mount, **skate_extra,
                  stature_barefoot_m=height,
-                 stature_method=("shaped_smplx_metric_with_external_working_stature" if stature
+                 stature_method=("same_subject_frozen_smplx_shape" if stature and "shape_reference" in stature
+                                 else "shaped_smplx_metric_with_external_working_stature" if stature
                                  else "uncalibrated_programme_GVHMR_median_betas"),
                  stature_parent_sha256=_sha256(events) if stature else seed_hashes[0],
                  pelvis_world_m=pelvis, local_quaternion=make_quat(local),

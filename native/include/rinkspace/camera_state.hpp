@@ -21,14 +21,24 @@ template<class T> struct MotionRigValue {
     Mat3Value<T> R0;Vec3Value<T> pan,tilt,pivot,lever;T spacing,pupil1,pupil2;
     T fref,radius,cx,cy,eta,cxz,cyz,k10,k11,k20,k21,p1,p2,tau;
     T wide_boundary{};T wide_coefficients[4]{};
+    // Fixed chart extension: full and zero log-f knots, then Brown increments
+    // in powers of (log_f - full). The shutter solver and its AD use this same law.
+    double local_lens[14]{};
     bool valid()const{
         const double p[]={spacing,pupil1,pupil2,fref,radius,cx,cy,eta,cxz,cyz,k10,k11,k20,k21,p1,p2,tau};
         return valid_rotation(R0)&&finite(pan)&&finite(tilt)&&finite(pivot)&&finite(lever)&&finite_array(p,17)&&
-            std::abs(dot(pan,pan)-1)<1e-8&&std::abs(dot(tilt,tilt)-1)<1e-8&&std::abs(dot(tilt,apply(R0,pan)))<1e-8&&fref>0&&radius>0&&finite_scalar(wide_boundary)&&finite_array(wide_coefficients,4);
+            std::abs(dot(pan,pan)-1)<1e-8&&std::abs(dot(tilt,tilt)-1)<1e-8&&std::abs(dot(tilt,apply(R0,pan)))<1e-8&&fref>0&&radius>0&&finite_scalar(wide_boundary)&&finite_array(wide_coefficients,4)&&
+            finite_array(local_lens,14)&&(local_lens[1]>local_lens[0]||
+            (local_lens[0]==0 && local_lens[1]==0));
     }
 };
 using MotionRig=MotionRigValue<double>;
 RS_HD inline MotionRig motion_rig(const double* p,const double* wide=nullptr){MotionRig r{};for(int i=0;i<9;++i)r.R0.a[i]=p[i];r.pan=load3(p+9);r.tilt=load3(p+12);r.pivot=load3(p+15);r.lever=load3(p+18);r.spacing=p[21];r.pupil1=p[22];r.pupil2=p[23];r.fref=p[24];r.radius=p[25];r.cx=p[26];r.cy=p[27];r.eta=p[28];r.cxz=p[29];r.cyz=p[30];r.k10=p[31];r.k11=p[32];r.k20=p[33];r.k21=p[34];r.p1=p[35];r.p2=p[36];r.tau=p[37];if(wide){r.wide_boundary=wide[0];for(int i=0;i<4;++i)r.wide_coefficients[i]=wide[i+1];}return r;}
+inline MotionRig projection_rig(const double* p,size_t n){
+    auto r=motion_rig(p,n>=43?p+38:nullptr);
+    if(n==57)for(int i=0;i<14;++i)r.local_lens[i]=p[43+i];
+    return r;
+}
 inline Status decode_d78_camera(const double* p,double* out){
     // p = global32, R0_seed9, n_seed3, b_seed3, n_tangent1/2 (3 each), f_ref, radius.
     Mat3 seed{};for(int i=0;i<9;++i)seed.a[i]=p[32+i];if(!valid_rotation(seed))return Status::invalid_argument;
@@ -204,6 +214,21 @@ RS_HD inline CameraRange camera_square(CameraRange a){
     return {a.lo<=0&&a.hi>=0?0.:camera_down(std::fmin(a.lo*a.lo,a.hi*a.hi)),camera_up(std::fmax(a.lo*a.lo,a.hi*a.hi))};
 }
 RS_HD inline double camera_abs_upper(CameraRange a){return finite_scalar(a.lo)&&finite_scalar(a.hi)?std::fmax(std::abs(a.lo),std::abs(a.hi)):std::numeric_limits<double>::infinity();}
+// Derivative enclosure throughout the row-time window, including knot crossings.
+RS_HD inline CameraRange local_lens_gradient(const double* p,int i,double logf,double span){
+    if(p[1]<=p[0]||camera_down(logf-span)>=p[1])return {0.,0.};
+    auto x=camera_range(logf,span)-camera_range(p[0]);
+    const auto a=camera_range(p[2+i]),b=camera_range(p[6+i]),c=camera_range(p[10+i]);
+    auto grad=b+camera_range(2)*x*c;
+    if(x.hi<=0)return grad;
+    auto width=camera_range(p[1])-camera_range(p[0]);
+    auto u=x/width;
+    u.lo=std::fmax(0.,u.lo);u.hi=std::fmin(1.,u.hi);
+    const auto v=camera_range(1.)-u;
+    auto w=v*v*v*(camera_range(1.)+u*(camera_range(3.)+camera_range(6.)*u));
+    w.lo=std::fmax(0.,w.lo);w.hi=std::fmin(1.,w.hi);
+    return w*grad-(camera_range(30.)*camera_square(u*v)/width)*(a+x*(b+c*x));
+}
 RS_HD inline double signed_row_speed_bound(const MotionRig& r,const MotionInstant& m,double half,double zd,
         Vec3 velocity,double acceleration,double zoom_rate,double zoom_acceleration,Vec3 span,
         double k1span,double k2span,double p1span,double p2span){
@@ -216,10 +241,10 @@ RS_HD inline double signed_row_speed_bound(const MotionRig& r,const MotionInstan
     const auto p1=camera_range(m.camera.p1,p1span),p2=camera_range(m.camera.p2,p2span);
     const auto zoom=camera_range(zoom_rate,zoom_acceleration*half);
     const CameraRange hinge{std::fmax(0.,camera_down(r.wide_boundary-m.logf-zd*half)),std::fmax(0.,camera_up(r.wide_boundary-m.logf+zd*half))};
-    const auto k1dot=(camera_range(r.k11)-two*camera_range(r.wide_coefficients[0])*hinge)*zoom;
-    const auto k2dot=(camera_range(r.k21)-two*camera_range(r.wide_coefficients[1])*hinge)*zoom;
-    const auto p1dot=(camera_range(0.)-two*camera_range(r.wide_coefficients[2])*hinge)*zoom;
-    const auto p2dot=(camera_range(0.)-two*camera_range(r.wide_coefficients[3])*hinge)*zoom;
+    const auto k1dot=(camera_range(r.k11)-two*camera_range(r.wide_coefficients[0])*hinge+local_lens_gradient(r.local_lens,0,m.logf,zd*half))*zoom;
+    const auto k2dot=(camera_range(r.k21)-two*camera_range(r.wide_coefficients[1])*hinge+local_lens_gradient(r.local_lens,1,m.logf,zd*half))*zoom;
+    const auto p1dot=(camera_range(0.)-two*camera_range(r.wide_coefficients[2])*hinge+local_lens_gradient(r.local_lens,2,m.logf,zd*half))*zoom;
+    const auto p2dot=(camera_range(0.)-two*camera_range(r.wide_coefficients[3])*hinge+local_lens_gradient(r.local_lens,3,m.logf,zd*half))*zoom;
     const auto L=one+k1*r2+k2*r4;
     const auto jyx=two*xy*(k1+two*k2*r2)+two*p1*x+two*p2*y;
     const auto jyy=L+two*y2*(k1+two*k2*r2)+six*p1*y+two*p2*x;
@@ -245,6 +270,13 @@ template<class T,class U> RS_HD inline Status motion_camera_from_values(const Mo
     c.cx=r.cx+r.cxz*out.z;c.cy=r.cy+r.cyz*out.z;c.k1=r.k10+r.k11*out.z;c.k2=r.k20+r.k21*out.z;c.p1=r.p1;c.p2=r.p2;
     const T hinge=tr[2]<r.wide_boundary?T(r.wide_boundary)-tr[2]:T(0),basis=hinge*hinge;
     c.k1+=r.wide_coefficients[0]*basis;c.k2+=r.wide_coefficients[1]*basis;c.p1+=r.wide_coefficients[2]*basis;c.p2+=r.wide_coefficients[3]*basis;
+    const auto p=r.local_lens;
+    if(p[1]>p[0]&&tr[2]<p[1]){
+        const T x=tr[2]-p[0],u=x<=0.?T(0.):x/(p[1]-p[0]),v=T(1.)-u;
+        const T w=v*v*v*(T(1.)+u*(T(3.)+T(6.)*u));
+        T q[4];for(int i=0;i<4;++i)q[i]=w*(p[2+i]+x*(p[6+i]+x*p[10+i]));
+        c.k1+=q[0];c.k2+=q[1];c.p1+=q[2];c.p2+=q[3];
+    }
     out.camera=c;
     const T optics[]={c.fx,c.fy,c.cx,c.cy,c.k1,c.k2,c.p1,c.p2};
     for(int i=0;i<8;++i)if(!finite_scalar(optics[i]))return Status::nonfinite;
@@ -336,13 +368,18 @@ RS_HD inline Status contraction_bound_window(const MotionRig& r,const MotionSpli
     // does not tighten as a rejected window is subdivided. The centre value
     // plus a derivative bound covers the complete interval, including a
     // crossing of the C1 wide-zoom hinge, without changing the lens model.
-    const double k1span=(std::abs(r.k11)*zd+std::abs(r.wide_coefficients[0])*hinge_rate)*half;
-    const double k2span=(std::abs(r.k21)*zd+std::abs(r.wide_coefficients[1])*hinge_rate)*half;
+    double extra[4]{};
+    if(r.local_lens[1]>r.local_lens[0] && m.logf-zd*half<=r.local_lens[1]){
+        for(int i=0;i<4;++i)extra[i]=camera_abs_upper(local_lens_gradient(r.local_lens,i,m.logf,zd*half))*zd;
+    }
+    const double k1span=(std::abs(r.k11)*zd+std::abs(r.wide_coefficients[0])*hinge_rate+extra[0])*half;
+    const double k2span=(std::abs(r.k21)*zd+std::abs(r.wide_coefficients[1])*hinge_rate+extra[1])*half;
     const double k1=std::abs(m.camera.k1)+k1span,k2=std::abs(m.camera.k2)+k2span;
-    const double p1=std::abs(m.camera.p1)+std::abs(r.wide_coefficients[2])*hinge_rate*half;
-    const double p2=std::abs(m.camera.p2)+std::abs(r.wide_coefficients[3])*hinge_rate*half;
+    const double p1=std::abs(m.camera.p1)+(std::abs(r.wide_coefficients[2])*hinge_rate+extra[2])*half;
+    const double p2=std::abs(m.camera.p2)+(std::abs(r.wide_coefficients[3])*hinge_rate+extra[3])*half;
     const double L=1+k1*r2+k2*r2*r2,jyx=2*x*y*(k1+2*k2*r2)+2*p1*x+2*p2*y,jyy=L+2*y*y*(k1+2*k2*r2)+6*p1*y+2*p2*x;
-    const double ybrown=y*L+p1*(r2+2*y*y)+2*p2*x*y,direct=y*(std::abs(r.k11)*r2+std::abs(r.k21)*r2*r2)*zd+hinge_rate*(y*(std::abs(r.wide_coefficients[0])*r2+std::abs(r.wide_coefficients[1])*r2*r2)+std::abs(r.wide_coefficients[2])*(r2+2*y*y)+2*std::abs(r.wide_coefficients[3])*x*y);
+    const double ybrown=y*L+p1*(r2+2*y*y)+2*p2*x*y,direct=y*(std::abs(r.k11)*r2+std::abs(r.k21)*r2*r2)*zd+hinge_rate*(y*(std::abs(r.wide_coefficients[0])*r2+std::abs(r.wide_coefficients[1])*r2*r2)+std::abs(r.wide_coefficients[2])*(r2+2*y*y)+2*std::abs(r.wide_coefficients[3])*x*y)
+        +y*(extra[0]*r2+extra[1]*r2*r2)+extra[2]*(r2+2*y*y)+2*extra[3]*x*y;
     const double fymax=std::exp(m.logf+zd*half-r.eta/2),speed=std::nextafter((fymax*(ybrown*zd+jyx*xp+jyy*yp+direct)+std::abs(r.cyz)*zd)*(1+2e-10)+1e-8,std::numeric_limits<double>::infinity());
     bound=std::abs(r.tau)*speed/(height-1);
     if(directional&&bound>=1-1e-9){
@@ -351,7 +388,7 @@ RS_HD inline Status contraction_bound_window(const MotionRig& r,const MotionSpli
         // absolute-term sum above need not converge when terms cancel.
         const double tight=signed_row_speed_bound(r,m,half,zd,signed_velocity,acceleration_bound,
             signed_zoom_rate,zoom_acceleration_bound,span,k1span,k2span,
-            std::abs(r.wide_coefficients[2])*hinge_rate*half,std::abs(r.wide_coefficients[3])*hinge_rate*half);
+            (std::abs(r.wide_coefficients[2])*hinge_rate+extra[2])*half,(std::abs(r.wide_coefficients[3])*hinge_rate+extra[3])*half);
         bound=std::fmin(bound,std::abs(r.tau)*tight/(height-1));
     }
     const double k1lo=m.camera.k1-k1span,k2lo=m.camera.k2-k2span;

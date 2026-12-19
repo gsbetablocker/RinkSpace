@@ -228,6 +228,9 @@ def render_videos(
     include_zoom: bool = True,
     time_range_s: tuple[float, float] | None = None,
 ) -> dict:
+    from .programme_trajectory_impact import require_trial_clearance
+
+    require_trial_clearance(reg_path, motion_path)
     record, all_pts, _, cam = calibration(reg_path)
     motion = ProgrammeMotion(motion_path)
     all_motion_pts = motion.packet["pts"]
@@ -330,8 +333,56 @@ def render_videos(
     )
 
 
-def export_span_player(reg_path: Path, motion_path: Path, out_dir: Path, span_label: str) -> dict:
+def _span_navigation(record, pts, time_base, current_player, event_path=None):
+    """Load events from the source programme independently of the shared rink mesh."""
+    clock = list(map(int, time_base))
+    if event_path is not None:
+        data = json.loads(Path(event_path).read_text(encoding="utf-8-sig"))
+        if (data.get("programme_id") != record["programme_id"]
+                or data.get("source_sha256") != record["source"]["sha256"]
+                or data.get("source_time_base") != clock):
+            raise ValueError("Navigation programme, source or time base mismatch")
+        events = []
+        for event in data.get("flights", []):
+            events.append(dict(label=event["name"], start_pts=event["takeoff_pts"][0],
+                               end_pts=event["landing_pts"][-1]))
+        for event in data.get("rotations", []):
+            start, end = (Fraction(str(s)) / Fraction(*clock) for s in event["range"])
+            if start.denominator != 1 or end.denominator != 1:
+                raise ValueError("Rotation times must be exact source ticks")
+            events.append(dict(label=event["name"], start_pts=int(start), end_pts=int(end)))
+    else:
+        # A geometry cache may legitimately be from another athlete. Never
+        # borrow their jump list. Only use this programme's verified cache.
+        nav = current_player / "navigation.json"
+        packet = current_player / "player_motion.npz"
+        if not nav.is_file() or not packet.is_file():
+            return []
+        with np.load(packet, allow_pickle=False) as cached:
+            if str(cached.get("source_sha256", "")) != record["source"]["sha256"]:
+                return []
+        data = json.loads(nav.read_text(encoding="utf-8-sig"))
+        if data.get("time_base") != clock:
+            return []
+        events = data.get("events", [])
+    stamps = set(map(int, pts))
+    selected = []
+    for event in events:
+        start, end = event["start_pts"], event["end_pts"]
+        if start > end:
+            raise ValueError("Invalid event order")
+        if pts[0] <= start and end <= pts[-1]:
+            if start not in stamps or end not in stamps:
+                raise ValueError("Navigation outside native exposures")
+            selected.append(event)
+    return sorted(selected, key=lambda event: event["start_pts"])
+
+
+def export_span_player(reg_path: Path, motion_path: Path, out_dir: Path, span_label: str, *, event_path: Path | None = None) -> dict:
     """Export standalone viewer3d bundle + START_<SPAN>_3D.cmd and verify headless playback."""
+    from .programme_trajectory_impact import require_trial_clearance
+
+    require_trial_clearance(reg_path, motion_path)
     from rinkspace.viewer3d.data import ResultCatalog, programme_body_presentation
     from .rebuild_body_geometry import CompactBody
 
@@ -389,8 +440,11 @@ def export_span_player(reg_path: Path, motion_path: Path, out_dir: Path, span_la
     ground[:, 2] = 0.0
 
     fit_hash = _sha256(motion_path)
-    identity_suspect = np.zeros(len(pts), dtype=bool)
-    lower_inferred = np.zeros(len(pts), dtype=bool)
+    identity_suspect = np.asarray(packet.get("source_identity_suspect", np.zeros(len(pts))), bool)
+    # Absence of visibility evidence is distinct from verified visibility.
+    lower_inferred = np.asarray(packet.get("source_lower_body_inferred", np.ones(len(pts))), bool)
+    if lower_inferred.shape != pts.shape or identity_suspect.shape != pts.shape:
+        raise ValueError("Quality flags must align to source exposures")
     write_packet(
         folder / "input.npz",
         pts=pts,
@@ -439,6 +493,13 @@ def export_span_player(reg_path: Path, motion_path: Path, out_dir: Path, span_la
         com_world_mid=state["com"],
         blade_material_world_mid=state["skates"][:, :, 3:],
         source_lower_body_inferred=lower_inferred,
+        source_identity_suspect=identity_suspect,
+        visibility_metadata_present="source_lower_body_inferred" in packet,
+        identity_metadata_present="source_identity_suspect" in packet,
+        source_visibility_unknown=packet.get("source_visibility_unknown", np.full(len(pts), "source_lower_body_inferred" not in packet)),
+        source_identity_unknown=packet.get("source_identity_unknown", np.full(len(pts), "source_identity_suspect" not in packet)),
+        source_geometry_repaired=packet.get("source_geometry_repaired", np.zeros(len(pts), bool)),
+        geometry_review_mask=packet.get("geometry_review_mask", np.zeros(len(pts), bool)),
         window_mask=np.ones(len(pts), dtype=bool),
         body_length_ratio=1.0,
         metres_per_scene_unit=scale,
@@ -451,13 +512,10 @@ def export_span_player(reg_path: Path, motion_path: Path, out_dir: Path, span_la
     shots = cam.shot_ids[rows]
     boundaries = np.flatnonzero(shots[1:] != shots[:-1]) + 1
     cuts = [dict(previous_pts=int(pts[i - 1]), pts=int(pts[i]), label=str(shots[i])) for i in boundaries]
-    nav_events = []
-    if (cache / "navigation.json").is_file():
-        old_nav = json.loads((cache / "navigation.json").read_text("utf8"))
-        nav_events = [
-            ev for ev in old_nav.get("events", [])
-            if int(pts[0]) <= int(ev.get("start_pts", -1)) and int(ev.get("end_pts", 10**12)) <= int(pts[-1])
-        ]
+    nav_events = _span_navigation(
+        record, pts, packet["time_base"],
+        prog_root / record["programme_id"] / "current_body" / "player", event_path,
+    )
     dump(
         folder / "navigation.json",
         dict(schema="rinkspace.viewer-source-navigation.v1", cuts=cuts, events=nav_events, time_base=list(map(int, packet["time_base"]))),
@@ -528,6 +586,7 @@ def main():
     parser.add_argument("--span-label", type=str, default="s02_s08")
     parser.add_argument("--time-range-s", type=float, nargs=2, default=None, metavar=("T0", "T1"))
     parser.add_argument("--prepare-compact-only", action="store_true")
+    parser.add_argument("--events", type=Path, help="Source-bound programme events for 3D navigation")
     parser.add_argument("--player-only", action="store_true")
     parser.add_argument("--native-video-only", action="store_true")
     parser.add_argument("--video-only", action="store_true")
@@ -543,7 +602,7 @@ def main():
         return
 
     if args.player_only:
-        player_info = export_span_player(args.registration, args.motion, args.output_dir, args.span_label)
+        player_info = export_span_player(args.registration, args.motion, args.output_dir, args.span_label, event_path=args.events)
         print(json.dumps(dict(player=player_info), ensure_ascii=False, indent=2), flush=True)
         return
 
@@ -558,7 +617,7 @@ def main():
         return
 
     vid_info = render_videos(args.registration, args.motion, args.output_dir, args.span_label, time_range_s=t_range)
-    player_info = export_span_player(args.registration, args.motion, args.output_dir, args.span_label)
+    player_info = export_span_player(args.registration, args.motion, args.output_dir, args.span_label, event_path=args.events)
     report = dict(videos=vid_info, player=player_info)
     (args.output_dir / "review_manifest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)

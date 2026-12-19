@@ -1,0 +1,75 @@
+{
+  "schema": "rinkspace.ptz-house/1",
+  "house": "ice.R3",
+  "field_sha256": "e23d7c0fc0b0af7e69d3691ce2726537b9655b08c822b8feb94b26a752e6a050",
+  "previous": "silhouette_1214",
+  "programmes": {
+    "stefania_gladki_sp": {
+      "version": "auto_1214c",
+      "prefix": "S",
+      "depth_mm": 20
+    },
+    "inga_gurgenidze_sp": {
+      "version": "joint_1213g",
+      "prefix": "I",
+      "archive": true
+    },
+    "jessica_jurka_sp": {
+      "version": "fit_1213d",
+      "prefix": "J"
+    }
+  },
+  "registered": [
+    "okada_mei_sp",
+    "jin_shuxian_sp",
+    "chen_xi_jin_sp",
+    "nayeon_ko_sp"
+  ],
+  "edge_control": {
+    "parent": "house_1214",
+    "fit_sha256": "4db7ea55dcfd4f0b3d05db0f7f85a6a8a7a65a66bfca94dd86a14ca35664d847",
+    "max_aspect": 0.05,
+    "temporal": true
+  },
+  "step_seconds": 0.16,
+  "control_sigma": [
+    10,
+    10,
+    0.9,
+    5,
+    3,
+    3,
+    3
+  ],
+  "motion_px": 0.045,
+  "options": {
+    "main": {
+      "strength": 14,
+      "anchor": 0.48,
+      "smooth": 3,
+      "local": 11
+    },
+    "secondary": {
+      "strength": 0.65,
+      "anchor": 0.48,
+      "smooth": 3,
+      "local": 11
+    },
+    "end": {
+      "strength": 0.65,
+      "anchor": 0.48,
+      "smooth": 3,
+      "local": 11
+    }
+  },
+  "fit_radii": true,
+  "translation_control": true,
+  "print_control": {
+    "cache": "house_optics_1214",
+    "reference": "house_native_1214",
+    "reference_sha256": "fc72a421a40699643b90b3c5a43890d9f471f057dfbf0f98b129b82d0f3b5a08",
+    "rescan": [
+      "nayeon_ko_sp_s04"
+    ]
+  }
+}

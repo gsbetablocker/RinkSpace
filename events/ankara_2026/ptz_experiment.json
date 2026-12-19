@@ -1,0 +1,30 @@
+{
+  "schema": "rinkspace.ptz-experiment/1",
+  "job": "ptz_audit.json",
+  "audit": "qa/ptz_audit_1212",
+  "native_library": {
+    "path": "D:/CodexData/RinkSpace_Data/runtime_tools/native_core/weighted_rows/rinkspace_core.dll",
+    "sha256": "d20444544b6d93bac10b788d99982a72e0a8b758e397494f9e0d6038d29e1801"
+  },
+  "targets": [
+    "ice.R2",
+    "ice.R3"
+  ],
+  "controls": [
+    "ice.R1",
+    "ice.R4"
+  ],
+  "correction_stride": 6,
+  "field_sigma_cm": [
+    2,
+    2,
+    1.5
+  ],
+  "mount_sigma_cm": [
+    2,
+    2,
+    1
+  ],
+  "readout_sigma_ms": 1,
+  "probe_cm": 1
+}

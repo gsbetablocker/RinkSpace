@@ -148,7 +148,7 @@ def render_report_html(report: dict[str, Any]) -> str:
 
   <div class="tier-legend" id="tier-legend"></div>
 
-  <div class="section-title">一、核心滑行指标（纯滑行口径：已排除旋转及明确原地静止/站立舞蹈段）</div>
+  <div class="section-title">一、核心滑行指标（含腾空的行进段：已排除旋转及明确原地静止/站立舞蹈段）</div>
   <div class="cards" id="overview-cards"></div>
   <div class="panel" style="margin-top:12px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -251,7 +251,7 @@ document.getElementById("tier-legend").innerHTML = Object.entries(R.policy.tier_
 // Overview cards
 const ov = R.overview;
 document.getElementById("overview-cards").innerHTML = [
-  metricCard("ov_avg", "纯滑行均速（主指标）", ov.active_average_speed, `全片均速（含旋转/原地）: ${{ov.active_average_speed.all_programme_mean_kmh}} km/h`),
+  metricCard("ov_avg", "行进段均速（主指标）", ov.active_average_speed, `全片均速（含旋转/原地）: ${{ov.active_average_speed.all_programme_mean_kmh}} km/h`),
   metricCard("ov_pk", "峰值滑行速度", ov.peak_speed, `出现在节目第 ${{ov.peak_speed.t_prog_s}} s`),
   metricCard("ov_dist", "有效滑行距离", ov.active_distance, `全片总路径长: ${{ov.active_distance.total_distance_m}} m`),
   metricCard("ov_cov", "几何冰面覆盖 (r=1.5m)", ov.ice_coverage_geometric, `高速(≥18 km/h)覆盖 ${{ov.ice_coverage_geometric.high_speed_sweep_r15_pct}}% · 近围挡3m ${{ov.ice_coverage_geometric.near_board_3m_pct}}%`),
@@ -428,7 +428,7 @@ function drawTimeline() {{
   const plotW = W - pl - pr;
   const dur = R.provenance.duration_s;
   const tx = t => pl + (t / Math.max(dur, 1e-3)) * plotW;
-  const maxV = Math.max(28, Math.ceil(R.overview.peak_speed.value / 5) * 5);
+  const maxV = Math.max(28, Math.ceil(Math.max(...tl.speed_kmh) / 5) * 5);
   const vy = v => pt + speedH - (v / maxV) * speedH;
 
   // Phase shaded regions (spins & stationary)
@@ -453,6 +453,13 @@ function drawTimeline() {{
   ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "rgba(16,185,129,0.75)";
   ctx.beginPath(); ctx.moveTo(pl, avgY); ctx.lineTo(W - pr, avgY); ctx.stroke(); ctx.restore();
 
+  // Review is a statistical qualifier. The speed curve covers every interval.
+  ctx.fillStyle = "rgba(251,191,36,.15)";
+  for (let i = 1; i < tl.count; i++) {{
+    if (!tl.speed_review[i-1] && !tl.speed_review[i]) continue;
+    const a = tx(tl.t_prog_s[i-1]), b = tx(tl.t_prog_s[i]);
+    ctx.fillRect(a, pt, b-a, speedH);
+  }}
   // Speed polyline
   ctx.beginPath();
   for (let i = 0; i < tl.count; i++) {{
@@ -530,7 +537,7 @@ function handleTimelinePointer(e) {{
   const ec = ["中性/平刃", "FO 前外", "FI 前内", "BO 后外", "BI 后内"][tl.edge_code[best]];
   document.getElementById("cursor-readout").innerHTML =
     `<span><b>时刻：</b>${{tl.t_prog_s[best].toFixed(2)}} s</span>` +
-    `<span><b>速度：</b>${{tl.speed_kmh[best].toFixed(1)}} km/h</span>` +
+    `<span><b>速度：</b>${{tl.speed_kmh[best].toFixed(1)}} km/h${{tl.speed_review[best] ? " · 存疑" : ""}}</span>` +
     `<span><b>阶段：</b>${{PHASE_NAMES[tl.phase[best]]}}</span>` +
     `<span><b>支撑：</b>${{SUP_NAMES[tl.support_tri_state[best]]}}</span>` +
     `<span><b>向心/鞋刀倾角：</b>${{tl.signed_lean_deg[best]}}° / ${{tl.skate_roll_deg ? tl.skate_roll_deg[best] + "°" : "—"}} (${{ec}})</span>` +
@@ -577,14 +584,14 @@ function renderJumps() {{
     <div class="cards">
       ${{metricCard("jh", "质心抬升高度", m.com_height_rise, hSub)}}
       ${{metricCard("jd", "水平跨越远度", m.horizontal_distance, `腾空 ${{m.flight_time.value}} s (${{m.flight_time.uncertainty}})${{angTxt}}${{losTxt}}`)}}
-      ${{metricCard("jv", "滑出速度保持率", m.entry_exit_speed, `进速 ${{m.entry_exit_speed.entry_kmh ?? "—"}} → 出速 ${{m.entry_exit_speed.exit_kmh ?? "—"}} km/h${{prepTxt}}`)}}
+      ${{metricCard("jv", "滑出速度保持率", m.entry_exit_speed, `进速 ${{m.entry_exit_speed.entry_kmh ?? m.entry_exit_speed.approach_window_kmh ?? "—"}} → 出速 ${{m.entry_exit_speed.exit_kmh ?? m.entry_exit_speed.landing_window_kmh ?? "—"}} km/h${{m.entry_exit_speed.exit_kmh == null || m.entry_exit_speed.entry_kmh == null ? "（缺少合格样本的一侧显示时间窗质心均速，存疑）" : ""}}${{prepTxt}}`)}}
       ${{metricCard("jr", "空中峰值转速", m.peak_rotational_speed, m.inertia_compression_ratio.value !== null ? `均速 ${{m.peak_rotational_speed.mean_rps}} rev/s · 惯量压缩 ${{m.inertia_compression_ratio.value}}× (收紧 ${{m.inertia_compression_ratio.time_to_tight_air_ms}}ms)` : `均速 ${{m.peak_rotational_speed.mean_rps}} rev/s`)}}
       ${{metricCard("ja", "离冰至触冰空中实转", m.air_revolutions, `约 ${{Math.round(m.air_revolutions.value * 360)}}° · 肩转 ${{m.air_revolutions.shoulder_rev}} 圈（物理腾空段，非裁判周数判定）`)}}
       ${{metricCard("jg", "空中轴倾 & 落冰缓冲", m.air_axis_tilt, `最大轴倾 ${{m.air_axis_tilt.max_deg}}° · 落冰质心缓冲下沉 ${{cushCm}} cm（屈膝 +${{cushDeg}}°）`)}}
     </div>
     <div class="two-col" style="margin-top:12px;">
       <div>
-        <div class="small-muted" style="margin-bottom:6px;">侧视弹道剖面：实测质心(青) vs 重力抛物线(绿虚线，RMS=${{j.ballistic_rms_mm}}mm) vs 最低钢刃(橙)</div>
+        <div class="small-muted" style="margin-bottom:6px;">侧视弹道剖面：模型质心(青) vs 重力抛物线(绿虚线，RMS=${{j.ballistic_rms_mm}}mm) vs 最低钢刃(橙)</div>
         <canvas id="jump-parabola" width="560" height="220"></canvas>
       </div>
       <div><div class="small-muted" style="margin-bottom:6px;">空中转体转速 (rev/s, 青) 与比转动惯量 k_zz² = I_zz/M (m², 粉)</div>
@@ -736,14 +743,14 @@ const fw = sq.footwork_and_turns;
 const sp3 = R.spatial_and_3d_expression;
 const fs4 = fs.four_state_active_pct || Object.assign({{unverified_near_ice_two_foot: 0}}, fs.tri_state_active_pct);
 const fe = ed.four_edges_pct;
-const ob = fs.one_foot_bound_pct || [fs.value, fs.value];
+const ob = fs.one_foot_scenario_pct || [fs.value, fs.value];
 
 const cr = ef.crossover_ratio_t3 || {{}};
 const fg = ef.free_glide_decel_t3 || null;
 const ca = ed.carving_alignment_t3 || null;
 const sr = ed.skate_geometric_roll || null;
 const srHtml = sr
-  ? `<div style="margin-top:10px;">${{metricCard("q_sr", "实测 3D 鞋刀几何深刃占比 (≥ 20°)", sr, `0% 曲率融合 · 鞋刀 P95 ${{sr.boot_lean_p95_deg}}° · 3D 体倾≥20° 占 ${{sr.body_deep_edge_gt20_pct}}% · 上身额外内倾 ${{sr.body_minus_boot_lean_p50_deg}}°`)}}</div>`
+  ? `<div style="margin-top:10px;">${{metricCard("q_sr", "模型鞋刀横滚占比 (≥ 20°)", sr, `0% 曲率融合 · 鞋刀 P95 ${{sr.boot_lean_p95_deg}}° · 3D 体倾≥20° 占 ${{sr.body_deep_edge_gt20_pct}}% · 上身额外内倾 ${{sr.body_minus_boot_lean_p50_deg}}°`)}}</div>`
   : "";
 const feTurn = fe.in_turn_transition || 0;
 const kb = ef.knee_bend_p10_p90_deg || [0, 0];
@@ -759,7 +766,7 @@ const caHtml = ca
 
 document.getElementById("quality-grid").innerHTML = `
   <div class="panel">
-    ${{metricCard("q_fs", "明确单足滑行占比（平刃四态口径）", fs, `单足诚实区间 [${{ob[0]}}%, ${{ob[1]}}%] · 左/右 ${{fs.left_share_of_clear_one_foot_pct}}%/${{(100-fs.left_share_of_clear_one_foot_pct).toFixed(1)}}% · 最长单足 ${{fs.longest_one_foot_glide ? fs.longest_one_foot_glide.distance_m + "m (" + fs.longest_one_foot_glide.duration_s + "s, " + fs.longest_one_foot_glide.foot + ")" : "—"}}`)}}
+    ${{metricCard("q_fs", "明确单足滑行占比（平刃四态口径）", fs, `单足分类情景 [${{ob[0]}}%, ${{ob[1]}}%] · 左/右 ${{fs.left_share_of_clear_one_foot_pct}}%/${{(100-fs.left_share_of_clear_one_foot_pct).toFixed(1)}}% · 最长单足 ${{fs.longest_one_foot_glide ? fs.longest_one_foot_glide.distance_m + "m (" + fs.longest_one_foot_glide.duration_s + "s, " + fs.longest_one_foot_glide.foot + ")" : "—"}}`)}}
     <div class="bar-stack">
       <div class="bar-seg" style="width:${{fs4.clear_one_foot_left}}%;background:#38bdf8;">左 ${{fs4.clear_one_foot_left}}%</div>
       <div class="bar-seg" style="width:${{fs4.clear_one_foot_right}}%;background:#fb7185;">右 ${{fs4.clear_one_foot_right}}%</div>
@@ -788,7 +795,7 @@ document.getElementById("quality-grid").innerHTML = `
     </div>
     ${{caHtml}}
     <div style="margin-top:12px;">
-      ${{metricCard("q_fw", "步法与转体事件（单足 + 换足）", fw, `每分钟 ${{fw.turns_per_active_minute}} 次 · ISU 难度步法 ${{fw.difficult_isu_turn_count ?? "—"}} 次（Twizzle ${{fw.classification_summary.twizzle ?? 0}} · Loop ${{fw.classification_summary.loop ?? fw.classification_summary.loop_or_multi_turn ?? 0}} · Rocker ${{fw.classification_summary.rocker ?? 0}} · Counter ${{fw.classification_summary.counter ?? 0}} · Bracket ${{fw.classification_summary.bracket ?? 0}} · Choctaw ${{fw.classification_summary.choctaw ?? 0}}）· 三字步 ${{fw.classification_summary.three_turn ?? 0}} · 莫霍克 ${{fw.classification_summary.mohawk ?? 0}} · 多周复合转 ${{fw.classification_summary.multi_turn_or_slow_twizzle ?? 0}}`)}}
+      ${{metricCard("q_fw", "步法与转体事件（单足 + 换足）", fw, `每分钟 ${{fw.turns_per_active_minute}} 次 · 难度转体候选 ${{fw.difficult_candidate_count ?? "—"}} 次（Twizzle ${{fw.classification_summary.twizzle ?? 0}} · Loop ${{fw.classification_summary.loop ?? fw.classification_summary.loop_or_multi_turn ?? 0}} · Rocker ${{fw.classification_summary.rocker ?? 0}} · Counter ${{fw.classification_summary.counter ?? 0}} · Bracket ${{fw.classification_summary.bracket ?? 0}} · Choctaw ${{fw.classification_summary.choctaw ?? 0}}）· 三字步 ${{fw.classification_summary.three_turn ?? 0}} · 莫霍克 ${{fw.classification_summary.mohawk ?? 0}} · 多周复合转 ${{fw.classification_summary.multi_turn_or_slow_twizzle ?? 0}}`)}}
     </div>
   </div>
   <div class="panel">
@@ -833,7 +840,7 @@ function renderFootworkPanel() {{
     : `<div class="small-muted">未检出 ≥2 步同足连续不换脚难度转体串。</div>`;
 
   const evs = evsAll.filter(ev => {{
-    if (fwFilter === "difficult") return !!ev.is_difficult_isu;
+    if (fwFilter === "difficult") return !!ev.is_difficult_candidate;
     if (fwFilter === "stsq") return fz ? (ev.t_prog_s >= fz.t_prog_range[0] && ev.t_prog_s <= fz.t_prog_range[1]) : true;
     if (fwFilter === "foot_change") return ev.foot_mode === "foot_change";
     return true;
@@ -843,7 +850,7 @@ function renderFootworkPanel() {{
     const geomTxt = ev.foot_mode === "foot_change"
       ? (ev.edge_change_detected ? "换足换刃" : "换足同刃/平")
       : (ev.curve_change_detected ? "S弯·保同刃" : (ev.edge_change_detected ? "C弯·换内外刃" : "同刃/平弧"));
-    const styleDiff = ev.is_difficult_isu ? "color:#38bdf8;font-weight:600;" : "color:#cbd5e1;";
+    const styleDiff = ev.is_difficult_candidate ? "color:#38bdf8;font-weight:600;" : "color:#cbd5e1;";
     return `<tr>
       <td>${{ev.t_prog_s}} s</td>
       <td style="${{styleDiff}}">${{lbl}}</td>
@@ -858,9 +865,9 @@ function renderFootworkPanel() {{
 
   document.getElementById("footwork-panel").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-      <div style="font-size:14px;font-weight:600;color:#f8fafc;">步法明细与单足连续难度步法串（严格 ISU 几何分类）</div>
+      <div style="font-size:14px;font-weight:600;color:#f8fafc;">步法明细与单足连续难度步法串（几何候选，需原片复核）</div>
       <div class="elem-pills" style="margin:0;">
-        <button class="elem-pill ${{fwFilter === "difficult" ? "active" : ""}}" onclick="fwFilter='difficult';renderFootworkPanel();">ISU 难度步法 (${{evsAll.filter(e=>e.is_difficult_isu).length}})</button>
+        <button class="elem-pill ${{fwFilter === "difficult" ? "active" : ""}}" onclick="fwFilter='difficult';renderFootworkPanel();">难度转体候选 (${{evsAll.filter(e=>e.is_difficult_candidate).length}})</button>
         ${{fz ? `<button class="elem-pill ${{fwFilter === "stsq" ? "active" : ""}}" onclick="fwFilter='stsq';renderFootworkPanel();">高密步法窗 ${{fz.t_prog_range[0]}}–${{fz.t_prog_range[1]}}s (${{fz.turn_count}})</button>` : ""}}
         <button class="elem-pill ${{fwFilter === "foot_change" ? "active" : ""}}" onclick="fwFilter='foot_change';renderFootworkPanel();">换足转体 (${{evsAll.filter(e=>e.foot_mode==='foot_change').length}})</button>
         <button class="elem-pill ${{fwFilter === "all" ? "active" : ""}}" onclick="fwFilter='all';renderFootworkPanel();">全部转体 (${{evsAll.length}})</button>

@@ -1,0 +1,122 @@
+{
+  "schema": "rinkspace.grazing/1",
+  "trial": "inkAC",
+  "mounts": [
+    "end",
+    "secondary"
+  ],
+  "stripes": [
+    "ice.B1:segment0",
+    "ice.B2:segment0"
+  ],
+  "rings": [
+    "ice.F1:outer",
+    "ice.F2:outer",
+    "ice.F3:outer",
+    "ice.F4:outer",
+    "ice.R1:outer",
+    "ice.R2:outer",
+    "ice.R3:outer",
+    "ice.R4:outer"
+  ],
+  "hud": [
+    [
+      0,
+      0,
+      600,
+      260
+    ],
+    [
+      1540,
+      0,
+      1920,
+      160
+    ],
+    [
+      1670,
+      925,
+      1880,
+      1010
+    ]
+  ],
+  "min_focal": 5500,
+  "fit": {
+    "seconds": 0.106,
+    "ice_weight": 36,
+    "anchor": 1.75,
+    "smooth": 1,
+    "tail": 3,
+    "relative": 85,
+    "flow": 7800.0,
+    "print_guard": 4.0
+  },
+  "grid": {
+    "pan": [
+      -0.55,
+      -0.44,
+      -0.33,
+      -0.22,
+      -0.11,
+      0,
+      0.11,
+      0.22,
+      0.33,
+      0.44,
+      0.55
+    ],
+    "zoom": [
+      8.37,
+      8.56,
+      8.75,
+      8.94,
+      9.13,
+      9.32,
+      9.51,
+      9.7,
+      9.89,
+      10.08,
+      10.27
+    ],
+    "pan_width": 0.0638,
+    "zoom_width": 0.1121
+  },
+  "prior": {
+    "rig": 2000,
+    "plane": 10000,
+    "response": 140
+  },
+  "alerts": {
+    "threshold": 4,
+    "minimum": 5
+  },
+  "review": {
+    "lag_ms": 100,
+    "working": [
+      "programmes/inga_gurgenidze_sp/grid_joint_1213g.json",
+      "programmes/jessica_jurka_sp/grid_fit_1213d.json"
+    ],
+    "cases": [
+      {
+        "programme": "inga_gurgenidze_sp",
+        "shot": "s08",
+        "pts": 2329600,
+        "first": 2323968,
+        "last": 2335488
+      },
+      {
+        "programme": "inga_gurgenidze_sp",
+        "shot": "s03",
+        "pts": 629760,
+        "first": 628992,
+        "last": 637696
+      },
+      {
+        "programme": "jessica_jurka_sp",
+        "shot": "s05",
+        "pts": 952320,
+        "first": 938496,
+        "last": 965888
+      }
+    ]
+  }
+}
