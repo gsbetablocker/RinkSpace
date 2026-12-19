@@ -1675,10 +1675,8 @@ def test_p1_combo_float_gap_strict_loop_forward_spin_accel_and_passive_decel() -
     assert "实测 3D 鞋刀" not in html
 
 
-def test_p2_cli_programme_analytics_and_auto_glide_windows(tmp_path) -> None:
-    """Verify P2-10 mainline consolidation: `rinkspace programme-analytics` CLI & declarative `build_auto_glide_windows`."""
+def test_cli_programme_analytics(tmp_path) -> None:
     from rinkspace.cli import main as cli_main
-    from calibration.program_tracking.body_tracking.coupled_local_refiner import build_auto_glide_windows
 
     packet, events, _ = _synthetic_programme()
     npz_p = tmp_path / "motion.npz"
@@ -1700,6 +1698,15 @@ def test_p2_cli_programme_analytics_and_auto_glide_windows(tmp_path) -> None:
     rep_doc = json.loads((out_dir / "analysis_report.json").read_text("utf-8"))
     assert rep_doc["provenance"]["programme_id"] == "cli_test_prog"
 
+
+def test_auto_glide_windows(tmp_path) -> None:
+    import pytest
+
+    pytest.importorskip("torch", reason="The local body refiner uses PyTorch")
+    from calibration.program_tracking.body_tracking.coupled_local_refiner import build_auto_glide_windows
+
+    packet, events, _ = _synthetic_programme()
+    (tmp_path / "events.json").write_text(json.dumps(events), encoding="utf-8")
     times = packet["pts"].astype(np.float64) / 12800.0
     drops = np.zeros(len(times), dtype=bool)
     drops[120] = True

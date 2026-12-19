@@ -4,6 +4,12 @@
 
 RinkSpace 输入带原生整数 `PTS` 的比赛原片、场景实体定义及像素观测，输出共同冰场几何、分镜头时变相机、同源回投审阅以及连续三维人体与鞋刀轨迹。赛事、节目与镜头均作为数据实例传入，公共代码不以赛事或选手名称作分支判断。
 
+## 从登记到可读报告
+
+[命令行](../src/rinkspace/cli.py)读取指定的[公开清单](../events/ankara_2026/public_results.json)。[公开参数读取](../src/rinkspace/public_results.py)以赛事目录为根，核对参数、相机、来源、动作标注和原生时钟。[单节目分析](../src/rinkspace/programme_analytics.py)计算指标，[报告渲染](../src/rinkspace/programme_report_html.py)从同一份数值生成离线 HTML。公开路径不依赖本机工作目录。
+
+从原片重新拟合时，先确认来源与分镜，绑定同赛事的场地和机位，生成逐曝光观测与相机，再拟合人体与鞋刀。数值状态、工作版、原片回投和最终验收分别登记。[复算步骤](REPRODUCE.md) · [专题导航](README.md)
+
 ## 程序边界
 
 系统由 `rinkspace` Python 包、CLI、人体与鞋刀拟合层以及经 C ABI 调用的原生 C++17／CUDA 数学核心组成。Python 负责数据准备、进程编排与可视化；C++ 控制数值求解生命周期，CPU 与 CUDA 共享同一套几何、相机与残差定义。

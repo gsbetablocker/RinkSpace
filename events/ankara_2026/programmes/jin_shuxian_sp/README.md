@@ -5,9 +5,17 @@
 
 ## 人体与鞋刀
 
+### 2026-12-19 暂定最终版 `52fea94d7a4f`（`v4_3t_landing_fix_1219`）
+
+[暂定最终版登记](body_provisional_final_1219.json) · [运动包](body_provisional_final_1219.npz) · [局部精修配置](local_refinement_v4.json) · [本地 3D 回放](START_LATEST_3D.cmd) · [数据报告 HTML](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/jin_shuxian_sp/runs/v4_3t_landing_fix_1219/analysis_report/report.html>) · [S07 3F+3T 整鞋回投视频](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/jin_shuxian_sp/runs/v4_3t_landing_fix_1219/review/s07_3f_3t_exit_whole_shoe_1080p50.mp4>)
+
+2026 年 12 月 19 日，用户将 `52fea94d7a4f`（运行目录 `runs/v4_3t_landing_fix_1219/`，`SHA-256 = 52fea94d7a4fe3767141ba4435fc658914937df8e63d4a031ca3db439eb422c2`）指定为金书贤短节目人体与整鞋双刃轨迹新的**暂定最终版**，替换 2026-12-17 前版 `442be0589802`（[`body_provisional_final_1217b.json`](body_provisional_final_1217b.json)，作为 `previous_registration` 原件保留）。默认 [3D 回放](START_LATEST_3D.cmd)、[当前回放与参数索引](../../body_fit_continuation.json)与[连续轨迹查询](../../../../calibration/program_tracking/body_tracking/registered_motion.py)均已绑定该版本。
+
+本版在 `442be0589802`（`1217b`）基础上严格锁定 `S07` `01:00.100–01:03.820`（`PTS 769280..816896`，帧 `1390..1576`，共 `187` 帧；区间外 `8,235` 个曝光逐位不变）重拟合第一跳连跳 `3T` 全程与落冰滑出弧线：剔除 `61.42–61.62 s` 误标在棕色鞋底缝（偏高 `8–14 px`）的历史钢刃读点并抑制 `1.63°` 掠射角支撑靴口偏高自动踝足点，补入 `97` 条二倍放大核实底刃线段与 `11` 个冰刀特征点，结合视线射线深度热启动与后外刃/后内刃定向非完整切向滑行约束，消除落冰约 `90°` 急拐弯、右刀 `-48 cm` 伪横甩与 `6.18 → 15.67 km/h` 虚增加速（`97` 条底刃滚动快门垂向残差中位数 `5.53 → 1.96 px`、`p95` `13.97 → 4.52 px`，`3T` 腾空质心抛物线 `Z-RMS = 0.31 mm`，踝刀闭合残差 `0.001 mm`）。全片原生与网页 `SLERP` 插值分别按 `0.1 ms` 核验 `1,684,201` 个时刻，`0` 穿模，整鞋最低分别为 `-1.506 mm` 和 `-1.825 mm`（`3T` 修复窗内最低 `-0.648 mm`）。
+
 ### 2026-12-17 原片复查版 `442be0589802`
 
-[当前登记](body_provisional_final_1217b.json) · [五套验收](../../SOURCE_REVIEW_1217.md) · [本地回放](START_LATEST_3D.cmd)
+[前版登记](body_provisional_final_1217b.json) · [五套验收](../../SOURCE_REVIEW_1217.md) · [本地回放](START_LATEST_3D.cmd)
 
 原片 8422 个曝光。逐段对照前版 151 帧复查标记及跳跃衔接，共 232 帧。修正幅度超过 1 mm 的曝光共 279 帧。保留前版标记和大幅调整的相邻帧，共 176 帧提示存疑，208 帧下肢推断。接触先验沿用原始拟合。遮挡、手与鞋重叠、左右身份、深度和尺度仍影响估计。全程提供连续水平速度，存疑帧不用于峰值筛选。 原生与网页插值分别按 0.1 ms 核验 1684201 个时刻，整鞋最低 -1.51 和 -1.83 mm，未检出越过 −3 mm 筛查线。
 
@@ -260,6 +268,6 @@ Data 节目目录 `body_motion_1123/full_world/world_jin393/leather_material_tra
 
 此前暂定版和密集观测版见[2026-11-17 登记](provisional_final_1117.json)及[密集观测登记](joint_dense_1118.json)。
 
-较早的 `joint_review_1113` 保留[相机参数及复核证据](joint_review_1113.json)，其首版整片回放已退役。早期[冻结几何](geometry_frozen_1103.json)记录冈田芽依 `camera_solver_refined_1102` 的参考基线。[相机试验索引](camera_trial_archive_1113.json)登记历史参数身份，[范围文件](rebuild_scope.json)保留取点、机位确认和历史节目页的来源。[联合拟合与稳定性复核源码](../../tools/joint_review_1113/README.md)
+较早的 `joint_review_1113` 保留[相机参数及复核证据](joint_review_1113.json)，其首版整片回放已退役。早期[冻结几何](geometry_frozen_1103.json)记录冈田芽依 `camera_solver_refined_1102` 的参考基线。[相机试验索引](camera_trial_archive_1113.json)登记历史参数身份，[范围文件](rebuild_scope.json)保留取点、机位确认和历史节目页的来源。[联合拟合与稳定性复核源码](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/events/ankara_2026/tools/joint_review_1113/README.md)
 
 冻结几何的原始与发布版本的文件身份见[派生记录](../../../../configs/privacy_derivatives.json)。

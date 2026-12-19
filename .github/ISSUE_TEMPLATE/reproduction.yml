@@ -1,0 +1,24 @@
+name: 复算或安装问题
+description: 报告示例、安装或复算结果与文档不一致
+body:
+  - type: input
+    id: revision
+    attributes:
+      label: 提交和环境
+      description: 请贴出 git rev-parse HEAD、操作系统、Python 版本和安装选项。
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: 复现步骤
+      description: 请附最短命令。如涉及真实节目，请写出节目 ID 和参数 SHA-256。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际结果
+      description: 请贴关键读数或错误文本，删去用户名、私人路径和凭据。
+    validations:
+      required: true

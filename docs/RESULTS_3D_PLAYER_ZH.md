@@ -4,7 +4,9 @@
 
 ## 1. 启动入口
 
-各节目最新登记版本统一记录在 [body_fit_continuation.json](../events/ankara_2026/body_fit_continuation.json) 中，可直接双击对应节目目录下的 `START_LATEST_3D.cmd`（例如 [冈田芽衣 3D 回放](../events/ankara_2026/programmes/okada_mei_sp/START_LATEST_3D.cmd)）。
+首次下载仓库时，先试[不需要外部资产的 CPU 报告](REPRODUCE.md)。以下启动器用于已配置本地三维回放的机器。它们核对工作版运动参数、回放配置和网格缓存。所需文件见[配置自检](#replay-files)。
+
+各节目工作版统一记录在 [body_fit_continuation.json](../events/ankara_2026/body_fit_continuation.json) 中，可直接双击对应节目目录下的 `START_LATEST_3D.cmd`（例如 [冈田芽衣 3D 回放](../events/ankara_2026/programmes/okada_mei_sp/START_LATEST_3D.cmd)）。
 
 局部窗口对照入口：
 
@@ -44,7 +46,21 @@
 
 Windows x64（Python 3.11）在配置好外部数据盘（见 [MAINTENANCE.md](../MAINTENANCE.md#配置外部输入与输出)）并准备 SMPL-X 模型后，运行 [install_viewer3d.ps1](../environments/install_viewer3d.ps1) 安装播放器环境（许可说明见 [LICENSING_REVIEW.md](LICENSING_REVIEW.md#viewer3d)）。
 
-可在仓库根目录执行以下命令启动或校验配置文件完整性：
+<a id="replay-files"></a>
+### 查找缺失文件
+
+启动器使用 `RINKSPACE_DATA_ROOT` 或 `configs/storage.json` 指定的数据盘。以[工作索引](../events/ankara_2026/body_fit_continuation.json)中选择的节目为准，依次核对下列文件。
+
+| 缺少的内容 | 查找位置 |
+|---|---|
+| 工作版运动参数 | 数据盘下的 `events/ankara_2026/` 加该节目的 `parameter` 相对路径。文件摘要需与 `sha256` 相同 |
+| 三维场景 | 工作版与登记摘要相同时，检查 `current` 登记的 `runtime/viewer3d.json`。已切换候选时，按工作索引的 `replay_config` 查找 |
+| 人体和鞋刀网格 | 查看同一登记的 `review.three_d_cache`，相对路径以登记的 `runtime` 为基准 |
+| 播放器 Python | 数据盘下的 `runtime_tools/results3d/Scripts/python.exe`，由上面的安装脚本建立 |
+
+这些文件来自对应版本的本地运行。仅有公开参数时，可先按[复算指南](REPRODUCE.md)查询同一条轨迹和生成报告。
+
+下列命令用于历史对照窗口的启动与配置检查。
 
 ~~~powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\launchers\START_3D_INTEGRATION.ps1 -Clip jump -Variant A_root -Fresh

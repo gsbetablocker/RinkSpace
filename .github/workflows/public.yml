@@ -1,0 +1,113 @@
+name: Public reproduction
+
+on:
+  push:
+    branches: [rebuild]
+  pull_request:
+    branches: [rebuild]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /.github/
+            /src/
+            /tests/
+            /calibration/
+            /configs/
+            /scripts/
+            /docs/
+            /environments/
+            **/*.md
+            /events/ankara_2026/public_results.json
+            /events/ankara_2026/programmes/okada_mei_sp/source_datasets/shot1_baseline.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Check documentation links
+        run: python -B scripts/check_github_readiness.py --docs-only
+      - name: Select the five files per programme
+        shell: python
+        run: |
+          import json, subprocess
+          from pathlib import Path
+          index = Path('events/ankara_2026/public_results.json')
+          rows = json.loads(index.read_bytes())['programmes']
+          assert len(rows) == 5
+          keys = ('current', 'parameter', 'events', 'camera_registration', 'camera_parameter')
+          paths = ['/' + (index.parent / row[key]).as_posix() for row in rows.values() for key in keys]
+          subprocess.run(['git', 'sparse-checkout', 'add', '--stdin'], input='\n'.join(paths) + '\n',
+                         text=True, check=True)
+      - name: Install reference dependencies on Windows
+        if: runner.os == 'Windows'
+        run: python -m pip install --require-hashes -r environments/requirements-cpu-validated-windows-lock.txt
+      - name: Build and install the report wheel
+        run: |
+          python -m pip install ".[dev,reports]"
+          python -m pip check
+          python -I -m rinkspace doctor
+          python -I -m rinkspace demo --out ../synthetic
+      - name: Verify package data outside the source tree
+        shell: python
+        run: |
+          import json
+          from importlib.resources import files
+          package = files("rinkspace")
+          for name in ("core/local_lens.json", "calibration_companion/provenance.json"):
+              json.loads(package.joinpath(name).read_bytes())
+          assert package.joinpath("static/index.html").is_file()
+      - name: Run synthetic tests and check public bindings
+        env:
+          RINKSPACE_DATA_ROOT: ${{ runner.temp }}/rinkspace-test-data
+        run: >-
+          python -m pytest -q tests/test_geometry.py tests/test_motion.py tests/test_mosaic.py
+          tests/test_demo.py tests/test_github_readiness.py tests/test_public_results.py
+          tests/test_programme_analytics.py tests/test_registered_body_motion.py
+      - name: Reproduce every registered report with the installed wheel
+        env:
+          RINKSPACE_DATA_ROOT: ${{ runner.temp }}/empty-data
+        shell: python
+        run: |
+          import json, subprocess, sys, tempfile
+          from pathlib import Path
+          index = Path("events/ankara_2026/public_results.json").resolve()
+          rows = json.loads(index.read_bytes())["programmes"]
+          total = 0
+          with tempfile.TemporaryDirectory() as directory:
+              for key, row in rows.items():
+                  out = Path(directory) / key
+                  subprocess.run([sys.executable, "-I", "-m", "rinkspace", "programme-analytics",
+                                  "--public-index", str(index), "--programme-id", key, "--output-dir", str(out)],
+                                 cwd=directory, check=True)
+                  result = json.loads((out / "analysis_report.json").read_bytes())["provenance"]
+                  record = json.loads((index.parent / row["current"]).read_bytes())
+                  assert result["programme_id"] == key
+                  assert result["parameter_sha256"] == row["sha256"]
+                  assert result["input_sha256"]["events"] == row["events_sha256"]
+                  assert result["source_pts_range"] == record["source_pts"]
+                  assert result["time_base"] == record["source_time_base"]
+                  assert result["clock_policy"] == "native_integer_pts"
+                  assert result["frames"] == record["frames"]
+                  assert row["sha256"] in (out / "report.html").read_text(encoding="utf-8")
+                  total += result["frames"]
+          assert total == 42164

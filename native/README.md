@@ -50,7 +50,7 @@ CPU／GPU 共用 `geometry.hpp`、`entities.hpp`、`camera_state.hpp` 和 `proje
 
 `ice_actual_chart.hpp`／`ice_actual_witness.hpp` 支持八个实际 X 和 32 个实际 log-radius 的等价坐标，消去六个名义见证自由度，未固定其余几何零方向。输出仍为旧 layout146，见证必须通过原 inclusive ±1% 盒和全部关系。名义 X 使用极值区间中点，半径使用共同合法区间，逆变换采用稳定差分；失败不裁剪实际几何或放宽容差。联合 QP 的越界分离点可暂用未受界偏差表达几何，最终状态仍须原域合法。CPU 三项 `ice_relation_meta`、`ice_actual_witness`、`ice_actual_chart` 与 `tests/test_ice_actual_chart_gpu.py` 分别核验元数据、见证、导数和 CUDA 约束步；合成测试不替代真实节目验证。
 
-历史 ±5% 冰面候选的独立源码保存在 [ice5_joint_soc](../native_experiments/ice5_joint_soc/)，差异见 [ice5_joint_soc.patch](../native_experiments/ice5_joint_soc.patch)。本节构建入口与当前核心回归使用 `native/` 中的 ±1% 实现；实验树保留供追查原候选。
+历史 ±5% 冰面候选的独立源码保存在 [ice5_joint_soc](https://github.com/gsbetablocker/RinkSpace/tree/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/native_experiments/ice5_joint_soc)，差异见 [ice5_joint_soc.patch](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/native_experiments/ice5_joint_soc.patch)。本节构建入口与当前核心回归使用 `native/` 中的 ±1% 实现；实验树保留供追查原候选。
 
 隐式滚动快门求解使用同一源时钟、光学域和唯一曝光根判定。有限的画外预测仍按同一方程评估和求导，图像矩形不约束 station、相机或共享场景。图像裁切只用于显示，不能钳改残差或丢掉失败点。
 

@@ -1,0 +1,24 @@
+name: 原片读点或画面偏差
+description: 反馈可按原片时间定位的冰场、相机、人体或鞋刀问题
+body:
+  - type: input
+    id: source
+    attributes:
+      label: 节目和版本
+      description: 赛事、节目 ID、官方视频地址及参数摘要。
+    validations:
+      required: true
+  - type: input
+    id: exposure
+    attributes:
+      label: 原片位置
+      description: 提供整数 PTS 和时基，或原片起止时间。如知道镜头号请一并提供。
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: 偏差和依据
+      description: 指出对象、方向、遮挡与可见区间，区分原片实测、传播和推断。请勿附比赛原片或未获授权的图像。
+    validations:
+      required: true

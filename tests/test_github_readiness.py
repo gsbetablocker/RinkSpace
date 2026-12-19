@@ -94,6 +94,17 @@ def test_general_links_must_exist_in_publication_and_staged_text_is_independent(
     assert readiness.public_entry_findings(tmp_path, names) == []
 
 
+def test_all_markdown_including_angle_bracket_machine_links_is_checked(tmp_path):
+    pages = {name: "# OK" for name in readiness.PUBLIC_GUIDES + readiness.QUICKSTART_FILES}
+    pages["results/table.md"] = (
+        "[broken](missing.json) [local](<D:/review/a b.html>) [other](file:///tmp/data)\n"
+        "~~~console\n[example](ignored.json)\n~~~"
+    )
+    found = readiness.public_entry_findings(tmp_path, set(pages), text_reader=pages.__getitem__)
+    assert sum(item["reason"] == "public_guide_depends_on_machine_file_link" for item in found) == 2
+    assert [item["target"] for item in found if "target" in item] == ["missing.json"]
+
+
 def test_staged_navigation_is_read_from_git_not_the_fixed_worktree(tmp_path):
     import subprocess
     def git(*args):

@@ -37,6 +37,35 @@ def registration(tmp_path, monkeypatch):
     return index, path, parameter, packet
 
 
+def test_public_index_uses_its_own_files_with_an_empty_data_root(registration, tmp_path, monkeypatch):
+    from rinkspace.public_results import SCHEMA
+
+    index, path, parameter, packet = registration
+    monkeypatch.setenv("RINKSPACE_DATA_ROOT", str(tmp_path / "empty"))
+    camera = tmp_path / "camera.npz"
+    np.savez(camera, source_pts=packet["pts"])
+    np.savez(parameter, **dict(packet, camera_sha256=sha256(camera)))
+    record = json.loads(path.read_bytes())
+    record.update(parameters="Z:/author/missing.npz", runtime_parameters="Z:/author/run.npz",
+                  camera_sha256=sha256(camera), sha256=sha256(parameter),
+                  designation=dict(parameter_sha256=sha256(parameter)))
+    path.write_text(json.dumps(record), encoding="utf-8")
+    (tmp_path / "camera.json").write_text(json.dumps(dict(programme_id="programme",
+        source=record["source"], camera=dict(sha256=sha256(camera)))), encoding="utf-8")
+    events = tmp_path / "events.json"
+    events.write_text(json.dumps(dict(source_sha256="film")), encoding="utf-8")
+    row = dict(current=path.name, parameter=parameter.name, sha256=sha256(parameter),
+               camera_registration="camera.json", camera_parameter=camera.name,
+               events=events.name, events_sha256=sha256(events))
+    index.write_text(json.dumps(dict(schema=SCHEMA, programmes={"programme": row})), encoding="utf-8")
+
+    result = RegisteredMotion.from_index(index, "programme")
+    assert result.parameter == parameter
+    ticks = np.array([120, 132, 195])
+    np.testing.assert_array_equal(result.at_pts(ticks)["joints"], ProgrammeMotion(parameter)(ticks / 120.)["joints"])
+    assert json.loads(path.read_bytes()) == record
+
+
 def test_common_entry_preserves_native_interpolation_and_mounted_edges(registration):
     index, _, native, _ = registration
     motion = RegisteredMotion.from_index(index, "programme")

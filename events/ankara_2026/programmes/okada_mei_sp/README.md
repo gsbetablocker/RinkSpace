@@ -90,7 +90,7 @@
 | 轨迹基线 | [身体姿态](fit_v11/body_pose_1120.json) · [换足与滑行](fit_v11/body_transfer_1119.json) · [跨曝光连续性](fit_v11/body_continuity_1119.json) · [动作时间轴](action_timeline_1119.json) |
 | 1106／1107 轨迹与动作 | [1106 轨迹](programme_trajectory_1106.json) · [1107 轨迹与尺度／深度](programme_trajectory_1107.json) · [动作修订](programme_action_finish_1107.json) |
 | 1108／1109 结构、鞋刀与全片复核 | [结构及相机](programme_structure_camera_1108.json) · [鞋刀证据](programme_skate_evidence_1109.json) · [九镜头复核](programme_full_review_1109.json) · [独立双鞋失败记录](independent_shoes_review_1109.json) |
-| 1112 整鞋与 1113 开场方向实验 | [1112 绑定](skate_video_1112/record.json) · [1113 开场及方向](skate_video_1112/audit_followup_1113.json) · [实验方法](../../../../experiments/skate_video_v1/README.md) |
+| 1112 整鞋与 1113 开场方向实验 | [1112 绑定](skate_video_1112/record.json) · [1113 开场及方向](skate_video_1112/audit_followup_1113.json) · [实验方法](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/experiments/skate_video_v1/README.md) |
 | 1113 整鞋复核 | [运动控制](skate_video_1112/whole_skate_pro_1113_controls.npz) · [来源、状态与偏差](skate_video_1112/whole_skate_pro_review_1113.json) |
 | S05 源轮廓和条件支撑 | [源结构](spin_source_structure_1106_audit.json) · [软支撑对照](spin_support_correction_1106_audit.json) |
 | S01、开头与足鞋 | [S01 全身](body_fullbody_1102.json) · [开头时序](opening_timing_1103.json) · [开头动态失败](opening_motion_1103.json) · [足鞋穿戴](boot_integration_1102.json) · [参数字段与身份](body_parameters_1103_fields.json) |

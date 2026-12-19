@@ -19,7 +19,7 @@
 需要比赛原片、预训练权重、GPU Python 环境或原生运行库的任务，通过以下方式绑定外部数据盘（本机配置为 `D:\CodexData\RinkSpace_Data`）：
 
 1. 复制 [storage.example.json](configs/storage.example.json) 为 `configs/storage.json` 并设置 `data_root`（或设置环境变量 `RINKSPACE_DATA_ROOT`），也可向 `AssetStore(root, data_root=...)` 显式传入。
-2. 共享旧路径映射见 [storage.defaults.json](configs/storage.defaults.json) 与 [path_aliases.json](configs/path_aliases.json)；独立资源模板工具见 [PORTABLE_RESOURCES.md](docs/PORTABLE_RESOURCES.md)。
+2. 共享旧路径映射见 [storage.defaults.json](configs/storage.defaults.json) 与 [path_aliases.json](configs/path_aliases.json)；历史资源模板与旧版工具见 [PORTABLE_RESOURCES.md](docs/PORTABLE_RESOURCES.md)。
 3. 本机 `D:\CodexData\RinkSpace_Data` 公共目录布局：
    - `runtime_tools/local_python`：基础 Python 环境（仓库 `.venv` 指向同一环境）
    - `runtime_tools/vision_cuda`、`runtime_tools/body_cuda`：视觉与人体 GPU Python 环境

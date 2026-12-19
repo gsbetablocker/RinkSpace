@@ -6,6 +6,7 @@
 |---|---|---|
 | 离线审阅归档 | Python 标准库，运行 `scripts/read_offline_review.py` | 不解码视频、不执行归档代码 |
 | 基础几何、运动、拼接、合成 demo | `python -m pip install -e ".[dev]"` | 基础测试见根 README |
+| 公开单节目报告 | `python -m pip install -e ".[reports]"` | 仅额外安装 SciPy，见[复算步骤](../docs/REPRODUCE.md) |
 | 高级 CPU 数值 | `python -m pip install -e ".[dev,advanced]"` | 增加 SciPy、quadprog、Clarabel；具体模块可能另需 native 库 |
 | 采集 | `python -m pip install -e ".[acquisition]"` | 增加 yt-dlp，素材使用仍遵循来源条件 |
 | 媒体工具 | PATH 中的 ffmpeg／ffprobe | `doctor` 报告实际路径 |
@@ -14,7 +15,7 @@
 | 视觉 GPU | 兼容的 NVIDIA 驱动、CUDA 版 PyTorch 和所选视觉权重 | [运行验证记录](gpu-local-validation.json)覆盖包导入和已登记模型加载 |
 | 三维结果播放器 | [安装脚本](install_viewer3d.ps1)、[固定依赖](requirements-viewer3d.lock.txt) | Windows x64 / Python 3.11；CPU Torch 与 AITViewer；[使用说明](../docs/RESULTS_3D_PLAYER_ZH.md) |
 | 人体 | 按所选流程准备 GPU Python 环境、人体模型和上游源码 | [上游与补丁身份](body-upstream-provenance.json)。完整推理及部分编译扩展仍待验证 |
-| 历史 Ceres 后端 | [rinkfit](../calibration/rinkfit/README.md)、[solve2](../calibration/solve2/native/README.md)、[原生 recipe](native-build-recipes-observed.json) | 与当前 native LM 的构建和状态合同分别解释 |
+| 历史 Ceres 后端 | [rinkfit](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/calibration/rinkfit/README.md)、[solve2](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/calibration/solve2/native/README.md)、[原生 recipe](native-build-recipes-observed.json) | 与当前 native LM 的构建和状态合同分别解释 |
 | 历史 GTSAM | [独立候选配置](gtsam-reconstruction-candidate.yml) | NumPy 1.26／GTSAM 4.2.2 栈，与主 NumPy 2.x 分开，候选未验收 |
 
 Windows 可运行 [INSTALL_LOCAL.cmd](../launchers/INSTALL_LOCAL.cmd) 安装 dev／acquisition，也可以按 [README](../README.md#快速试用) 手动安装。外部资源的配置见[开发说明](../MAINTENANCE.md#配置外部输入与输出)。setuptools 发现 `src` 下的包，`calibration` 中的历史模块需要完整源码 checkout。
@@ -118,4 +119,4 @@ python -m pytest tests/test_geometry.py tests/test_motion.py tests/test_mosaic.p
 
 reference_callback 需要匹配的 Python／C++ ABI、GTSAM、Eigen、Boost、pybind11 和 oneTBB。原始构建、源码与许可保留原字节，README 说明历史接口。来源和文件身份见保全清单。原 smoke／scaling／第三轮报告未随仓库分发，不作为当前构建前置条件。
 
-源身份、PTS、完整状态／profile、W、物理 guard 与库身份必须匹配所选历史运行。使用自己的目录准备外部资源。[配置说明](../MAINTENANCE.md#配置外部输入与输出)[ResourceRegistry](../docs/PORTABLE_RESOURCES.md)是独立准备工具，尚未替代活动运行路径。
+源身份、PTS、完整状态／profile、W、物理 guard 与库身份必须匹配所选历史运行。使用自己的目录准备外部资源。[配置说明](../MAINTENANCE.md#配置外部输入与输出)[ResourceRegistry](../docs/PORTABLE_RESOURCES.md)属于历史版本，当前使用 AssetStore。

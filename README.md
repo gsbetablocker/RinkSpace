@@ -1,14 +1,27 @@
 # RinkSpace
 
-> **公开网站**：[https://rinksciencelab.org](https://rinksciencelab.org)
+从花样滑冰转播中重建冰场、相机与选手的三维运动。把不同镜头放回同一个冰场，用原片的整数时间戳（PTS）对齐身体、冰鞋和刀刃。
 
-RinkSpace 从花样滑冰转播重建冰场、围挡、广告与时变相机的共同几何，并将选手的三维运动与原片曝光时间对齐。
+RinkSpace reconstructs rink geometry, camera motion and 3D skater trajectories from figure skating broadcasts. [Reproduce a report on CPU](docs/REPRODUCE.md) · [Project website](https://rinksciencelab.org)
 
-`rebuild` 是当前开发分支。[安卡拉赛事](events/ankara_2026/README.md)登记了四套用于联合建场的短节目，以及使用同一冻结冰场完成网格拟合的 [Stefania GLADKI 短节目](events/ankara_2026/programmes/stefania_gladki_sp/README.md)。各节目提供相机、原片时间和拟合状态。[冈田芽衣现用人体与鞋刀轨迹](events/ankara_2026/programmes/okada_mei_sp/README.md#人体与足鞋结果)覆盖九个镜头、8,329 个原生曝光。整片视觉验收、独立相机与尺度标定、人体空间位置和接冰验证仍待完成。
+[![冈田芽衣短节目，左图为估计质心在冰面的投影，右图为同一时段的速度。相同颜色表示相同时间段，虚线表示下半身推断。](docs/okada_sp.svg)](docs/REPRODUCE.md)
+
+**安卡拉 2026 · 冈田芽衣短节目**　图中 0 秒对应原片 00:22.120。左右两图按时间着色，虚线为下半身推断段。图取自 [1217b 登记](events/ankara_2026/programmes/okada_mei_sp/body_provisional_final_1217b.json) 的报告采样。绝对尺度、人体空间位置及冰刀接触仍待独立核验。
+
+[五套可复算的短节目与数据版本](events/ankara_2026/README.md) · [复算这张图的数据](docs/REPRODUCE.md) · [方法与验证](docs/README.md) · [如何反馈问题](CONTRIBUTING.md)
 
 ## 快速试用
 
-使用 Python 3.11 或更新版本，在仓库根目录运行以下命令。示例使用合成轨迹，无需比赛素材、GPU 或原生后端。
+**从参数生成一份真实节目的报告。** 在新的 Python 3.11 环境、仓库根目录下运行。只需 CPU 和公开的参数文件，无需原片、人体模板或 GPU。还没下载仓库时，先用[轻量克隆](docs/REPRODUCE.md#small-checkout)按需取文件。
+
+~~~console
+python -m pip install -e ".[reports]"
+python -m rinkspace programme-analytics --public-index events/ankara_2026/public_results.json --programme-id okada_mei_sp --output-dir ../okada-report
+~~~
+
+用浏览器打开 `../okada-report/report.html` 查看轨迹、速度和动作分段。`analysis_report.json` 的 `provenance` 应显示 8,329 个曝光、原片 PTS 283136–2415104、时基 1/12800 和参数摘要 `25c5cd00ff7c`。
+
+**只检查安装。** 合成示例运行几何、速度、曲率与拼接测试，不需要下载赛事数据。
 
 ~~~console
 python -m pip install -e ".[dev]"
@@ -17,22 +30,19 @@ python -m rinkspace demo --out ../rinkspace-demo
 python -m pytest tests/test_geometry.py tests/test_motion.py tests/test_mosaic.py tests/test_demo.py -q
 ~~~
 
-打开输出目录中的 `index.html` 查看轨迹、速度、曲率和带来源索引的拼接图。数值摘要在 `summary.json`。
+打开 `../rinkspace-demo/index.html`。`summary.json` 中的速度约 2.80 m/s，半径约 8.00 m。
 
-## 文档
+## 继续探索
 
-| 内容 | 入口 |
+| 目标 | 入口 |
 |---|---|
-| 公开网站 | [rinksciencelab.org](https://rinksciencelab.org) |
-| 当前赛事模型和节目数据 | [安卡拉 2026](events/ankara_2026/README.md) |
-| 本地三维回放与原片回投 | [播放器](docs/RESULTS_3D_PLAYER_ZH.md) |
-| 实现与开发 | [实现状态](docs/REBUILD.md)、[架构](docs/ARCHITECTURE.md)、[环境](environments/README.md)、[原生核心](native/README.md) |
-| 数值方法与调用接口 | [求解](docs/SOLVER.md)、[接口](docs/INTERFACES.md)、[建模与接入](docs/rink_model/BUILD_SPEC.md) |
-| 数据与验证 | [公开数据与离线审阅](docs/GITHUB_REVIEW.md)、[验证说明](docs/VALIDATION.md)、[独立 PTZ 检验工具](tools/ptz_verifier/README_zh.md) |
-| 新节目相机重建 | [从已确认分镜到参数、原片对照和逐帧验收](docs/PTZ_RECONSTRUCTION.md) |
-| 共同场地与相机 | [原片逐曝光自动审阅与历史对照](docs/PTZ_AUDIT.md)、[观测复读、材料身份与视觉验收](docs/PTZ_QUALITY.md)、[圆环成对取边、材料改绑与同条件重拟合](docs/PTZ_REVISION.md)、[连续竖边与横向约束诊断](docs/PTZ_DIRECTION.md)、[出画边缘、材料冲突与整镜筛查](docs/PTZ_GUARD.md)、[观测材料身份与同条件重拟合](docs/PTZ_IDENTITY.md)、[冰面线段追踪与整镜对照](docs/PTZ_SEGMENTS.md)、[历史自动取点来源与中圈复核](docs/PTZ_ARC_REVIEW.md)、[冰面断续直线的跨曝光复核](docs/PTZ_CONTINUITY.md)、[冰面交点重建与双边复核](docs/PTZ_JUNCTIONS.md)、[同一冰面位置的跨节目复核](docs/PTZ_CROSSVIEW.md)、[冰道长边原始取点与连续曝光复核](docs/PTZ_LANES.md)、[靶圈外沿与球门蓝区的原片复核](docs/PTZ_CONTOURS.md)、[同帧材料偏移与跨机位复核](docs/PTZ_OFFSETS.md)、[相机高度、围挡与冰面深度复核](docs/PTZ_DEPTH.md)、[同镜平摇、变焦尺度与全片复核](docs/PTZ_SWEEP.md)、[共同几何与时变 PTZ 候选对照](docs/PTZ_EXPERIMENT.md)、[材料读边与共享机位初值筛查](docs/PTZ_EVIDENCE.md)、[入瞳、畸变与近远侧材料权重](docs/PTZ_OPTICS.md) |
-| 配置外部资源与开发检查 | [开发与维护](MAINTENANCE.md) |
+| 核对 5 套短节目的 42,164 个曝光 | [节目目录](events/ankara_2026/README.md) · [原片来源和历史复核](docs/GITHUB_REVIEW.md) |
+| 从原片拟合、检查相机或本地回放 | [分层环境](environments/README.md) · [相机重建](docs/PTZ_RECONSTRUCTION.md) · [三维播放器](docs/RESULTS_3D_PLAYER_ZH.md) |
+| 了解误差和证据范围 | [实现状态](docs/REBUILD.md) · [验证标准](docs/VALIDATION.md) · [独立 PTZ 检验](tools/ptz_verifier/README_zh.md) |
+| 开发、审阅和复用 | [架构与专题索引](docs/README.md) · [维护入口](MAINTENANCE.md) · [运动预测实验归档](events/ankara_2026/MOTION_JEPA_1219.md) |
+
+`rebuild` 是当前默认开发分支，`main` 保留早期实现。引用结果时请附提交、节目 ID 和参数 SHA-256。报告从已登记的轨迹计算指标。从原片重新拟合还需相应素材、机位确认和外部模型。
 
 ## 许可
 
-项目自有内容及第三方资产的适用条款见[分项许可声明](LICENSE.md)和[许可核查](docs/LICENSING_REVIEW.md)。比赛视频、截图和叠加画面不随仓库分发。官方原片地址见[数据说明](docs/GITHUB_REVIEW.md#官方视频与源时间)。部分模型使用 Git LFS。
+项目自有内容和第三方资产分别适用[现有许可声明](LICENSE.md)与[分项说明](docs/LICENSING_REVIEW.md)。比赛视频、截图和叠加画面不随仓库分发。部分历史参数及模型使用 Git LFS。

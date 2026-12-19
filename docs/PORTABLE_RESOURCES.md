@@ -1,6 +1,8 @@
-# 可选资源解析与配置模板
+# 历史资源解析与配置模板
 
-本页说明独立资源路径模板工具 [resource_registry.py](../src/rinkspace/resource_registry.py) 与 [prepare_portable_profile.py](../scripts/prepare_portable_profile.py)。常规外部数据盘配置见 [MAINTENANCE.md](../MAINTENANCE.md#配置外部输入与输出)。
+当前版本请使用 [AssetStore 配置](../MAINTENANCE.md#配置外部输入与输出)。下列工具和测试链接到历史提交 55ebfc07，示例仅适用于当时的源码。
+
+本页说明独立资源路径模板工具 [resource_registry.py](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/src/rinkspace/resource_registry.py) 与 [prepare_portable_profile.py](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/scripts/prepare_portable_profile.py)。常规外部数据盘配置见 [MAINTENANCE.md](../MAINTENANCE.md#配置外部输入与输出)。
 
 ## 功能与边界
 
@@ -14,10 +16,10 @@
 | [okada_named66.resources.json](../configs/portable/okada_named66.resources.json) | 2026-10-11 `okada_named66` 地址映射样本 |
 | [strict_v6_source_fit_20261013.resources.json](../configs/portable/strict_v6_source_fit_20261013.resources.json) | 2026-10-13 `strict_v6` 资源与策略元数据快照 |
 
-## 调用方式与测试
+## 历史调用方式与测试
 
 ~~~powershell
 python -B scripts/prepare_portable_profile.py template --metadata-only --profile events/ankara_2026/programmes/okada_mei_sp/strict_v6_source_fit_20261013.json --output configs/portable/strict_v6_source_fit_20261013.resources.json
 ~~~
 
-`--metadata-only` 直接读取清单中登记的预期 SHA-256（仅对 profile 本身计算哈希）；去掉该参数则完整读取目标大文件核验哈希。单元测试见 [test_resource_registry.py](../tests/test_resource_registry.py)。
+`--metadata-only` 直接读取清单中登记的预期 SHA-256（仅对 profile 本身计算哈希）；去掉该参数则完整读取目标大文件核验哈希。单元测试见 [test_resource_registry.py](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/tests/test_resource_registry.py)。

@@ -142,6 +142,7 @@ def render_report_html(report: dict[str, Any]) -> str:
     <div>
       <h1 id="title">RinkSpace 单节目详细运动学报告</h1>
       <div class="sub" id="subtitle"></div>
+      <div class="sub" id="source-scope"></div>
     </div>
     <div class="policy-pill">严格单节目独立分析 · 不含跨节目对比 · 附 Tier 1–4 透明口径</div>
   </header>
@@ -244,6 +245,14 @@ document.getElementById("subtitle").textContent =
   `原生 ${{R.provenance.frames}} 帧 @ ${{R.provenance.native_fps}} fps · 时长 ${{R.provenance.duration_s}} s · ` +
   `裸足模型高 ${{(R.provenance.stature_barefoot_m * 100).toFixed(1)}} cm · ` +
   `相机视线分解: ${{R.provenance.has_camera_los ? "已绑定标定相机" : "无相机光心（仅 PCA）"}} · 参数哈希 ${{R.provenance.parameter_sha256.slice(0, 12)}}`;
+
+const prov = R.provenance;
+document.getElementById("source-scope").textContent = [
+  `原片 PTS ${{prov.source_pts_range.join("–")}} · 时基 ${{prov.time_base.join("/")}}`,
+  `下半身推断 ${{prov.lower_body_inferred_count}} 帧 · 身份存疑 ${{prov.identity_suspect_count}} 帧 · 几何复核 ${{prov.geometry_review_count}} 帧`,
+  !prov.metric_scale_verified && "绝对尺度待校准",
+  !prov.accuracy_accepted && "轨迹精度待验收"
+].filter(Boolean).join(" · ");
 
 document.getElementById("tier-legend").innerHTML = Object.entries(R.policy.tier_definitions)
   .map(([k, v]) => `<div class="tier-box">${{badge(k)}} <span style="margin-left:4px;color:#cbd5e1;font-weight:600;">${{v.label_en}}</span><div style="margin-top:5px;">${{v.summary_zh}}</div></div>`).join("");

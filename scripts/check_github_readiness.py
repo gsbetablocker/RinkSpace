@@ -1,6 +1,6 @@
 """Read-only GitHub preflight; reuse the publication inventory and scanner.
 
-Run with an explicit external --data-root and --output. --review-only skips
+Use --docs-only for a checkout link check, or pass --data-root and --output. --review-only skips
 reachable-history enumeration for a quick current-tree review. No command
 stages, commits, changes Git configuration, contacts a remote, or hashes large
 payloads. This is a snapshot, not a security or reproducibility certificate.
@@ -48,7 +48,8 @@ LOCAL_ONLY = {
 }
 PUBLIC_GUIDES = ("AGENTS.md", "LICENSE.md", "README.md", "MAINTENANCE.md", "environments/README.md",
                  "docs/ARCHITECTURE.md", "docs/GITHUB_REVIEW.md", "docs/VALIDATION.md",
-                 "calibration/rinkfit/README.md", "calibration/solver_runtime/README.md")
+                 "calibration/solver_runtime/README.md", "docs/README.md", "docs/REPRODUCE.md",
+                 "CONTRIBUTING.md", "events/ankara_2026/README.md")
 QUICKSTART_FILES = ("src/rinkspace/cli.py", "src/rinkspace/demo.py", "tests/test_geometry.py",
                     "tests/test_motion.py", "tests/test_mosaic.py", "tests/test_demo.py")
 
@@ -68,19 +69,20 @@ def public_entry_findings(root: Path, candidates: set[str], *, text_reader=None)
     for name in PUBLIC_GUIDES + QUICKSTART_FILES:
         if name not in candidates or (text_reader is None and not (root / name).is_file()):
             findings.append({"path": name, "reason": "missing_public_entry_or_quickstart_file"})
-    for name in PUBLIC_GUIDES:
-        if name not in candidates:
-            continue
+    for name in sorted(p for p in candidates if p.lower().endswith(".md")):
         try:
             text = text_reader(name) if text_reader else (root / name).read_text(encoding="utf-8-sig")
         except OSError:
+            findings.append({"path": name, "reason": "unreadable_markdown"})
             continue
         # Code examples are not Markdown links (e.g. C++ lambda signatures).
         text = re.sub(r"```[\s\S]*?```|~~~[\s\S]*?~~~", "", text)
-        if re.search(r"file:/+|\]\([A-Za-z]:[/\\]", text, re.I):
-            findings.append({"path": name, "reason": "public_guide_depends_on_machine_file_link"})
         for target in re.findall(r"\]\(<?([^\n)>]+)>?\)", text):
-            parsed = urlsplit(target.strip())
+            target = target.strip()
+            if re.match(r"(?i)^(?:file:|[A-Z]:[\\/]|\\\\)", unquote(target)):
+                findings.append({"path": name, "reason": "public_guide_depends_on_machine_file_link"})
+                continue
+            parsed = urlsplit(target)
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
             linked = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(parsed.path)))
@@ -366,13 +368,49 @@ def audit(root: Path, *, review_only: bool, max_text_bytes: int) -> dict:
     }
 
 
+def check_documentation(root: Path) -> int:
+    """Check visible Markdown against Git paths, without materializing large sparse assets."""
+    listed = inventory.git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    names = set(inventory.decode(listed).split("\0")) - {""}
+    deleted = inventory.git(root, "ls-files", "-z", "--deleted")
+    names.difference_update(inventory.decode(deleted).split("\0"))
+    findings = public_entry_findings(
+        root, names, text_reader=lambda name: (root / name).read_text(encoding="utf-8-sig")
+    )
+    # Local replay links must remain usable in existing workstation logs. Report
+    # those counts explicitly and fail on any increase or new affected document.
+    baseline = json.loads((root / ".github/documentation-baseline.json").read_text(encoding="utf-8"))
+    local = Counter()
+    failures = []
+    for item in findings:
+        if item["reason"] == "public_guide_depends_on_machine_file_link":
+            local[item["path"]] += 1
+        elif item in baseline["missing"]:
+            print("Known missing reference:", item["path"], item["target"])
+        else:
+            failures.append(item)
+    for name, count in sorted(local.items()):
+        if count > baseline["local_links"].get(name, 0):
+            failures.append({"path": name, "reason": "new_machine_links", "count": count})
+    for item in failures:
+        print(json.dumps(item, ensure_ascii=False))
+    print(f"Markdown files: {sum(p.lower().endswith('.md') for p in names)}. "
+          f"Workstation links: {sum(local.values())}. New problems: {len(failures)}.")
+    return int(bool(failures))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-root", required=True, type=Path, help="Explicit external Data directory")
-    parser.add_argument("--output", required=True, type=Path, help="JSON destination beneath Data, outside source worktree")
+    parser.add_argument("--docs-only", action="store_true", help="Check Markdown in a full or docs-only checkout")
+    parser.add_argument("--data-root", type=Path, help="Explicit external Data directory")
+    parser.add_argument("--output", type=Path, help="JSON destination beneath Data, outside source worktree")
     parser.add_argument("--review-only", action="store_true", help="Skip reachable-history object enumeration")
     parser.add_argument("--max-text-bytes", type=int, default=4 * inventory.MIB, help="Bounded text scan per file; skipped locations are listed")
     args = parser.parse_args(argv)
+    if args.docs_only:
+        return check_documentation(PROJECT)
+    if args.data_root is None or args.output is None:
+        parser.error("--data-root and --output are required unless using --docs-only")
     root, data, output = PROJECT.resolve(), args.data_root.resolve(), args.output.resolve()
     if data.is_relative_to(root) or root.is_relative_to(data):
         parser.error("Data must be separate from the source worktree")

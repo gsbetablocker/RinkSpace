@@ -300,12 +300,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--device", type=str, default="cuda")
     p = sub.add_parser("programme-analytics", help="Generate single-programme 3D kinematics JSON and offline HTML report")
-    p.add_argument("--motion", type=Path, required=True)
-    p.add_argument("--events", type=Path, required=True)
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--motion", type=Path, help="Explicit motion NPZ, requires --events")
+    source.add_argument("--public-index", type=Path, help="Published results JSON, requires --programme-id")
+    p.add_argument("--events", type=Path, help="Annotations for --motion")
     p.add_argument("--camera-registration", type=Path, default=None)
     p.add_argument("--bundle", type=Path, default=None)
     p.add_argument("--programme-id", type=str, default=None)
-    p.add_argument("--judges-side-y-sign", type=int, choices=(-1, 0, 1), default=-1)
+    p.add_argument("--judges-side-y-sign", type=int, choices=(-1, 0, 1), default=None)
     p.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -634,16 +636,37 @@ def main(argv: list[str] | None = None) -> int:
                 device=args.device,
             )
         elif args.command == "programme-analytics":
-            from .programme_analytics import compute_report_from_files
+            try:
+                from .programme_analytics import compute_report_from_files
+            except ModuleNotFoundError as exc:
+                if exc.name != "scipy":
+                    raise
+                raise RuntimeError('Reports require SciPy. Run python -m pip install -e ".[reports]"') from exc
             from .programme_report_html import render_report_html
+            sign = args.judges_side_y_sign
+            if args.public_index:
+                if not args.programme_id or args.events or args.bundle or args.camera_registration:
+                    raise ValueError("Use --public-index with --programme-id and no other input files")
+                from .public_results import public_result
+                selected = public_result(args.public_index, args.programme_id)
+                args.motion, args.events = selected.motion, selected.events
+            elif args.events is None:
+                raise ValueError("--motion requires --events")
+            elif sign is None:
+                sign = -1  # Preserve the existing explicit-file default.
             rep = compute_report_from_files(
                 args.motion,
                 events_json=args.events,
                 camera_reg_json=args.camera_registration,
                 bundle_npz=args.bundle,
                 programme_id=args.programme_id,
-                judges_side_y_sign=(None if args.judges_side_y_sign == 0 else args.judges_side_y_sign),
+                judges_side_y_sign=sign or None,
             )
+            if args.public_index:
+                provenance = rep["provenance"]
+                if (provenance["parameter_sha256"] != selected.record["sha256"]
+                        or provenance["input_sha256"]["events"] != selected.events_sha256):
+                    raise ValueError("Public inputs changed while generating the report")
             args.output_dir.mkdir(parents=True, exist_ok=True)
             json_out = args.output_dir / "analysis_report.json"
             html_out = args.output_dir / "report.html"

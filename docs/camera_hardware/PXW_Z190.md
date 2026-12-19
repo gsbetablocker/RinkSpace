@@ -27,6 +27,6 @@
 
 ## 复用与历史
 
-[camera_hardware_metadata.py](../../calibration/program_tracking/camera_hardware_metadata.py) 提供 load_metadata() 与 calibration_context()：验证源身份与安装关联，返回设备上下文，不生成标定系数。其默认镜头表与部分注册记录仍含迁移前路径，调用者需要显式提供并核对真实输入；本页不声称该旧默认加载器已完成迁移。
+[camera_hardware_metadata.py](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/calibration/program_tracking/camera_hardware_metadata.py) 提供 load_metadata() 与 calibration_context()：验证源身份与安装关联，返回设备上下文，不生成标定系数。其默认镜头表与部分注册记录仍含迁移前路径，调用者需要显式提供并核对真实输入；本页不声称该旧默认加载器已完成迁移。
 
 旧共享 K4／零 Brown 对照出现副机位退步及异常 skew，不能称为已接受的设备标定。组件投影或导数检查通过，也不等于现场设置已确认或完整节目已贴合。

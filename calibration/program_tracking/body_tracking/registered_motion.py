@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from rinkspace.io import sha256
+from rinkspace.public_results import SCHEMA as PUBLIC_SCHEMA, public_result
 from rinkspace.storage import AssetStore
 from .body_clock import source_seconds, time_base
 from .footwear_layout import OBSERVATION_LAYOUT, SKATE_NODE_NAMES
@@ -47,6 +48,11 @@ def indexed_parameter(index, programme):
     """Resolve and verify the *playing* parameter, including an activated continuation."""
     index = Path(index).resolve()
     document = _read(index)
+    if document.get("schema") == PUBLIC_SCHEMA:
+        result = public_result(index, programme)
+        # Do not dereference absolute provenance paths from a different workstation.
+        record = dict(result.record, parameters=str(result.motion), runtime_parameters=None)
+        return result.registration, record, result.motion
     row = document["programmes"][programme]
     continuation = document.get("schema") == "rinkspace.body-fit-continuation.v1"
     path, record = _registration(index, programme, row, continuation)

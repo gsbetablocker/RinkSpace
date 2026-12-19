@@ -17,15 +17,19 @@
 
 ## 官方视频与源时间
 
-| 节目 | 官方单节目来源 | 拟合处理区间（原片首末帧） |
+| 节目 | 官方单节目来源 | 相机处理区间（原片首末帧） |
 |---|---|---|
 | 冈田芽衣短节目 | [ISU Skating：Mei OKADA](https://www.youtube.com/watch?v=O6j8L8TmfKo) · [源选择记录](../events/ankara_2026/programmes/okada_mei_sp/primary_source_selection.json) | 00:22.120–03:08.680，PTS 283136–2415104，8,329 个曝光 |
 | 金书贤短节目 | [ISU Skating：Shuxian JIN](https://www.youtube.com/watch?v=SW1IewLFUyI) · [源选择记录](../events/ankara_2026/programmes/jin_shuxian_sp/primary_source_selection.json) | 00:32.300–03:20.720，PTS 413440–2569216，8,422 个原生帧 |
 | Chen Xi Jin 短节目 | [ISU Skating：Chen Xi JIN](https://www.youtube.com/watch?v=f0K6hM9vj7Y) · [节目源与范围](../events/ankara_2026/programmes/chen_xi_jin_sp/rebuild_scope.json) | 00:27.040–03:18.120，PTS 346112–2535936，8,555 个曝光 |
 | Nayeon Ko 短节目 | [ISU Skating：Nayeon KO](https://www.youtube.com/watch?v=4orLyh1JO3M) · [节目源与范围](../events/ankara_2026/programmes/nayeon_ko_sp/rebuild_scope.json) | S02–S10，00:20.800–03:08.420，PTS 266240–2411776，8,382 个曝光；不含 S01 |
 | Stefania GLADKI 短节目 | [ISU Skating：Stefania GLADKI](https://www.youtube.com/watch?v=aX1WpzuHJ4E) · [节目源与范围](../events/ankara_2026/programmes/stefania_gladki_sp/rebuild_scope.json) | S02–S10，00:32.440–03:25.740，PTS 415232–2633472，8,666 个曝光 |
+| Inga GURGENIDZE 短节目 | [ISU Skating：Inga GURGENIDZE](https://www.youtube.com/watch?v=pg4-SZqS0gk) · [相机登记](../events/ankara_2026/programmes/inga_gurgenidze_sp/provisional_final_1218.json) | 00:30.800–03:24.800，PTS 394240–2621440，8,701 个曝光 |
+| Jessica JURKA 短节目 | [ISU Skating：Jessica JURKA](https://www.youtube.com/watch?v=zuWPGOOfwMg) · [相机登记](../events/ankara_2026/programmes/jessica_jurka_sp/provisional_final_1218.json) | 00:34.220–03:27.640，PTS 438016–2657792，8,672 个曝光 |
 
-这五个单节目源均为 1920×1080、50 fps，时基为 `1/12800`。全场回放的帧对应、源哈希与下载表征由各节目源记录维护。冈田 2026-10-19 冻结失败快照使用历史范围 00:20.020–03:08.680，共 8,434 帧。
+本表记录七套节目的相机覆盖范围。[CPU 报告](REPRODUCE.md)按[五套可复算节目的登记](../events/ankara_2026/README.md#短节目人体与鞋刀)取人体区间。Inga 和 Jessica 的[人体与鞋刀轨迹仍在修订](../events/ankara_2026/README.md#仍在进行的短节目)。
+
+这七个单节目源的时基为 `1/12800`。全场回放的帧对应、源哈希与下载表征由各节目源记录维护。冈田 2026-10-19 冻结失败快照使用历史范围 00:20.020–03:08.680，共 8,434 帧。
 
 ## 冻结九镜头失败快照
 
@@ -49,4 +53,4 @@ Python 的 `Review.read(原路径或逻辑路径)` 可读取字节。`resource_m
 
 ## 复现限制
 
-数值观测、模型身份与资格记录可用于技术审阅；原像素、颜色剖面和完整镜头视觉验收需要对应素材。场地图、分类掩膜与广播画面按各自来源登记。完整拟合、GPU 与人体能力还需[相应环境](../environments/README.md)；`models/rink_vision.pt` 与冈田芽衣当前人体参数使用 Git LFS。冻结技术审阅 ZIP 使用普通 Git 文件。
+数值观测、模型身份与资格记录可用于技术审阅；原像素、颜色剖面和完整镜头视觉验收需要对应素材。场地图、分类掩膜与广播画面按各自来源登记。完整拟合、GPU 与人体能力还需[相应环境](../environments/README.md)；`models/rink_vision.pt` 与部分历史人体参数使用 Git LFS。冻结技术审阅 ZIP 使用普通 Git 文件。

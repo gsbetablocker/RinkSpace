@@ -26,6 +26,11 @@ from scipy.signal import find_peaks
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
+if __package__:
+    from .public_results import validate_inputs
+else:  # Direct execution of this file.
+    from public_results import validate_inputs
+
 SCHEMA_VERSION = "rinkspace.programme-analysis-report.v1"
 GRAVITY_M_S2 = 9.80665
 
@@ -957,7 +962,7 @@ def build_programme_report(
     packet: dict[str, np.ndarray],
     events: dict[str, Any] | None = None,
     *,
-    programme_id: str = "programme",
+    programme_id: str | None = None,
     parameter_sha256: str = "",
     camera_centers_m: np.ndarray | None = None,
     stream_drop_mask: np.ndarray | None = None,
@@ -967,7 +972,11 @@ def build_programme_report(
     timeline_hz: float = 10.0,
 ) -> dict[str, Any]:
     """Compute a complete single-programme analysis report dictionary."""
-    events = events or {}
+    if events is None:
+        events = {}
+    validate_inputs(packet, events, programme_id)
+    programme_id = programme_id or str(events.get("programme_id") or events.get("programme") or
+                                       packet.get("programme_id", "programme"))
     pts = np.asarray(packet["pts"], dtype=np.int64)
     tb = np.asarray(packet["time_base"], dtype=np.float64)
     t = pts * (tb[0] / tb[1])
@@ -3708,9 +3717,16 @@ def compute_report_from_files(
     param_hash = sha256(motion_npz.read_bytes()).hexdigest()
     with np.load(motion_npz, allow_pickle=False) as z:
         packet = {k: z[k] for k in z.files}
-    events = json.loads(Path(events_json).read_text(encoding="utf8")) if events_json and Path(events_json).is_file() else {}
-    target_pts = np.asarray(packet["pts"], dtype=np.int64)
-    for supplied in (events_json, camera_reg_json, bundle_npz):
+    event_bytes = Path(events_json).read_bytes() if events_json is not None else None
+    events = json.loads(event_bytes) if event_bytes is not None else {}
+    if not isinstance(events, dict):
+        raise ValueError("Expected a JSON object for event annotations")
+    if event_bytes is not None and "source_sha256" in packet and not events.get("source_sha256"):
+        raise ValueError("Missing annotation source_sha256")
+    if camera_reg_json is not None or bundle_npz is not None:
+        validate_inputs(packet, events, programme_id)
+    target_pts = packet["pts"]
+    for supplied in (camera_reg_json, bundle_npz):
         if supplied is not None and not Path(supplied).is_file():
             raise FileNotFoundError(supplied)
     if camera_reg_json is not None and "camera_sha256" in packet:
@@ -3731,13 +3747,12 @@ def compute_report_from_files(
                     raise ValueError("Visibility observations do not cover the motion PTS")
                 packet["source_lower_body_inferred"] = np.logical_or(
                     packet.get("source_lower_body_inferred", False), data["boots_offscreen_mask"][idx])
-    pid = programme_id or str(events.get("programme_id") or events.get("programme") or motion_npz.stem)
     if judges_side_y_sign is None and events.get("judges_side_y_sign") in (-1, 1):
         judges_side_y_sign = int(events["judges_side_y_sign"])
     report = build_programme_report(
         packet,
         events,
-        programme_id=pid,
+        programme_id=programme_id,
         parameter_sha256=param_hash,
         camera_centers_m=cam_centers,
         stream_drop_mask=stream_drops,
@@ -3747,9 +3762,11 @@ def compute_report_from_files(
     )
     report["provenance"]["input_sha256"] = {
         key: sha256(Path(path).read_bytes()).hexdigest()
-        for key, path in (("events", events_json), ("camera_registration", camera_reg_json),
+        for key, path in (("camera_registration", camera_reg_json),
                           ("source_observations", bundle_npz)) if path is not None
     }
+    if event_bytes is not None:
+        report["provenance"]["input_sha256"]["events"] = sha256(event_bytes).hexdigest()
     return report
 
 
@@ -3777,7 +3794,10 @@ def main(argv: list[str] | None = None) -> int:
     args.out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
 
     if args.out_html is not None:
-        from .programme_report_html import render_report_html
+        if __package__:
+            from .programme_report_html import render_report_html
+        else:
+            from programme_report_html import render_report_html
 
         args.out_html.parent.mkdir(parents=True, exist_ok=True)
         args.out_html.write_text(render_report_html(report), encoding="utf8")

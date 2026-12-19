@@ -29,12 +29,12 @@
 
 baseline保留v98原始输入失败态；state保留最后工程候选、其前后比较和实际初始状态；observations/source_arrays/weights分别保留源packet、18数组、原W与所引用数组；evidence保留源资格账本、首镜头与Demo参考、已知失败记录；code 保留恢复驱动、实际后端源码及构建定义。
 
-原有公共源码在仓库 calibration/ 与 src/ 直接审阅，不重复拷入归档。此处另外外露四份核心装配源码供GitHub直接阅读：
+原有公共源码在仓库 calibration/ 与 src/ 直接审阅，不重复拷入归档。下列四份核心装配源码链接到历史提交。当前副本可在仓库根运行 `python -B scripts/read_offline_review.py --get 98eb43008f054f11` 查到恢复驱动在 code.zip 中的位置。
 
-- [materialize_direct_screen_grid.py](materialize_direct_screen_grid.py)：屏幕Demo数据的原始装配；屏幕对应不是物理相机初值。
-- [run_demo_grid_recovery_v1.py](run_demo_grid_recovery_v1.py)：最后失败运行的真实启动装配。
-- [append_g9_ice.py](append_g9_ice.py)：最近源追加的方法。
-- [build_v16.py](build_v16.py)：该运行后端构建方法。完整历史driver在code.zip，不能将保全副本视为已切换运行路径。
+- [materialize_direct_screen_grid.py](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/events/ankara_2026/programmes/okada_mei_sp/review/materialize_direct_screen_grid.py)：屏幕Demo数据的原始装配；屏幕对应不是物理相机初值。
+- [run_demo_grid_recovery_v1.py](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/events/ankara_2026/programmes/okada_mei_sp/review/run_demo_grid_recovery_v1.py)：最后失败运行的真实启动装配。
+- [append_g9_ice.py](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/events/ankara_2026/programmes/okada_mei_sp/review/append_g9_ice.py)：最近源追加的方法。
+- [build_v16.py](https://github.com/gsbetablocker/RinkSpace/blob/55ebfc07cc4e1bae2a3a9f560586adf0de467dd7/events/ankara_2026/programmes/okada_mei_sp/review/build_v16.py)：该运行后端构建方法。完整历史driver在code.zip，不能将保全副本视为已切换运行路径。
 
 在仓库根运行 python -B scripts/read_offline_review.py --check；按原路径或逻辑路径查询用 --get。只需一项时加 --output 新绝对文件名；需要批量提取时用 --extract 仓库外的新绝对目录。工具直接读取随附归档。批量提取需指定仓库外的新目录，包内代码可另行查看。
 
