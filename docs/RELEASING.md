@@ -56,3 +56,39 @@ Get-Content (Join-Path $out 'SHA256SUMS')
 浮点阈值取对应指标最后一位显示精度，用于发现计算变化。空间精度与接冰仍按原片逐曝光及帧间时刻复核。
 
 [项目进展](../ROADMAP.md) · [轻量检出](REPRODUCE.md) · [反馈与开发检查](../CONTRIBUTING.md)
+
+<a id="web-release"></a>
+## 从网站回到科研输入
+
+在主仓使用 `web-release`。本机配置沿用[节目库](../MAINTENANCE.md#programme-db)的网站路径和外部数据根。发布记录保存在数据盘的 `workbench/releases`，文件按内容复用研发快照库。记录可能包含本机路径、未公开数据和源码，只供内部恢复。对外提供的单节目 ZIP 仍按上文生成。
+
+**查一套节目**。用网站路径里的节目名查归档。前 12 位归档 ID 可用于下列命令，若有冲突则使用完整 ID。
+
+~~~powershell
+python -m rinkspace web-release list --slug jin-shuxian-ankara-2026-sp
+python -m rinkspace web-release show <归档ID>
+python -m rinkspace web-release verify <归档ID>
+python -m rinkspace web-release restore <归档ID> --sources
+~~~
+
+恢复总会新建目录。`web/dist/programs` 里有原来的报告、回放和清单，`research` 里有找到的登记和输入。附带的公开包位于 `cpu`。`--sources` 额外恢复归档当时的双仓源码、绑定的生成实验源码及验证通过的复算源码包，分别保存在 `capture` 和 `verified`。用原研究报告与网站的公开措辞规则核对公开 JSON，可以原样取回文件，无需运行旧代码。原片、外部模型及本机动态库沿用原存储配置。
+
+**更换网站版本时**，由维护助手在覆盖旧文件前归档一次，导出并更新本地目录后再归档一次。相同运动参数下只改标注、报告、网页资源或源码也会得到不同记录。重复归档相同内容复用原 ID。首次接管可用 `history` 保存当前构建之外的旧目录，加 `--git` 还能找回同一目录里已被替换的旧清单和报告。`show` 里的 `website_history` 记录曾包含该清单的提交，`missing` 列出无法按当时文件或哈希找回的资源。找回旧运动包后，用 `python -m rinkspace web-release link-motion <参数文件.npz>` 按完整 SHA-256 补充对应历史版本。补充证据单独登记，原记录和节目指针保持不变。
+
+~~~powershell
+python -m rinkspace web-release history --git
+python -m rinkspace web-release capture --slug jin-shuxian-ankara-2026-sp
+python -m rinkspace web-release verify <归档ID> --current
+~~~
+
+- 省略 `--slug` 时归档本地目录的全部节目。已核验过公开 ZIP 时，加 `--cpu-dir <包目录>` 对照五份输入和 SHA256SUMS。若观测包未自动找到，用 `--bundle <文件>` 指定同一节目的文件。
+- 自动关联唯一匹配的分析实验。若有多个候选，单套可加 `--experiment <实验ID>` 指定来源。只有报告哈希、节目、源码及输入状态通过核对才会接受。未绑定时，双仓快照只表示归档时的状态。
+- `verify --current` 同时对照网站目录、元数据及本地资源。经授权发布后才运行 `python -m rinkspace web-release observe` 读取官网。整套资源和目录条目一致才登记线上核对时间。差异会列出文件名并返回非零，核对记录保存在 `checks`。这些命令均不会上传、部署或改动节目指针。
+
+**复算网站报告**。公开 CPU 包可按前文单独复算。安卡拉的网页报告还使用相机视线和原始观测，须能访问登记中的原片、场地和本机求解库。以下命令在新目录运行指定的本机 Git 提交，请只选择可信的完整提交号。
+
+~~~powershell
+python -m rinkspace web-release recompute <归档ID> --ref 55cf692ab27c760ba34d1da77a63d5b48d8c4451
+~~~
+
+`raw_json` 和 `public_json` 比较每个字段和值，`raw_bytes` 和 `public_bytes` 还要求序列化字节相同。复算成功的提交可用于重现结果，原始生成提交仍以生成实验为准。使用独立时钟和裁切流程的版本先恢复材料单独复核，保留原始 PTS 与时基。

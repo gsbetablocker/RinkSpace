@@ -62,7 +62,7 @@ class NativeCore:
             if cuda: directories.extend([Path(cuda)/"bin"/"x64",Path(cuda)/"bin"])
             local = project/"environments/cudss-local.json"
             if local.is_file():
-                root = assets.resolve(project/json.loads(local.read_text(encoding="utf-8"))["root"], must_exist=True)
+                root = assets.runtime_input(project/json.loads(local.read_text(encoding="utf-8"))["root"], must_exist=True)
                 directories.append(root/"bin")
             for directory in directories:
                 if directory.is_dir():

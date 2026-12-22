@@ -451,3 +451,20 @@ def test_hot_frame_cache_resolves_project_data_root_from_external_cwd(tmp_path, 
         assert cache.root == (project_store.data / "cache" / "decoded_frames").resolve()
     else:
         assert cache.root == (outside / "cache" / "decoded_frames").resolve()
+
+
+def test_runtime_input_only_shares_missing_runtime_dependencies(tmp_path, monkeypatch):
+    from rinkspace.storage import AssetStore
+    local, shared = tmp_path.resolve() / "outputs", tmp_path.resolve() / "inputs"
+    store = AssetStore(tmp_path / "code", data_root=local)
+    monkeypatch.setenv("RINKSPACE_INPUT_ROOT", str(shared))
+    for name in ("runtime_tools/core/library.dll", "events/scene.npz"):
+        (shared / name).parent.mkdir(parents=True, exist_ok=True)
+        (shared / name).write_bytes(b"existing")
+        assert store.resolve(local / name) == local / name
+    assert store.runtime_input(local / "events/scene.npz") == local / "events/scene.npz"
+    key = "runtime_tools/core/library.dll"
+    assert store.runtime_input(local / key, must_exist=True) == shared / key
+    (local / key).parent.mkdir(parents=True)
+    (local / key).write_bytes(b"preferred")
+    assert store.runtime_input(local / key, must_exist=True) == local / key

@@ -724,3 +724,27 @@ def test_grip_sign_uses_closed_volume_but_distance_uses_open_leather():
     with pytest.raises(ValueError):
         flex_surface_distance(pts, open_mesh, sign_faces=volume[0])
 
+
+
+def test_grounded_seed_selects_the_same_exposures_for_all_anatomical_masks():
+    torch = pytest.importorskip("torch")
+    from calibration.program_tracking.body_tracking.coupled_local_refiner import CoupledLocalRefiner
+    solver = object.__new__(CoupledLocalRefiner)
+    kept = torch.tensor([2, 5, 8])
+    fields = ("flight_lock_t", "spin_flexibility_t", "sit_spin_fold_t", "spread_eagle_turnout_t",
+              "overhead_collar_t", "layback_flex_t", "toepick_plantar_t", "side_boot_ank_t")
+    for name in fields:
+        values = torch.arange(10)
+        if name in ("toepick_plantar_t", "side_boot_ank_t"):
+            values = torch.stack([values, values + 1], dim=1)
+        setattr(solver, name, values)
+    solver.sit_spin_fold_t = None
+    local = solver._anatomy_window(kept)
+    assert local.sit_spin_fold_t is None
+    for name in fields:
+        original = getattr(solver, name)
+        if original is not None:
+            assert original.shape[0] == 10
+            assert torch.equal(getattr(local, name), original[kept])
+    local.toepick_plantar_t = torch.zeros((3, 2))
+    assert solver.toepick_plantar_t.shape == (10, 2)

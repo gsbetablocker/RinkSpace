@@ -401,7 +401,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-json", type=Path, required=True)
     parser.add_argument("--out-html", type=Path, default=None, help="Optional self-contained offline HTML preview")
     args = parser.parse_args(argv)
+    if argv is None:
+        import sys
+        from rinkspace.experiment_runner import local_cli
+        return local_cli("rinkspace.programme_analytics", sys.argv[1:], lambda: _generate(args))
+    return _generate(args)
 
+
+def _generate(args: argparse.Namespace) -> int:
     report = compute_report_from_files(
         args.motion,
         events_json=args.events,

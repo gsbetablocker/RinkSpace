@@ -17,7 +17,7 @@ inputs and shape are never joined across cuts or unknown-body gaps.
 """
 from __future__ import annotations
 
-from rinkspace.storage import resolve_asset
+from rinkspace.storage import AssetStore, resolve_asset
 
 import argparse
 import hashlib
@@ -49,7 +49,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 GVHMR_ROOT = resolve_asset(PROJECT_ROOT, PROJECT_ROOT / "environments/body/GVHMR")
 GVHMR_CHECKPOINT = GVHMR_ROOT / "inputs/checkpoints/gvhmr/gvhmr_siga24_release.ckpt"
 HMR2_CHECKPOINT = GVHMR_ROOT / "inputs/checkpoints/hmr2/epoch=10-step=25000.ckpt"
-SMPLX_MODEL = GVHMR_ROOT / "inputs/checkpoints/body_models/smplx/SMPLX_NEUTRAL.npz"
+SMPLX_MODEL = AssetStore(PROJECT_ROOT).runtime_input(
+    PROJECT_ROOT / "environments/body/GVHMR/inputs/checkpoints/body_models/smplx/SMPLX_NEUTRAL.npz"
+)
 TIME_BASE = 15360
 OBSERVATION_MASK_POLICY = "native_joint_candidates_keep_in_frame_face_v2"
 COCO_NAMES = ("nose", "left_eye", "right_eye", "left_ear", "right_ear",

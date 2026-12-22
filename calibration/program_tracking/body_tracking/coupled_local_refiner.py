@@ -12,6 +12,7 @@ No event or athlete names are hardcoded.
 from __future__ import annotations
 
 import argparse
+from copy import copy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -408,6 +409,17 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
                     break
         self.masks_dir = masks_dir
         self._setup_local_windows_and_observations()
+
+    def _anatomy_window(self, indices):
+        """Use the same exposure rows for every pose constraint, without mutating full-track state."""
+        window = copy(self)
+        for name in ("flight_lock_t", "spin_flexibility_t", "sit_spin_fold_t",
+                     "spread_eagle_turnout_t", "overhead_collar_t", "toepick_plantar_t",
+                     "side_boot_ank_t", "layback_flex_t"):
+            field = getattr(self, name, None)
+            if field is not None:
+                setattr(window, name, field[indices])
+        return window
 
     def _initialize_controls(self):
         """Override global Stage-0 initialization: warm-start directly from base_motion controls!"""
@@ -3874,9 +3886,8 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
                         {"params": [dp_b_gs, dp_s_gs], "lr": 0.035},
                         {"params": [dw_b_gs, dw_s_gs], "lr": 0.055},
                     ])
-                    orig_fl_gs = self.flight_lock_t
-                    self.flight_lock_t = orig_fl_gs[idx_gs_t]
-                    self.toepick_plantar_t = _t(
+                    anatomy_gs = self._anatomy_window(idx_gs_t)
+                    anatomy_gs.toepick_plantar_t = _t(
                         (w_tp_np > 0.20) | self.flight_lock[idx_gs_np, None],
                         device=self.device,
                         dtype=torch.bool,
@@ -3952,7 +3963,7 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
                             + l_2d_gs * 3.0
                             + ((J_gs[:, [7, 8]] - O_gs) * 100.0).square().sum(-1).mean() * 8.0
                             + (3.0 - rel_r_gs.diagonal(dim1=-2, dim2=-1).sum(-1)).mean() * 32.0
-                            + self._anatomical_structure_loss(q_anat_gs) * 8.0
+                            + anatomy_gs._anatomical_structure_loss(q_anat_gs) * 8.0
                             + l_clr_gs
                             + (dw_b_gs[1:] - dw_b_gs[:-1]).square().mean() * 8.0
                             + (dp_s_gs[1:] - dp_s_gs[:-1]).square().mean() * 14.0
@@ -3960,8 +3971,6 @@ class CoupledLocalRefiner(CoupledBodySkateSolver):
                         )
                         l_tot_gs.backward()
                         opt_gs.step()
-                    self.flight_lock_t = orig_fl_gs
-                    self.toepick_plantar_t = None
                     with torch.no_grad():
                         self.p_body_base = self.p_body_base + (dp_b_gs * p_mask_gs).detach()
                         self.p_skate_base = self.p_skate_base + (dp_s_gs * s_mask_gs).detach()

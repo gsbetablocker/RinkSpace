@@ -45,6 +45,14 @@ import sys
 import time
 from pathlib import Path
 
+# Start the record before loading GPU dependencies so import failures are recoverable.
+if __name__ == "__main__":
+    from importlib import import_module
+    from rinkspace.experiment_runner import local_cli
+
+    module = "calibration.program_tracking.body_tracking.exposure_ptz_pipeline"
+    raise SystemExit(local_cli(module, sys.argv[1:], lambda: import_module(module).main() or 0))
+
 import cv2
 import numpy as np
 from scipy.ndimage import gaussian_filter1d, median_filter
@@ -2576,7 +2584,3 @@ def main() -> None:
     p.add_argument("--max-clearance-joint-deg", type=float, default=15.0)
     p.add_argument("--allow-qa-fail", action="store_true", default=False)
     run_pipeline(p.parse_args())
-
-
-if __name__ == "__main__":
-    main()

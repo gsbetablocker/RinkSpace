@@ -186,6 +186,21 @@ class AssetStore:
                 break
         return path
 
+    def runtime_input(self, value: str | Path, *, must_exist: bool = False) -> Path:
+        """Look up an existing runtime dependency without redirecting writes or caches."""
+        path = self.resolve(value)
+        shared = os.environ.get("RINKSPACE_INPUT_ROOT")
+        if shared and not path.exists() and path.is_relative_to(self.data / "runtime_tools"):
+            base = Path(shared)
+            if not base.is_absolute():
+                raise ValueError("RINKSPACE_INPUT_ROOT must be absolute")
+            target = self._under(base.resolve(), path.relative_to(self.data))
+            if target.exists():
+                return target
+        if must_exist and not path.exists():
+            raise FileNotFoundError(path)
+        return path
+
     def source(self, value: str | Path) -> Path:
         """Resolve a source already registered by the local source configuration."""
         value = Path(value).expanduser()

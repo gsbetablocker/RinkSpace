@@ -353,8 +353,25 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--programme-id", type=str, default=None)
     p.add_argument("--judges-side-y-sign", type=int, choices=(-1, 0, 1), default=None)
     p.add_argument("--output-dir", type=Path, required=True)
+    from . import programme_db
+    programme_db.add_parser(sub)
+    from . import web_release
+    web_release.add_parser(sub)
     args = parser.parse_args(argv)
+    if args.command == "programme-analytics" and argv is None:
+        from .experiment_runner import local_cli
+        return local_cli("rinkspace", sys.argv[1:], lambda: _dispatch(args))
+    return _dispatch(args)
+
+
+def _dispatch(args: argparse.Namespace) -> int:
     try:
+        if args.command == "web-release":
+            from .web_release import run
+            return run(args)
+        if args.command == "programme-db":
+            from .programme_db import run
+            return run(args)
         if args.command == "model":
             if args.model_command == "import-d78":
                 from .compat.d78_geometry import import_d78
