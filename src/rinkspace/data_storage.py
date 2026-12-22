@@ -21,10 +21,12 @@ from .review.body_storage import (
     MeshStore,
     Programme,
     evict_results3d_lru,
-    retire_interrupted_previews,
-    retire_preview_meshes,
+    live_references,
+    mesh_limit_gib,
+    review_slots,
 )
 from .storage import AssetStore
+from .storage_safety import busy, idle_tree, locked_above, lock_marker
 
 GIB = ptz_storage.GIB
 MIB = ptz_storage.MIB
@@ -285,7 +287,7 @@ def _programme_roots(data_root: Path) -> list[Path]:
         return []
     roots = []
     for prog in events_dir.glob("*/programmes/*"):
-        if prog.is_dir() and not ptz_storage.linked(prog.lstat()):
+        if prog.is_dir() and prog.resolve() == prog and not ptz_storage.linked(prog.lstat()):
             roots.append(prog.resolve())
     return sorted(roots)
 
@@ -448,18 +450,13 @@ def dedup_programmes(
     }
 
 
-def _discover_programmes(project_root: Path, data_root: Path) -> list[Programme]:
-    found: set[tuple[str, str]] = set()
-    for base in (project_root / "events", data_root / "events"):
-        if not base.is_dir():
-            continue
-        for prog in base.glob("*/programmes/*"):
-            if prog.is_dir() and not ptz_storage.linked(prog.lstat()):
-                found.add((prog.parents[1].name, prog.name))
-    return [Programme(project_root, data_root, ev, pr) for ev, pr in sorted(found)]
+def _safe_candidate(path, data, quiet_hours):
+    return (not locked_above(path, data) and not busy(path)
+            and (not quiet_hours or idle_tree(path.parent, hours=quiet_hours, recursive=False)))
 
 
-def _gc_skins(data_root: Path, *, keep_skins: int, min_age_hours: float, apply: bool) -> dict:
+def _gc_skins(data_root: Path, *, keep_skins: int, min_age_hours: float, apply: bool,
+              quiet_hours=0, pins=None) -> dict:
     cutoff = time.time() - max(0.0, float(min_age_hours)) * 3600.0
     removed: list[str] = []
     freed = 0
@@ -485,7 +482,8 @@ def _gc_skins(data_root: Path, *, keep_skins: int, min_age_hours: float, apply: 
                 candidates.append((st.st_mtime, ptz_storage.allocated(skin, st), skin))
             candidates.sort(key=lambda row: row[0], reverse=True)
             for idx, (mtime, disk, skin) in enumerate(candidates):
-                if idx < keep_n or mtime > cutoff:
+                if (idx < keep_n or mtime > cutoff or (pins and pins.protects(skin))
+                        or not _safe_candidate(skin, data_root, quiet_hours)):
                     continue
                 if apply:
                     try:
@@ -506,7 +504,8 @@ def _gc_skins(data_root: Path, *, keep_skins: int, min_age_hours: float, apply: 
                 hot_items.append((st.st_mtime, ptz_storage.allocated(skin, st), skin))
             hot_items.sort(key=lambda row: row[0], reverse=True)
             for idx, (mtime, disk, skin) in enumerate(hot_items):
-                if idx < keep_n or mtime > cutoff:
+                if (idx < keep_n or mtime > cutoff or (pins and pins.protects(skin))
+                        or not _safe_candidate(skin, data_root, quiet_hours)):
                     continue
                 if apply:
                     try:
@@ -532,7 +531,7 @@ def _gc_crops(data_root: Path, *, min_age_hours: float, apply: bool) -> dict:
         st = crops.lstat()
         if ptz_storage.linked(st) or st.st_mtime > cutoff:
             continue
-        if prior.lstat().st_mtime < st.st_mtime:
+        if prior.lstat().st_mtime < st.st_mtime or not _safe_candidate(crops, data_root, 0):
             continue
         disk = ptz_storage.allocated(crops, st)
         if apply:
@@ -545,7 +544,7 @@ def _gc_crops(data_root: Path, *, min_age_hours: float, apply: bool) -> dict:
     return {"count": len(removed), "freed_gib": round(freed / GIB, 3), "paths": removed}
 
 
-def _gc_tmp(data_root: Path, *, tmp_hours: float, apply: bool) -> dict:
+def _gc_tmp(data_root: Path, *, tmp_hours: float, apply: bool, quiet_hours=0) -> dict:
     cutoff = time.time() - max(0.0, float(tmp_hours)) * 3600.0
     removed: list[str] = []
     freed = 0
@@ -558,7 +557,8 @@ def _gc_tmp(data_root: Path, *, tmp_hours: float, apply: bool) -> dict:
                 st = child.lstat()
             except OSError:
                 continue
-            if ptz_storage.linked(st) or st.st_mtime > cutoff:
+            if (ptz_storage.linked(st) or st.st_mtime > cutoff or lock_marker(child)
+                    or locked_above(child, data_root)):
                 continue
             if stat.S_ISDIR(st.st_mode):
                 size = 0
@@ -567,7 +567,7 @@ def _gc_tmp(data_root: Path, *, tmp_hours: float, apply: bool) -> dict:
                     if info is not None:
                         size += ptz_storage.allocated(p, info)
                         newest = max(newest, info.st_mtime)
-                if newest > cutoff:
+                if newest > cutoff or not idle_tree(child, hours=quiet_hours):
                     continue
                 if apply:
                     shutil.rmtree(child, ignore_errors=True)
@@ -576,6 +576,8 @@ def _gc_tmp(data_root: Path, *, tmp_hours: float, apply: bool) -> dict:
                 removed.append(child.relative_to(data_root).as_posix())
                 freed += size
             elif stat.S_ISREG(st.st_mode):
+                if not _safe_candidate(child, data_root, quiet_hours):
+                    continue
                 disk = ptz_storage.allocated(child, st)
                 if apply:
                     try:
@@ -596,7 +598,7 @@ def _gc_tmp(data_root: Path, *, tmp_hours: float, apply: bool) -> dict:
                 or (name.startswith(".dedup_") and name.endswith(".tmp"))
                 or (name.startswith(".skin_") and name.endswith(".tmp.npy"))
             )
-            if not is_orphan:
+            if not is_orphan or not _safe_candidate(path, data_root, quiet_hours):
                 continue
             disk = ptz_storage.allocated(path, info)
             if apply:
@@ -610,103 +612,114 @@ def _gc_tmp(data_root: Path, *, tmp_hours: float, apply: bool) -> dict:
     return {"count": len(removed), "freed_gib": round(freed / GIB, 3), "paths": removed}
 
 
-def run_gc(
-    project_root: Path,
-    data_root: Path,
-    *,
-    apply: bool = False,
-    max_results3d_gib: float = 12.0,
-    keep_skins: int = 2,
-    min_age_hours: float = 2.0,
-    frame_cache_hours: float = 24.0,
-    tmp_hours: float = 24.0,
-    prune_crops: bool = False,
-) -> dict:
-    """Safely reclaim rebuildable caches (results3d, skin.npy, decoded_frames, stale tmp)."""
-    project = Path(project_root).expanduser().resolve()
-    data = Path(data_root).expanduser().resolve()
-    mesh_store = MeshStore(project, data)
+def _summary(items, root=None):
+    return dict(count=len(items), freed_gib=round(sum(size for _, size in items) / GIB, 3),
+                paths=[p.relative_to(root).as_posix() if root else str(p) for p, _ in items])
 
-    results3d_retired: list[str] = []
-    results3d_freed = 0
-    results3d_sizes: dict[Path, int] = {}
-    results3d_root = data / "cache" / "results3d"
-    if results3d_root.is_dir():
-        for meta in results3d_root.glob("*/*/metadata.json"):
-            entry = meta.parent.resolve()
-            size = 0
-            for item in entry.iterdir():
-                if item.is_file() and not ptz_storage.linked(item.lstat()):
-                    try:
-                        size += ptz_storage.allocated(item, item.lstat())
-                    except OSError:
-                        pass
-            results3d_sizes[entry] = size
-    if apply:
-        retire_interrupted_previews(mesh_store)
-    seen_retired: set[Path] = set()
-    for prog in _discover_programmes(project, data):
+
+def _has_delivery(render):
+    """Only discard a single-track intermediate after its replacement exists."""
+    import av
+
+    def tracks(path):
         try:
-            retired = retire_preview_meshes(prog, apply=apply)
-        except (OSError, ValueError, KeyError):
-            retired = []
-        for entry in retired:
-            resolved = entry.resolve()
-            if resolved in seen_retired:
-                continue
-            seen_retired.add(resolved)
-            results3d_retired.append(str(entry))
-            results3d_freed += results3d_sizes.get(resolved, 0)
+            with av.open(str(path)) as video:
+                return [v.frames for v in video.streams.video if v.frames > 0]
+        except (OSError, ValueError):
+            return []
 
-    lru_evicted = evict_results3d_lru(
-        mesh_store,
-        max_gib=max_results3d_gib,
-        apply=apply,
-        clean_interrupted=False,
-    )
-    for entry, size in lru_evicted:
-        resolved = entry.resolve()
-        if resolved not in seen_retired:
-            seen_retired.add(resolved)
-            results3d_retired.append(str(entry))
-            results3d_freed += results3d_sizes.get(resolved, size)
+    original = tracks(render)
+    if len(original) != 1:
+        return False
+    for other in render.parent.glob("*.mp4"):
+        if (other == render or other.name.startswith(".") or ".pending." in other.name
+                or other.resolve() != other or other.stat().st_mtime < render.stat().st_mtime):
+            continue
+        streams = tracks(other)
+        if len(streams) >= 2 and original[0] in streams:
+            return True
+    return False
 
-    skins = _gc_skins(data, keep_skins=keep_skins, min_age_hours=min_age_hours, apply=apply)
 
-    frame_cache = HotFrameCache(data / "cache" / "decoded_frames")
-    frame_evicted = frame_cache.evict_expired(max_age_hours=frame_cache_hours, apply=apply)
-    frames_result = {
-        "count": len(frame_evicted),
-        "freed_gib": round(sum(sz for _, sz in frame_evicted) / GIB, 3),
-        "paths": [str(p) for p, _ in frame_evicted],
-    }
+def _gc_renders(data, pins, *, apply, quiet_hours, extra=()):
+    removed = []
+    for root in (data / "events", *extra):
+        if not root.is_dir() or root.resolve() != root:
+            continue
+        for render in root.rglob("render.mp4"):
+            if (render.is_file() and not pins.protects(render)
+                    and _safe_candidate(render, root, quiet_hours) and _has_delivery(render)):
+                size = ptz_storage.allocated(render, render.stat())
+                if apply:
+                    try:
+                        render.unlink()
+                    except PermissionError:
+                        continue
+                removed.append((render, size))
+    return _summary(removed)
 
-    crops = (
-        _gc_crops(data, min_age_hours=min_age_hours, apply=apply)
-        if prune_crops
-        else {"count": 0, "freed_gib": 0.0, "paths": []}
-    )
-    tmp_result = _gc_tmp(data, tmp_hours=tmp_hours, apply=apply)
 
-    total_freed_gib = round(
-        results3d_freed / GIB + skins["freed_gib"] + frames_result["freed_gib"] + crops["freed_gib"] + tmp_result["freed_gib"],
-        3,
-    )
-    result = {
-        "apply": bool(apply),
-        "data_root": str(data),
-        "results3d": {
-            "retired_count": len(results3d_retired),
-            "freed_gib": round(results3d_freed / GIB, 3),
-            "paths": results3d_retired,
-        },
-        "skins": skins,
-        "decoded_frames": frames_result,
-        "crops": crops,
-        "tmp": tmp_result,
-        "estimated_freed_gib": total_freed_gib,
-        "receipt": None,
-    }
+def _frames(data, *, hours, quiet_hours, apply):
+    root = data / "cache/decoded_frames"
+    if not root.is_dir() or root.resolve() != root or (quiet_hours and locked_above(root, data)):
+        return []
+    return HotFrameCache(root).evict_expired(max_age_hours=hours, quiet_hours=quiet_hours, apply=apply)
+
+
+def task_gc(project, home, shared):
+    """On exit, do not scan the shared event archive or run mesh/NPZ analyses."""
+    data = home / "data"
+    roots = {data, shared}
+    roots.update(p for p in (shared / "workbench/tasks").glob("*/data")
+                 if p.resolve() == p and (p.parent / "ready.json").is_file())
+    frames = [item for root in roots for item in _frames(root, hours=0, quiet_hours=0, apply=True)]
+    pins = live_references(MeshStore(project, data))
+    return dict(decoded_frames=_summary(frames),
+                renders=_gc_renders(data, pins, apply=True, quiet_hours=0, extra=(home / "out",)),
+                skins=_gc_skins(data, keep_skins=2, min_age_hours=2, apply=True, pins=pins),
+                tmp=_gc_tmp(data, tmp_hours=24, apply=True),
+                task_tmp=_gc_tmp(home, tmp_hours=24, apply=True))
+
+
+def review_inventory(project, data, pins, *, keep=2):
+    reviews = []
+    for root in _programme_roots(data):
+        scope = Programme(project, data, root.parents[1].name, root.name)
+        kept, cold = review_slots(scope, pins, keep=keep)
+        if kept or cold:
+            reviews.append(dict(event=scope.event, programme=scope.programme,
+                                kept=sorted(p.relative_to(data).as_posix() for p in kept),
+                                candidates=sorted(p.relative_to(data).as_posix() for p in cold)))
+    return reviews
+
+
+def run_gc(project_root, data_root, *, apply=False, max_results3d_gib=None, keep_skins=2,
+           min_age_hours=2.0, frame_cache_hours=0.0, tmp_hours=24.0, prune_crops=False,
+           keep_reviews=2, quiet_hours=0.0):
+    """Collect disposable caches. Older review movies require a verified vault receipt."""
+    project, data = Path(project_root).resolve(), Path(data_root).resolve()
+    store = MeshStore(project, data)
+    pins = _cold_references(project, data)
+    limit = mesh_limit_gib() if max_results3d_gib is None else max_results3d_gib
+    evicted = evict_results3d_lru(store, max_gib=limit, apply=apply, quiet_hours=quiet_hours)
+    mesh = _summary(evicted)
+    mesh.update(retired_count=len(evicted), limit_gib=limit)
+    root = data / "cache/results3d"
+    if root.is_dir() and root.resolve() == root:
+        total = sum(st.st_size for _, st in ptz_storage.walk(root) if st)
+        remaining = total if apply else total - sum(size for _, size in evicted)
+        mesh.update(remaining_bytes=max(0, remaining), over_limit=remaining > limit * GIB)
+    frames = _frames(data, hours=frame_cache_hours, quiet_hours=quiet_hours, apply=apply)
+    result = dict(apply=bool(apply), data_root=str(data), results3d=mesh,
+                  decoded_frames=_summary(frames),
+                  skins=_gc_skins(data, keep_skins=keep_skins, min_age_hours=min_age_hours,
+                                  apply=apply, quiet_hours=quiet_hours, pins=pins),
+                  renders=_gc_renders(data, pins, apply=apply, quiet_hours=quiet_hours),
+                  crops=_gc_crops(data, min_age_hours=min_age_hours, apply=apply) if prune_crops else _summary([]),
+                  tmp=_gc_tmp(data, tmp_hours=tmp_hours, apply=apply, quiet_hours=quiet_hours),
+                  reviews=review_inventory(project, data, pins, keep=keep_reviews), receipt=None)
+    result["estimated_freed_gib"] = round(sum(row["freed_gib"] for row in result.values()
+                                              if isinstance(row, dict)), 3)
     if apply:
         receipt = _receipt_dir(data) / f"gc_{_stamp()}.json"
         result["receipt"] = str(receipt)
@@ -714,11 +727,402 @@ def run_gc(
     return result
 
 
+def _eligible_files(paths, data, *, hours, quiet_hours, skipped):
+    """Check each containing directory once. Consult open handles even on a dry run."""
+    cutoff = time.time() - hours * 3600
+    pending = defaultdict(list)
+    for path in paths:
+        if path.is_file() and (not hours or path.stat().st_mtime <= cutoff):
+            pending[path.parent].append(path)
+    for folder, files in pending.items():
+        if locked_above(files[0], data) or not idle_tree(folder, hours=quiet_hours, recursive=False):
+            skipped.append(str(folder))
+            continue
+        for path in files:
+            if path.resolve() == path:
+                yield path
+
+
+def _trial_dir(path):
+    """Only generated, versioned trial trees, never observation, model or original-media roots."""
+    parts = path.parts
+    if len(parts) < 2:
+        return None
+    if re.fullmatch(r"(?:auto|fit|trial|history|joint)_[\w.-]+", parts[0], re.I):
+        return Path(parts[0])
+    if len(parts) < 3:
+        return None
+    if (parts[0] in ("runs", "trials", "history") or
+            (parts[0] == "body" and re.fullmatch(r"trajectory_v\d+|trial_[\w.-]+", parts[1], re.I))):
+        return Path(*parts[:2])
+    return None
+
+
+def _programme_path(scope, value):
+    """Resolve DB locations and registration paths without following links outside managed roots."""
+    if not isinstance(value, str) or not value or "://" in value:
+        return None
+    value = value.replace("\\", "/")
+    path = Path(value)
+    if value.startswith(("data/", "repo/")):
+        namespace, _, name = value.partition("/")
+        path = (scope.data if namespace == "data" else scope.project) / name
+    elif value.startswith("events/"):
+        path = scope.data / path
+    elif not path.is_absolute():
+        path = scope.runtime / path
+    if ".." in path.parts or not (path.is_relative_to(scope.data) or path.is_relative_to(scope.project)):
+        return None
+    return path
+
+
+def _protect_run(pins, scope, path):
+    """A nested packet, export or review belongs to the enclosing programme run."""
+    if path is None or not path.is_relative_to(scope.data):
+        return
+    pins.files.add(path)
+    if not path.is_relative_to(scope.runtime):
+        return
+    rel = path.relative_to(scope.runtime)
+    if not rel.parts:
+        return
+    # A folder reference such as runs/v6 must be handled like runs/v6/result.npz.
+    trial = _trial_dir(rel / "_")
+    if trial:
+        pins.folders.add(scope.runtime / trial)
+    elif rel.parts[0] not in ("body", "runs", "review", "history", "trials"):
+        pins.folders.add(scope.runtime / rel.parts[0])
+    elif len(rel.parts) > 2 or (len(rel.parts) == 2 and not path.suffix):
+        pins.folders.add(scope.runtime.joinpath(*rel.parts[:2]))
+
+
+def _camera_locations(doc):
+    """Collect source/output roots and explicit paths, including nested full-review media."""
+    if isinstance(doc, list):
+        for item in doc:
+            yield from _camera_locations(item)
+    elif isinstance(doc, dict):
+        for key, value in doc.items():
+            if isinstance(value, str):
+                if (key in {"path", "output", "data_relative", "qa_root", "source_run", "artifact"}
+                        or value.lower().endswith((".npz", ".mp4", ".npy", ".json", ".csv"))):
+                    yield value
+            else:
+                yield from _camera_locations(value)
+
+
+def _cold_references(project, data):
+    """Extend retention for archival only. These files do not permanently pin viewer meshes."""
+    pins = live_references(MeshStore(project, data))
+    for (event, programme), row in pins.rows.items():
+        scope = Programme(project, data, event, programme)
+        for section in ("candidates", "history"):
+            for item in row.get(section, []):
+                for field in ("origin", "packet", "path"):
+                    path = _programme_path(scope, item.get(field))
+                    if path is None:
+                        continue
+                    if section == "candidates":
+                        _protect_run(pins, scope, path)
+                    else:
+                        # A historical packet does not reserve its trial's other derived files.
+                        pins.files.add(path)
+        evidence = row.get("evidence", {})
+        for label in ("相机参数", "公开相机参数", "相机登记"):
+            ref = evidence.get(label)
+            if not ref:
+                continue
+            path = _programme_path(scope, ref.get("path"))
+            _protect_run(pins, scope, path)
+            if label != "相机登记":
+                continue
+            # A concurrent re-registration may change the entire source run. Wait for a fresh snapshot.
+            raw = path.read_bytes() if path and path.resolve() == path and path.is_file() else None
+            if raw is None or (ref.get("sha256") and hashlib.sha256(raw).hexdigest() != ref["sha256"]):
+                pins.programmes.discard((event, programme))
+                pins.folders.add(scope.runtime)
+                continue
+            for value in _camera_locations(json.loads(raw)):
+                _protect_run(pins, scope, _programme_path(scope, value))
+    return pins
+
+
+def _trials(scope, pins, quiet_hours, skipped, age):
+    if (scope.event, scope.programme) not in pins.programmes:
+        skipped.append(f"{scope.event}/{scope.programme}: missing or conflicted programme-db row")
+        return
+    groups = defaultdict(list)
+    cutoff = time.time() - age * 3600
+    for path, st in ptz_storage.walk(scope.runtime):
+        if not st or (age and st.st_mtime > cutoff) or path.suffix.lower() != ".npz":
+            continue
+        rel = path.relative_to(scope.runtime)
+        trial = _trial_dir(rel)
+        if (trial is not None and not set(rel.parts) & {"events", "inputs", "raw", "source", "observations", "obs"}
+                and not any(part.startswith("pytest-") for part in rel.parts)):
+            groups[scope.runtime / trial].append(path)
+    for folder, files in groups.items():
+        if (any(p.is_relative_to(folder) for p in pins.parameters | pins.folders | pins.media)
+                or pins.protects(folder) or _MILESTONE_DIR_RE.match(folder.name)
+                or (scope.event, scope.programme, folder.name) in pins.names):
+            continue
+        if quiet_hours and not idle_tree(folder, hours=max(age, quiet_hours)):
+            skipped.append(str(folder))
+            continue
+        yield from (path for path in files if path not in pins.files)
+
+
+def _programme_groups(project, data, *, programme=None, event=None, category=None, relative=None,
+                      keep=2, review_hours=0, trial_hours=0, quiet_hours=0, skipped=None):
+    from .archive_vault import REVIEWS, TRIALS
+
+    skipped = skipped if skipped is not None else []
+    pins = _cold_references(project, data)
+    roots = [r for r in _programme_roots(data) if (not event or r.parents[1].name == event)
+             and (not programme or r.name == programme)
+             and (relative is None or relative.is_relative_to(r) or r.is_relative_to(relative))]
+    if programme and len(roots) != 1:
+        raise ValueError("Select a unique programme with --event and --programme")
+    for root in roots:
+        scope = Programme(project, data, root.parents[1].name, root.name)
+        key = f"{scope.event}/{scope.programme}"
+        if quiet_hours and (scope.event, scope.programme) not in pins.programmes:
+            skipped.append(f"{key}: missing, stale or conflicted programme-db registration")
+            continue
+        for kind, age in ((REVIEWS, review_hours), (TRIALS, trial_hours)):
+            if category and category != kind:
+                continue
+            if kind == REVIEWS:
+                _, candidates = review_slots(scope, pins, keep=keep)
+            else:
+                candidates = _trials(scope, pins, quiet_hours, skipped, age)
+            selected = (p for p in candidates if relative is None or p.is_relative_to(relative))
+            items = list(_eligible_files(selected, data, hours=age, quiet_hours=max(age, quiet_hours),
+                                         skipped=skipped))
+            if items:
+                yield kind, key, items
+
+
+def _topic_files(root, data, *, quiet_hours, skipped):
+    from .experiments import excluded
+
+    if root.relative_to(data).parts[0].lower() not in {"audit", "audits", "video_production", "exports", "diagnostics"}:
+        raise ValueError("Use a derived programme path or a topic under audit, audits, video_production, exports or diagnostics")
+    if not root.exists():
+        raise FileNotFoundError(root)
+    paths = [root] if root.is_file() else (p for p, st in ptz_storage.walk(root) if st)
+    allowed = {".npz", ".npy", ".mp4", ".mov", ".mkv", ".webm", ".wav", ".png", ".jpg", ".jpeg",
+               ".json", ".csv", ".zip", ".zst", ".bin", ".glb", ".blend", ".m4a", ".mp3", ".webp"}
+    selected = (p for p in paths if p.suffix.lower() in allowed and not excluded(str(p.relative_to(data)))
+                and not set(part.lower() for part in p.relative_to(data).parts) & {"raw", "originals", "inputs", "source"}
+                and p.stem.lower() not in {"raw", "original", "source", "full_source", "broadcast"})
+    return list(_eligible_files(selected, data, hours=0, quiet_hours=quiet_hours, skipped=skipped))
+
+
+def _backup_sources(project, vault, *, quiet_hours, skipped):
+    from .archive_vault import DISASTER
+    from .experiments import excluded
+
+    data = vault.data
+    snapshots = {}
+    for receipt in sorted(vault.receipts(), key=lambda r: r["checked_at"]):
+        if receipt["category"] == DISASTER and receipt["remote"] == vault.remote:
+            snapshots.update({row["path"]: row["sha256"] for row in receipt["files"]})
+    selected = {}
+    inspected = {}
+
+    def include(path, root, name):
+        if (not path.is_file() or path.resolve() != path or excluded(name)
+                or path.stat().st_size > 16 * MIB or lock_marker(path)):
+            return
+        if path.parent not in inspected:
+            inspected[path.parent] = (not locked_above(path, root) and not busy(path)
+                                      and (not quiet_hours or idle_tree(path.parent, hours=quiet_hours, recursive=False)))
+            if not inspected[path.parent]:
+                skipped.append(str(path.parent))
+        if inspected[path.parent] and snapshots.get(name) != _file_sha256(path):
+            selected[name] = path
+
+    for folder in (data / "workbench/programmes", data / "workbench/releases"):
+        if folder.is_dir() and folder.resolve() == folder:
+            for path, st in ptz_storage.walk(folder):
+                if st and path.suffix.lower() in {".json", ".jsonl", ".csv", ".md", ".txt"}:
+                    include(path, data, path.relative_to(data).as_posix())
+    for pattern in ("*/body_fit_continuation.json", "*/public_results.json", "*/programmes/*/*.json"):
+        for path in (project / "events").glob(pattern):
+            include(path, project, "recovery/repo/" + path.relative_to(project).as_posix())
+    # Back up verified cold indexes too. Exclude backup receipts to avoid recursive churn.
+    for record in vault.receipts():
+        if record["category"] != DISASTER:
+            path = vault.home / (record["id"] + ".json")
+            if not quiet_hours or time.time() - path.stat().st_mtime >= quiet_hours * 3600:
+                include(path, data, path.relative_to(data).as_posix())
+    # Read refs only. Restore under recovery/, never into the live Git repository.
+    git = data / ".git"
+    if not git.is_dir() and (project / ".git").is_dir():
+        git = project / ".git"
+    if git.is_dir() and git.resolve() == git:
+        for path in [git / "HEAD", git / "packed-refs", *(git / "refs").rglob("*")]:
+            include(path, git, "recovery/git/" + path.relative_to(git).as_posix())
+    return selected
+
+
+def archive_selection(project, vault, *, apply=False, upload_only=False, programme=None, event=None,
+                      relative=None, category=None, keep_indexes=True, keep=2, quiet_hours=0,
+                      review_hours=0, trial_hours=0, automatic=False, skipped=None, budget=None):
+    from .archive_vault import DISASTER, TRIALS, local_path
+
+    data = vault.data
+    skipped = skipped if skipped is not None else []
+    if category == DISASTER:
+        if relative or programme or event:
+            raise ValueError("Disaster recovery uses the fixed metadata selection")
+        files = _backup_sources(project, vault, quiet_hours=quiet_hours, skipped=skipped)
+        batch = vault.archive(files, category, apply=apply, budget=budget) if files else None
+        return [batch] if batch else []
+    if not automatic and not (relative or programme):
+        raise ValueError("Select --path or --programme")
+    root = local_path(data, relative.replace("\\", "/")) if relative else None
+    topic = root is not None and not root.is_relative_to(data / "events")
+    if root and not topic and not root.exists():
+        raise FileNotFoundError(root)
+    if topic and (programme or event):
+        raise ValueError("Choose a topic or programme, not both")
+
+    def groups(key=None, kind=None):
+        if topic:
+            pins = _cold_references(project, data)
+            files = [p for p in _topic_files(root, data, quiet_hours=quiet_hours, skipped=skipped)
+                     if not pins.protects(p)]
+            if files:
+                yield category or TRIALS, None, files
+        else:
+            ev, prog = key.split("/") if key else (event, programme)
+            yield from _programme_groups(project, data, programme=prog, event=ev, category=kind or category,
+                                         relative=root, keep=keep, review_hours=review_hours, trial_hours=trial_hours,
+                                         quiet_hours=quiet_hours, skipped=skipped)
+
+    reports = []
+    for kind, key, paths in groups():
+        def eligible(checksums):
+            if automatic and _active_tasks(data):
+                skipped.append(f"{key}: a new task started during archive")
+                return set()
+            pins = _cold_references(project, data)
+            return {p for _, _, items in groups(key, kind) for p in items if not pins.protects(p)
+                    and checksums.get(p) not in pins.hashes}
+
+        sources = {p.relative_to(data).as_posix(): p for p in paths}
+        batch = vault.archive(sources, kind, programme=key, apply=apply, budget=budget,
+                              eligible=None if upload_only else eligible, keep_indexes=keep_indexes)
+        if batch:
+            reports.append(batch)
+    return reports
+
+
+def _active_tasks(data):
+    return any(busy(path) for path in (data / "workbench/tasks").glob("*/.running/*.lock"))
+
+
+def maintain(project, vault, *, apply=False, review_days=2, trial_days=7, keep=2, growth_gib=5,
+             max_archive_gib=20.0):
+    """An unattended pass is always more conservative than the immediate task exit hook."""
+    from .archive_vault import DISASTER, UploadBudget
+    from .experiments import publish, stamp
+    from .viewer3d.cache_use import file_lock
+    from contextlib import nullcontext
+
+    if any(not math.isfinite(n) or n < 0 for n in (review_days, trial_days, growth_gib, keep, max_archive_gib)):
+        raise ValueError("Invalid retention, growth or upload threshold")
+    budget = UploadBudget(int(max_archive_gib * GIB) if max_archive_gib else None)
+    data = vault.data
+    if not data.is_dir() or data.is_relative_to(project):
+        raise ValueError("Expected an external, configured data directory")
+    home = data / "maintenance/storage"
+    if home.resolve() != home:
+        raise ValueError("Redirected maintenance directory")
+    if apply:
+        home.mkdir(parents=True, exist_ok=True)
+    lock = home / ".maintain.lock"
+    report = dict(started=stamp(), apply=apply, quiet_hours=2, skipped=[], warnings=[], errors=[],
+                  max_archive_gib=max_archive_gib, archive_budget=budget.report(),
+                  review_hours=max(2, review_days * 24), trial_hours=max(2, trial_days * 24), keep_reviews=keep,
+                  free_before_bytes=shutil.disk_usage(data).free)
+    with file_lock(lock, blocking=False) if apply else nullcontext(not busy(lock)) as idle:
+        if (not idle or busy(data / ".body-review-publication.lock") or busy(vault.home / ".transfer.lock")
+                or _active_tasks(data)):
+            return dict(report, skipped=["Active task, publication or maintenance lock"], finished=stamp())
+        last = home / "latest.json"
+        if last.is_file():
+            try:
+                previous = json.loads(last.read_bytes())
+                growth = previous["free_after_bytes"] - report["free_before_bytes"]
+                report["volume_growth_bytes"] = growth
+                if growth > growth_gib * GIB:
+                    report["warnings"].append(f"Volume grew by {growth} bytes since the last inspection")
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                report["warnings"].append(f"Cannot read previous inspection: {exc}")
+        if report["free_before_bytes"] < 150 * GIB:
+            report["warnings"].append("Low disk space (<150 GiB)")
+        try:
+            report["gc"] = run_gc(project, data, apply=apply, quiet_hours=2, keep_reviews=keep)
+            report["gc"]["vault_staging"] = vault.stale_staging(apply=apply)
+            task_frames = []
+            for ready in (data / "workbench/tasks").glob("*/ready.json"):
+                root = ready.parent / "data"
+                if root.resolve() == root and not locked_above(root, data):
+                    task_frames.extend(_frames(root, hours=0, quiet_hours=2, apply=apply))
+            report["gc"]["task_frames"] = _summary(task_frames)
+            if report["gc"]["results3d"].get("over_limit"):
+                report["warnings"].append("Mesh cache remains over budget after protecting active or busy entries")
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            report["errors"].append(f"gc: {exc}")
+        for stage, category in (("cold", None), ("backup", DISASTER)):
+            try:
+                report[stage] = archive_selection(project, vault, apply=apply, automatic=True, category=category,
+                                                  review_hours=24 * review_days, trial_hours=24 * trial_days,
+                                                  quiet_hours=2, keep=keep, skipped=report["skipped"], budget=budget)
+            except (OSError, ValueError, KeyError, RuntimeError) as exc:
+                report["errors"].append(f"{stage}: {exc}")
+        if budget.oversized_count:
+            report["warnings"].append("Some files exceed the daily upload budget. Increase --max-archive-gib "
+                                      "or use storage archive for those files.")
+        report.update(archive_budget=budget.report(), finished=stamp(), free_after_bytes=shutil.disk_usage(data).free,
+                      skipped=sorted(set(report["skipped"])))
+        if apply:
+            receipt = home / f"maintain_{_stamp()}.json"
+            report["receipt"] = str(receipt)
+            publish(receipt, report)
+            publish(last, report)
+        return report
+
+
 def run(args) -> dict:
-    store = AssetStore(Path.cwd())
-    data_root = Path(args.data_root).expanduser().resolve() if getattr(args, "data_root", None) else store.data
     project_root = Path(args.project_root).expanduser().resolve() if getattr(args, "project_root", None) else Path.cwd().resolve()
+    data_root = Path(args.data_root).expanduser().resolve() if getattr(args, "data_root", None) else AssetStore(project_root).data
     action = args.storage_action
+    if action in {"archive", "fetch", "maintain"}:
+        from .archive_vault import Vault
+        if not data_root.is_dir() or data_root.is_relative_to(project_root):
+            raise ValueError("Expected an external, configured data directory")
+        vault = Vault.configured(project_root, data_root, remote=args.remote, tps=args.tpslimit,
+                                 volume_gib=getattr(args, "volume_gib", None))
+        if action == "fetch":
+            if args.event and not args.programme:
+                raise ValueError("Use --event with --programme")
+            programme = f"{args.event}/{args.programme}" if args.event else args.programme
+            return vault.fetch(archive_id=args.archive_id, programme=programme,
+                               relative=args.path.replace("\\", "/") if args.path else None,
+                               dry_run=args.dry_run, remote=args.remote or os.getenv("RINKSPACE_RCLONE_REMOTE"))
+        if action == "maintain":
+            return maintain(project_root, vault, apply=args.apply, review_days=args.review_days,
+                            trial_days=args.trial_days, keep=args.keep_reviews, growth_gib=args.growth_gib,
+                            max_archive_gib=args.max_archive_gib)
+        skipped = []
+        batches = archive_selection(project_root, vault, programme=args.programme, event=args.event,
+                                    relative=args.path, category=args.category, apply=args.apply or args.upload_only,
+                                    upload_only=args.upload_only, keep_indexes=not args.remove_indexes, skipped=skipped)
+        return dict(batches=batches, skipped=skipped, dry_run=not (args.apply or args.upload_only))
     if action == "report":
         return report(data_root, top=args.top)
     if action == "inherit":
@@ -748,6 +1152,7 @@ def run(args) -> dict:
             apply=args.apply,
             max_results3d_gib=args.max_results3d_gib,
             keep_skins=args.keep_skins,
+            keep_reviews=args.keep_reviews,
             min_age_hours=args.min_age_hours,
             frame_cache_hours=args.frame_cache_hours,
             tmp_hours=args.tmp_hours,

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.metadata
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -338,8 +339,79 @@ class Plan:
                 record["qa_passed"] = document(path).get("passed")
 
 
+GIB = 1 << 30
+
+
+def _task_size(home):
+    """Scan only task-owned trees, counting hardlinks once and respecting NTFS compression."""
+    from .ptz_storage import allocated, walk
+
+    size, seen = 0, set()
+    for root in (home / "data", home / "out", home / "tmp"):
+        if not root.is_dir() or root.resolve() != root:
+            continue
+        for path, info in walk(root):
+            if info is None:
+                continue
+            if info.st_nlink > 1:
+                inode = (info.st_dev, info.st_ino)
+                if inode in seen:
+                    continue
+                seen.add(inode)
+            size += allocated(path, info)
+    return size
+
+
+def _disk_start(home, argv, env, *, allow_low_space=False, high_cache=False, growth_gib=None):
+    def threshold(key, default):
+        value = float(env.get("RINKSPACE_" + key + "_GIB", default))
+        if not math.isfinite(value) or value < 0:
+            raise ValueError(f"Invalid {key} threshold")
+        return int(value * GIB)
+
+    warn = threshold("DISK_WARN", 150)
+    block = threshold("DISK_BLOCK", 80)
+    if growth_gib is not None and (not math.isfinite(growth_gib) or growth_gib < 0):
+        raise ValueError("Invalid growth threshold")
+    growth = threshold("RUN_GROWTH", 5) if growth_gib is None else int(growth_gib * GIB)
+    high_cache = high_cache or any(re.search(
+        r"exposure|broadcast[-_]survey|body[-_]tracking|coupled[-_]|decode|frame[-_]?cache|"
+        r"render|reconstruct|viewer3d|ptz[-_](?:fit|experiment)|body[-_]fit|refin(?:e|er)|ffmpeg|high[-_]cache",
+        arg, re.I) for arg in argv)
+    free = shutil.disk_usage(home).free
+    warnings = []
+    blocked = free < block and high_cache and not allow_low_space
+    if free < warn or blocked:
+        msg = f"Low disk space on {home.anchor}: {free / GIB:.2f} GiB free"
+        warnings.append(msg)
+        print("WARNING:", msg, file=sys.stderr, flush=True)
+    return dict(volume=home.anchor, free_before_bytes=free, warning_bytes=warn, block_bytes=block,
+                growth_limit_bytes=growth, high_cache=bool(high_cache), override=allow_low_space,
+                blocked=blocked, warnings=warnings, task_before_bytes=_task_size(home))
+
+
+def _disk_finish(disk, tree, home, data):
+    if not disk["blocked"]:
+        try:
+            from .data_storage import task_gc
+            disk["gc"] = task_gc(tree, home, data)
+        except Exception as exc:
+            disk["warnings"].append(f"Post-run GC incomplete: {exc}")
+    disk["free_after_bytes"] = shutil.disk_usage(home).free
+    disk["volume_net_bytes"] = disk["free_before_bytes"] - disk["free_after_bytes"]
+    disk["task_after_bytes"] = _task_size(home)
+    delta = disk["net_bytes"] = disk["task_after_bytes"] - disk["task_before_bytes"]
+    print(f"Task storage {delta:+d} bytes, volume {disk['volume_net_bytes']:+d} bytes", file=sys.stderr)
+    for label, count in (("task", delta), ("volume", disk["volume_net_bytes"])):
+        if count > disk["growth_limit_bytes"]:
+            disk["warnings"].append(f"Excessive {label} growth: {count:+d} bytes > {disk['growth_limit_bytes']}")
+    for warning in disk["warnings"]:
+        if not warning.startswith("Low disk space"):
+            print("WARNING:", warning, file=sys.stderr, flush=True)
+
+
 def execute(archive, tree, route, card, argv, env, call, *, purpose=None, baseline=None,
-            inputs=(), outputs=(), cwd=None):
+            inputs=(), outputs=(), cwd=None, task_home=None, **disk_options):
     command = redact(list(map(str, argv)))
     plan = Plan(tree, command, env, inputs, outputs, cwd=cwd)
     source = archive.snapshot(tree)
@@ -358,6 +430,10 @@ def execute(archive, tree, route, card, argv, env, call, *, purpose=None, baseli
     archive.save(item)
     print(f"RinkSpace experiment {item['id']}", file=sys.stderr, flush=True)
     try:
+        if task_home is not None:
+            item["disk"] = _disk_start(task_home, argv, env, **disk_options)
+            if item["disk"]["blocked"]:
+                raise ValueError("High-cache task blocked by disk guard. Use run --allow-low-space KEY to override.")
         plan.capture(archive, item)
         item["state"] = "running"
         archive.save(item)
@@ -386,6 +462,12 @@ def execute(archive, tree, route, card, argv, env, call, *, purpose=None, baseli
         except Exception as exc:
             item["record_error"] = type(exc).__name__
             print(f"Incomplete experiment evidence: {exc}", file=sys.stderr)
+        if "disk" in item:
+            try:
+                _disk_finish(item["disk"], tree, task_home, archive.root.parent)
+            except Exception as exc:
+                item["disk"]["warnings"].append(f"Disk accounting incomplete: {exc}")
+                print("WARNING:", item["disk"]["warnings"][-1], file=sys.stderr)
         if item["state"] == "succeeded" and (plan.workflow != "command" or purpose):
             item["review"] = "pending"
         archive.save(item)

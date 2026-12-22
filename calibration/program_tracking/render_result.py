@@ -1135,7 +1135,7 @@ def _ffmpeg_executable() -> str:
 
 def _available_encoder(ffmpeg: str) -> tuple[list[str], str]:
     """Probe actual one-frame NVENC execution, then use existing libx264."""
-    nvenc = ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "19", "-b:v", "0"]
+    nvenc = ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "24", "-b:v", "0"]
     trial = subprocess.run([
         ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
         "color=black:s=320x180:r=60", "-frames:v", "1", "-an", *nvenc,
@@ -1143,7 +1143,7 @@ def _available_encoder(ffmpeg: str) -> tuple[list[str], str]:
     ], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=30)
     if trial.returncode == 0:
         return nvenc, "h264_nvenc"
-    return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18"], "libx264"
+    return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23"], "libx264"
 
 
 def _verify_encoded_video(path: Path, expected_count: int) -> dict:

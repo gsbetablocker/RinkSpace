@@ -236,7 +236,7 @@ def _display(reg,out,path,destination,*,quality_only,compare_wide,evidence_dir=N
     encoded=not quality_only
     if encoded:
         writer=av.open(str(pending),'w');st=writer.add_stream('libx264',rate=50)
-        st.width,st.height,st.pix_fmt=1920,1080,'yuv420p';st.options={'crf':'18','preset':'veryfast'}
+        st.width,st.height,st.pix_fmt=1920,1080,'yuv420p';st.options={'crf':'23','preset':'veryfast'}
         if video_threads is not None:
             st.codec_context.thread_count=int(video_threads)
     def points(t, native_rows=None):

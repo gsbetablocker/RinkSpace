@@ -190,7 +190,7 @@ def encode_shot(w, k, *, verified_packet=None):
         video.pix_fmt = "yuv420p"
         video.time_base = video.codec_context.time_base = clock
         video.codec_context.max_b_frames = 0
-        cq = str(w.get("review_cq", os.environ.get("RINKSPACE_REVIEW_CQ", "22")))
+        cq = str(w.get("review_cq", os.environ.get("RINKSPACE_REVIEW_CQ", "24")))
         video.options = {"preset":"p4", "rc":"vbr", "cq":cq, "b":"0"}
         for i, im in pictures(w, c.pts, np.ones(len(c.pts), bool)):
             canvas = annotate(w, f, c, i, im, k, a, r, runs[i])

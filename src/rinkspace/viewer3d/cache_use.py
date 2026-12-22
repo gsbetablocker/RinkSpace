@@ -43,10 +43,10 @@ def file_lock(path, *, blocking=True):
             msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def _entry_gate(root):
+def _entry_gate(root, *, blocking=True):
     # One short-lived registration gate for a store, independent of the number of versions.
     parent = root.parent if root.parent.name == "results3d" else root
-    return file_lock(parent / ".mesh-entries.lock")
+    return file_lock(parent / ".mesh-entries.lock", blocking=blocking)
 
 
 @contextmanager
@@ -62,7 +62,10 @@ def cache_use(root: Path, *, reclaim=False, entry=None):
     try:
         while True:
             try:
-                with _entry_gate(root):
+                with _entry_gate(root, blocking=not reclaim) as idle:
+                    if not idle:
+                        yield False
+                        return
                     root.mkdir(exist_ok=True)
                     connection = sqlite3.connect(root / database, timeout=0, check_same_thread=False)
                     connection.execute("BEGIN EXCLUSIVE" if reclaim else "BEGIN")

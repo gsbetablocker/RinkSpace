@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -45,7 +46,7 @@ def task_config(origin, home):
     aliases = {**config.get("project_paths", {}), ".": "."}
     return dict(schema_version="rinkspace.storage.v1", data_root=str(home / "data"),
                 legacy_root=str(origin), event_root=config.get("event_root", "."),
-                project_paths=aliases)
+                project_paths=aliases, archive_vault=config.get("archive_vault", {}))
 
 
 def selected(root, names, changes):
@@ -337,7 +338,17 @@ def run(data, key, command, **options):
 
     if command[1:] in (["-V"], ["--version"]) or "--help" in command:
         return launch()
-    return execute(Archive(data), tree, key, spec["card"], command, env, launch, **options)
+    from rinkspace.viewer3d.cache_use import file_lock
+
+    # Keep the task's own activity marker outside the ancestry of its GC targets.
+    running = confined(home, ".running")
+    running.mkdir(exist_ok=True)
+    marker = running / f"{uuid.uuid4().hex}.lock"
+    try:
+        with file_lock(marker):
+            return execute(Archive(data), tree, key, spec["card"], command, env, launch, task_home=home, **options)
+    finally:
+        marker.unlink(missing_ok=True)
 
 
 def add_commands(commands):
@@ -379,7 +390,7 @@ def experiment_command(data, args):
     if args.action == "history":
         fields = ["id", "started", "route", "card", "workflow", "programme", "purpose", "state",
                   "review", "baseline", "record_error", "checkpoint", "error", "missing_module",
-                  "changed_inputs", "qa_passed"]
+                  "changed_inputs", "qa_passed", "disk"]
         records = archive.records(route=args.key, card=args.card, workflow=args.workflow,
                                   state=args.state, review=args.review, programme=args.programme)
         return [{k: item[k] for k in fields if item.get(k) not in (None, [])}
@@ -414,6 +425,9 @@ def main():
         if mode == "materialize":
             sub.add_argument("paths", nargs="+", metavar="PATH")
         if mode == "run":
+            sub.add_argument("--allow-low-space", action="store_true", help="Explicitly bypass the high-cache space gate")
+            sub.add_argument("--high-cache", action="store_true", help="Mark an opaque task as a high-cache job")
+            sub.add_argument("--growth-gib", type=float, help="Warn on net growth over this many GiB (default 5)")
             sub.add_argument("--purpose")
             sub.add_argument("--baseline")
             sub.add_argument("--input", dest="inputs", action="append", default=[])
@@ -428,7 +442,8 @@ def main():
         data = assets.data
         if args.action == "run":
             return run(data, args.key, args.command, purpose=args.purpose, baseline=args.baseline,
-                       inputs=args.inputs, outputs=args.outputs)
+                       inputs=args.inputs, outputs=args.outputs, allow_low_space=args.allow_low_space,
+                       high_cache=args.high_cache, growth_gib=args.growth_gib)
         if args.action == "create":
             result = create(data, args.key, args.repo.resolve(), args.card, args.include,
                             with_paths=args.with_path, full=args.full)

@@ -1018,7 +1018,7 @@ def lower_probe(trial, path):
     header = np.hstack([label(s,640) for s in ('原画','原三维工作版','下肢接触试算')])
     marks = [label(n,158,im.SIDES[g]) for g,n in enumerate(['左脚  橙','右脚  蓝'])]
     codes = ['待定','离冰','触冰']
-    with review_writer(video,(1920,1080),time_base=base,rate=fps,cq=16) as writer:
+    with review_writer(video,(1920,1080),time_base=base,rate=fps) as writer:
         for j,raw in enumerate(frames):
             i=selected[j]
             canvas=np.empty_like(raw)

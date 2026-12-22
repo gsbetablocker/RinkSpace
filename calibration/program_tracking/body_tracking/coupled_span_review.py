@@ -191,7 +191,7 @@ class NativeH264Writer:
         if preserve_pts:
             self.stream.time_base = self.stream.codec_context.time_base = TB
         self.stream.codec_context.thread_count = 6
-        self.stream.options = {"crf": "16", "preset": "veryfast", "bf": "0"}
+        self.stream.options = {"crf": "23", "preset": "veryfast", "bf": "0"}
         self.frame_idx = 0
 
     def add_bgr(self, bgr: np.ndarray, pts: int):

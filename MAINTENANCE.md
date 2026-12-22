@@ -138,13 +138,45 @@ $env:PYTHONPATH='src;.'
 .\.venv\Scripts\python.exe -B -m rinkspace storage inherit --target events
 .\.venv\Scripts\python.exe -B -m rinkspace storage compact --target events --min-age-hours 2 --apply
 .\.venv\Scripts\python.exe -B -m rinkspace storage dedup --min-age-hours 2 --apply
-.\.venv\Scripts\python.exe -B -m rinkspace storage gc --max-results3d-gib 12 --keep-skins 2 --apply
+.\.venv\Scripts\python.exe -B -m rinkspace storage gc --max-results3d-gib 10 --keep-skins 2 --apply
 ~~~
 
 - `dedup` 严格限定在 `events/*/programmes/` 下对满足最小尺寸与修改间隔的 `.npz` 执行全量 SHA-256 校验后的同卷硬链接替换，**明确排除 `qa/` 目录**以维护导数缓存单链接约束。
-- `gc` 安全回收：先执行未完成 3D 预览清理与各节目过期网格退休，再按 LRU 上限（默认 12 GiB）回收未固定/重复旧版本 `cache/results3d`（保留已登记、continuation 索引及正在打开的播放器租约）；清理已有同目录参数 `.npz` 对应的旧 `skin.npy`（保留最新 2 份及里程碑目录）；清理过期 `cache/decoded_frames` 与 `tmp/`、`cache/pytest_tmp/`、`*.partial`；可选 `--prune-crops` 在存在更新的 `camera_prior.npz` 时回收 `crops.npz`。
-- 常用环境变量：`RINKSPACE_RESULTS3D_MAX_GIB`（`viewer3d/prepare.py` 烘焙后自动 LRU 软上限，默认 `16.0`，设 `0` 或 `RINKSPACE_RESULTS3D_AUTO_EVICT=0` 可关闭）、`RINKSPACE_REVIEW_CQ`（审阅视频 NVENC 默认 CQ，默认 `22`）、`RINKSPACE_REVIEW_CRF`（软件编码默认 CRF，默认 `21`）、`RINKSPACE_LOW_SPACE_GIB`（数据盘低空间告警阈值，默认 `80.0` GiB）。
-- 整场广播巡检建议使用 `python -m rinkspace broadcast-survey <video> --out <dir> --thumbs-format jpeg`（与 `ThumbnailStore` 兼容，体积较 `thumbs.npy` 缩小约 30 倍）。当系统盘 `C:` 偏紧时，可在批处理任务中将 `TEMP`/`TMP` 临时指向 `D:\CodexData\RinkSpace_Data\tmp`，由 `storage gc --apply` 统一清理。
+- `gc` 只删除可重建缓存，完整的旧审阅片列在 `reviews[].candidates`。按节目保留最新两版和现役登记，关联节选随主片保留。原片、未完成片、分片、测试目录不参与滚动。单轨 `render.mp4` 需要同目录已有更新的多轨文件且轨道帧数匹配才会回收。旧 `skin.npy` 需要同目录参数，默认保留两份和里程碑目录。临时文件默认 24 小时过期。
+- 取帧使用 `with HotFrameCache().lease(video) as (frames, pts, meta)`。默认灰度，显式传 `pixel_format="yuv420p"` 或 `"bgr24"` 切换。数组只在租约内有效。末位读者关闭 mmap 并释放目录，退出钩子补收崩溃留下的无锁项。审阅主入口的 `RINKSPACE_REVIEW_CQ` 默认 24，`RINKSPACE_REVIEW_CRF` 默认 23。
+- 网格缓存按最近使用顺序回收，烘焙和 GC 共用 `RINKSPACE_RESULTS3D_MAX_GIB`，默认 10 GiB。只认节目库现役 working、comparison、frozen、published 及其具体回放。没有节目库的旧工作区沿用明确登记和续算入口。播放器正在使用、写入中或现役网格本身超过上限时，报告以 `over_limit` 标记，释放后下轮复查。显式 `--max-results3d-gib` 优先。
+- `task_workspace.py run` 在任务盘可用空间小于 150 GiB 时告警，小于 80 GiB 时阻止高缓存命令。用 `run --high-cache <编号> -- ...` 标记自定义高缓存命令，`run --allow-low-space <编号> -- ...` 可单次放行。退出时清理无锁帧缓存、已交付的单轨中间片、旧皮肤和过期临时文件。实验记录 `disk.net_bytes` 统计任务 data/out/tmp 分配量净变化，`disk.volume_net_bytes` 统计整盘变化，后者含其他进程。任一增长超过 5 GiB 时写入 `disk.warnings` 并输出告警。三项阈值由 `RINKSPACE_DISK_WARN_GIB`、`RINKSPACE_DISK_BLOCK_GIB`、`RINKSPACE_RUN_GROWTH_GIB` 设置，单次可传 `--growth-gib`。
+- 整场广播巡检优先使用 `broadcast-survey --thumbs-format jpeg`。
+
+### 冷归档与低峰巡检
+
+使用本机已配置的 rclone。默认 remote 为 `gdrive_vault`。可在本机 `configs/storage.json` 增加 `"archive_vault": {"remote":"gdrive_vault","volume_gib":2,"tpslimit":4}`，也可设置 `RINKSPACE_RCLONE_REMOTE` 和 `RINKSPACE_RCLONE`。命令行 `--remote`、`--tpslimit`、`--volume-gib` 优先。凭据留在 rclone 自己的配置中。计划任务使用当前登录用户的配置。程序依次查询 `RINKSPACE_RCLONE`、`archive_vault.executable` 和 PATH。Windows 下 PATH 未更新时会继续查找当前用户的 WinGet Links 和 Packages 安装目录。留空执行文件设置可启用自动发现。
+
+以下命令从已部署该版本的项目根运行。稀疏任务树的默认数据根只含本任务，检查另一数据根时把 `--project-root` 和 `--data-root` 放在 `storage` 之后、子命令之前。
+
+~~~powershell
+$env:PYTHONPATH = 'src;.'
+$py = '.\.venv\Scripts\python.exe'
+& $py -B -m rinkspace storage gc
+& $py -B -m rinkspace storage archive --event <赛事> --programme <节目>
+& $py -B -m rinkspace storage archive --path audit/<主题> --upload-only
+& $py -B -m rinkspace storage archive --path audit/<主题> --apply
+& $py -B -m rinkspace storage archive --category 01_disaster_recovery --apply
+& $py -B -m rinkspace storage fetch --id <归档ID> --dry-run
+& $py -B -m rinkspace storage fetch --event <赛事> --programme <节目>
+& $py -B -m rinkspace storage fetch --path audit/<主题>/<文件>
+& $py -B -m rinkspace storage maintain
+& $py -B -m rinkspace storage maintain --max-archive-gib 20 --apply
+~~~
+
+- `archive` 默认只列清单。按节目选择超出槽位的审阅和非现役试算参数，也可用 `--category 02_cold_trials` 或 `--category 03_review_videos` 单选。主题路径限定于数据根下的 audit、audits、video_production、exports、diagnostics 派生产物。可用 `--upload-only` 只上传核验，`--apply` 在整批核验、写入并回读台账、复查锁和本地身份后才删除。默认保留不超过 1 MiB 的 JSON、CSV，显式 `--remove-indexes` 取消。灾备始终保留原件。
+- 每批写到 `<remote>:RinkSpace_Vault/<分类>/<归档ID>/`。按 1–4 GiB 目标上限生成独立 ZIP，末卷或小批次可能更小，超大文件跨卷分段。每卷的 `ARCHIVE_MANIFEST.json` 包含相对原路径、纳秒修改时间、完整大小、SHA-256 和分段偏移。每次只暂存一卷。重复相同输入和卷参数时按相同 ID 和卷内容继续，`rclone copy --checksum` 复用完整卷，未完成卷可重传。逐卷执行 `rclone check --one-way`。本机台账在 `maintenance/archive_vault/<归档ID>.json`。
+- `fetch` 默认执行。按路径或节目取最近一次核验的同名文件，也可指定 ID 固定历史版本。校验卷、内置清单、拼接偏移与完整文件 SHA-256 后恢复原时间，遇到同名不同内容即停止。Git refs 和仓内登记恢复到数据根 `recovery/git` 与 `recovery/repo`，供核对后手工选择。
+- `archive` 和 `maintain` 都保护节目库现役角色、候选所在的整次运行目录、历史登记明确引用的单文件，以及相机登记中的来源目录和关联审阅。核验完成后、删除前再次读取登记。相机登记缺失或与节目库摘要不一致时跳过该节目。候选和历史的冷备保护不增加 3D 网格常驻项。
+- `maintain` 默认只输出 JSON。执行时先回收纯缓存，静置门槛为 2 小时。超出滚动槽位的旧审阅默认静置 2 天（48 小时），非现役试算默认静置 7 天（168 小时）。可用 `--review-days` 和 `--trial-days` 调整，始终保留两小时安全间隔。最后按内容增量灾备节目库、发布记录、登记、Git refs 和冷备台账。跳过活跃任务、文件锁及缺失或有冲突的节目库条目。
+- 每次 `maintain` 的冷归档和增量灾备合用 `--max-archive-gib`，默认 20 GiB，设为 0 取消上限。按完整源文件预留分卷和清单开销，ZIP 实际大小在上传前复查。预算不足时保留原件，下次巡检重查。单个文件连同分卷开销已超出整次预算时会提示调高上限或单独运行 `archive`。预算按 ZIP 字节统计，网络重传开销另计。
+- 巡检报告 `archive_budget` 包含预留字节 `reserved_bytes`、成功执行 copy 的 ZIP 字节 `zip_bytes`、顺延文件数和字节数 `deferred_count`、`deferred_bytes`。执行报告在 `maintenance/storage/maintain_*.json` 和 `latest.json`，两次巡检间整盘净增超过 `--growth-gib`（默认 5）会提示，阶段失败返回 2。
+- 在生产工作树验收后再启用 Windows 计划任务。用 `.\scripts\storage_maintenance.ps1 -Action Register -DryRun` 查看计划，`-Action Query` 查询。注册和卸载分别用 `-Action Register -Apply` 与 `-Action Unregister -Apply`。默认本地 03:30，可传 `-At '04:10'` 和 `-Python <解释器绝对路径>`。注册会更新同名任务，只在当前用户登录时执行，重叠时忽略新实例。
 
 ## 开发检查
 

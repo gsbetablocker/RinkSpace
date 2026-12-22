@@ -70,7 +70,7 @@ def snapshot(root):
     return {p.relative_to(root): digest(p) for p in root.rglob("*") if p.is_file()}
 
 
-def test_world_overlay_and_registration_release_previous_movie_and_nested_mesh(tmp_path,monkeypatch):
+def test_world_overlay_and_registration_keep_previous_movie_and_release_nested_mesh(tmp_path,monkeypatch):
     from calibration.program_tracking.body_tracking.programme_motion_overlay import _publish_source_overlay
     from calibration.program_tracking.body_tracking.programme_world_player import _publish_registration
     scope=programme(tmp_path,'event','skater')
@@ -108,7 +108,7 @@ def test_world_overlay_and_registration_release_previous_movie_and_nested_mesh(t
         _publish_registration(scope,target,fit,record,pts)
         assert read(target)==record and entry.is_dir() and movie.is_file()
         if previous:
-            assert not old_movie.exists() and not old_entry.exists() and old_fit.is_file()
+            assert old_movie.is_file() and not old_entry.exists() and old_fit.is_file()
         previous=movie,entry,fit
 
 
@@ -138,7 +138,8 @@ def test_public_renderer_rotates_only_own_assets_across_programmes_and_events(tm
     note = new["parts"][0].parent / "worker-failure.txt"
     note.write_bytes(b"keep diagnostic")
     render_body_review(**new)
-    assert new["movie"].is_file() and not old["movie"].exists() and not old_mesh.exists()
+    assert new["movie"].is_file() and old["movie"].is_file() and old_mesh.is_dir()
+    assert not any(r["cold_candidate"] for r in read(a.runtime / "body_review_history.json"))
     assert old["parameter"].is_file() and (old["movie"].parent / "result.npz").is_file()
     assert note.is_file() and all(not part.exists() for part in new["parts"])
     assert [snapshot(path) for path in (b.runtime, c.runtime, other_mesh, namesake_mesh)] == before
@@ -153,13 +154,16 @@ def test_public_renderer_rotates_only_own_assets_across_programmes_and_events(tm
     third = run(a, "three", source)
     render_body_review(**third)
     assert held_mesh.is_dir() and new["movie"].is_file() and third["movie"].is_file()
-    # Legacy cache keys can also coincide for byte-identical fits at different
-    # paths. B's config still has to protect that alias without a cross-link.
+    assert not old_mesh.exists() and old["movie"].is_file()
+    # Loose foreign viewer configs never pin a third movie or an obsolete mesh.
     shared_cache = cache(a, third["movie"].parent)
     (other["movie"].parent / "result.npz").write_bytes((third["movie"].parent / "result.npz").read_bytes())
     fourth = run(a, "four", source)
     render_body_review(**fourth)
-    assert shared_cache.is_dir() and not third["movie"].exists()
+    assert shared_cache.is_dir() and third["movie"].is_file()
+    assert new["movie"].is_file() and not held_mesh.exists()
+    assert [r["cold_candidate"] for r in read(a.runtime / "body_review_history.json")] == [True, True, False, False]
+    assert [snapshot(path) for path in (other_mesh, namesake_mesh)] == before[2:]
     assert digest(source) == original
 
 
@@ -191,4 +195,4 @@ def test_failed_or_foreign_delivery_keeps_last_review_and_shards(tmp_path, monke
     assert evidence.read_bytes() == b"original comparison evidence" and first["movie"].is_file()
     assert source_clock([0, 2, 4], (1, 50)) != source_clock([0, 1, 4], (1, 50))
     render_body_review(**second)
-    assert second["movie"].is_file() and not first["movie"].exists()
+    assert second["movie"].is_file() and first["movie"].is_file()

@@ -264,3 +264,88 @@ def test_failed_pytest_removes_only_its_own_scratch(ws, tmp_path, monkeypatch, a
     monkeypatch.setattr(ws.subprocess, "run", fail)
     assert ws.run(data, "9a", args.copy()) == 1
     assert list((home / "tmp").iterdir()) == [existing]
+
+
+@pytest.mark.parametrize("outcome", [0, 7, KeyboardInterrupt, OSError])
+def test_run_disk_guard_exit_hooks_and_record(ws, tmp_path, monkeypatch, capsys, outcome):
+    from types import SimpleNamespace
+    import os
+    import time
+    from rinkspace import experiment_runner as runner
+    from rinkspace.data_storage import _active_tasks
+    from rinkspace.viewer3d.cache_use import file_lock
+
+    data = tmp_path.resolve()
+    tree, home = ws.locations(data, "3a")
+    tree.mkdir(parents=True)
+    for name in ("data", "out", "tmp"):
+        (home / name).mkdir(parents=True)
+    monkeypatch.setattr(ws, "binding", lambda *_: (tree, home, {"card": "abcd1234"}))
+    monkeypatch.setattr(ws.Archive, "snapshot", lambda *_: "fake-snapshot")
+    monkeypatch.setattr(runner, "environment", lambda *args: {})
+    monkeypatch.setattr(runner.shutil, "disk_usage", lambda *_: SimpleNamespace(free=79 * runner.GIB))
+    entered = []
+    cache = home / "data/cache/decoded_frames"
+    shared = data / "cache/decoded_frames"
+    active = shared / "active"
+    expired, held, fresh = (home / "tmp" / name for name in ("old.bin", "open.bin", "fresh.bin"))
+    old_time = time.time() - 48 * 3600
+    for path in (expired, held, fresh):
+        path.write_bytes(b"tmp")
+        if path != fresh:
+            os.utime(path, (old_time, old_time))
+    for folder in (active, shared / "abandoned", cache / "local"):
+        folder.mkdir(parents=True)
+        (folder / "frames.npy").write_bytes(b"cache")
+        (folder / "metadata.json").write_text("{}")
+
+    def job(args, **kwargs):
+        assert _active_tasks(data)
+        entered.append(args)
+        (home / "data/new.bin").write_bytes(b"z" * 65536)
+        if isinstance(outcome, type):
+            raise outcome()
+        return subprocess.CompletedProcess(args, outcome)
+
+    monkeypatch.setattr(ws.subprocess, "run", job)
+    with pytest.raises(ValueError, match="High-cache"):
+        ws.run(data, "3a", ["python", "render.py"])
+    blocked, = ws.Archive(data).records()
+    assert blocked["disk"]["blocked"] and blocked["state"] == "failed" and not entered
+    assert "Low disk space" in capsys.readouterr().err
+    def run():
+        return ws.run(data, "3a", ["python", "render.py"], allow_low_space=True, growth_gib=0)
+    with file_lock(shared / ".active.lock"), file_lock(held):
+        if isinstance(outcome, type):
+            with pytest.raises(outcome):
+                run()
+        else:
+            assert run() == outcome
+    assert not _active_tasks(data)
+    assert not expired.exists() and held.exists() and fresh.exists()
+    assert len(entered) == 1 and active.exists()
+    assert not (cache / "local").exists() and not (shared / "abandoned").exists()
+    item = next(ws.Archive(data).records())
+    disk = item["disk"]
+    assert disk["net_bytes"] > 0 and disk["volume_net_bytes"] == 0
+    assert disk["gc"]["decoded_frames"]["count"] == 2
+    assert disk["gc"]["task_tmp"]["count"] == 1
+    assert "Excessive task growth" in capsys.readouterr().err and len(disk["warnings"]) == 2
+    assert item["state"] == ("interrupted" if outcome is KeyboardInterrupt else "failed" if outcome else "succeeded")
+
+
+def test_disk_thresholds_and_low_cache_exception(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from rinkspace import experiment_runner as runner
+
+    free = SimpleNamespace(free=150 * runner.GIB)
+    monkeypatch.setattr(runner.shutil, "disk_usage", lambda *_: free)
+    opts = {"RINKSPACE_RUN_GROWTH_GIB": "0.5"}
+    assert not runner._disk_start(tmp_path, ["pipeline"], opts)["warnings"]
+    free.free = 80 * runner.GIB
+    status = runner._disk_start(tmp_path, ["pipeline"], opts, high_cache=True)
+    assert not status["blocked"] and status["warnings"] and status["growth_limit_bytes"] == runner.GIB // 2
+    free.free -= 1
+    assert runner._disk_start(tmp_path, ["broadcast-survey"], opts)["blocked"]
+    assert not runner._disk_start(tmp_path, ["python", "light.py"], opts)["blocked"]
+    assert not runner._disk_start(tmp_path, ["render"], {"RINKSPACE_DISK_BLOCK_GIB": "1"})["blocked"]

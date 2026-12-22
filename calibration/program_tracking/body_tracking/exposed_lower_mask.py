@@ -621,7 +621,7 @@ def open_ffmpeg_writer(out_path: Path, width: int, height: int, fps: int = 50) -
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{width}x{height}", "-r", str(fps),
         "-i", "-",
-        "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "23", "-pix_fmt", "yuv420p",
         str(out_path),
     ]
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)

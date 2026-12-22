@@ -413,7 +413,7 @@ def render_proxy_review(trace_dir: Path, scene_path: Path, output: Path,
     video_output = av.open(str(output), "w")
     encoding = video_output.add_stream("libx264", rate=60)
     encoding.width, encoding.height = 2580, 1120
-    encoding.pix_fmt = "yuv420p"; encoding.options = {"crf":"20", "preset":"fast"}
+    encoding.pix_fmt = "yuv420p"; encoding.options = {"crf":"23", "preset":"fast"}
     facts = []; previous = None
     with av.open(str(source)) as movie:
         stream = movie.streams.video[0]; stream.thread_type = "AUTO"

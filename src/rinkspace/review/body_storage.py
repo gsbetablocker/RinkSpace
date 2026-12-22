@@ -9,6 +9,7 @@ import os
 import re
 from fractions import Fraction
 
+from rinkspace.storage_safety import busy, idle_tree, locked_above
 from rinkspace.viewer3d.cache_use import MESH_ARRAYS, cache_use, file_lock, retire_orphan_locks
 from rinkspace.viewer3d.data import ResultCatalog
 
@@ -128,9 +129,6 @@ class BodyReview:
                    row["parameter_sha256"], Path(row["source"]), tuple(row["clock"]),
                    tuple((Path(path), sha) for path, sha in row["excerpts"]), row.get("source_sha256"))
 
-    def series(self):
-        return self.family, self.source, self.clock, self.source_sha256 or (self.movie, self.sha256)
-
 
 def source_clock(pts, time_base):
     import numpy as np
@@ -152,14 +150,11 @@ def _slots(scene, data):
         yield scene["shot"], variant["id"], result.resolve()
 
 
-def _files_named(root, predicate):
-    # Never follow another programme's junctions during discovery.
-    for base, dirs, files in os.walk(root):
-        base = Path(base)
-        dirs[:] = [name for name in dirs if inside(base / name, root)]
-        for name in files:
-            if predicate(name):
-                yield base / name
+LIVE_ROLES = ("working", "comparison", "frozen", "published")
+
+
+def mesh_limit_gib():
+    return float(os.environ.get("RINKSPACE_RESULTS3D_MAX_GIB", "10"))
 
 
 class _Pins:
@@ -169,6 +164,23 @@ class _Pins:
         self.slots = {}
         self.shared_slots = {}
         self.caches = set()
+        self.parameters = set()
+        self.hashes = set()
+        self.programmes = set()
+        self.files = set()
+        self.rows = {}
+        self.names = set()
+
+    def protects(self, path):
+        return (path in self.parameters or path in self.media or path in self.files
+                or not self.folders.isdisjoint(path.parents))
+
+    def packet(self, path, scope):
+        self.parameters.add(path)
+        # A flat body/ directory can contain many independent versions.
+        if inside(path, scope.data) and path.parent.name not in ("body", "runs", "review"):
+            self.folders.add(path.parent)
+
 
     def movies(self, value, bases):
         if isinstance(value, str) and value.lower().endswith(".mp4"):
@@ -186,6 +198,7 @@ class _Pins:
         for slot in _slots(scene, scope.data):
             self.slots.setdefault(slot, set()).add(path)
             results.add(slot[2].parent)
+            self.parameters.add(slot[2])
             if foreign:
                 # The legacy cache key contains the shot, variant and content
                 # hashes, but not the programme or the result file's path.
@@ -202,7 +215,18 @@ class _Pins:
         foreign = foreign or not isinstance(scope, Programme) or not (inside(path, scope.public) or scope.owns(path))
         if "runtime" in record:
             self.folders.add(runtime)
-        self.movies(record, (path.parent, runtime, scope.data))
+        bases = [path.parent, runtime, scope.data]
+        if "programmes" in path.parts:
+            public = next((p for p in path.parents if p.parent.name == "programmes"), None)
+            if public and inside(public, scope.project):
+                bases += [scope.data / public.relative_to(scope.project), scope.data / "events" / public.parents[1].name]
+        self.movies(record, bases)
+        for value in [record.get("parameter"), *(a.get("path") for a in record.get("artifacts", []) if isinstance(a, dict))]:
+            if isinstance(value, str) and value.endswith(".npz"):
+                for base in bases:
+                    path_value = (base / value).resolve()
+                    if inside(path_value, scope.data) and path_value.is_file():
+                        self.packet(path_value, scope)
         viewer = path.parent / record["viewer"] if record.get("viewer") else runtime / "viewer3d.json"
         if record.get("viewer") or viewer.is_file():
             self.viewer(viewer.resolve(), scope, foreign)
@@ -214,99 +238,127 @@ class _Pins:
             self.registration(previous, scope, comparison=False, foreign=foreign)
 
 
+def _db_roles(scope, pins):
+    """Use the lightweight snapshot and any subsequent role decisions, never rescan trial data."""
+    home = scope.data / "workbench/programmes"
+    status = home / "status.json"
+    rows = {(r["event"], r["programme"]): r for r in read(status)["programmes"]} if status.exists() else {}
+    for file in sorted((home / "roles").glob("*/*/*.json")):
+        decision = read(file)
+        key = (decision["event"], decision["programme"])
+        row = rows.setdefault(key, {})
+        row.setdefault("decisions", {})[decision["role"]] = decision
+
+    seen = set()
+    for key, row in rows.items():
+        versions = row.get("versions", {})
+        selected = []
+        for role in LIVE_ROLES:
+            item = versions.get(role)
+            decision = row.get("decisions", {}).get(role) or {}
+            if decision.get("version"):
+                item = dict(decision["version"], packet=decision.get("packet"))
+            if item:
+                selected.append(item)
+        hashes = {v["sha256"] for v in selected if v.get("sha256")}
+        pins.hashes.update(hashes)
+        if not row.get("conflicts"):
+            pins.programmes.add(key)
+        # A published manifest can point to a historical registration by digest.
+        matching = [v for v in [*versions.values(), *row.get("history", []), *row.get("candidates", [])]
+                    if v and v.get("sha256") in hashes]
+        for item in selected + matching:
+            if item.get("name"):
+                pins.names.add((*key, item["name"]))
+            for value in (item.get("origin"), item.get("packet"), item.get("path")):
+                if not value or value in seen:
+                    continue
+                seen.add(value)
+                namespace, _, name = value.partition("/")
+                if namespace not in ("repo", "data"):
+                    continue
+                root = scope.data if namespace == "data" else scope.project
+                path = (root / name).resolve()
+                if not inside(path, root):
+                    raise ValueError(f"Invalid role location: {value}")
+                if path.suffix == ".npz":
+                    pins.packet(path, scope)
+                elif path.suffix == ".mp4":
+                    pins.media.add(path)
+                elif path.suffix == ".json" and path.is_file():
+                    if path.name.startswith("viewer3d"):
+                        pins.viewer(path, scope)
+                    else:
+                        pins.registration(path, scope, comparison=False)
+        row["_selected"] = hashes
+    return rows
+
+
 def live_references(scope, active=(), registrations=(), *, previews=False):
+    """Permanent pins come from selected roles. Player leases are tested at reclamation."""
     pins = _Pins()
     pins.folders.update(active)
+    rows = pins.rows = _db_roles(scope, pins)
     records = set(registrations)
-    bound = isinstance(scope, Programme)
-    if bound:
-        for viewer in scope.runtime.glob("viewer3d*.json"):
-            pins.viewer(viewer, scope)
-    for public in (scope.project / "events").glob("*/programmes/*"):
-        if not public.is_dir() or not inside(public, scope.project):
+    events = scope.project / "events"
+    for cont in events.glob("*/body_fit_continuation.json"):
+        if not inside(cont, scope.project):
             continue
-        for config in public.glob("viewer3d*.json"):
-            pins.viewer(config, scope, foreign=not bound or public != scope.public)
-        for name in ("registration.json", "body_review_registration.json"):
-            if (public / name).is_file():
-                records.add(public / name)
-        for launcher in public.glob("START_*.cmd"):
-            command = launcher.read_text(encoding="utf8")
-            for role, value in re.findall(r'-(Registration|Config|Index)\s+"([^"]+)"', command, re.I):
-                path = public / re.sub(r"^%~dp0", "", value, flags=re.I).replace("\\", "/")
-                if role.lower() == "config":
-                    pins.viewer(path, scope, foreign=not bound or public != scope.public)
-                elif role.lower() == "index":
-                    selected = re.search(r'-Programme\s+"([^"]+)"', command, re.I)
-                    if selected and path.is_file():
-                        row = (read(path).get("programmes") or {}).get(selected[1])
-                        if not isinstance(row, dict):
-                            continue
-                        if "current" in row:
-                            records.add((path.parent / row["current"]).resolve())
-                        event_data = scope.data / public.parents[1].relative_to(scope.project)
-                        for cfg_key in ("replay_config", "motion_replay_config"):
-                            if row.get(cfg_key):
-                                viewer = (event_data / row[cfg_key]).resolve()
-                                if viewer.is_file():
-                                    pins.viewer(viewer, scope, foreign=not bound or public != scope.public)
-                        if row.get("source_reprojection"):
-                            pins.media.add((event_data / row["source_reprojection"]).resolve())
-                else:
-                    records.add(path)
-        runtime = scope.data / public.relative_to(scope.project)
-        for name in ("registration.json", "body_review_registration.json"):
-            if inside(runtime / name, scope.data) and (runtime / name).is_file():
-                records.add(runtime / name)
-    for cont in (scope.project / "events").glob("*/body_fit_continuation.json"):
-        if not cont.is_file() or not inside(cont, scope.project):
-            continue
-        try:
-            doc = read(cont)
-        except (OSError, ValueError):
-            continue
+        doc = read(cont)
         if doc.get("schema") != "rinkspace.body-fit-continuation.v1":
             continue
-        event_name = cont.parent.name
-        event_data = scope.data / "events" / event_name
-        for prog_name, row in (doc.get("programmes") or {}).items():
-            if not isinstance(row, dict):
+        event = cont.parent.name
+        base = scope.data / "events" / event
+        for programme, item in doc["programmes"].items():
+            row = rows.get((event, programme))
+            if row is None and (scope.data / "workbench/programmes/status.json").exists():
                 continue
-            is_foreign = not bound or (event_name, prog_name) != (scope.event, scope.programme)
-            for cfg_key in ("replay_config", "motion_replay_config"):
-                if row.get(cfg_key):
-                    viewer = (event_data / row[cfg_key]).resolve()
+            if row is not None and item.get("sha256") not in row["_selected"]:
+                continue
+            if item.get("sha256"):
+                pins.hashes.add(item["sha256"])
+            if item.get("parameter"):
+                pins.packet((base / item["parameter"]).resolve(), scope)
+            pins.movies(item, (base, scope.data))
+            if item.get("current"):
+                record = (cont.parent / item["current"]).resolve()
+                if record.is_file():
+                    pins.registration(record, scope, comparison=False)
+            for field, value in item.items():
+                if field.endswith("replay_config") and value:
+                    viewer = (base / value).resolve()
                     if inside(viewer, scope.data) and viewer.is_file():
-                        pins.viewer(viewer, scope, foreign=is_foreign)
-            if row.get("source_reprojection"):
-                pins.media.add((event_data / row["source_reprojection"]).resolve())
+                        pins.viewer(viewer, scope)
+
+    # Pre-database installations can still have an explicit current registration
+    # and its comparison. Never infer membership from a loose viewer or a trial.
+    if not (scope.data / "workbench/programmes/status.json").exists():
+        for public in events.glob("*/programmes/*"):
+            if not inside(public, scope.project) or (public.parents[1].name, public.name) in rows:
+                continue
+            for name in ("registration.json", "body_review_registration.json"):
+                if (public / name).is_file():
+                    records.add(public / name)
+            for launcher in public.glob("START_*.cmd"):
+                command = launcher.read_text(encoding="utf8")
+                for role, value in re.findall(r'-(Registration|Index)\s+"([^"]+)"', command, re.I):
+                    path = (public / re.sub(r"^%~dp0", "", value, flags=re.I).replace("\\", "/")).resolve()
+                    if not inside(path, scope.project) or not path.is_file():
+                        continue
+                    if role.lower() == "index":
+                        index = read(path).get("programmes", {}).get(public.name, {})
+                        if not index.get("current"):
+                            continue
+                        path = (path.parent / index["current"]).resolve()
+                    records.add(path)
     for record in records:
         pins.registration(record, scope)
-    # An unpublished foreign replay can already be used as a comparison.
-    # Inspect only viewer metadata. Foreign files are never retirement candidates.
-    # Preview collection only touches the current programme and unbound scratch
-    # meshes. Published launchers and their explicit comparisons are pinned above.
-    for other in (() if previews else (scope.data / "events").glob("*/programmes/*")):
-        history = other / "body_review_history.json"
-        if inside(history, scope.data) and history.is_file():
-            pins.media.update(Path(row["source"]).resolve() for row in read(history))
-        if (bound and other == scope.runtime) or not other.is_dir() or not inside(other, scope.data):
-            continue
-        for config in _files_named(other, lambda name: name.startswith("viewer3d") and name.endswith(".json")
-                                    or name in ("player_mesh_check.json", "registration.json", "body_review_registration.json")):
-            if config.name == "player_mesh_check.json":
-                pins.caches.add((config.parent / read(config)["cache"]).resolve())
-            elif config.name in ("registration.json", "body_review_registration.json"):
-                record = read(config)
-                pins.movies(record, (config.parent, scope.data))
-                if "runtime" in record:
-                    pins.registration(config, scope)
-            else:
-                pins.viewer(config, scope, foreign=True)
     for folder in list(pins.folders):
+        if not inside(folder, scope.data):
+            continue
         config = folder / "viewer3d.json"
         if config.is_file():
-            pins.viewer(config, scope, foreign=not bound or not scope.owns(folder))
+            pins.viewer(config, scope)
         mesh = folder / "player_mesh_check.json"
         if mesh.is_file():
             pins.caches.add((folder / read(mesh)["cache"]).resolve())
@@ -349,16 +401,68 @@ def _release_segments(files, protected):
         directory.rmdir()
 
 
-def _retire_movie(path, expected, hashes, apply):
-    if not path.is_file() or hashes(path) != expected:
-        return False
-    if apply:
-        try:
-            path.unlink()
-        except PermissionError:
-            print("Movie in use; keeping", path, flush=True)
-            return False
-    return True
+def review_slots(scope, pins, *, keep=2, records=None, discover=True):
+    """Group receipt excerpts and legacy multi-track exports with their owning movie."""
+    from rinkspace.ptz_storage import walk
+
+    if keep < 0:
+        raise ValueError("Negative review retention")
+
+    if records is None:
+        index = scope.runtime / "body_review_history.json"
+        records = [BodyReview.load(r) for r in read(index)] if index.is_file() else []
+    groups = {}
+    known = set()
+    registered = set()
+    for review in records:
+        pins.media.add(review.source)
+        if not scope.owns(review.movie):
+            continue
+        group = {review.movie, *(p for p, _ in review.excerpts if scope.owns(p))}
+        known.update(group)
+        groups[review.movie] = group
+        if review.parameter in pins.parameters or review.parameter_sha256 in pins.hashes:
+            registered.add(review.movie)
+    if discover and scope.runtime.is_dir():
+        for path, info in walk(scope.runtime):
+            if info is None or path in known or path.suffix.lower() != ".mp4":
+                continue
+            rel = path.relative_to(scope.runtime)
+            dirs = [part.lower() for part in rel.parts[:-1]]
+            if (not dirs or not any(re.match(r"^(?:review|comparison|body|runs|current_body)(?:_|$)", d)
+                                    for d in dirs)
+                    or any(d.startswith("pytest-") for d in dirs)
+                    or set(dirs) & {"events", "segments", "source", "inputs", "raw", "original", "broadcast"}
+                    or path.name.startswith(".") or path.stem.isdigit() or path.stem.lower().startswith(("original_", "raw_", "broadcast_"))
+                    or re.search(r"(?:^|[._-])(source|original|broadcast|raw|full_source|render|pending|previous|incomplete)$",
+                                 path.stem, re.I)):
+                continue
+            # Legacy motion and detail tracks of the same version occupy one slot.
+            key = re.sub(r"_(motion|steps_3x|25hz|50hz)$", "", path.stem, flags=re.I)
+            group = path.with_name(key + ".mp4")
+            for i, part in enumerate(dirs):
+                if part in {"review", "runs"} and i + 1 < len(dirs):
+                    group = scope.runtime.joinpath(*rel.parts[:i + 2])
+                    break
+                if re.fullmatch(r"(?:trajectory|comparison|review)_v?\d+[\w.-]*", part):
+                    group = scope.runtime.joinpath(*rel.parts[:i + 1])
+                    break
+            groups.setdefault(group, set()).add(path)
+    versions = []
+    for key, files in groups.items():
+        files = {p for p in files if p.is_file() and scope.owns(p) and p.suffix.lower() == ".mp4"}
+        if not files:
+            continue
+        if (key in registered or any(pins.protects(p) or
+                any((scope.event, scope.programme, part) in pins.names
+                    for part in p.relative_to(scope.runtime).parts) for p in files)):
+            registered.add(key)
+        versions.append((max(p.stat().st_mtime_ns for p in files), key, files))
+    versions.sort(key=lambda row: (row[0], str(row[1])), reverse=True)
+    retained, candidates = set(), set()
+    for i, (_, key, files) in enumerate(versions):
+        (retained if i < max(0, keep) or key in registered else candidates).update(files)
+    return retained, candidates - retained
 
 
 def _complete_replacement(path, result, variant_id):
@@ -471,13 +575,9 @@ def _obsolete_cache(scope, owners, pins, hashes, *, apply, previews=False, activ
         references = pins() if callable(pins) else pins
         if path in references.caches:
             continue
-        if previews and isinstance(scope, Programme) and scope.owns(result):
-            # An unpublished viewer in a different programme can explicitly compare
-            # this programme's result. Preserve the original cross-programme pins.
-            references = pins(True)
-            if path in references.caches:
-                continue
         live = references.slots
+        if result in references.parameters and slot not in live:
+            continue
         if slot in live and not any(p.parent != path for p in path.parent.glob(variant_id + "_*/metadata.json")):
             continue
         identity = meta.get("identity", {})
@@ -557,7 +657,7 @@ def retry_released_mesh(path):
                  else MeshStore(project, data))
         with scope.commit_lock(blocking=False) as idle:
             if idle and marker.is_file():
-                list(_obsolete_cache(scope, (), lambda include_foreign=False: live_references(scope, previews=not include_foreign),
+                list(_obsolete_cache(scope, (), lambda: live_references(scope),
                                      lru_cache(None)(digest), apply=True, previews=True, only=path))
     except (OSError, ValueError, KeyError):
         # Another reader or publisher may already have retired or reselected it.
@@ -625,8 +725,8 @@ def retire_preview_meshes(scope, *, config=None, active=(), registrations=(), ap
     """Collect recoverable programme meshes after a bake, including versions with no movie."""
     with scope.commit_lock() if apply else nullcontext():
         @lru_cache(None)
-        def pins(include_foreign=False):
-            result = live_references(scope, registrations=registrations, previews=not include_foreign)
+        def pins():
+            result = live_references(scope, registrations=registrations)
             if config is not None:
                 result.viewer(config, scope)
             return result
@@ -656,12 +756,13 @@ def _mesh_entry_bytes(path: Path) -> int:
     return total
 
 
-def evict_results3d_lru(scope, *, max_gib: float = 12.0, active=(), apply: bool = True,
-                        clean_interrupted: bool = True):
-    """Enforce a soft LRU size cap on derived cache/results3d entries without disturbing live pins or open players."""
+def evict_results3d_lru(scope, *, max_gib: float | None = None, active=(), apply: bool = True,
+                        clean_interrupted: bool = True, quiet_hours: float = 0):
+    """Enforce the LRU size cap on derived cache/results3d entries without disturbing live pins or open players."""
     cache_root = scope.data / "cache/results3d"
     if not inside(cache_root, scope.data) or not cache_root.is_dir():
         return []
+    max_gib = mesh_limit_gib() if max_gib is None else max_gib
     limit_bytes = max(0, int(float(max_gib) * (1 << 30)))
     active_set = {Path(p).resolve() for p in active}
 
@@ -693,14 +794,16 @@ def evict_results3d_lru(scope, *, max_gib: float = 12.0, active=(), apply: bool 
         if fast_total <= limit_bytes:
             return []
 
-    store_lock = MeshStore(scope.project, scope.data).commit_lock() if apply else nullcontext()
-    with store_lock:
-        if apply and clean_interrupted:
+    store_lock = scope.commit_lock(blocking=False) if apply else nullcontext(True)
+    with store_lock as idle:
+        if not idle:
+            return []
+        if apply and clean_interrupted and not quiet_hours:
             retire_interrupted_previews(scope)
         entries, total_bytes = _scan()
         if total_bytes <= limit_bytes:
             return []
-        if apply and not clean_interrupted:
+        if apply and not clean_interrupted and not quiet_hours:
             retire_interrupted_previews(scope)
         pins = live_references(scope, active=active_set)
         protected = set(active_set) | set(pins.caches)
@@ -711,10 +814,18 @@ def evict_results3d_lru(scope, *, max_gib: float = 12.0, active=(), apply: bool 
             src_result = meta.get("source_result")
             if isinstance(variant_id, str) and isinstance(src_result, str):
                 slot = (entry.parent.name, variant_id, Path(src_result).resolve())
-                if slot in pins.slots:
-                    prev = newest_by_slot.get(slot)
-                    if prev is None or mtime > prev[0]:
-                        newest_by_slot[slot] = (mtime, entry)
+                if not all((entry / name).is_file() for name in MESH_ARRAYS):
+                    continue
+                identity = meta.get("identity")
+                checksum = identity.get("result") if isinstance(identity, dict) else None
+                if slot not in pins.slots and slot[2] not in pins.parameters:
+                    if checksum not in pins.hashes:
+                        continue
+                    # Several historical paths may alias one selected content hash.
+                    slot = (*slot[:2], checksum)
+                prev = newest_by_slot.get(slot)
+                if prev is None or mtime > prev[0]:
+                    newest_by_slot[slot] = (mtime, entry)
         for _, entry in newest_by_slot.values():
             protected.add(entry)
         evicted = []
@@ -725,6 +836,11 @@ def evict_results3d_lru(scope, *, max_gib: float = 12.0, active=(), apply: bool 
                 continue
             name = entry.name.removeprefix(".retired_")
             writer = entry.parent / f".{name}.lock"
+            if (busy(writer) or busy(entry.parent / ".readers.sqlite")
+                    or (quiet_hours and locked_above(entry, cache_root))
+                    or busy(entry.parent / f".{name}.readers.sqlite")
+                    or not idle_tree(entry, hours=quiet_hours)):
+                continue
             if apply:
                 with cache_use(entry.parent, reclaim=True) as available:
                     if not available:
@@ -742,19 +858,19 @@ def evict_results3d_lru(scope, *, max_gib: float = 12.0, active=(), apply: bool 
                 if _release_mesh_entry(entry, name, False):
                     evicted.append((entry, size))
                     total_bytes -= size
-        if apply:
+        if apply and not quiet_hours:
             for shot in cache_root.iterdir():
                 if inside(shot, cache_root) and shot.is_dir():
                     retire_orphan_locks(shot)
         return evicted
 
 
-def rotate(scope, current, *, older=(), active=(), registrations=(), apply=True,
+def rotate(scope, current, *, older=(), active=(), registrations=(), apply=True, keep_reviews=2,
            segments=(), sidecars=(), indexes=(), _on_commit=None):
     """Publish under commit_lock after the renderer has verified the complete movie.
 
-    The history is local to the programme. Keep receipts even after an unlink so a
-    later delivery can retry an open movie or an old, temporarily mapped mesh.
+    Persist the rolling slot decision in the receipt. Full films stay available
+    until a verified archive can retire them.
     """
     hashes = lru_cache(None)(digest)
 
@@ -777,50 +893,27 @@ def rotate(scope, current, *, older=(), active=(), registrations=(), apply=True,
     if any(not owned(record) for record in records):
         raise ValueError(f"Foreign entry in {index}")
     records = [record for record in records if record.movie != current.movie] + [current]
-    latest = {record.series(): record for record in records}
     pins = live_references(scope, active, registrations)
-    protected_folders = pins.folders.copy()
-    candidates = {review.movie: review for review in records}
-    candidates.update((review.movie, review) for review in older if owned(review))
-    candidates[current.movie] = current
-    for review in candidates.values():
-        pins.media.add(review.source)
-        pins.media.add(review.parameter)
-    for review in latest.values():
-        pins.media.add(review.movie)
-        pins.media.update(path for path, _ in review.excerpts)
-        config = review.movie.parent / "viewer3d.json"
-        if config.is_file():
-            comparisons = pins.viewer(config, scope) - {review.movie.parent}
-            protected_folders.update(comparisons)
-        mesh = review.movie.parent / "player_mesh_check.json"
-        if mesh.is_file():
-            pins.caches.add((mesh.parent / read(mesh)["cache"]).resolve())
+    candidates = {review.movie: review for review in older if owned(review)}
+    candidates.update((review.movie, review) for review in records)
+    records = list(candidates.values())
+    keep, cold = review_slots(scope, pins, records=records, discover=False, keep=keep_reviews)
+    pins.media.update(keep)
+    pins.media.add(current.movie)
 
     if apply:
         pending = index.with_suffix(".pending.json")
         if not scope.owns(pending):
             raise ValueError(f"Redirected review history {pending}")
-        pending.write_text(json.dumps([r.record() for r in records], indent=2), encoding="utf8")
+        pending.write_text(json.dumps([dict(r.record(), cold_candidate=r.movie in cold and r != current)
+                                       for r in records], indent=2), encoding="utf8")
         pending.replace(index)
         if _on_commit is not None:
             _on_commit()
 
-    owners = set()
-    retired = []
-    for review in candidates.values():
-        if not review.source_sha256 or review.series() not in latest:
-            continue
-        folder = review.movie.parent
-        owners.add(folder)
-        if (folder in protected_folders or review.movie in pins.media
-                or not review.parameter.is_file() or hashes(review.parameter) != review.parameter_sha256):
-            continue
-        for path, sha in ((review.movie, review.sha256), *review.excerpts):
-            if (path.parent == folder and path.suffix.lower() == ".mp4" and scope.owns(path)
-                    and path not in pins.media and _retire_movie(path, sha, hashes, apply)):
-                retired.append(path)
-    retired.extend(_obsolete_cache(scope, owners, pins, hashes, apply=apply))
+    # Full films are retired only by a verified archive. Shards can be regenerated.
+    owners = {r.movie.parent for r in records if r.movie in cold}
+    retired = list(_obsolete_cache(scope, owners, pins, hashes, apply=apply))
     if apply:
         _release_segments(parts, pins.media)
     return retired

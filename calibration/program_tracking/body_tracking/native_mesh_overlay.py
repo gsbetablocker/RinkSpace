@@ -41,7 +41,7 @@ def paint(raw,uv,faces,shoe_uv,shoe_faces,label,font,pts):
 
 
 def open_encoder(path,width,height):
-    c=av.open(str(path),'w');s=c.add_stream('libx264',rate=50);s.width=width;s.height=height;s.pix_fmt='yuv420p';s.options={'crf':'19','preset':'fast'};s.codec_context.thread_count=4
+    c=av.open(str(path),'w');s=c.add_stream('libx264',rate=50);s.width=width;s.height=height;s.pix_fmt='yuv420p';s.options={'crf':'23','preset':'fast'};s.codec_context.thread_count=4
     return c,s
 
 

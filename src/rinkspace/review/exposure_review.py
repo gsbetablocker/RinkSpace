@@ -268,10 +268,10 @@ def review_writer(path: Path, size, *, time_base, rate, codec="h264_nvenc", cq: 
         stream.codec_context.max_b_frames = 0
         stream.codec_context.gop_size = max(1, round(2 * rate))
         if codec == "h264_nvenc":
-            quality = str(cq if cq is not None else os.environ.get("RINKSPACE_REVIEW_CQ", "22"))
+            quality = str(cq if cq is not None else os.environ.get("RINKSPACE_REVIEW_CQ", "24"))
             stream.options = {"preset": "p4", "rc": "vbr", "cq": quality, "b": "0"}
         else:
-            quality = str(cq if cq is not None else os.environ.get("RINKSPACE_REVIEW_CRF", "21"))
+            quality = str(cq if cq is not None else os.environ.get("RINKSPACE_REVIEW_CRF", "23"))
             stream.options = {"preset": "veryfast", "crf": quality}
 
         def write(tick, image):

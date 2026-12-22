@@ -247,7 +247,7 @@ def render(prepared_dir, state_path, assets_path, shot_ids, library_path, out_di
                 stream = output.add_stream('libx264', rate=rate)
                 stream.width,stream.height,stream.pix_fmt = source['width']+640,source['height'],'yuv420p'
                 stream.time_base = tb;stream.codec_context.time_base = tb
-                stream.options = {'crf': '18', 'preset': 'fast'}
+                stream.options = {'crf': '23', 'preset': 'fast'}
                 uv_rows = np.flatnonzero((arrays['active'] != 0) & (arrays['shot_index'] == all_shot_index[shot_id]))
                 by_pts = {}
                 for row in uv_rows:

@@ -194,12 +194,44 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--apply", action="store_true")
     sp = storage_sub.add_parser("gc", help="Reclaim rebuildable caches safely (dry-run without --apply)")
     sp.add_argument("--apply", action="store_true")
-    sp.add_argument("--max-results3d-gib", type=float, default=12.0)
+    sp.add_argument("--max-results3d-gib", type=float)
+    sp.add_argument("--keep-reviews", type=int, default=2)
     sp.add_argument("--keep-skins", type=int, default=2)
     sp.add_argument("--min-age-hours", type=float, default=2.0)
-    sp.add_argument("--frame-cache-hours", type=float, default=24.0)
+    sp.add_argument("--frame-cache-hours", type=float, default=0.0)
     sp.add_argument("--tmp-hours", type=float, default=24.0)
     sp.add_argument("--prune-crops", action="store_true", help="Also prune crops.npz when newer camera_prior.npz exists")
+    from .archive_vault import CATEGORIES
+    for command, description in (
+        ("archive", "Pack derived trials or a topic and verify each remote ZIP (default dry-run)"),
+        ("fetch", "Restore a verified archive, programme or relative path without overwriting files"),
+        ("maintain", "Run low-traffic storage inspection and incremental backup (default dry-run)"),
+    ):
+        sp = storage_sub.add_parser(command, help=description)
+        sp.add_argument("--remote", help="rclone remote name (default gdrive_vault)")
+        sp.add_argument("--tpslimit", type=float)
+        mode = sp.add_mutually_exclusive_group()
+        mode.add_argument("--dry-run", action="store_true")
+        if command != "fetch":
+            mode.add_argument("--apply", action="store_true", help="Upload, verify, journal and retire eligible files")
+            sp.add_argument("--volume-gib", type=float, help="ZIP volume limit in GiB (1–4, default 2)")
+        if command != "maintain":
+            sp.add_argument("--programme")
+            sp.add_argument("--event")
+            sp.add_argument("--path", "--topic", help="Relative path under the data root")
+        if command == "archive":
+            sp.add_argument("--category", choices=CATEGORIES)
+            mode.add_argument("--upload-only", action="store_true", help="Keep all files after verification")
+            sp.add_argument("--remove-indexes", action="store_true", help="Also retire small JSON/CSV files")
+        elif command == "fetch":
+            sp.add_argument("--id", "--archive-id", dest="archive_id")
+        else:
+            sp.add_argument("--keep-reviews", type=int, default=2)
+            sp.add_argument("--review-days", type=float, default=2, help="Quiet days for old reviews (default 2)")
+            sp.add_argument("--trial-days", type=float, default=7, help="Quiet days for inactive trials (default 7)")
+            sp.add_argument("--max-archive-gib", type=float, default=20.0,
+                            help="ZIP upload budget per inspection including backup (default 20 GiB, 0 unlimited)")
+            sp.add_argument("--growth-gib", type=float, default=5)
     p = sub.add_parser("ptz-experiment", help="Compare field and camera hypotheses in an isolated data directory")
     p.add_argument("--max-new-npz-gib", type=float, help="Limit net growth of experiment NPZ files in GiB")
     p.add_argument("--spec", required=True, type=Path)
@@ -558,7 +590,7 @@ def _dispatch(args: argparse.Namespace) -> int:
             from .data_storage import run
             result = run(args)
             print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-            return 0
+            return 2 if result.get("errors") else 0
         if args.command == "ptz-experiment":
             from .ptz_storage import experiment
             if args.stage == "house-identity":

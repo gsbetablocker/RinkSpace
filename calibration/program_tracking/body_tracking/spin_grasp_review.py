@@ -126,7 +126,7 @@ def movie(base,output,packets):
     prepared=load(base/'action_integration_1103/spin_s05/prepared.npz');rect=np.stack([np.interp(pts,prepared['source_pts'],prepared['roi_native_xyxy'][:,j]) for j in range(4)],axis=1)
     target=output/('source_grasp_84_94_finished.mp4' if (output/'active_candidate.json').exists() else 'source_grasp_84_94.mp4')
     if target.exists():return
-    v=SourceVideo(source,(1,12800));container=av.open(str(target),'w');stream=container.add_stream('libx264',rate=50);stream.width=1680;stream.height=600;stream.pix_fmt='yuv420p';stream.options={'crf':'20','preset':'fast'};stream.codec_context.thread_count=4
+    v=SourceVideo(source,(1,12800));container=av.open(str(target),'w');stream=container.add_stream('libx264',rate=50);stream.width=1680;stream.height=600;stream.pix_fmt='yuv420p';stream.options={'crf':'23','preset':'fast'};stream.codec_context.thread_count=4
     font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',16);bones=[(5,7),(7,9),(6,8),(8,10),(5,6),(5,11),(6,12),(11,12),(11,13),(13,15),(12,14),(14,16)]
     labels=['source','gvhmr_fixed','hand_nofoot_initial','grasp_candidate'];record=[]
     try:

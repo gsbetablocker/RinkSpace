@@ -32,7 +32,7 @@ def render(registration, packets, destination, *, version='3D SEED'):
     with av.open(str(pending),'w') as writer:
         stream=writer.add_stream('libx264',rate=50)
         stream.width,stream.height,stream.pix_fmt=1920,1080,'yuv420p'
-        stream.options={'crf':'17','preset':'veryfast'}
+        stream.options={'crf':'23','preset':'veryfast'}
         for idx,((p,bgr),(_,body,feet)) in enumerate(zip(_official_frames(record['source']['path'],pts),rows)):
             body=np.rint(body).astype(int)
             for j in range(1,len(parents)):

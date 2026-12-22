@@ -468,3 +468,114 @@ def test_runtime_input_only_shares_missing_runtime_dependencies(tmp_path, monkey
     (local / key).parent.mkdir(parents=True)
     (local / key).write_bytes(b"preferred")
     assert store.runtime_input(local / key, must_exist=True) == local / key
+
+
+def test_last_lease_releases_mmap_even_on_failure(tmp_path):
+    video = tmp_path / "input.mkv"
+    ticks = _write_synthetic_video(video)
+    cache = HotFrameCache(tmp_path / "decoded_frames")
+    assert next(iter_video_frames(video))[1].ndim == 2
+    with pytest.raises(RuntimeError, match="interrupted"):
+        with cache.lease(video) as (f, pts, meta):
+            assert isinstance(f, np.memmap) and f.shape == (len(ticks), 180, 320)
+            assert meta["pixel_format"] == "gray"
+            np.testing.assert_array_equal(pts, ticks)
+            with cache.lease(video) as (other, _, _):
+                assert f.filename == other.filename
+                assert not cache.evict_expired(max_age_hours=0, apply=False)
+                assert not cache.evict_to_budget(max_entries=0)
+            assert not f._mmap.closed and Path(f.filename).exists()
+            raise RuntimeError("interrupted")
+    assert f._mmap.closed and not Path(f.filename).exists()
+    with cache.lease(video, pixel_format="bgr24") as (color, _, _):
+        assert color.shape[-1] == 3
+    assert not cache._list_entries()
+
+
+def test_role_pins_only_and_live_reader(tmp_path, monkeypatch):
+    project, data = tmp_path / "repo", tmp_path / "data"
+    root = data / "events/e/programmes/p"
+    roles = {}
+    meshes = {}
+
+    def mesh(role):
+        folder = root / "runs" / role
+        folder.mkdir(parents=True)
+        source = folder / "fit.npz"
+        source.touch()
+        (folder / "viewer3d.json").write_text(json.dumps(dict(
+            source_run=str(folder), shot="shot", variants=[dict(id=role, result=source.name)])))
+        entry = data / "cache/results3d/shot" / (role + "_" + "a"*20)
+        entry.mkdir(parents=True)
+        (entry / "metadata.json").write_text(json.dumps(dict(
+            variant=dict(id=role), source_result=str(source), no_new_pose_or_root_fit=True)))
+        for name in ("vertices.npy", "faces.npy", "state.npz"):
+            (entry / name).write_bytes(b"mesh")
+        meshes[role] = entry
+        return {"origin": "data/" + source.relative_to(data).as_posix(), "sha256": role}
+
+    for role in ("working", "comparison", "frozen", "published", "continuation", "candidate"):
+        roles[role] = mesh(role)
+    stale = mesh("historical")
+    mesh("player")
+    (root / "runs/historical/player_mesh_check.json").write_text(json.dumps({"cache": str(meshes["historical"])}))
+    status = data / "workbench/programmes/status.json"
+    status.parent.mkdir(parents=True)
+    status.write_text(json.dumps({"programmes": [{"event": "e", "programme": "p", "versions": roles,
+                                                  "history": [stale]}]}))
+    store = MeshStore(project, data)
+    pins = live_references(store)
+    assert {key[1] for key in pins.slots} == {"working", "comparison", "frozen", "published"}
+    assert not pins.caches
+    assert data_storage.run_gc(project, data)["results3d"]["limit_gib"] == 10
+    monkeypatch.setenv("RINKSPACE_RESULTS3D_MAX_GIB", "0")
+    player = meshes["player"]
+    with cache_use(player.parent, entry=player.name):
+        report = data_storage.run_gc(project, data, apply=True)["results3d"]
+    assert report["over_limit"] and report["retired_count"] == 3
+    assert player.exists()
+    assert {p for p, _ in evict_results3d_lru(store)} == {player}
+    assert {k for k, v in meshes.items() if v.exists()} == {"working", "comparison", "frozen", "published"}
+
+
+def test_gc_requires_completed_multitrack_and_respects_locks(tmp_path):
+    from rinkspace.viewer3d.cache_use import file_lock
+
+    data = tmp_path / "data"
+    folder = data / "events/e/programmes/p/body/review/v1"
+    folder.mkdir(parents=True)
+    render = folder / "render.mp4"
+
+    def movie(path, count):
+        with av.open(str(path), "w") as container:
+            streams = [container.add_stream("libx264", rate=25) for _ in range(count)]
+            for stream in streams:
+                stream.width = stream.height = 32
+            for stream in streams:
+                for i in range(4):
+                    frame = av.VideoFrame.from_ndarray(np.full((32, 32, 3), i, np.uint8), format="rgb24")
+                    container.mux(stream.encode(frame))
+                container.mux(stream.encode())
+
+    movie(render, 1)
+    project = tmp_path / "project"
+    assert not data_storage.run_gc(project, data, apply=True)["renders"]["count"]
+    movie(folder / "complete.mp4", 2)
+    with file_lock(folder / ".render.lock"):
+        assert not data_storage.run_gc(project, data, apply=True)["renders"]["count"]
+    assert data_storage.run_gc(project, data, apply=True)["renders"]["count"] == 1
+    assert not render.exists() and (folder / "complete.mp4").exists()
+
+
+@pytest.mark.parametrize("codec,key,value", [("h264_nvenc", "cq", "24"), ("libx264", "crf", "23")])
+def test_default_review_quality(tmp_path, monkeypatch, codec, key, value):
+    from contextlib import nullcontext
+    from rinkspace.review.exposure_review import review_writer
+
+    monkeypatch.delenv("RINKSPACE_REVIEW_CQ", raising=False)
+    monkeypatch.delenv("RINKSPACE_REVIEW_CRF", raising=False)
+    stream = SimpleNamespace(codec_context=SimpleNamespace())
+    monkeypatch.setattr(av, "open", lambda *a, **kw: nullcontext(SimpleNamespace(add_stream=lambda *a, **kw: stream)))
+    with pytest.raises(ValueError, match="Missing review frames"):
+        with review_writer(tmp_path / "test.mp4", (32, 32), time_base=(1, 100), rate=25, codec=codec):
+            assert stream.options[key] == value

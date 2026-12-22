@@ -286,7 +286,7 @@ def source_sequence(path, pts, time_base):
     pts = np.asarray(pts)
     if pts.ndim != 1 or pts.dtype.kind not in "iu" or not len(pts) or np.any(np.diff(pts) <= 0):
         raise ValueError("Expected ordered native integer PTS")
-    frames = iter_video_frames(path, pts_filter=pts)
+    frames = iter_video_frames(path, pts_filter=pts, pixel_format="bgr24")
     try:
         for expected in pts:
             tick, image = next(frames, (None, None))

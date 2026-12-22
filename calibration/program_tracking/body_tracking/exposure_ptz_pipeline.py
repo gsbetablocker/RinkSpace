@@ -38,6 +38,7 @@ Zero athlete or event names are hardcoded.
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import subprocess
@@ -1862,6 +1863,11 @@ def _refresh_shin_flex_native(packet: dict) -> dict:
 
 
 def run_pipeline(args: argparse.Namespace) -> None:
+    with ExitStack() as frames:
+        _run_pipeline(args, frames)
+
+
+def _run_pipeline(args: argparse.Namespace, frame_session: ExitStack) -> None:
     import torch
 
     torch.set_float32_matmul_precision("highest")
@@ -1926,16 +1932,15 @@ def run_pipeline(args: argparse.Namespace) -> None:
         nonlocal hot_frames
         if hot_frames is None:
             cache = HotFrameCache(data_root / "cache" / "decoded_frames", max_entries=1, max_gib=60.0)
-            entry_dir = cache.ensure(
+            # RTMW, SAM and mounted_sections all sample BGR colour directly.
+            hot_frames, cached_pts, _ = frame_session.enter_context(cache.lease(
                 video_path,
                 pixel_format="bgr24",
                 start_pts=int(track.pts[0]),
                 end_pts=int(track.pts[-1]),
-            )
-            cached_pts = np.load(entry_dir / "pts.npy")
+            ))
             if not np.array_equal(cached_pts, track.pts):
                 raise RuntimeError("Decoded HotFrameCache PTS does not match ExposureCamera PTS")
-            hot_frames = np.load(entry_dir / "frames.npy", mmap_mode="r")
             if len(hot_frames) != len(track.pts):
                 raise RuntimeError(f"Decoded frame count {len(hot_frames)} != track exposures {len(track.pts)}")
         return hot_frames
@@ -2128,6 +2133,8 @@ def run_pipeline(args: argparse.Namespace) -> None:
             print("[evidence] Computing 1 mm rigid boot SDF -> work/field.npz ...", flush=True)
             grid = gr.boot_field(world_pkt)
             np.savez_compressed(field_path, **grid)
+
+    frame_session.close()  # Later stages only read the extracted observations.
 
     # ---------------- STAGE 4: REFINE / DETAIL ----------------
     if "refine" in stages or "detail" in stages:

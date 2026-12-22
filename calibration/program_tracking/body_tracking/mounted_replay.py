@@ -325,7 +325,7 @@ def reproject(data, runtime, model, identity, previous, *, caption, check=False,
         writer=av.open(str(partial),'w'); stream=writer.add_stream('libx264',rate=rate)
         stream.width,stream.height,stream.pix_fmt=1920,1080,'yuv420p'
         stream.time_base=tb;stream.codec_context.time_base=tb
-        stream.options={'crf':'18','preset':'veryfast'};stream.codec_context.thread_count=threads or 5
+        stream.options={'crf':'23','preset':'veryfast'};stream.codec_context.thread_count=threads or 5
     maximum=0.
     try:
         for a in range(0,len(require),12):

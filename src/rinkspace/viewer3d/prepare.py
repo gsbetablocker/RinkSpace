@@ -208,13 +208,17 @@ def prepared_variant(catalog,variant,surface=None):
             _publish_variant(catalog,v,identity,path,surface,scope)
             if scope is not None and os.environ.get('RINKSPACE_RESULTS3D_AUTO_EVICT', '1') != '0':
                 try:
-                    max_gib = float(os.environ.get('RINKSPACE_RESULTS3D_MAX_GIB', '16.0'))
-                    if max_gib > 0:
-                        from rinkspace.review.body_storage import evict_results3d_lru
-                        active = {path} | ({pinned} if pinned is not None else set())
-                        evict_results3d_lru(scope, max_gib=max_gib, active=active, apply=True, clean_interrupted=False)
+                    from rinkspace.review.body_storage import evict_results3d_lru
+                    active = {path} | ({pinned} if pinned is not None else set())
+                    evict_results3d_lru(scope, active=active, apply=True, clean_interrupted=False)
                 except (OSError, ValueError):
                     pass
+        else:
+            # Keep the access order meaningful on a warm player open, without rewriting metadata.
+            try:
+                os.utime(path / 'metadata.json', None)
+            except OSError:
+                pass
         yield path
 
 

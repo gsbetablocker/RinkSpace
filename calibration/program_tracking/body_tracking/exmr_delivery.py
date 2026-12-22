@@ -102,7 +102,7 @@ def movie(output,base):
     if target.exists():raise FileExistsError('Preserve existing video')
     font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',16)
     record=[];out=av.open(str(target),'w');stream=out.add_stream('libx264',rate=50)
-    stream.width=1260;stream.height=600;stream.pix_fmt='yuv420p';stream.options={'crf':'20','preset':'fast'};stream.codec_context.thread_count=4
+    stream.width=1260;stream.height=600;stream.pix_fmt='yuv420p';stream.options={'crf':'23','preset':'fast'};stream.codec_context.thread_count=4
     colors={'gvhmr_fixed':(245,100,85),'exmr_prefoot':(50,190,245)}
     try:
         for p,bgr in _official_frames(source,pts):

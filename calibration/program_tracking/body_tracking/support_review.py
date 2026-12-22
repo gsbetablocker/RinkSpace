@@ -143,7 +143,7 @@ def movie(output,document,pts,projected):
     keys=[('original_A','原 A'),('old_root','旧 root'),('support_new','新联合候选：未验收')]
     edges_coco=[(5,6),(5,7),(7,9),(6,8),(8,10),(5,11),(6,12),(11,12),(11,13),(13,15),(12,14),(14,16)]
     cmd=[ffmpeg,'-v','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','1440x960',
-        '-framerate','50','-i','pipe:0','-an','-c:v','libx264','-crf','18','-preset','veryfast','-pix_fmt','yuv420p',str(video)]
+        '-framerate','50','-i','pipe:0','-an','-c:v','libx264','-crf','23','-preset','veryfast','-pix_fmt','yuv420p',str(video)]
     if video.exists():
         archived=output/(video.stem+'_before_'+digest(video)[:12]+'.mp4')
         if not archived.resolve().is_relative_to(output.resolve()):raise ValueError('Archive outside output')

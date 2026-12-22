@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
+from contextlib import ExitStack, contextmanager, nullcontext
 import hashlib
 import json
 import os
@@ -17,6 +18,7 @@ import numpy as np
 
 from .path_policy import PROJECT_ROOT
 from .storage import AssetStore
+from .storage_safety import busy, idle_tree
 from .viewer3d.cache_use import file_lock
 
 SUPPORTED_PIXEL_FORMATS = ("gray", "yuv420p", "bgr24", "rgb24")
@@ -51,7 +53,7 @@ def iter_video_frames(
     start_pts: int | None = None,
     end_pts: int | None = None,
     pts_filter: Iterable[int] | None = None,
-    pixel_format: str = "bgr24",
+    pixel_format: str = "gray",
     thread_count: int = 0,
 ) -> Iterator[tuple[int, np.ndarray]]:
     """Stream decoded frames in display order with exact native integer PTS."""
@@ -258,41 +260,44 @@ class HotFrameCache:
             if not entry.is_dir() or entry.is_symlink() or entry.name.startswith("."):
                 continue
             meta_path = entry / "metadata.json"
-            if not meta_path.is_file():
+            if not meta_path.is_file() and not (entry / "frames.npy").is_file():
                 continue
             try:
-                mtime = meta_path.lstat().st_mtime
+                mtime = (meta_path if meta_path.is_file() else entry).lstat().st_mtime
             except OSError:
                 continue
             rows.append((mtime, _dir_bytes(entry), entry))
         return rows
 
-    def _clean_stale_staging(self, *, min_age_s: float = 3600.0, apply: bool = True) -> list[tuple[Path, int]]:
-        if not self.root.is_dir():
-            return []
-        now = time.time()
-        removed: list[tuple[Path, int]] = []
-        for item in self.root.iterdir():
-            if not item.is_dir() or item.is_symlink() or not item.name.startswith(".preparing_"):
-                continue
-            key = item.name.removeprefix(".preparing_")
-            try:
-                age = now - item.lstat().st_mtime
-            except OSError:
-                continue
-            if age < min_age_s:
-                continue
-            lock_path = self.root / f".{key}.lock"
-            size = _dir_bytes(item)
-            if not apply:
-                removed.append((item, size))
-                continue
-            with file_lock(lock_path, blocking=False) as acquired:
-                if not acquired or not item.exists():
-                    continue
-                shutil.rmtree(item, ignore_errors=True)
-                removed.append((item, size))
-            lock_path.unlink(missing_ok=True)
+    def _discard(self, entry, *, apply=True, quiet_hours=0.0):
+        key = entry.name.removeprefix(".preparing_")
+        gate = self.root / f".{key}.lock"
+        if not key or entry.parent != self.root or entry.resolve() != entry or busy(gate):
+            return False
+        # The per-key gate serialises publishing, reader registration and eviction.
+        # Never unlink a gate after unlocking it: another process may already own it.
+        with file_lock(gate, blocking=False) if apply else nullcontext(True) as acquired:
+            if not acquired or not entry.is_dir() or not idle_tree(entry, hours=quiet_hours):
+                return False
+            if any(not f.is_file() or (f.name not in {"metadata.json", "frames.npy", "pts.npy"}
+                                      and not f.name.startswith(".lease-")) for f in entry.iterdir()):
+                return False
+            if apply:
+                try:
+                    shutil.rmtree(entry)
+                except FileNotFoundError:
+                    pass
+                except PermissionError:
+                    return False
+            return True
+
+    def _clean_stale_staging(self, *, min_age_s=3600.0, apply=True, quiet_hours=0.0):
+        removed = []
+        for item in self.root.glob(".preparing_*"):
+            if item.is_dir() and (not min_age_s or time.time() - item.lstat().st_mtime >= min_age_s):
+                size = _dir_bytes(item)
+                if self._discard(item, apply=apply, quiet_hours=quiet_hours):
+                    removed.append((item, size))
         return removed
 
     def evict_to_budget(
@@ -323,27 +328,17 @@ class HotFrameCache:
                 break
             if entry.resolve() in protected:
                 continue
-            lock_path = self.root / f".{entry.name}.lock"
-            if not apply:
+            if self._discard(entry, apply=apply):
                 evicted.append((entry, size))
                 remaining_count -= 1
                 total_bytes -= size
-                continue
-            with file_lock(lock_path, blocking=False) as acquired:
-                if not acquired or not entry.exists():
-                    continue
-                shutil.rmtree(entry, ignore_errors=True)
-                if not entry.exists():
-                    evicted.append((entry, size))
-                    remaining_count -= 1
-                    total_bytes -= size
-            lock_path.unlink(missing_ok=True)
         return evicted
 
     def evict_expired(
         self,
         *,
         max_age_hours: float = 24.0,
+        quiet_hours: float = 0.0,
         keep: Iterable[Path] = (),
         apply: bool = True,
     ) -> list[tuple[Path, int]]:
@@ -352,22 +347,41 @@ class HotFrameCache:
             return []
         cutoff = time.time() - max(0.0, float(max_age_hours)) * 3600.0
         protected = {Path(p).resolve() for p in keep}
-        evicted = self._clean_stale_staging(min_age_s=min(3600.0, max(0.0, float(max_age_hours)) * 3600.0), apply=apply)
+        evicted = self._clean_stale_staging(
+            min_age_s=min(3600.0, max(0.0, float(max_age_hours)) * 3600.0), apply=apply, quiet_hours=quiet_hours)
         for mtime, size, entry in sorted(self._list_entries(), key=lambda row: row[0]):
-            if mtime > cutoff or entry.resolve() in protected:
+            if (max_age_hours > 0 and mtime > cutoff) or entry.resolve() in protected:
                 continue
-            lock_path = self.root / f".{entry.name}.lock"
-            if not apply:
+            if self._discard(entry, apply=apply, quiet_hours=quiet_hours):
                 evicted.append((entry, size))
-                continue
-            with file_lock(lock_path, blocking=False) as acquired:
-                if not acquired or not entry.exists():
-                    continue
-                shutil.rmtree(entry, ignore_errors=True)
-                if not entry.exists():
-                    evicted.append((entry, size))
-            lock_path.unlink(missing_ok=True)
         return evicted
+
+    @contextmanager
+    def lease(self, video_path, **options):
+        """Share an mmap for this session. The last reader retires it, even on exceptions."""
+        with ExitStack() as readers:
+            entry = self.ensure(video_path, _readers=readers, **options)
+            try:
+                frames, pts, meta = self.open_entry(entry)
+                try:
+                    yield frames, pts, meta
+                finally:
+                    frames._mmap.close()
+            finally:
+                readers.close()
+                self.release(entry)
+
+    def release(self, entry):
+        """Reclaim a managed entry if no reader or decoder is still using it."""
+        return self._discard(Path(entry))
+
+    @staticmethod
+    def _register_reader(entry, readers):
+        if readers is not None:
+            marker = entry / f".lease-{os.getpid()}-{time.time_ns()}.lock"
+            readers.callback(marker.unlink, missing_ok=True)
+            readers.enter_context(file_lock(marker))
+        return entry
 
     def ensure(
         self,
@@ -378,6 +392,7 @@ class HotFrameCache:
         end_pts: int | None = None,
         pts_list: Iterable[int] | None = None,
         thread_count: int = 0,
+        _readers: ExitStack | None = None,
     ) -> Path:
         """Ensure a decoded frame range is present in the hot cache and return its directory."""
         if pixel_format not in HOT_CACHE_FORMATS:
@@ -397,7 +412,7 @@ class HotFrameCache:
                 meta_path = entry / "metadata.json"
                 now = time.time()
                 os.utime(meta_path, (now, now))
-                return entry
+                return self._register_reader(entry, _readers)
 
             self.evict_to_budget(reserve_entries=1, keep=(entry,), apply=True)
             staging = self.root / f".preparing_{key}"
@@ -429,7 +444,7 @@ class HotFrameCache:
                             handle.write(placeholder)
                         elif tuple(arr.shape) != frame_shape:
                             raise ValueError(f"Frame shape changed during decode: {arr.shape} != {frame_shape}")
-                        handle.write(np.ascontiguousarray(arr).tobytes())
+                        handle.write(memoryview(np.ascontiguousarray(arr)).cast("B"))
                         pts_recorded.append(pts)
                     if not pts_recorded or frame_shape is None:
                         raise ValueError(f"No frames decoded from {src} for requested range")
@@ -461,6 +476,8 @@ class HotFrameCache:
                     json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
                 )
                 if entry.exists():
+                    if not idle_tree(entry):
+                        raise RuntimeError(f"Busy frame cache: {entry}")
                     shutil.rmtree(entry)
                 staging.rename(entry)
             finally:
@@ -468,7 +485,7 @@ class HotFrameCache:
                     shutil.rmtree(staging, ignore_errors=True)
             # Enforce size cap after writing (never evicting the entry we just built).
             self.evict_to_budget(keep=(entry,), apply=True)
-            return entry
+            return self._register_reader(entry, _readers)
 
     @staticmethod
     def open_entry(entry_dir: str | Path) -> tuple[np.memmap, np.ndarray, dict]:

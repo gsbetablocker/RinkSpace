@@ -1647,8 +1647,7 @@ def film(src,review,name,audio):
     with TemporaryDirectory(dir=review,prefix='encode-') as folder:
         files=[Path(folder)/(str(k)+'.mp4') for k in range(5)]
         with ExitStack() as stack:
-            writers=[stack.enter_context(review_writer(p,size,time_base=base,rate=rate if k<2 else motion,
-                                                            cq=17 if k in (0,2) else 18)) for k,p in enumerate(files)]
+            writers=[stack.enter_context(review_writer(p,size,time_base=base,rate=rate if k<2 else motion)) for k,p in enumerate(files)]
             next_state=0
             queued={}
             start=time.time()

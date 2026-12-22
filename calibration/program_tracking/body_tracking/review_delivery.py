@@ -46,7 +46,7 @@ def _backup_review_file(target):
 
 def deliver_body_review(scope, pending, movie, *, source_video, pts, time_base, parameter,
                         parameter_sha256, family="body_reprojection", evidence=None, history=None,
-                        segments=(), sidecars=(), indexes=(), stage_evidence=None, source_sha256=None):
+                        segments=(), sidecars=(), indexes=(), stage_evidence=None, source_sha256=None, keep_reviews=2):
     """Install a fully decoded movie, commit evidence, then rotate the programme's media.
 
     stage_evidence(review) writes only pending files and returns (pending, target)
@@ -78,6 +78,7 @@ def deliver_body_review(scope, pending, movie, *, source_video, pts, time_base, 
         options, remember = history(review) if managed and history else ({}, None)
         if managed and not options.get('apply', True):
             raise ValueError("A review delivery must commit its history")
+        options.setdefault("keep_reviews", keep_reviews)
         if "older" in options:
             options["older"] = list(options["older"])
         if managed and movie.is_file():
@@ -162,8 +163,9 @@ def deliver_body_review(scope, pending, movie, *, source_video, pts, time_base, 
 
 def render_body_review(scope, movie, parts, *, source_video, pts, time_base, raster, parameter,
                        parameter_sha256, family="body_reprojection", source_audio=False,
-                       frame_duration_pts=None, evidence=None, history=None, sidecars=(), stage_evidence=None, source_sha256=None):
-    """Join this fit's ordered render shards and automatically retire verified outputs."""
+                       frame_duration_pts=None, evidence=None, history=None, sidecars=(), stage_evidence=None, source_sha256=None,
+                       keep_reviews=2):
+    """Join ordered render shards and record which previous versions can be archived."""
     movie = Path(movie)
     scope.managed_output(movie)
     parts = tuple(map(Path, parts))
@@ -206,7 +208,8 @@ def render_body_review(scope, movie, parts, *, source_video, pts, time_base, ras
         return deliver_body_review(scope, pending, movie, source_video=source_video, pts=pts, time_base=time_base,
                                    parameter=parameter, parameter_sha256=parameter_sha256, family=family,
                                    evidence=evidence, history=history, segments=parts, sidecars=sidecars,
-                                   indexes=("concat.txt",), stage_evidence=stage_evidence, source_sha256=source_sha256)
+                                   indexes=("concat.txt",), stage_evidence=stage_evidence, source_sha256=source_sha256,
+                                   keep_reviews=keep_reviews)
 
 
 def main(argv=None):
@@ -225,6 +228,7 @@ def main(argv=None):
     parser.add_argument("--raster", required=True, type=int, nargs=2, metavar=("WIDTH", "HEIGHT"))
     parser.add_argument("--source-sha256", help="Original byte identity verified by the shard producer")
     parser.add_argument("--family", default="body_reprojection")
+    parser.add_argument("--keep-reviews", type=int, default=2, help="Recent versions to keep alongside registrations")
     parser.add_argument("--audio-final-duration-pts", type=int, help="Mux source audio through the final exposure")
     args = parser.parse_args(argv)
     scope = Programme.from_binding(args.programme)
@@ -234,7 +238,7 @@ def main(argv=None):
     review = render_body_review(scope, args.movie.absolute(), [p.absolute() for p in args.parts],
                                source_video=args.source.absolute(), source_sha256=args.source_sha256, pts=pts, time_base=base, raster=args.raster,
                                parameter=args.parameter.absolute(), parameter_sha256=args.parameter_sha256,
-                               family=args.family, source_audio=args.audio_final_duration_pts is not None,
+                               family=args.family, keep_reviews=args.keep_reviews, source_audio=args.audio_final_duration_pts is not None,
                                frame_duration_pts=args.audio_final_duration_pts)
     print(review.movie)
 

@@ -47,7 +47,7 @@ def render(root,output,programme,source_index_path=None):
             else:cv2.polylines(image,[curve],False,color,1,cv2.LINE_AA)
             cv2.putText(image,'AB'[foot],tuple(curve[len(curve)//2]),cv2.FONT_HERSHEY_SIMPLEX,.45,color,1,cv2.LINE_AA)
     with (output/'render_progress.jsonl').open('w',encoding='utf8',buffering=1) as log,av.open(str(source_video)) as source,av.open(str(pending),'w') as dest:
-        source.streams.video[0].codec_context.thread_count=2;stream=dest.add_stream('libx264',rate=50);stream.width=1920;stream.height=816;stream.pix_fmt='yuv420p';stream.codec_context.thread_count=2;stream.options={'crf':'18','preset':'fast'};stream.time_base=Fraction(1,12800);frame_count=0
+        source.streams.video[0].codec_context.thread_count=2;stream=dest.add_stream('libx264',rate=50);stream.width=1920;stream.height=816;stream.pix_fmt='yuv420p';stream.codec_context.thread_count=2;stream.options={'crf':'23','preset':'fast'};stream.time_base=Fraction(1,12800);frame_count=0
         for frame in source.decode(video=0):
             if frame.pts not in by:continue
             i=by[frame.pts];r=rows[i];raw=frame.to_ndarray(format='bgr24');marked=raw.copy();draw_curves(marked,r);canvas=np.full((816,1920,3),22,np.uint8);canvas[80:800,:1280]=cv2.resize(marked,(1280,720),interpolation=cv2.INTER_AREA);crop_row=idx['rows'][i];x0,y0,x1,y1=crop_row['crop_xyxy'];crop=raw[y0:y1,x0:x1].copy();scale=min(620/crop.shape[1],580/crop.shape[0]);crop=cv2.resize(crop,None,fx=scale,fy=scale,interpolation=cv2.INTER_CUBIC);draw_curves(crop,r,np.array([x0,y0]),scale);canvas[85:85+crop.shape[0],1290:1290+crop.shape[1]]=crop
