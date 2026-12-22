@@ -338,7 +338,7 @@ def free_leg(parent, score, camera, ids, b, obs, profile, solver):
     return dict(k=ids[1:-1], b=np.full(len(opt), b), quat=quat), stats
 
 
-def contact_transfer(parent, score, camera, ids, obs, profile, solver, seed=None):
+def contact_transfer(parent, score, camera, ids, obs, profile, solver, seed=None, *, side_mask="both"):
     from .exposure_action_trial import separate_shoes
 
     seed = parent if seed is None else seed
@@ -351,7 +351,10 @@ def contact_transfer(parent, score, camera, ids, obs, profile, solver, seed=None
     steel, marks = equipment(parent)
     mount = parent["shoe_mount_basis"]
     legs, trace = [], []
+    require(side_mask in ("L", "R", "both"), "invalid contact side")
     for b, side in enumerate("LR"):
+        if side_mask not in (side, "both"):
+            continue
         cfg = profile[side]
         xyz = joints * 1000
         hip, knee, start = (xyz[:, i + b] for i in (1, 4, 7))

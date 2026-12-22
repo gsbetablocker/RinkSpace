@@ -80,6 +80,16 @@ python -B -m rinkspace local-refine review --run $run --view crops-curves
 
 审阅经 frame_cache 流式按原片整数 PTS 取图。Compare 页面和 ReviewIndex 共用原片裁切、透明投影与 XYZ 曲线。整套目录需保留在一起。原片裁切范围覆盖有效读点和所有可重建对手，失败前没有增量时只给文字原因。页面提供父版、工作候选、关键弃解、遮挡及保护提示。人工记录缺失时 Review 保持 pending。
 
+### 独立支撑链、组合反例与掌指回读
+
+`contact_transfer` 读取任务的 `side`，单侧求解只产生该腿增量，滚动段也限于授权侧。定义小窗时把整个改变区及边界上的已知接触记录放入 `contact`，包括旧异常编号以外的状态。未知读点保持未知。可用 `review_frames` 追加原片定位帧。
+
+`compare --vetoes <文件>` 可引用反证，文件需包含 `parent_sha256`、`trials_sha256`、`assets` 及 `reject`。每条否决列出 `candidate_id`、`reason`、`evidence_ids`。可选的 `notes` 以窗号索引。只有原本通过筛选的挑战者才能参与后续竞争。父解始终保留。
+
+对时间重叠、两条腿分别求解且均有直接刀段的窗口，在同一文件的 `screen_pairs` 中给出窗号二元组。逐对比较父解、单侧替换和双侧组合，每侧只计本侧读点。组合在共同影响段及相邻段重新检测刚体和软表面，结果见 `CombinationGrid` 与 `JointScreen`。拼回禁止同区间同侧重复写入。验收根据实际拼包逐侧重投，新增接触冲突拒绝，继承的旧冲突保持待核。
+
+在请求中附带 `grasp` 可启用全片掌指检查。`actions` 和 `field` 为绝对路径与 SHA-256 组成的资产引用，`sub` 为每区间正整数步数，`reference` 可指向同网格父版 CSV。所有引用也加入 `assets`。执行 `verify --scope full --execute` 后，`GripDistances` 逐手覆盖全部进入、保持及退出区间，`GripWitness` 按相位汇总五指、手掌、钢刃和鞋壳距离，并记录骨段命中和掌指网格变化。缺样、重复样点、时钟或手脚身份不一致会阻断对照。人工审阅仍需独立记录。
+
 ### 回归复现
 
 `python -B scripts/verify_local_refinement_phase2b.py --repo <只读登记仓> --data <数据根> --out <任务输出根>` 在 phase2b_final 子目录建立回归，按上述 CLI 解析和执行各阶段。可用 `--case wang` 或 `--case okada` 分开执行，用 `--report-only` 在两者完成后重新校验并生成汇总和受控上肢回归。历史范围、读点策略、搜索尺度与期望仅放在回归脚本和测试夹具中。阶段 III 可以从本轮的逐行残差、候选配方、失败证据和对应原片索引选择复核窗口，在新的 run 里提交经确认的关联及动作保护依据。

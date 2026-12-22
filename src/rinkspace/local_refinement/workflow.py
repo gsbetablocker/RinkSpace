@@ -273,6 +273,8 @@ def execute(args):
     warnings = list(binding["warnings"])
     status, ledgers = OK, []
     generated = "propose" in run["stages"]
+    if getattr(args, "vetoes", None):
+        require(generated, "vetoes require generated trials")
     if (
         stage in ("propose", "review")
         or (generated and stage in ("compare", "splice", "verify"))

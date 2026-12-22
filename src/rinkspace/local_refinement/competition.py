@@ -120,7 +120,108 @@ def qualified(row, before, policy):
     )
 
 
-def assess(run, writer, inputs, groups):
+def check_vetoes(payload, parent, trial_hash, groups):
+    """Counterevidence can only disqualify a challenger, never promote one."""
+    require(payload["parent_sha256"] == parent and payload["trials_sha256"] == trial_hash, "stale vetoes")
+    known = {row["id"] for pool in groups.values() for row in pool if not row["parent"]}
+    reasons = {}
+    for row in payload["reject"]:
+        key = row["candidate_id"]
+        require(
+            key in known and key not in reasons and row["reason"].strip() and row["evidence_ids"],
+            "invalid veto",
+        )
+        reasons[key] = row["reason"]
+    return reasons
+
+
+def claim_intervals(occupied, item, chunk):
+    """A time overlap is safe only for independently fitted opposite legs."""
+    if item["mode"] in ("free_leg", "contact_transfer"):
+        sides = set(map(int, chunk["b"]))
+        require(sides and sides <= {0, 1}, "invalid pose channel")
+    elif item["mode"] == "interval_only":
+        sides = {int(col) % 2 for col in chunk["cols"]}
+    else:
+        sides = {0, 1}
+    channels = {(i, b) for i in item["footprint"] for b in sides}
+    require(occupied.isdisjoint(channels), "overlapping selection")
+    occupied.update(channels)
+
+
+def paired_legs(run, writer, inputs, jobs, pools, admissible):
+    """Screen the assembled two-leg motion before accepting overlapping time spans."""
+    from itertools import product
+    from .proposals import physics
+
+    parent, score, camera, book = inputs
+    policy = run["policy"]
+    require(len(jobs) == 2 and {x["side"] for x in jobs} == {"L", "R"}, "opposite legs required")
+    require(
+        all(x["mode"] in ("free_leg", "contact_transfer") and x["objective"] == "blade" for x in jobs),
+        "joint blade objective",
+    )
+    trials = []
+    for pair in product(*pools):
+        ids = [row["id"] for row in pair]
+        test = dict(members=ids, flags=[], score=None, peak_mm=None, n=0)
+        trials.append(test)
+        if any(not row["parent"] and row["id"] not in admissible for row in pair):
+            test["flags"].append("independent_gate")
+            continue
+        # Each chain contributes exactly its own raw readings, even when
+        # the other job includes that same detection as a frozen reference.
+        residuals = []
+        for job, row in zip(jobs, pair, strict=True):
+            require(
+                row["parent_sha256"] == run["binding"]["parent_sha256"]
+                and row["observations_sha256"] == observation_hash(run),
+                "foreign leg trial",
+            )
+            side = "LR".index(job["side"])
+            readings = [
+                value
+                for raw, value in zip(job["raw"], row["measurement"]["direct"], strict=True)
+                if raw["side"] == side
+            ]
+            require(readings, "empty side measurements")
+            residuals.extend(readings)
+        test.update(score=float(np.mean(residuals)), n=len(residuals))
+        edited = [row for row in pair if not row["parent"]]
+        if len(edited) < 2:
+            continue
+        adjacent = set(pair[0]["footprint"]) & set(pair[1]["footprint"])
+        require(adjacent, "no shared intervals")
+        chunks = [chunk_for(writer.root, row) for row in pair]
+        for job, delta in zip(jobs, chunks, strict=True):
+            require(set(delta["b"]) == {"LR".index(job["side"])}, "foreign support chain")
+        z, audit, _ = build(parent, camera, score, chunks, book, policy, run["protected_states"])
+        shared = {i + d for i in adjacent for d in (-1, 0, 1)} & intervals(audit["affected_intervals"])
+        screen = physics.screening(camera, z, shared, policy, writer.root, _array_digest(z), policy["device"])
+        test.update(
+            flags=screen["failures"],
+            summary=writer.put("JointScreen", screen),
+            peak_mm=max(screen["surface"][k]["max_mm"] for k in ("exposure", "midpoint")),
+        )
+    return trials
+
+
+def assess(run, writer, inputs, groups, veto_file=None):
+    reasons, notes_by_window = {}, {}
+    paired = []
+    if veto_file is not None:
+        from .workflow import _control
+
+        raw = read(veto_file)
+        for asset in raw["assets"]:
+            _control(run, veto_file.parent, asset)
+        reasons = check_vetoes(
+            raw, run["binding"]["parent_sha256"], _asset(run, "propose", "Trials")["sha256"], groups
+        )
+        notes_by_window = raw.get("notes", {})
+        paired = raw.get("screen_pairs", [])
+        require(set(notes_by_window) <= set(groups), "unknown review note")
+        writer.put("Counterevidence", raw)
     p, s, t, book = inputs
     windows = {w["case_id"]: w for w in _records(run, "plan", "Window")}
     policy = run["policy"]
@@ -136,7 +237,7 @@ def assess(run, writer, inputs, groups):
     for key, rows in groups.items():
         parent = rows[0]
         job = jobs[key]
-        valid = [x for x in rows[1:] if qualified(x, parent, policy)]
+        valid = [x for x in rows[1:] if x["id"] not in reasons and qualified(x, parent, policy)]
         if job["mode"] == "interval_only":
             before = guard_interval(p, t, job, policy)
             winners = []
@@ -184,21 +285,23 @@ def assess(run, writer, inputs, groups):
         if not blocked:
             admissible.update(r["id"] for r in valid)
     used = set()
-    for i, members in enumerate(book.get("joint", [])):
+    for i, members in enumerate(book.get("joint", []) + paired):
+        shared = i >= len(book.get("joint", []))
         require(len(members) == len(set(members)) and used.isdisjoint(members), "duplicate joint group")
         used.update(members)
         require(len({jobs[k]["objective"] for k in members}) == 1, "incomparable objectives")
         competition = [groups[k] for k in members]
-        trials = bridge(competition, p, s, writer.root, policy)
+        if shared:
+            trials = paired_legs(run, writer, inputs, [jobs[k] for k in members], competition, admissible)
+        else:
+            trials = bridge(competition, p, s, writer.root, policy)
         acceptable = {g[0]["id"] for g in competition}
         acceptable.update(admissible)
         finalists = [
-            r
-            for r in trials
-            if not r["flags"] and r["score"] is not None and set(r["members"]) <= acceptable
+            r for r in trials if not r["flags"] and r["score"] is not None and set(r["members"]) <= acceptable
         ]
         best = (
-            min(finalists, key=lambda x: (x["score"], x["peak_deg"], x["members"]))
+            min(finalists, key=lambda x: (x["score"], x.get("peak_deg", x.get("peak_mm") or 0), x["members"]))
             if finalists
             else trials[0]
         )
@@ -209,8 +312,15 @@ def assess(run, writer, inputs, groups):
                 dict(window_id=k, candidate_id=v) for k, v in zip(members, best["members"], strict=True)
             ],
             common_parent_sha256=run["binding"]["parent_sha256"],
-            joint_metrics=[metric(jobs[members[0]], best["score"], len(members), "grid")],
-            joint_checks=["identity", "seam", "exterior"],
+            joint_metrics=[
+                metric(
+                    dict(jobs[members[0]], side="both") if shared else jobs[members[0]],
+                    best["score"],
+                    best.get("n", len(members)),
+                    "grid",
+                )
+            ],
+            joint_checks=["identity", "seam", "exterior"] + (["rigid", "contact"] if shared else []),
             overlap_policy="disjoint_union",
             compatibility_ref=output,
         )
@@ -238,14 +348,17 @@ def assess(run, writer, inputs, groups):
             reason = (
                 "selected"
                 if keep
-                else row.get("failure_reason")
+                else reasons.get(code)
+                or row.get("failure_reason")
                 or ", ".join(row["failures"])
                 or "margin, guard or joint comparison"
             )
             members.append(
                 dict(
                     candidate_id=code,
-                    verdict="retain" if keep else "reject" if row["failures"] else "unresolved",
+                    verdict=(
+                        "retain" if keep else "reject" if row["failures"] or code in reasons else "unresolved"
+                    ),
                     reason=reason,
                     failing_gate_ids=row["failures"],
                     evidence_ids=[code],
@@ -260,7 +373,7 @@ def assess(run, writer, inputs, groups):
             selected_id=best["id"],
             comparison=[],
             basis="insufficient",
-            reason="Preserve the measured parent",
+            reason=notes_by_window.get(key, "Preserve the measured parent"),
             uncertainties=[],
             reviewer="algorithm",
             review="pending",
@@ -330,7 +443,14 @@ def assess(run, writer, inputs, groups):
         notes.append("Parent retained where objective, independent evidence or protection was insufficient")
     return (
         PENDING if notes else OK,
-        dict(selected=selected, choices=choices, joint=joint, physical=witnesses),
+        dict(
+            selected=selected,
+            choices=choices,
+            joint=joint,
+            physical=witnesses,
+            vetoes=reasons,
+            notes=notes_by_window,
+        ),
         notes,
         ledgers,
     )
@@ -343,6 +463,7 @@ def reassemble(run, inputs, groups):
     jobs = {j["window"]: j for j in book["jobs"]}
     masks, chunks = [], []
     footprint = set()
+    occupied = set()
     for key, name in selected.items():
         item = next(r for r in groups[key] if r["id"] == name)
         require(
@@ -352,13 +473,13 @@ def reassemble(run, inputs, groups):
             and item["observations_sha256"] == observation_hash(run),
             "unbound candidate",
         )
-        require(footprint.isdisjoint(item["footprint"]), "overlapping selection")
         footprint.update(item["footprint"])
         chunk = chunk_for(Path(run["root"]), item)
         if item["mode"] == "association_only":
             require(str(chunk["association"]) == digest(item["stats"]["changes"]), "association evidence")
             continue
         check_delta(windows[key], jobs[key], chunk, item["audit"])
+        claim_intervals(occupied, item, chunk)
         chunks.append(chunk)
         masks.extend(windows[key]["variable_masks"])
     require(selected, "no non-parent selection")
@@ -371,7 +492,7 @@ def execute(args, run, writer, clock):
     groups = groups_for(run)
     inputs = get_inputs(run)
     if args.stage == "compare":
-        return assess(run, writer, inputs, groups)
+        return assess(run, writer, inputs, groups, getattr(args, "vetoes", None))
     target, audit, removed, masks = reassemble(run, inputs, groups)
     selected = run["stages"]["compare"]["summary"]["selected"]
     summary = {k: v for k, v in audit.items() if k not in ("curve", "adjacency", "budget")}
@@ -379,9 +500,7 @@ def execute(args, run, writer, clock):
     summary["selected"] = selected
     recipe = writer.put(
         "Reconstruction",
-        dict(
-            choices=selected, trial_file=_asset(run, "propose", "Trials"), digest=summary["packet_digest"]
-        ),
+        dict(choices=selected, trial_file=_asset(run, "propose", "Trials"), digest=summary["packet_digest"]),
     )
     proof = writer.put("Exterior", summary)
     packet = writer.put("Packet", target, ".npz") if args.write_packet else recipe
@@ -403,7 +522,17 @@ def execute(args, run, writer, clock):
         interpolation="hermite",
         continuity="C1",
         quaternion_signs_aligned=True,
-        merge_strategy="disjoint",
+        merge_strategy=(
+            "combined"
+            if sum(
+                len(r["footprint"])
+                for group in groups.values()
+                for r in group
+                if r["id"] in selected.values()
+            )
+            > len(intervals(audit["affected_intervals"]))
+            else "disjoint"
+        ),
         delta_manifest=recipe,
         reconstruction=recipe,
         output=packet,

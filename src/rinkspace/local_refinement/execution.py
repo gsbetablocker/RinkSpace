@@ -69,6 +69,141 @@ def replay(run):
     return inputs, candidate, proof, patch, signature
 
 
+def grip_keys(rows, spans, sub):
+    """Check every integer sample, including both approach endpoints for each hand."""
+    require(type(sub) is int and sub > 0 and spans and all(0 <= a < b for a, b in spans), "empty grip grid")
+    expected = {(g, i) for g, (a, b) in enumerate(spans) for i in range(a * sub, b * sub + 1)}
+    mapping = {}
+    for row in rows:
+        r = int(row["numerator"])
+        require(0 <= r < sub and int(row["denominator"]) == sub, "grip sample time")
+        key = (int(row["grip"]), int(row["state"]) * sub + r)
+        require(key not in mapping, "duplicate grip sample")
+        mapping[key] = row
+    require(mapping.keys() == expected, "incomplete grip distances")
+    return mapping
+
+
+def grip_distances(camera, packet, config, field, sub, indices):
+    from calibration.program_tracking.body_tracking.programme_grasp import check_source_grasps
+
+    part = dict(config, grips=[config["grips"][i] for i in indices])
+    with np.load(field, allow_pickle=False) as grid:
+        rows = check_source_grasps(camera, packet, part, grid, sub=sub, device="cpu")
+    return [dict(row, grip=indices[row["grip"]]) for row in rows]
+
+
+def grip_summary(rows, reference, spans, sub):
+    measured = grip_keys(rows, spans, sub)
+    previous = grip_keys(reference, spans, sub) if reference else None
+    fields = [
+        "steel_gap_mm",
+        "hand_vertex_distance_mm",
+        "solid_clearance_mm",
+        "index_mm",
+        "middle_mm",
+        "ring_mm",
+        "little_mm",
+        "thumb_mm",
+        "palm_mm",
+    ]
+    if previous:
+        for key, row in measured.items():
+            require(
+                all(
+                    str(row[f]) == str(previous[key][f])
+                    for f in ("frame", "pts", "phase", "target", "hand", "foot")
+                ),
+                "grip correspondence",
+            )
+    result = []
+    failed = False
+    for g, span in enumerate(spans):
+        keys = [key for key in measured if key[0] == g]
+        samples = [measured[key] for key in keys]
+
+        def values(items):
+            array = np.array([[float(x[f]) for f in fields] for x in items])
+            require(np.isfinite(array).all(), "invalid grip distance")
+            return array
+
+        data = values(samples)
+        delta = None
+        if previous:
+            delta = dict(zip(fields, abs(data - values([previous[k] for k in keys])).max(0).tolist()))
+        hits = {
+            f: sum(float(x[f]) != 0 for x in samples)
+            for f in ("finger_bone_hit", "forearm_hit", "vertices_beyond_3mm")
+        }
+        failed |= any(hits.values())
+        phases = {}
+        for phase in sorted({x["phase"] for x in samples}):
+            d = data[[x["phase"] == phase for x in samples]]
+            phases[phase] = dict(
+                n=len(d),
+                minimum_mm=dict(zip(fields, d.min(0).tolist())),
+                maximum_mm=dict(zip(fields, d.max(0).tolist())),
+            )
+        result.append(
+            dict(
+                grip=g,
+                states=list(map(int, span)),
+                n=len(samples),
+                hits=hits,
+                phases=phases,
+                delta_max_mm=delta,
+            )
+        )
+    return dict(samples=len(rows), sub=sub, grips=result, failed=failed)
+
+
+def sweep_with_grips(run, writer, work, camera, parent, packet, spec):
+    from concurrent.futures import ThreadPoolExecutor
+    from calibration.program_tracking.body_tracking.exposure_action_refiner import support_frame
+    import csv
+
+    def path(key):
+        asset = spec[key]
+        return _file(run, asset["path"], asset["sha256"])
+
+    actions, field = read(path("actions")), path("field")
+    sub = spec["sub"]
+    grips = actions["grips"]
+    require(
+        type(sub) is int and sub > 0 and grips and all(g["target"].endswith("web") for g in grips),
+        "unsupported grasp schedule",
+    )
+    spans = [support_frame(camera, dict(pts_range=g["approach_pts"])) for g in grips]
+    domain = {i for a, d in spans for i in range(a, d)}
+    workers = min(len(grips), max(1, run["policy"]["workers"] - 1))
+    # Adjacent grips often share a support interval and its skinned samples.
+    batches = [batch.tolist() for batch in np.array_split(np.arange(len(grips)), workers)]
+    reference = None
+    if "reference" in spec:
+        with path("reference").open(encoding="utf-8-sig", newline="") as handle:
+            reference = list(csv.DictReader(handle))
+        grip_keys(reference, spans, sub)
+    start = perf_counter()
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        jobs = [pool.submit(grip_distances, camera, packet, actions, field, sub, batch) for batch in batches]
+        if run["policy"]["workers"] == 1:
+            jobs[0].result()
+        rigid, surface = work()
+        rows = sorted(
+            [r for job in jobs for r in job.result()], key=lambda r: (r["grip"], r["state"], r["numerator"])
+        )
+    detail = grip_summary(rows, reference, spans, sub)
+    detail["readback"] = physics.palm_guard(camera, parent, packet, domain, writer.root, "both")
+    detail["distances"] = writer.put("GripDistances", rows)
+    detail["elapsed_including_sweep_s"] = perf_counter() - start
+    return rigid, surface, detail
+
+
+def conflict_change(before, after):
+    old, new = set(before), set(after)
+    return dict(inherited=sorted(old & new), introduced=sorted(new - old), resolved=sorted(old - new))
+
+
 def execute(args, run, writer, clock):
     start = perf_counter()
     require("splice" in run["stages"] and "propose" in run["stages"], "generated splice required")
@@ -147,19 +282,29 @@ def execute(args, run, writer, clock):
         peak = max(peak, writer.size())
         print("verify", args.scope, i, total, round(perf_counter() - start, 2), file=sys.stderr, flush=True)
 
-    rigid = physics.rigid_sweep(camera, packet, domain, batch=policy["sweep_batch"], progress=progress)
+    def sweep_motion():
+        rigid = physics.rigid_sweep(camera, packet, domain, batch=policy["sweep_batch"], progress=progress)
+        progress("rigid", rigid["unique_samples"])
+        surface = physics.surface_sweep(
+            camera,
+            packet,
+            domain,
+            writer.root,
+            signature,
+            device=policy["device"],
+            batch=policy["surface_batch"],
+            progress=progress,
+        )
+        return rigid, surface
+
+    detail = None
+    if args.scope == "full" and "grasp" in book:
+        rigid, surface, detail = sweep_with_grips(
+            run, writer, sweep_motion, camera, parent, packet, book["grasp"]
+        )
+    else:
+        rigid, surface = sweep_motion()
     solid = writer.put("RigidWitness", rigid)
-    progress("rigid", rigid["unique_samples"])
-    surface = physics.surface_sweep(
-        camera,
-        packet,
-        domain,
-        writer.root,
-        signature,
-        device=policy["device"],
-        batch=policy["surface_batch"],
-        progress=progress,
-    )
     skin = writer.put("SurfaceWitness", surface)
     hits = [
         dict(
@@ -173,7 +318,7 @@ def execute(args, run, writer, clock):
         )
         for h in rigid["hits"]
     ]
-    grip = "grasp_motion_json" in packet
+    grip = "grasp_motion_json" in packet or detail is not None
     sweep = {k: v for k, v in rigid.items() if k not in ("elapsed_s", "hits")}
     sweep.update(
         curve="layered",
@@ -182,7 +327,7 @@ def execute(args, run, writer, clock):
         soft_at_exposures_mm=surface["exposure"]["max_mm"],
         soft_between_mm=surface["midpoint"]["max_mm"],
         grip_required=grip,
-        grip_evidence=skin if grip else None,
+        grip_evidence=writer.put("GripWitness", detail) if detail else (skin if grip else None),
     )
     require(
         surface["midpoint"]["n"] == sweep["interval_count"]
@@ -200,12 +345,22 @@ def execute(args, run, writer, clock):
         failure.add("exterior")
     decisions = _records(run, "compare", "Decision")
     groups = groups_for(run)
-    contact_issues = 0
-    for k, name in run["stages"]["compare"]["summary"]["choices"].items():
-        item = next(r for r in groups[k] if r["id"] == name)
-        contact_issues += len(item["measurement"].get("conflicts", []))
-    if contact_issues:
+    from .proposals import evaluate
+
+    changes = {}
+    for job in book["jobs"]:
+        if not job.get("contact"):
+            continue
+        k = job["window"]
+        for side in ("L", "R"):
+            records = [v for v in job["contact"] if v["side"] == side]
+            if records:
+                one = dict(job, contact=records)
+                before, after = [evaluate(one, z, camera, policy)["conflicts"] for z in (parent, packet)]
+                changes[k + "." + side] = conflict_change(before, after)
+    if any(x["introduced"] for x in changes.values()) or (detail and detail["failed"]):
         failure.add("contact")
+    contacts = writer.put("ContactReadback", changes)
     coverage = run["binding"]["counts"]
     valid = sum(
         len(j["raw"])
@@ -216,7 +371,11 @@ def execute(args, run, writer, clock):
     )
     unknown = sum(v["missing"] for v in run["stages"]["scan"]["summary"]["metric_counts"].values())
     pending = {"human", "visual"}
-    if grip or any(surface[e]["open_flags"] for e in ("exposure", "midpoint")):
+    if (
+        grip
+        or any(x["inherited"] for x in changes.values())
+        or any(surface[e]["open_flags"] for e in ("exposure", "midpoint"))
+    ):
         pending.add("contact")
     gates = []
     for name in (
@@ -236,7 +395,7 @@ def execute(args, run, writer, clock):
         note = {
             "human": "No user decision",
             "visual": "Source comparisons require inspection",
-            "contact": "Inspect grip and surface witnesses",
+            "contact": "Inspect grip, inherited contact conflicts and surface witnesses",
         }.get(name, "Measured gate")
         gates.append(dict(gate_id=name, status=state, reason=note, evidence_ids=[signature]))
     free = shutil.disk_usage(writer.root).free
@@ -281,6 +440,8 @@ def execute(args, run, writer, clock):
     writer.put("QA", qa)
     summary = dict(
         executed=True,
+        contact_readback=contacts,
+        grip_samples=detail["samples"] if detail else None,
         grid=sweep,
         rigid_seconds=rigid["elapsed_s"],
         surface_seconds=surface["elapsed_s"],
@@ -297,6 +458,6 @@ def execute(args, run, writer, clock):
     return (
         REJECT if failure else PENDING,
         summary,
-        ["Human review pending. Full digit-to-grip distances have no new sign-off."],
+        ["Human review pending. See contact and surface readbacks for remaining risks."],
         [],
     )

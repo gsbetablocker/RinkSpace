@@ -135,8 +135,10 @@ def generate(parent, score, camera, job, variant, policy):
             job["solver"],
         )
     if mode == "contact_transfer":
+        require(all(job["side"] in ("both", entry["foot"]) for entry in variant.get("rolling", [])),
+                "rolling outside the requested side")
         delta, stats = solve.contact_transfer(
-            parent, score, camera, ids, job["obs"], settings, job["solver"]
+            parent, score, camera, ids, job["obs"], settings, job["solver"], side_mask=job["side"]
         )
         delta["support"] = (delta["height"] <= policy["support_mm"]).astype(parent["fitted_support"].dtype)
         return delta, stats

@@ -96,6 +96,8 @@ def overlay(box, coords, reads):
 def inspect_window(job, rows, stamps, camera, projections):
     anchor = job["frames"].index(job["anchor"])
     chosen = {0: "seam", len(rows) - 1: "seam", anchor: "core"}
+    for frame in job.get("review_frames", []):
+        chosen.setdefault(job["frames"].index(frame), "peak")
     for row in projections:
         rejected = row["state"] == "rejected"
         if rejected and row.get("screen", {}).get("hits"):
@@ -233,12 +235,18 @@ def execute(args, run, writer, clock):
     stamps = [r["stamp"] for r in clock]
     for k, pool in groups_for(run).items():
         job = jobs[k]
+        if job["side"] == "both" and "curve_side" not in job:
+            anchor = job["frames"].index(job["anchor"])
+            visible = {x["side"] for x in job["raw"] if x["i"] == anchor}
+            if len(visible) == 1:
+                job = dict(job, curve_side=next(iter(visible)))
         ids = job["ids"]
         rows = np.searchsorted(t.frame, s["frame"][ids])
         require(np.array_equal(t.pts[rows], s["pts"][ids]), "ambiguous review layer")
         coords, curves = {}, {}
         base = pool[0]["id"]
         choice = choices[k]
+        comparison = run["stages"]["compare"]["summary"]
         for row in pool:
             name = row["id"]
             if name == base:
@@ -259,6 +267,19 @@ def execute(args, run, writer, clock):
         )
         asset = writer.put("Trace", curves)
         entries = inspect_window(job, rows, stamps, t, pool)
+        details = []
+        for pair in comparison.get("joint", []):
+            info = pair["combination"]
+            if any(r["window_id"] == k for r in info["members"]) and "contact" in info["joint_checks"]:
+                joint_rows = read(writer.root / info["compatibility_ref"]["path"])
+                details.append(f"联合比较 {len(joint_rows)} 组，合格 {pair['eligible']} 组。")
+                for trial in joint_rows:
+                    if trial.get("peak_mm") is not None:
+                        state = "淘汰" if trial["flags"] else "通过初筛"
+                        details.append(
+                            " + ".join(trial["members"]) + f" 软表面 {trial['peak_mm']:.2f} mm，{state}。"
+                        )
+        joint_note = " ".join(details)
         by_pts = {at["pts"]: (i, role, at) for i, role, at in entries}
         shown = []
         for pts, raw in iter_video_frames(source, pts_filter=by_pts, pixel_format="bgr24", thread_count=2):
@@ -289,7 +310,9 @@ def execute(args, run, writer, clock):
                     curve_ref=asset,
                     evidence_ids=list(coords),
                     role=role,
-                    notes=[note],
+                    notes=[note]
+                    + details
+                    + ([comparison["notes"][k]] if k in comparison.get("notes", {}) else []),
                 )
             )
             seconds = pts * t.time_base[0] / t.time_base[1]
@@ -314,7 +337,11 @@ def execute(args, run, writer, clock):
             m = row.get("measurement", {})
             check = row.get("screen", {})
             soft = check.get("surface")
-            err = row.get("failure_reason", "") or ", ".join(row["failures"])
+            err = (
+                comparison.get("vetoes", {}).get(row["id"])
+                or row.get("failure_reason", "")
+                or ", ".join(row["failures"])
+            )
             comparisons.append(
                 [
                     row["id"],
@@ -336,7 +363,9 @@ def execute(args, run, writer, clock):
                 rivals=rivals,
                 curves=curves,
                 rows=comparisons,
-                note=f"目标 {job['objective']} · 保护范围 {effect}。空缺表示该证据未提供。",
+                note=f"目标 {job['objective']} · 保护范围 {effect}。空缺表示该证据未提供。"
+                + comparison.get("notes", {}).get(k, "")
+                + joint_note,
             )
         )
         residuals.append(

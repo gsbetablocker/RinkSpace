@@ -37,6 +37,7 @@ def add_parser(commands):
             p.add_argument("--workers", type=int, default=1)
         if stage == "compare":
             p.add_argument("--decisions", type=Path)
+            p.add_argument("--vetoes", type=Path, help="Bound counterevidence, never a selection override")
         if stage == "splice":
             p.add_argument("--selection", type=Path)
         if stage == "review":
