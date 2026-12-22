@@ -122,6 +122,10 @@ class Field:
         xyz = np.asarray(self.core.sample_path(self.board, p["kind"], p["parameters"], p["vertices"], s))
         if "crown" in p:
             xyz[:, 2] += np.interp(s, *p["crown"])
+        if "lip" in p:
+            grid, dx, dy = p["lip"]
+            xyz[:, 0] += np.interp(s, grid, dx)
+            xyz[:, 1] += np.interp(s, grid, dy)
         return marking_surface(xyz, self.marking_plane) if p["layer"] == "ice" else xyz
 
     def table(self, key):
@@ -131,7 +135,7 @@ class Field:
             kind = p["kind"]
             high = self.period if kind == 7 else 1.
             grid = np.linspace(0, high, {0: 2, 1: 4097, 6: 4097, 7: 32769, 8: 129}[kind])
-            if kind == 0 and p["layer"] == "ice" and isinstance(self.marking_plane, OpticalProfile):
+            if kind == 0 and p["layer"] == "ice" and ("crown" in p or isinstance(self.marking_plane, OpticalProfile)):
                 grid = np.linspace(0, high, 1025)
             if kind == 8:
                 grid = np.union1d(grid, p["knots"])
@@ -167,7 +171,43 @@ def field(w):
     depth = w.get("marking_depth_mm", 0.)
     require(np.isfinite(depth) and depth >= 0., "invalid optical depth")
     z = -depth*.001/w["metres"] if depth else 0.
-    return _field(json.dumps(w["geometry"], sort_keys=True), json.dumps(w["assets"], sort_keys=True), z)
+    base = _field(json.dumps(w["geometry"], sort_keys=True), json.dumps(w["assets"], sort_keys=True), z)
+    if not any(w.get(name) for name in ("goal_optics","lip_optics","house_optics")):
+        return base
+    # An apparent contour for the measured paint only. Keep the physical
+    # surface, unrelated paths and cached field of all other jobs untouched.
+    from copy import copy
+    view = copy(base)
+    view.paths, view.tables = base.paths.copy(), {}
+    for key,p in base.paths.items():
+        house,_,part = p["label"].partition(":")
+        if house in w.get("house_optics",{}) and part in ("inner","middle","outer"):
+            require(p["kind"]==1 and p["layer"]=="ice" and not depth,"invalid house contour")
+            delta = np.asarray(w["house_optics"][house],float)
+            require(delta.shape==(3,) and np.isfinite(delta).all(),"invalid contour centre")
+            params = np.asarray(p["parameters"],float).copy()
+            params[:3] += delta*.01/w["metres"]
+            view.paths[key] = dict(p,parameters=params.tolist())
+    for key, row in w.get("goal_optics", {}).items():
+        p = base.paths[key]
+        require(p["kind"] == 0 and p["layer"] == "ice" and p["label"].startswith("ice.goal_line_")
+                and not depth, "unexpected optical profile")
+        s = np.linspace(0., 1., 1025)
+        g = 2.*np.clip(s, *row["coverage"])-1.
+        cm = np.clip(np.polynomial.polynomial.polyval(g, row["coeff_cm"]), -4., 4.)
+        view.paths[key] = dict(p, crown=(s, -cm*.01/w["metres"]))
+    for key, row in w.get("lip_optics", {}).items():
+        from .ptz_conflicts import inward
+        p = base.paths[key]
+        require(p["kind"] == 7 and p["label"] == "board.top", "unexpected lip profile")
+        s = np.linspace(0., base.period, 32769)
+        xy, tangent = base.at(key, s)
+        gap = abs(s[:, None]-np.asarray(row["centres"]))
+        kernel = np.exp(-.5*(np.minimum(gap, base.period-gap)/row["width"])**2)
+        ds = np.clip(kernel@row["coeff_cm"], 0., 4.)*.01/w["metres"]
+        d = inward(xy[:, :2], tangent[:, :2])*ds[:, None]
+        view.paths[key] = dict(p, lip=(s, d[:, 0], d[:, 1]))
+    return view
 
 
 def raised_path(path, z):

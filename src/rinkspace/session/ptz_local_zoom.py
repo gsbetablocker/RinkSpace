@@ -9,6 +9,7 @@ import shutil
 import numpy as np
 from scipy import sparse
 
+from .. import ptz_storage
 from ..review import ptz_replay as replay
 from ..review.ptz_audit import save_json
 from ..review.ptz_inputs import digest, read, require
@@ -19,8 +20,9 @@ from .ptz_experiment import save_arrays
 def copy_input(src, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     require(not path.exists(), "existing protected input " + str(path))
-    shutil.copyfile(src, path)
-    require(digest(src) == digest(path), "incomplete input copy")
+    mode = ptz_storage.link_or_copy(src, path, replace=False, verify=True)
+    if mode != "hardlink":
+        require(digest(src) == digest(path), "incomplete input copy")
 
 
 def first_fit(w, args, mount, keys, dest):
@@ -459,8 +461,9 @@ def copy_branch(root, source, backup, k):
                 continue
             if (root / name).exists():
                 copy_input(root / name, backup / name)
-            shutil.copyfile(src, root / name)
-            require(digest(root / name) == digest(src), "incomplete branch copy")
+            mode = ptz_storage.link_or_copy(src, root / name, replace=True, verify=True)
+            if mode != "hardlink":
+                require(digest(root / name) == digest(src), "incomplete branch copy")
 
 
 def select_mount(w, args, mount, entry, prior):
@@ -617,8 +620,9 @@ def select_mount(w, args, mount, entry, prior):
             copy_input(root / name, backup / name)
             for suffix in ("_ink.npz", "_seed.npz", "_final_data.npz"):
                 copy_input(root / (k + suffix), backup / (k + suffix))
-        shutil.copyfile(dest / (k + ".npz"), root / name)
-        require(digest(root / name) == digest(dest / (k + ".npz")), "selected camera copy")
+        mode = ptz_storage.link_or_copy(dest / (k + ".npz"), root / name, replace=True, verify=True)
+        if mode != "hardlink":
+            require(digest(root / name) == digest(dest / (k + ".npz")), "selected camera copy")
     for stage in ("bundle", "refined", "solution"):
         relative = Path(stage) / (mount + ".json")
         original = read(prior["out"] / relative)

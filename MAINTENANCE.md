@@ -43,6 +43,24 @@ $env:PYTHONPATH='src;.'
 - `ptz-experiment` 启停时报告输出目录及卷可用空间。可按次加 `--max-new-npz-gib N` 限制公共数组写入器发布的 NPZ 逻辑净增量。并发线程及拟合、重放子进程共享上限。超限保留上一版目标和此前已完成的文件，清掉该次临时文件。临时写入峰值、图表、CSV、视频以及其他进程单独占用空间。未指定时仅报告。
 - 大型冰线试算可按[投影导数缓存维护](docs/PTZ_EXPERIMENT.md#ptz-cache)核验、回收和恢复。先确认目标实验已停止写入。带原始采样、未通过读数、人工复核、相机参数或重放的目录应按清单依赖保留。文件名、大小和日期都无法判定是否仍被使用。
 
+## 全盘存储治理与安全回收
+
+跨赛事数据盘的统一盘点、NTFS 透明压缩、节目 `.npz` 硬链接去重与可重建缓存回收入口为 `rinkspace storage`（`compact`、`dedup`、`gc` 默认 dry-run，显式传 `--apply` 才落盘，并向 `D:\CodexData\RinkSpace_Data\maintenance\storage\` 写入结构化回执）：
+
+~~~powershell
+$env:PYTHONPATH='src;.'
+.\.venv\Scripts\python.exe -B -m rinkspace storage report
+.\.venv\Scripts\python.exe -B -m rinkspace storage inherit --target events
+.\.venv\Scripts\python.exe -B -m rinkspace storage compact --target events --min-age-hours 2 --apply
+.\.venv\Scripts\python.exe -B -m rinkspace storage dedup --min-age-hours 2 --apply
+.\.venv\Scripts\python.exe -B -m rinkspace storage gc --max-results3d-gib 12 --keep-skins 2 --apply
+~~~
+
+- `dedup` 严格限定在 `events/*/programmes/` 下对满足最小尺寸与修改间隔的 `.npz` 执行全量 SHA-256 校验后的同卷硬链接替换，**明确排除 `qa/` 目录**以维护导数缓存单链接约束。
+- `gc` 安全回收：先执行未完成 3D 预览清理与各节目过期网格退休，再按 LRU 上限（默认 12 GiB）回收未固定/重复旧版本 `cache/results3d`（保留已登记、continuation 索引及正在打开的播放器租约）；清理已有同目录参数 `.npz` 对应的旧 `skin.npy`（保留最新 2 份及里程碑目录）；清理过期 `cache/decoded_frames` 与 `tmp/`、`cache/pytest_tmp/`、`*.partial`；可选 `--prune-crops` 在存在更新的 `camera_prior.npz` 时回收 `crops.npz`。
+- 常用环境变量：`RINKSPACE_RESULTS3D_MAX_GIB`（`viewer3d/prepare.py` 烘焙后自动 LRU 软上限，默认 `16.0`，设 `0` 或 `RINKSPACE_RESULTS3D_AUTO_EVICT=0` 可关闭）、`RINKSPACE_REVIEW_CQ`（审阅视频 NVENC 默认 CQ，默认 `22`）、`RINKSPACE_REVIEW_CRF`（软件编码默认 CRF，默认 `21`）、`RINKSPACE_LOW_SPACE_GIB`（数据盘低空间告警阈值，默认 `80.0` GiB）。
+- 整场广播巡检建议使用 `python -m rinkspace broadcast-survey <video> --out <dir> --thumbs-format jpeg`（与 `ThumbnailStore` 兼容，体积较 `thumbs.npy` 缩小约 30 倍）。当系统盘 `C:` 偏紧时，可在批处理任务中将 `TEMP`/`TMP` 临时指向 `D:\CodexData\RinkSpace_Data\tmp`，由 `storage gc --apply` 统一清理。
+
 ## 开发检查
 
 ~~~console

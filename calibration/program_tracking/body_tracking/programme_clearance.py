@@ -109,16 +109,25 @@ def recompute_skates(packet):
     )
 
 
+def _extreme_coef_rows(coef: np.ndarray) -> np.ndarray:
+    c_arr = np.asarray(coef, dtype=float)
+    centered = c_arr - c_arr[0]
+    if len(c_arr) >= c_arr.shape[1] + 1 and np.linalg.matrix_rank(centered, tol=1.0e-9) == c_arr.shape[1]:
+        return c_arr[ConvexHull(c_arr).vertices]
+    _, _, vt = np.linalg.svd(centered, full_matrices=False)
+    proj = centered @ vt[0]
+    return c_arr[np.unique([int(np.argmin(proj)), int(np.argmax(proj))])]
+
+
 def _hulls(z, additional):
     hulls = {}
     for foot in (0, 1):
         vertices = z["skate_mesh_local_m"][foot].astype(float)
         if "skate_upper_coefficients" in z:
             ids = np.unique(z["skate_mesh_faces"][z["skate_mesh_parts"] == "upper"])
-            coef = z["skate_upper_coefficients"][:, foot]
             extra = [
                 vertices[ids] + np.einsum("i,ivj->vj", c, z["skate_upper_basis_local_m"][foot])
-                for c in coef[ConvexHull(coef).vertices]
+                for c in _extreme_coef_rows(z["skate_upper_coefficients"][:, foot])
             ]
             vertices = np.concatenate([vertices, *extra])
         if additional is not None:
@@ -145,7 +154,7 @@ def _shape(J, R, hulls, i, idx):
     return J[idx, p, None] + hulls[i] @ R[idx, p].transpose(0, 2, 1)
 
 
-def _constraints(J, R, hulls, pair, indices, margin):
+def _constraints(J, R, hulls, pair, indices, margin, *, planes=False):
     """Choose a continuous separating side across a risky time interval.
 
     Dynamic programming over normals in the moving pelvis frame. Each plane
@@ -156,12 +165,8 @@ def _constraints(J, R, hulls, pair, indices, margin):
     i0, i1 = max(int(indices[0]) - 6, 0), min(int(indices[-1]) + 7, len(J))
     idx = np.arange(i0, i1)
     pair_nodes = [[BONES[h], h] if h > 0 else [_anchor(h)] for h in pair]
-    together = pair in ((7, 8), (20, 21))
-    if together:
-        pair_nodes = [[BONES[BONES[h]], BONES[h], h] for h in pair]
-        A, B = [J[idx][:, nodes] for nodes in pair_nodes]
-    else:
-        A, B = (_shape(J, R, hulls, x, idx) for x in pair)
+    together = False
+    A, B = (_shape(J, R, hulls, x, idx) for x in pair)
     frame = R[idx, 0 if a in (4, 5, 7, 8, -1, -2) else 9]
     grid = _directions(218)
     if a > 0 and b > 0:
@@ -214,6 +219,9 @@ def _constraints(J, R, hulls, pair, indices, margin):
     for side in (0, 1):
         for t, l in enumerate(path):
             k = t + side
+            if planes:
+                yield idx[k], normals[k, l]
+                continue
             if gap[k, l] > margin + 0.035:
                 continue
             normal = normals[k, l]
@@ -283,6 +291,8 @@ def _opposed(J, R, hulls, legs, indices, margin):
                     if l == r == 0:
                         continue
                     need = margin - (ap[z, l, i] - bp[z, r, i])
+                    if l != r:
+                        need -= 0.12
                     if need > -0.045:
                         yield idx[z], joint_l, joint_r, u, need
 
@@ -313,7 +323,7 @@ def _solve(J, R, packet, contacts, hulls, reference, spikes, view=None, barriers
     for pair, ids in merged.items():
         if len(ids) == 0:
             continue
-        for chunk in groups(ids, gap=5):
+        for chunk in groups(np.unique(ids), gap=5):
             margin = 0.036 if min(pair) > 0 else (0.013 if max(pair) > 0 else 0.010)
             if pair in ((7, 8), (20, 21)):
                 rows.extend(_opposed(J, R, hulls, pair == (7, 8), chunk, 0.017 if pair == (7, 8) else 0.022))
@@ -581,6 +591,34 @@ def closest_planes(J, A, ids, idx):
     return result
 
 
+def _subhulls_per_foot(packet, hulls):
+    """Split each L-shaped skate into (boot_hull, blade_hull) so concave hand-grasp pockets stay open."""
+    if "skate_mesh_parts" not in packet or "skate_mesh_faces" not in packet or "skate_mesh_local_m" not in packet:
+        return [[hulls[-1]], [hulls[-2]]]
+    faces = packet["skate_mesh_faces"]
+    parts = packet["skate_mesh_parts"]
+    steel_m = np.isin(parts, ("steel_runner", "toe_pick_head"))
+    if not steel_m.any() or steel_m.all():
+        return [[hulls[-1]], [hulls[-2]]]
+    steel_ids = np.unique(faces[steel_m])
+    boot_ids = np.unique(faces[~steel_m])
+    out = []
+    for f in (0, 1):
+        v = packet["skate_mesh_local_m"][f].astype(float)
+        if "skate_upper_coefficients" in packet:
+            up_ids = np.unique(faces[parts == "upper"])
+            extra = [
+                v[up_ids] + np.einsum("i,ivj->vj", c, packet["skate_upper_basis_local_m"][f])
+                for c in _extreme_coef_rows(packet["skate_upper_coefficients"][:, f])
+            ]
+            v_boot = np.concatenate([v[boot_ids], *extra])
+        else:
+            v_boot = v[boot_ids]
+        v_steel = v[steel_ids]
+        out.append([v_boot[ConvexHull(v_boot).vertices], v_steel[ConvexHull(v_steel).vertices]])
+    return out
+
+
 def protect(packet, ids, hulls, sub=3, viewer=False):
     """Local supporting half-spaces at exposures and interior sample times."""
     out = []
@@ -594,11 +632,22 @@ def protect(packet, ids, hulls, sub=3, viewer=False):
     if viewer:
         J, R = interpolated_pose(packet, times)
     grid = np.vstack((_directions(312), np.eye(3), -np.eye(3)))
-    mesh = [hulls[-1], hulls[-2]]
-    support = [(v @ grid.T).max(0) for v in mesh]
-    A = R, mesh, support, grid
-    for pair in PAIRS + [(-1, -2)] + [(h, -1 - f) for f in (0, 1) for h in MOVING if h not in (4 + f, 7 + f)]:
-        out.extend(closest_planes(J, A, pair, times))
+    mesh_full = [hulls[-1], hulls[-2]]
+    support_full = [(v @ grid.T).max(0) for v in mesh_full]
+    A_full = R, mesh_full, support_full, grid
+    for pair in PAIRS + [(-1, -2)]:
+        out.extend(closest_planes(J, A_full, pair, times))
+    sub_meshes = _subhulls_per_foot(packet, hulls)
+    n_sub = max(len(sub_meshes[0]), len(sub_meshes[1]))
+    for s_i in range(n_sub):
+        m_pair = [sub_meshes[0][min(s_i, len(sub_meshes[0]) - 1)], sub_meshes[1][min(s_i, len(sub_meshes[1]) - 1)]]
+        sup_pair = [(v @ grid.T).max(0) for v in m_pair]
+        A_sub = R, m_pair, sup_pair, grid
+        for f in (0, 1):
+            if s_i < len(sub_meshes[f]):
+                for h in MOVING:
+                    if h not in (4 + f, 7 + f):
+                        out.extend(closest_planes(J, A_sub, (h, -1 - f), times))
     return out
 
 
@@ -647,13 +696,32 @@ def _test_path(points, a, b):
     return dist.min(1)
 
 
-def detour(packet, pair, time, view=None, seed=0, draws=2100):
-    """Resolve a remaining side change by testing compact bend-plane alternatives."""
+def detour(
+    packet,
+    pair,
+    time,
+    view=None,
+    seed=0,
+    draws=2100,
+    wide=False,
+    allow_leg_on_arm_pair=False,
+    max_proj_m: float | None = None,
+):
+    """Resolve a remaining side change or sub-frame gear brush by testing compact bend-plane alternatives."""
     J, R = joint_state(packet)
-    chains = [chain for chain in CHAINS if any(b in chain[1:] for b in pair)]
+    is_bone_pair = (pair[0] > 0) and (pair[1] > 0)
+    chain_targets = [b if b > 0 else (7 if b == -1 else 8) for b in pair]
+    has_arm = any(b > 10 for b in chain_targets)
+    has_leg = any(b < 10 for b in chain_targets)
+    chains = [chain for chain in CHAINS if any(b in chain[1:] for b in chain_targets)]
+    if has_arm and has_leg and (not allow_leg_on_arm_pair):
+        # For hand/arm-to-skate or arm-to-leg brushes (spin blade catches, kneeling hands),
+        # adjust the arm chain along the viewing ray without kicking the support/caught leg.
+        chains = [chain for chain in chains if chain[2] > 10]
     rng = np.random.default_rng(seed)
-    start = max(0, int(time) - 17)
-    end = min(len(J), int(time) + 19)
+    half_w = 18 if wide else 9
+    start = max(0, int(time) - half_w)
+    end = min(len(J), int(time) + half_w + 2)
     ix = np.arange(start, end)
     t = ix - time
     base = J[ix]
@@ -661,44 +729,104 @@ def detour(packet, pair, time, view=None, seed=0, draws=2100):
     xq = np.arange(0, len(t) - 1, 0.25)
     l = xq.astype(int)
     alpha = (xq - l)[None, :, None, None]
+    cam_ray = view[ix, 2] if view is not None else None
+    leg_tips_in_chains = [ch[2] for ch in chains if ch[2] < 10]
+    leg_clear_mid = {
+        lt: float(packet["blade_endpoints_world_m"][int(time), lt - 7, :, 2].min())
+        for lt in leg_tips_in_chains
+    }
+    has_free_and_grounded_leg = (
+        len(leg_tips_in_chains) == 2
+        and min(leg_clear_mid.values()) < 0.03
+        and max(leg_clear_mid.values()) > 0.06
+    )
     for n in range(0, draws, 96):
         num = min(96, draws - n)
+        frac = float(n) / float(max(draws - 96, 1))
+        # Multi-scale progressive angular amplitude: 75% of batches search small 3..15 deg
+        # camera-depth separations first so multi-chain draws never suffer hypercube blow-up.
+        if frac < 0.75:
+            amp = 0.065 + 0.24 * ((frac / 0.75) ** 2)
+        else:
+            tail = 0.35 if max_proj_m is not None else 0.85
+            amp = 0.305 + tail * ((frac - 0.75) / 0.25)
         out = np.broadcast_to(base, (num, *base.shape)).copy()
-        widths = rng.uniform(1.4, 5.6, (num, 1))
-        offset = rng.uniform(-1.8, 1.8, (num, 1))
+        widths = rng.uniform(1.6 if wide else 1.1, 6.5 if wide else 3.4, (num, 1))
+        offset = rng.uniform(-2.0 if wide else -1.2, 2.0 if wide else 1.2, (num, 1))
         envelope = np.exp(-0.5 * ((t[None, :] - offset) / widths) ** 2)
-        envelope *= np.clip((16 - abs(t)) / 4, 0, 1)
+        envelope *= np.clip(((half_w - 1) - abs(t)) / 3.0, 0, 1)
         for root, joint, tip in chains:
-            if tip < 10 and pair[1] > 10:
-                continue
+            if tip < 10 and has_arm and (not wide):
+                cl_mid = float(packet["blade_endpoints_world_m"][int(time), tip - 7, :, 2].min())
+                if cl_mid < 0.12:
+                    continue
             vec = rng.normal(size=(num, 1, 3))
-            axis = base[None, :, tip] - base[None, :, root]
-            theta = rng.uniform(-2.2, 2.2, (num, 1)) * envelope
+            limb_dir = base[None, :, tip] - base[None, :, root]
+            axis = limb_dir
+            theta = np.clip(rng.normal(0.0, amp, (num, 1)), -2.1 * amp, 2.1 * amp) * envelope
             mode = rng.random((num, 1))
-            theta[mode[:, 0] < 0.12] = 0
+            theta[mode[:, 0] < 0.10] = 0
+            if cam_ray is not None:
+                depth_bend = np.cross(limb_dir, cam_ray[None, :, :])
+                d_norm = norm(depth_bend)[..., None]
+                depth_bend = np.where(d_norm > 1.0e-5, depth_bend / np.maximum(d_norm, 1.0e-5), vec)
+                prefer_depth = (mode > 0.12) & (mode < (0.82 if max_proj_m is not None else 0.68))
+            else:
+                depth_bend = vec
+                prefer_depth = np.zeros_like(mode, dtype=bool)
             if tip < 10:
-                # Only the free limb may swing about its hip.
                 clearance = packet["blade_endpoints_world_m"][ix, tip - 7, :, 2].min(-1)
+                if has_arm and allow_leg_on_arm_pair:
+                    leg_scale = 0.45
+                elif has_free_and_grounded_leg and leg_clear_mid.get(tip, 0.0) < 0.03:
+                    # Keep the grounded supporting leg anchored while the free leg separates in depth.
+                    leg_scale = 0.22
+                else:
+                    leg_scale = 1.0
+                knee_targeted = (joint in pair) or (clearance[np.argmin(abs(t))] <= 0.04)
+                swivel_thr = 0.55 if knee_targeted else 0.18
                 if clearance[np.argmin(abs(t))] > 0.04:
-                    free = mode > 0.22
-                    axis = np.where(free[..., None], vec, axis)
-                    theta = np.where(free, 0.64 * theta * np.clip((clearance - 0.015) / 0.12, 0, 1), theta)
+                    free = mode > swivel_thr
+                    chosen_ax = np.where(prefer_depth[..., None], depth_bend + 0.18 * vec, vec)
+                    axis = np.where(free[..., None], chosen_ax, axis)
+                    theta = leg_scale * np.where(free, 0.78 * theta * np.clip((clearance - 0.012) / 0.10, 0.35, 1.0), theta)
+                else:
+                    free = mode > swivel_thr
+                    chosen_ax = np.where(prefer_depth[..., None], depth_bend + 0.18 * vec, vec)
+                    axis = np.where(free[..., None], chosen_ax, axis)
+                    theta = leg_scale * np.where(free, 0.58 * theta, theta)
             if tip > 10:
-                swivel = mode < 0.42
-                axis = np.where(swivel[..., None], axis, vec)
-                theta = np.where(swivel, theta, 0.52 * theta)
+                swivel = mode < 0.28
+                chosen_ax = np.where(prefer_depth[..., None], depth_bend + 0.22 * vec, vec)
+                axis = np.where(swivel[..., None], axis, chosen_ax)
+                theta = np.where(swivel, theta, 0.72 * theta)
             mid, pt = _bend(base[None, :, root], base[None, :, joint], base[None, :, tip], theta, axis)
+            if tip < 10:
+                vec_kn = rng.normal(size=(num, 1, 3))
+                if cam_ray is not None:
+                    vec_kn = np.where(prefer_depth[..., None], depth_bend + 0.22 * vec_kn, vec_kn)
+                hinge_kn = np.clip(rng.normal(0.0, 0.62 * amp, (num, 1)), -1.15, 1.15) * envelope
+                hinge_kn[mode[:, 0] < max(0.40, swivel_thr)] = 0.0
+                if has_free_and_grounded_leg and leg_clear_mid.get(tip, 0.0) < 0.03:
+                    hinge_kn *= 0.22
+                _, pt = _bend(mid, mid, pt, hinge_kn, vec_kn)
             if tip > 10:
-                # Change elbow flexion too. This gives a wrist an escape route
-                # when two adjacent segments meet in the middle of a bone.
                 vec2 = rng.normal(size=(num, 1, 3))
-                hinge = rng.uniform(-1.3, 1.3, (num, 1)) * envelope
-                hinge[mode[:, 0] < 0.74] = 0.0
+                if cam_ray is not None:
+                    vec2 = np.where(prefer_depth[..., None], depth_bend + 0.30 * vec2, vec2)
+                hinge = np.clip(rng.normal(0.0, 0.78 * amp, (num, 1)), -1.35, 1.35) * envelope
+                hinge[mode[:, 0] < 0.48] = 0.0
                 _, pt = _bend(mid, mid, pt, hinge, vec2)
             out[:, :, joint] = mid
             out[:, :, tip] = pt
         dense = out[:, l] + alpha * (out[:, l + 1] - out[:, l])
-        stable = _test_path(dense, *pair) > 0.010
+        t_dense = t[l] + (xq - l)
+        center_m = np.abs(t_dense) <= 3.25
+        guard_m = np.abs(t_dense) <= (7.5 if wide else 4.25)
+        if is_bone_pair:
+            stable = (_test_path(dense[:, center_m], *pair) > 0.011)
+        else:
+            stable = np.ones(len(out), dtype=bool)
         for _, _, tip in chains:
             if tip < 10:
                 clearance = packet["blade_endpoints_world_m"][ix, tip - 7, :, 2].min(-1)
@@ -714,41 +842,143 @@ def detour(packet, pair, time, view=None, seed=0, draws=2100):
         changed = {k for ch in chains for k in ch[1:]}
         for a, b in PAIRS:
             if (a in changed or b in changed) and (a, b) != pair:
-                ok &= _test_path(dense, a, b) > 0.006
+                ok &= _test_path(dense[:, guard_m], a, b) > 0.0008
                 if not ok.any():
                     break
         if not ok.any():
             continue
         rem = out[ok]
-        d = (rem - base)[:, :, list(changed)]
-        loss = dot(d, d).sum((1, 2))
+        wri_ch = [w_j for w_j in (20, 21) if w_j in changed]
+        if wri_ch:
+            base_wri_max = float(norm(np.diff(base[:, wri_ch], axis=0)).max())
+            wri_lim = max(0.252, base_wri_max + 0.035)
+            ok_wri = norm(np.diff(rem[:, :, wri_ch], axis=1)).max(axis=(1, 2)) <= wri_lim
+            if not ok_wri.any():
+                continue
+            rem = rem[ok_wri]
+        ch_list = sorted(changed)
+        ch_w = np.array([2.6 if c_j < 10 else 1.0 for c_j in ch_list], dtype=float)[None, None, :]
+        d = (rem - base)[:, :, ch_list]
+        if view is not None and max_proj_m is not None:
+            proj_chk = np.einsum("tjd,ntkd->ntkj", view[ix, :2], d)
+            max_p = np.sqrt((proj_chk**2).sum(-1)).max(axis=(1, 2))
+            ok_proj = max_p <= float(max_proj_m)
+            if not ok_proj.any():
+                continue
+            rem = rem[ok_proj]
+            d = d[ok_proj]
+        loss = (dot(d, d) * ch_w).sum((1, 2))
         if view is not None:
             proj = np.einsum("tjd,ntkd->ntkj", view[ix, :2], d)
-            loss += 1.6 * (proj**2).sum((1, 2, 3))
-        speeds = norm(np.diff(rem[:, :, list(changed)], axis=1))
-        loss += np.sum((np.maximum(speeds - 0.22, 0) * 6) ** 2, axis=(1, 2))
-        loss += np.sum(np.diff(d, 2, axis=1) ** 2, axis=(1, 2, 3)) * 3
-        best.extend([(float(loss[k]), rem[k]) for k in np.argsort(loss)[:4]])
+            loss += (36.0 * (proj**2).sum(-1) * ch_w).sum((1, 2))
+        speeds = norm(np.diff(rem[:, :, ch_list], axis=1))
+        loss += np.sum((np.maximum(speeds - 0.14, 0) * 10) ** 2, axis=(1, 2))
+        loss += np.sum(np.diff(d, 2, axis=1) ** 2, axis=(1, 2, 3)) * 5
+        best.extend([(float(loss[k]), rem[k]) for k in np.argsort(loss)[:16]])
+
+    changed_all = {k for ch in chains for k in ch[1:]}
+    sk_changed = (7 in changed_all) or (8 in changed_all)
+    c_lo = max(0, start - 5)
+    c_hi = min(len(J), end + 5)
+    sub_base = _compact_span(packet, c_lo, c_hi)
+    J_sub, R_sub = J[c_lo:c_hi], R[c_lo:c_hi]
+    n_sub = len(sub_base["pts"])
+    t_lo_chk = max(0, (start - c_lo) - 2)
+    t_hi_chk = min(n_sub - 1, (end - c_lo) + 1)
+    local_times = np.arange(t_lo_chk, t_hi_chk + 1.0e-9, 1.0 / RELEASE_SUBDIVISIONS)
+    core_center_iv = (int(time) - c_lo) - t_lo_chk
+
+    base_T = ProgrammeMotion(recompute_skates(sub_base))
+    base_samples = base_T(np.interp(local_times, np.arange(n_sub), base_T.times))
+    base_pts = base_samples["joints"][:, :22]
+    base_srot = base_samples["rotations"][:, [7, 8]]
+    base_sl_pts, base_sl_rot = interpolated_pose(sub_base, local_times)
+    base_meshes = mesh_samples(sub_base, local_times)
+    pre_nat_cross = {k: set(np.asarray(v, int).tolist()) for k, v in crossing_intervals(base_pts, RELEASE_SUBDIVISIONS, 0.00035).items()}
+    pre_sl_cross = {k: set(np.asarray(v, int).tolist()) for k, v in crossing_intervals(base_sl_pts, RELEASE_SUBDIVISIONS, 0.00035).items()}
+    pre_nat_hw = {k: set((np.asarray(v, int) // RELEASE_SUBDIVISIONS).tolist()) for k, v in hardware_hits(base_pts, base_pts[:, [7, 8]], base_srot, base_meshes, active_bones=None if sk_changed else changed_all).items()}
+    pre_sl_hw = {k: set((np.asarray(v, int) // RELEASE_SUBDIVISIONS).tolist()) for k, v in hardware_hits(base_sl_pts, base_sl_pts[:, [7, 8]], base_sl_rot, base_meshes, active_bones=None if sk_changed else changed_all).items()}
+    pre_nat_fw = set((np.asarray(footwear_hits(base_pts[:, [7, 8]], base_srot, base_meshes), int) // RELEASE_SUBDIVISIONS).tolist()) if sk_changed else set()
+    pre_sl_fw = set((np.asarray(footwear_hits(base_sl_pts[:, [7, 8]], base_sl_rot, base_meshes), int) // RELEASE_SUBDIVISIONS).tolist()) if sk_changed else set()
+    del base_pts, base_srot, base_sl_pts, base_sl_rot
+
+    def _reject_hits(hit_dict, pre_dict, is_sample_idx=False, sub_div=RELEASE_SUBDIVISIONS):
+        for p_k, raw_v in hit_dict.items():
+            a_k, b_k = p_k
+            a_mod = (a_k in changed_all) if a_k > 0 else ((7 + (-1 - a_k)) in changed_all)
+            b_mod = (b_k in changed_all) if b_k > 0 else ((7 + (-1 - b_k)) in changed_all)
+            if not (a_mod or b_mod):
+                continue
+            ivs = set((np.asarray(raw_v, int) // sub_div).tolist()) if is_sample_idx else set(np.asarray(raw_v, int).tolist())
+            # Target pair must be 100% cleared inside the core around `time`, and no pair may gain new hit intervals
+            if p_k == pair and any(abs(iv - core_center_iv) <= 2 for iv in ivs):
+                return True
+            if any(abs(iv - core_center_iv) <= 1 for iv in ivs):
+                return True
+            if ivs - pre_dict.get(p_k, set()):
+                return True
+        return False
+
+    coarse_step = 10
+    coarse_sub = RELEASE_SUBDIVISIONS // coarse_step
+    coarse_meshes = [(V[::coarse_step] if V.ndim == 3 else V, F) for V, F in base_meshes]
 
     def candidate(target):
-        trial = J.copy()
-        trial[ix] = target
-        result = posed(packet, J, R, trial)
-        times = np.arange(start, end - 1, 0.125)
-        T = ProgrammeMotion(result)
-        samples = T(np.interp(times, np.arange(len(J)), T.times))
+        trial_sub = J_sub.copy()
+        trial_sub[(start - c_lo) : (end - c_lo)] = target
+        sub_pkt = recompute_skates(posed(sub_base, J_sub, R_sub, trial_sub))
+        T = ProgrammeMotion(sub_pkt)
+        samples = T(np.interp(local_times, np.arange(n_sub), T.times))
         pts = samples["joints"][:, :22]
-        bad = crossing_intervals(pts, 8, 0.002)
-        if bad or crossing_intervals(interpolated_pose(result, times)[0], 8, 0.003):
+        if _reject_hits(crossing_intervals(pts, RELEASE_SUBDIVISIONS, 0.00035), pre_nat_cross, False):
             return None
-        h = hardware_hits(pts, pts[:, [7, 8]], samples["rotations"][:, [7, 8]], mesh_samples(packet, times))
-        if h:
+        sl_pts, sl_rot = interpolated_pose(sub_pkt, local_times)
+        if _reject_hits(crossing_intervals(sl_pts, RELEASE_SUBDIVISIONS, 0.00035), pre_sl_cross, False):
             return None
-        if footwear_hits(pts[:, [7, 8]], samples["rotations"][:, [7, 8]], mesh_samples(packet, times)):
+        s_rot = samples["rotations"][:, [7, 8]]
+        hw_bones = None if sk_changed else changed_all
+        # Exact 1 ms (::10) pre-screen: every ::10 sample is a strict subset of the 0.1 ms grid,
+        # so any hit or sub-ice dip here is guaranteed to fail the full 0.1 ms check.
+        if sk_changed:
+            for f_i, (V_c, _) in enumerate(coarse_meshes):
+                if (7 + f_i) in changed_all:
+                    mz_nc = (V_c @ s_rot[::coarse_step, f_i, 2, :, None]).min(1)[:, 0] + pts[::coarse_step, 7 + f_i, 2]
+                    mz_sc = (V_c @ sl_rot[::coarse_step, f_i, 2, :, None]).min(1)[:, 0] + sl_pts[::coarse_step, 7 + f_i, 2]
+                    if float(mz_nc.min()) < -0.0024 or float(mz_sc.min()) < -0.0024:
+                        return None
+        if _reject_hits(hardware_hits(pts[::coarse_step], pts[::coarse_step, [7, 8]], s_rot[::coarse_step], coarse_meshes, active_bones=hw_bones), pre_nat_hw, True, sub_div=coarse_sub):
             return None
-        return result
+        if _reject_hits(hardware_hits(sl_pts[::coarse_step], sl_pts[::coarse_step, [7, 8]], sl_rot[::coarse_step], coarse_meshes, active_bones=hw_bones), pre_sl_hw, True, sub_div=coarse_sub):
+            return None
+        if sk_changed:
+            nat_fw_c = set((np.asarray(footwear_hits(pts[::coarse_step, [7, 8]], s_rot[::coarse_step], coarse_meshes), int) // coarse_sub).tolist())
+            sl_fw_c = set((np.asarray(footwear_hits(sl_pts[::coarse_step, [7, 8]], sl_rot[::coarse_step], coarse_meshes), int) // coarse_sub).tolist())
+            if (pair == (-1, -2) and any(abs(iv - core_center_iv) <= 2 for iv in (nat_fw_c | sl_fw_c))) or (nat_fw_c - pre_nat_fw) or (sl_fw_c - pre_sl_fw):
+                return None
 
-    for _, target in sorted(best, key=lambda x: x[0]):
+        # Full exact 0.1 ms verification on candidates that pass the 1 ms screen
+        meshes = base_meshes
+        if _reject_hits(hardware_hits(pts, pts[:, [7, 8]], s_rot, meshes, active_bones=hw_bones), pre_nat_hw, True):
+            return None
+        if sk_changed:
+            for f_i, (V_f, _) in enumerate(meshes):
+                if (7 + f_i) in changed_all:
+                    mz_nat = (V_f @ s_rot[:, f_i, 2, :, None]).min(1)[:, 0] + pts[:, 7 + f_i, 2]
+                    mz_sl = (V_f @ sl_rot[:, f_i, 2, :, None]).min(1)[:, 0] + sl_pts[:, 7 + f_i, 2]
+                    if float(mz_nat.min()) < -0.0024 or float(mz_sl.min()) < -0.0024:
+                        return None
+            nat_fw_ivs = set((np.asarray(footwear_hits(pts[:, [7, 8]], s_rot, meshes), int) // RELEASE_SUBDIVISIONS).tolist())
+            sl_fw_ivs = set((np.asarray(footwear_hits(sl_pts[:, [7, 8]], sl_rot, meshes), int) // RELEASE_SUBDIVISIONS).tolist())
+            if (pair == (-1, -2) and any(abs(iv - core_center_iv) <= 2 for iv in (nat_fw_ivs | sl_fw_ivs))) or (nat_fw_ivs - pre_nat_fw) or (sl_fw_ivs - pre_sl_fw):
+                return None
+        if _reject_hits(hardware_hits(sl_pts, sl_pts[:, [7, 8]], sl_rot, meshes, active_bones=hw_bones), pre_sl_hw, True):
+            return None
+        trial_full = J.copy()
+        trial_full[ix] = target
+        return posed(packet, J, R, trial_full)
+
+    max_cand = 64 if not is_bone_pair else 40
+    for _, target in sorted(best, key=lambda x: x[0])[:max_cand]:
         result = candidate(target)
         if result is not None:
             return result
@@ -777,19 +1007,34 @@ def interpolated_pose(packet, index):
     return J, local[:, [7, 8]]
 
 
-def settle(packet, ids, extra_vertices, view=None, rounds=6):
+def settle(packet, ids, extra_vertices, view=None, rounds=6, clamp_spikes: bool = True):
     """Refine short local windows against both native and viewer interpolation."""
-    reference, _ = joint_state(packet)
-    hulls = _hulls(packet, extra_vertices)
-    dt = np.diff(ProgrammeMotion(packet).times)
-    ids = np.unique(np.clip(np.array(ids, dtype=int)[:, None] + np.arange(-7, 9), 0, len(reference) - 1))
+    ids_arr = np.asarray(ids, dtype=int)
+    if not len(ids_arr):
+        return packet
+    n_total = len(packet["pts"])
+    s_lo = max(0, int(ids_arr.min()) - 22)
+    s_hi = min(n_total, int(ids_arr.max()) + 23)
+    sub_pkt = _compact_span(packet, s_lo, s_hi)
+    sub_view = None if view is None else view[s_lo:s_hi]
+    reference, _ = joint_state(sub_pkt)
+    hulls = _hulls(sub_pkt, extra_vertices)
+    dt = np.diff(ProgrammeMotion(sub_pkt).times)
+    loc_ids = np.unique(np.clip((ids_arr - s_lo)[:, None] + np.arange(-7, 9), 0, len(reference) - 1))
     for step in range(rounds):
-        barriers = protect(packet, ids, hulls, sub=10)
-        barriers.extend(protect(packet, ids, hulls, sub=10, viewer=True))
-        J, R = joint_state(packet)
-        spikes = [s for s in _limit_spikes(J, dt) if s[0] in ids]
-        packet = _solve(J, R, packet, {}, hulls, reference, spikes, view, barriers=barriers, focus=ids)
-    return recompute_skates(packet)
+        barriers = protect(sub_pkt, loc_ids, hulls, sub=10)
+        barriers.extend(protect(sub_pkt, loc_ids, hulls, sub=10, viewer=True))
+        J, R = joint_state(sub_pkt)
+        spikes = [s for s in _limit_spikes(J, dt) if s[0] in loc_ids] if clamp_spikes else []
+        sub_pkt = _solve(J, R, sub_pkt, {}, hulls, reference, spikes, sub_view, barriers=barriers, focus=loc_ids)
+    q = packet["local_quaternion"].copy()
+    w_a = 0 if s_lo == 0 else 4
+    w_b = len(reference) if s_hi == n_total else (len(reference) - 4)
+    q_sub = sub_pkt["local_quaternion"][w_a:w_b].copy()
+    q_ref = q[s_lo + w_a : s_lo + w_b]
+    q_sub[dot(q_sub, q_ref) < 0] *= -1
+    q[s_lo + w_a : s_lo + w_b] = q_sub
+    return recompute_skates(with_local_quaternions(packet, q))
 
 
 def floor_both(packet, extra_vertices=None, sub=10):
@@ -835,7 +1080,56 @@ def segment_triangle(p, q, triangles):
     return good & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)
 
 
-def hardware_hits(J, positions, orientations, meshes):
+def registered_leg_hits(J,positions,orientations,meshes):
+    """Test each finite shin and toe axis against its own open boot.
+
+    A registered upper has an actual opening. A test of the other foot and
+    the arm chains alone misses an ankle leaving through the tongue. Work
+    in ankle coordinates for both the rigid and the flexing material.
+    """
+    hits = {}
+    for f,(V,F) in enumerate(meshes):
+        p = positions[:,f]
+        rotation = orientations[:,f]
+        if V.ndim not in (2,3) or (V.ndim==3 and len(V)!=len(p)):
+            raise ValueError('Mismatched boot samples')
+        lo = V if V.ndim==2 else V.min(0)
+        hi = V if V.ndim==2 else V.max(0)
+        lower,upper = lo[F].min(1),hi[F].max(1)
+        for bone in (7+f,10+f):
+            end = J[:,bone-3 if bone==7+f else bone]-p
+            end = np.einsum('ni,nij->nj',end,rotation)
+            keep = np.all((lower<=np.maximum(end.max(0),0.)) &
+                          (upper>=np.minimum(end.min(0),0.)),1)
+            if not keep.any():
+                continue
+            # A segment can only reach a triangle in the overlap of all
+            # three time intervals cut out by its bounding planes.
+            lo1,hi1,face = lower[keep],upper[keep],F[keep]
+            found = np.zeros(len(end),bool)
+            for j in range(0,len(end),128):
+                q = end[j:j+128]
+                first = np.zeros((len(q),len(face)))
+                last = np.ones_like(first)
+                for axis in range(3):
+                    v = q[:,axis,None]
+                    # A parallel ray lying on a face of the bounding box
+                    # is a candidate. Test it with the exact triangles.
+                    div = np.where(abs(v)>1.e-14,v,1.)
+                    a,b = (lo1[:,axis]-1.e-13)/div,(hi1[:,axis]+1.e-13)/div
+                    first = np.maximum(first,np.where(abs(v)>1.e-14,np.minimum(a,b),-1.))
+                    last = np.minimum(last,np.where(abs(v)>1.e-14,np.maximum(a,b),2.))
+                row,tri = np.where(first<=last)
+                if len(row):
+                    shell = V[face[tri]] if V.ndim==2 else V[j+row[:,None],face[tri]]
+                    hit = segment_triangle(np.zeros(3),q[row],shell)
+                    found[j+row[hit]] = True
+            if found.any():
+                hits[(bone,-1-f)] = np.flatnonzero(found)
+    return hits
+
+
+def hardware_hits(J, positions, orientations, meshes, active_bones=None):
     """Test both arm chains and opposite leg against all footwear parts."""
     result = {}
     for f, (V, F) in enumerate(meshes):
@@ -845,6 +1139,8 @@ def hardware_hits(J, positions, orientations, meshes):
         hi = np.max(V.reshape(-1, 3), 0) + 0.010
         for child, parent in BONES.items():
             if child in (4 + f, 7 + f):
+                continue
+            if active_bones is not None and child not in active_bones:
                 continue
             start, end = [np.einsum("nki,nk->ni", M, J[:, k] - p) for k in (parent, child)]
             step = end - start
@@ -885,7 +1181,11 @@ def footwear_hits(positions, orientations, meshes):
         centre = (verts.max(0) + verts.min(0)) / 2
         radius = norm(verts - centre).max()
         if V.ndim == 3:
-            radius += np.max(norm(V - verts))
+            max_disp2 = 0.0
+            for k0 in range(0, len(V), 512):
+                diff = V[k0 : k0 + 512] - verts
+                max_disp2 = max(max_disp2, float(np.sum(diff * diff, axis=-1).max()))
+            radius += float(np.sqrt(max_disp2))
         data.append((positions[:, f] + orientations[:, f] @ centre, radius))
     dc = data[0][0] - data[1][0]
     ids = np.flatnonzero(norm(dc) < data[0][1] + data[1][1])
@@ -1768,7 +2068,7 @@ def native_iter(z, subs):
         yield ix, (J, J[:, [7, 8]], st["rotations"][:, [7, 8]], mesh_samples(z, ix))
 
 
-def checks(iterator, sub):
+def checks(iterator, sub, *, own_boot=False):
     """Check all phases, keeping the last sample across chunks for bone sweeps."""
     bad = defaultdict(list)
     low = 1.0
@@ -1793,10 +2093,35 @@ def checks(iterator, sub):
                 bad["ice" + str(i)].extend(ix[minz < -0.003].tolist())
         for p, ii in hardware_hits(J, P0, R0, mesh).items():
             bad[str(p)] += ix[ii].tolist()
+        if own_boot:
+            for p, ii in registered_leg_hits(J, P0, R0, mesh).items():
+                bad[str(p)] += ix[ii].tolist()
         hits = footwear_hits(P0, R0, mesh)
         if hits:
             bad["both"] += ix[hits].tolist()
     return dict(n=ic, low=low, hits=bad)
+
+
+def exposure_checks(track, packet, subdivisions=1, *, start=0, stop=None):
+    """Sweep the actual motion curve, interpolated leather and both ipsilateral bones.
+
+    Window limits are inclusive knot indices. Neighbouring workers share
+    one endpoint so no bone crossing is lost at the window boundary.
+    """
+    motion = ProgrammeMotion.from_exposures(track, packet)
+    stop = len(motion.times)-1 if stop is None else stop
+    if not (0 <= start <= stop < len(motion.times)) or subdivisions < 1:
+        raise ValueError('Invalid motion sampling window')
+    def snapshots():
+        end = stop*subdivisions+1
+        for base in range(start*subdivisions, end, 620):
+            ix = np.arange(base, min(base+620,end))/subdivisions
+            st = motion(np.interp(ix, np.arange(len(motion.times)), motion.times))
+            J = st["joints"][:, :22]
+            yield ix, (J, J[:, 7:9], st["rotations"][:, 7:9], mesh_samples(packet, ix))
+    result = checks(snapshots(), subdivisions, own_boot=True)
+    result.update(subdivisions=subdivisions, own_boot=True)
+    return result
 
 
 # At 50 Hz a 1 ms sweep missed a fast shin/runner intersection.
@@ -1852,22 +2177,25 @@ def _compact_span(packet, start, stop):
             "mount_local_m", "mass_ids", "mass_offsets", "mass_fraction", "mass_inertia",
             "relative_mass_per_skate", "skate_mesh_local_m", "skate_mesh_faces", "skate_mesh_parts",
             "skate_upper_basis_local_m", "skate_upper_coefficients", "blade_pts_local_m",
-            "blade_endpoints_world_m", "pelvis_velocity_offset_m")
+            "blade_endpoints_world_m", "pelvis_velocity_offset_m", "stance_local_rate_rad_s")
     per_frame = {"pts", "local_quaternion", "pelvis_world_m", "skate_upper_coefficients",
-                 "blade_endpoints_world_m", "pelvis_velocity_offset_m"}
-    return {k: packet[k][start:stop].copy() if k in per_frame else packet[k]
-            for k in keys if k in packet}
+                 "blade_endpoints_world_m", "pelvis_velocity_offset_m", "stance_local_rate_rad_s"}
+    out = {k: packet[k][start:stop].copy() if k in per_frame else packet[k]
+           for k in keys if k in packet}
+    if "stance_local_rate_rad_s" in out and len(out["stance_local_rate_rad_s"]) >= 2:
+        out["stance_local_rate_rad_s"][[0, -1]] = 0.0
+    return out
 
 
 def _separate_span(job):
-    start, packet, view, seed, flight, iterations, fine = job
+    start, packet, view, seed, flight, iterations, fine, clamp_spikes = job
     J, R = joint_state(packet)
     original = J
     dt = np.diff(ProgrammeMotion(packet).times)
     hulls = _hulls(packet, None)
     n = len(J)
-    spans = np.concatenate(list(seed.values()) + [flight])
-    focus = np.unique(np.clip(spans[:, None] + np.arange(-6, 8), 0, n - 1))
+    spans = np.concatenate(list(seed.values()) + [flight]) if (seed or len(flight)) else np.array([], dtype=int)
+    focus = np.unique(np.clip(spans[:, None] + np.arange(-6, 8), 0, n - 1)) if len(spans) else np.array([], dtype=int)
     for step in range(iterations):
         order = []
         if step < iterations - 2 and len(flight):
@@ -1885,13 +2213,14 @@ def _separate_span(job):
             order.extend(protect(packet, focus, hulls, sub=sub))
             if step >= iterations - 3:
                 order.extend(protect(packet, focus, hulls, sub=sub, viewer=True))
+        spikes = _limit_spikes(J, dt) if clamp_spikes else []
         packet = _solve(J, R, packet, seed if early else {}, hulls, original,
-                        _limit_spikes(J, dt), view, barriers=order, focus=focus)
+                        spikes, view, barriers=order, focus=focus)
         J, R = joint_state(packet)
     return start, packet["local_quaternion"], float(norm(J-original).max())
 
 
-def resolve_spans(packet, view, seeds, pool, *, crossed=(), passes=11, fine=False):
+def resolve_spans(packet, view, seeds, pool, *, crossed=(), passes=11, fine=False, clamp_spikes: bool = True):
     """Repair disjoint interaction episodes using the calibrated camera axes.
 
     seeds maps bone/gear pairs to native frame indices. crossed contains
@@ -1907,20 +2236,212 @@ def resolve_spans(packet, view, seeds, pool, *, crossed=(), passes=11, fine=Fals
         flight |= (pts >= lo) & (pts <= hi)
     base = np.flatnonzero(flight)
     dt = np.diff(pts) * np.divide(*packet["time_base"])
-    spikes = [s[0] for s in _limit_spikes(joint_state(packet)[0], dt)]
-    active = np.unique(np.concatenate([base, np.array(spikes, dtype=int), *seeds.values()]))
+    spikes = [s[0] for s in _limit_spikes(joint_state(packet)[0], dt)] if clamp_spikes else []
+    parts_act = [base, np.array(spikes, dtype=int), *seeds.values()]
+    active = np.unique(np.concatenate([a for a in parts_act if len(a)])) if any(len(a) for a in parts_act) else np.array([], dtype=int)
+    if not len(active):
+        return packet, []
     def jobs():
         for group in groups(active, gap=34):
             lo, hi = max(0, group[0]-17), min(len(pts), group[-1]+18)
             pick = lambda ids: ids[(ids >= lo) & (ids < hi)] - lo
             subset = {p: pick(v) for p, v in seeds.items() if len(pick(v))}
-            yield lo, _compact_span(packet, lo, hi), view[lo:hi], subset, pick(base), passes, fine
+            yield lo, _compact_span(packet, lo, hi), view[lo:hi], subset, pick(base), passes, fine, clamp_spikes
     q = packet["local_quaternion"].copy()
     audit = []
     for start, local, maximum in pool.imap_unordered(_separate_span, jobs()):
-        q[start:start+len(local)] = local
-        audit.append((int(start), len(local), maximum))
+        q_loc = local.copy()
+        q_loc[dot(q_loc, q[start:start+len(q_loc)]) < 0] *= -1
+        q[start:start+len(q_loc)] = q_loc
+        audit.append((int(start), len(q_loc), maximum))
     return recompute_skates(with_local_quaternions(packet, q)), sorted(audit)
+
+
+def _seeds_from_sweep_hits(hit_dicts: list[dict], n_frames: int) -> dict[tuple[int, int], np.ndarray]:
+    import ast
+    raw: dict[tuple[int, int], list[int]] = defaultdict(list)
+    for hd in hit_dicts:
+        for k_str, u_list in hd.items():
+            if k_str.startswith("ice"):
+                continue
+            pair = (-1, -2) if k_str == "both" else tuple(int(x) for x in ast.literal_eval(k_str))
+            u_arr = np.asarray(u_list, dtype=float)
+            lo = np.clip(np.floor(u_arr).astype(int), 0, n_frames - 1)
+            hi = np.clip(np.ceil(u_arr).astype(int), 0, n_frames - 1)
+            raw[pair].extend(lo.tolist())
+            raw[pair].extend(hi.tolist())
+    return {pair: np.unique(np.asarray(ids, dtype=int)) for pair, ids in raw.items() if ids}
+
+
+def _lift_sub_ice_body_joints(packet: dict, min_body_z: float = 0.002) -> dict:
+    J, _ = joint_state(packet)
+    low_j = J[:, :22, 2].min(axis=1)
+    need = np.maximum(min_body_z - low_j, 0.0)
+    if float(need.max()) <= 1e-6:
+        return packet
+    lift = np.maximum(need, gaussian_filter1d(maximum_filter1d(need, 5), 1.0))
+    root = packet["pelvis_world_m"].copy()
+    root[:, 2] += lift
+    return recompute_skates(dict(packet, pelvis_world_m=root))
+
+
+def compute_repair_perturbation(
+    orig_packet: dict,
+    repaired_packet: dict,
+    *,
+    max_joint_deg_limit: float = 15.0,
+) -> dict:
+    """Measure joint rotation & pelvis translation deltas introduced by clearance repair."""
+    q0 = np.asarray(orig_packet["local_quaternion"], dtype=np.float64)[:, :22]
+    q1 = np.asarray(repaired_packet["local_quaternion"], dtype=np.float64)[:, :22]
+    dots = np.clip(np.abs(np.sum(q0 * q1, axis=-1)), 0.0, 1.0)
+    ang_deg = np.degrees(2.0 * np.arccos(dots))
+    frame_max_deg = ang_deg.max(axis=1)
+    p0 = np.asarray(orig_packet["pelvis_world_m"], dtype=np.float64)
+    p1 = np.asarray(repaired_packet["pelvis_world_m"], dtype=np.float64)
+    pelvis_mm = np.linalg.norm(p1 - p0, axis=-1) * 1000.0
+    modified = (frame_max_deg > 0.5) | (pelvis_mm > 1.0)
+    max_deg = float(frame_max_deg.max()) if len(frame_max_deg) else 0.0
+    p99_deg = float(np.percentile(frame_max_deg, 99)) if len(frame_max_deg) else 0.0
+    max_pel_mm = float(pelvis_mm.max()) if len(pelvis_mm) else 0.0
+    within_limit = (max_joint_deg_limit <= 0.0) or (max_deg <= max_joint_deg_limit)
+    return {
+        "modified_frames": int(modified.sum()),
+        "total_frames": int(len(frame_max_deg)),
+        "max_joint_deg": round(max_deg, 3),
+        "p99_joint_deg": round(p99_deg, 3),
+        "max_pelvis_shift_mm": round(max_pel_mm, 3),
+        "max_joint_deg_limit": float(max_joint_deg_limit),
+        "within_perturbation_limit": bool(within_limit),
+    }
+
+
+def repair_programme_clearance(
+    motion_path: Path,
+    registration_path: Path,
+    out_motion_path: Path,
+    *,
+    subdivisions: int = RELEASE_SUBDIVISIONS,
+    pool,
+    viewer: bool = True,
+    max_joint_deg: float = 15.0,
+    clamp_spikes: bool = True,
+    max_proj_m: float | None = 0.14,
+) -> dict:
+    """Camera-aware minimum-2D-distortion 0.1 ms self-collision & ice-clearance repair."""
+    from .programme_seed import write_packet
+    from .programme_world_fit import calibration
+
+    with np.load(motion_path, allow_pickle=False) as data:
+        orig_packet = {
+            "local_quaternion": np.asarray(data["local_quaternion"]).copy(),
+            "pelvis_world_m": np.asarray(data["pelvis_world_m"]).copy(),
+        }
+        packet = recompute_skates(dict(data))
+    _, all_pts, _, cam = calibration(registration_path)
+    pts = packet["pts"]
+    cam_idx = np.searchsorted(all_pts, pts)
+    if np.any(cam_idx >= len(all_pts)) or not np.array_equal(all_pts[cam_idx], pts):
+        raise ValueError("Motion PTS are not a subset of the calibrated camera registration PTS")
+    view = cam.midpoint["rotation"][cam_idx]
+    n_frames = len(pts)
+
+    packet = _lift_sub_ice_body_joints(floor_both(packet, sub=10))
+
+    # Phase 1: Parallel chunked Clarabel span separation for broad hardware/boot/limb clearance
+    for r_idx, sub_probe in enumerate((30, 90)):
+        nat_res = parallel_sweep(packet, sub_probe, pool, viewer=False)
+        hit_list = [nat_res["hits"]]
+        low_min = float(nat_res["low"])
+        if viewer:
+            sl_res = parallel_sweep(packet, sub_probe, pool, viewer=True)
+            hit_list.append(sl_res["hits"])
+            low_min = min(low_min, float(sl_res["low"]))
+        seeds = _seeds_from_sweep_hits(hit_list, n_frames)
+        if not seeds and low_min >= -0.0028:
+            break
+        has_gear = any(p[0] < 0 or p[1] < 0 for p in seeds)
+        if (not has_gear) and sum(len(v) for v in seeds.values()) <= 40:
+            break
+        if seeds:
+            packet, _ = resolve_spans(packet, view, seeds, pool, passes=9, fine=(r_idx >= 1), clamp_spikes=clamp_spikes)
+        packet = _lift_sub_ice_body_joints(floor_both(packet, sub=20))
+
+    # Phase 2: Exact release-subdivision (0.1 ms) surgical finish for any sub-frame graze or bone-axis crossing
+    for f_idx in range(7):
+        nat_res = parallel_sweep(packet, subdivisions, pool, viewer=False)
+        hit_list = [nat_res["hits"]]
+        low_min = float(nat_res["low"])
+        if viewer:
+            sl_res = parallel_sweep(packet, subdivisions, pool, viewer=True)
+            hit_list.append(sl_res["hits"])
+            low_min = min(low_min, float(sl_res["low"]))
+        seeds = _seeds_from_sweep_hits(hit_list, n_frames)
+        print(
+            f"[clearance] Phase2 iter={f_idx} low={low_min*1000:.2f}mm remaining_pairs={len(seeds)} "
+            f"frames={ {k: len(v) for k, v in seeds.items()} }",
+            flush=True,
+        )
+        if not seeds and low_min >= -0.0028:
+            break
+
+        gear_seeds = {p: v for p, v in seeds.items() if p[0] < 0 or p[1] < 0}
+        qp_seeds = gear_seeds
+        if qp_seeds:
+            packet, _ = resolve_spans(packet, view, qp_seeds, pool, passes=9, fine=True, clamp_spikes=clamp_spikes)
+            all_qp_ids = np.unique(np.concatenate(list(qp_seeds.values())))
+            for grp in groups(all_qp_ids, gap=14):
+                packet = settle(packet, grp, None, view=view, rounds=8, clamp_spikes=clamp_spikes)
+            packet = _lift_sub_ice_body_joints(floor_both(packet, sub=25))
+            # Re-sweep after QP settle so bone detour operates on exact post-QP state
+            nat_chk = parallel_sweep(packet, subdivisions, pool, viewer=False)
+            chk_list = [nat_chk["hits"]]
+            if viewer:
+                chk_list.append(parallel_sweep(packet, subdivisions, pool, viewer=True)["hits"])
+            seeds = _seeds_from_sweep_hits(chk_list, n_frames)
+            print(
+                f"[clearance] Phase2 iter={f_idx} post-qp remaining_pairs={len(seeds)} "
+                f"frames={ {k: len(v) for k, v in seeds.items()} }",
+                flush=True,
+            )
+
+        bone_and_rem_seeds = dict(seeds)
+        max_tries = 10 if f_idx == 0 else 6
+        for pair, ids in list(bone_and_rem_seeds.items()):
+            for grp in groups(ids, gap=3):
+                t_mid = int(grp[len(grp) // 2])
+                solved_grp = False
+                for s_try in range(max_tries):
+                    is_wide = (s_try >= max(2, max_tries // 2 - 1) or len(grp) > 5)
+                    proj_lim = None if max_proj_m is None else (float(max_proj_m) * (1.25 if is_wide else 0.85))
+                    cand = detour(
+                        packet, pair, t_mid,
+                        draws=3500, view=view,
+                        seed=7919 * (f_idx + 1) + 313 * s_try + t_mid,
+                        wide=is_wide,
+                        allow_leg_on_arm_pair=(s_try >= max_tries // 2),
+                        max_proj_m=proj_lim,
+                    )
+                    if cand is not None:
+                        packet = recompute_skates(cand)
+                        solved_grp = True
+                        break
+                print(f"[clearance]   detour pair={pair} frame={t_mid} (len={len(grp)}): {'OK' if solved_grp else 'SKIP'}", flush=True)
+
+        if low_min < -0.0028:
+            packet = _lift_sub_ice_body_joints(floor_both(packet, sub=25))
+
+    for _ in range(2):
+        packet = _lift_sub_ice_body_joints(floor_both(packet, sub=50))
+
+    out_motion_path.parent.mkdir(parents=True, exist_ok=True)
+    write_packet(out_motion_path, **packet)
+    report = verify_clearance(out_motion_path, None, subdivisions, pool=pool, viewer=viewer)
+    pert = compute_repair_perturbation(orig_packet, packet, max_joint_deg_limit=max_joint_deg)
+    report["repair_perturbation"] = pert
+    if not pert["within_perturbation_limit"]:
+        report["passed"] = False
+    return report
 
 
 def verify_clearance(motion, manifest=None, subdivisions=RELEASE_SUBDIVISIONS, *, pool=None, viewer=False):
@@ -2004,11 +2525,45 @@ def main():
         default=RELEASE_SUBDIVISIONS,
         help="Equal subdivisions of each native PTS interval (default %(default)s)",
     )
+    parser.add_argument("--repair", action="store_true", help="Repair self-collisions and ice clearance using calibrated camera axes")
+    parser.add_argument("--registration", type=Path, help="Camera registration JSON (required with --repair)")
+    parser.add_argument("--output-motion", type=Path, help="Output repaired motion NPZ path (defaults to in-place when --repair is set)")
+    parser.add_argument(
+        "--max-joint-deg",
+        type=float,
+        default=15.0,
+        help="Hard max joint rotation perturbation limit in degrees during --repair (0 disables limit)",
+    )
+    parser.add_argument(
+        "--no-spike-clamp",
+        action="store_true",
+        help="Do not pull zero-collision fast wrist/ankle frames into QP repair",
+    )
+    parser.add_argument(
+        "--max-proj-m",
+        type=float,
+        default=0.14,
+        help="Max image-plane displacement in meters accepted by detour() (<=0 disables)",
+    )
     parser.add_argument("--output", type=Path)
     opts = parser.parse_args()
     if opts.workers < 1:
         parser.error("workers must be positive")
-    if opts.workers > 1 or opts.also_slerp:
+    if opts.repair:
+        if opts.registration is None:
+            parser.error("--repair requires --registration <camera.json>")
+        from multiprocessing import get_context
+        out_m = opts.output_motion if opts.output_motion is not None else opts.motion
+        n_w = max(opts.workers, 2)
+        with get_context("spawn").Pool(n_w) as pool:
+            report = repair_programme_clearance(
+                opts.motion, opts.registration, out_m,
+                subdivisions=opts.subdivisions, pool=pool, viewer=opts.also_slerp,
+                max_joint_deg=opts.max_joint_deg,
+                clamp_spikes=not opts.no_spike_clamp,
+                max_proj_m=opts.max_proj_m if opts.max_proj_m > 0 else None,
+            )
+    elif opts.workers > 1 or opts.also_slerp:
         from multiprocessing import get_context
         with get_context("spawn").Pool(opts.workers) as pool:
             report = verify_clearance(opts.motion, opts.manifest, opts.subdivisions,

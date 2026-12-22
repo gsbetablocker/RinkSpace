@@ -16,6 +16,7 @@ from . import ptz_replay as replay, ptz_pixels as pixels, ptz_reconstruction as 
 from .ptz_audit import save_json
 from .ptz_inputs import digest, frames, read, require
 from .ptz_report import csv_file
+from .. import ptz_storage
 from ..session import ptz_motion_recovery as fit, ptz_autofit as auto, ptz_print_repair as ink
 from ..session.ptz_experiment import save_arrays
 
@@ -230,7 +231,7 @@ def verify(w, k, item, dest):
     else:
         selected = c
         changed = z
-        shutil.copyfile(source / (k + ".npz"), file)
+        ptz_storage.link_or_copy(source / (k + ".npz"), file, replace=True, verify=True)
         require(digest(file) == signature["camera"], "changed inactive shot")
     replay.reproject(f, a, selected, changed)
     cost = extra.projection_cost(z["err"], changed["err"])

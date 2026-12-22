@@ -56,6 +56,7 @@ class SourceVideo:
 
 def read_body_overlay(path, pts):
     """Load only the saved source rows and model pixels for this variant."""
+    extra = {}
     with np.load(path, allow_pickle=False) as result:
         np.testing.assert_array_equal(result['source_pts'], pts)
         uv = result['source_uv_native']
@@ -63,16 +64,51 @@ def read_body_overlay(path, pts):
         model_ids = result['source_body_model_joint_ids']
         projected = result['COCO_uv']
         ledger = str(result['source_observation_ledger_sha256'])
+        if 'source_q16' in result:
+            extra = {name: result[name] for name in ('source_q16','blade_uv','other_frame','other_uv',
+                     'other_COCO','other_use','other_blade','other_shot','other_weight','other_q16')}
+            index = extra['other_frame']
+            if (index.ndim != 1 or index.dtype.kind not in 'iu'
+                    or np.any((index < 0) | (index >= len(pts)))):
+                raise ValueError('Invalid secondary exposure frames')
+            for key, dims in [('source_q16',(len(pts),16)),('other_q16',(len(index),16)),
+                              ('other_uv',(len(index),17,2)),('other_COCO',(len(index),17,2)),
+                              ('other_use',(len(index),17)),('other_weight',(len(index),)),
+                              ('other_shot',(len(index),))]:
+                if extra[key].shape != dims:
+                    raise ValueError('Invalid layered projection: '+key)
+            blade = extra['blade_uv']
+            if (blade.ndim != 5 or blade.shape[:3] != (len(pts),2,2) or blade.shape[-1] != 2
+                    or extra['other_blade'].shape != (len(index), *blade.shape[1:])):
+                raise ValueError('Invalid projected dual edges')
+            if (not np.isfinite(extra['source_q16']).all() or not np.isfinite(extra['other_q16']).all()
+                    or not np.isfinite(extra['other_uv'][extra['other_use']]).all()):
+                raise ValueError('Invalid layered camera or observation')
     shape = (len(pts), 17)
     if (use.dtype.kind != 'b' or use.shape != shape or uv.shape != (*shape, 2)
             or projected.shape != uv.shape or not np.isfinite(uv[use]).all()
             or model_ids.shape != shape or model_ids.dtype.kind not in 'iu'
             or np.any((model_ids < 0) | (model_ids >= 17))):
         raise ValueError('Saved body overlay does not match its actual source ledger')
-    return dict(uv=uv, use=use, model_ids=model_ids, projected=projected, ledger_sha256=ledger)
+    return dict(uv=uv, use=use, model_ids=model_ids, projected=projected, ledger_sha256=ledger, **extra)
 
 
 def body_overlay_primitives(overlay, frame, *, show_model):
+    """Draw each registered layer in its own sensor coordinates through a dissolve."""
+    parts = _body_primitives(overlay, frame, show_model=show_model)
+    if 'other_frame' in overlay:
+        for i in np.flatnonzero(overlay['other_frame'] == frame):
+            other = dict(uv=overlay['other_uv'], use=overlay['other_use'], projected=overlay['other_COCO'],
+                         model_ids=np.broadcast_to(np.arange(17),overlay['other_use'].shape),
+                         blade_uv=overlay['other_blade'])
+            for item in _body_primitives(other, i, show_model=show_model):
+                item['color'] = (*item['color'][:3], .52)
+                item['secondary_shot'] = str(overlay['other_shot'][i])
+                parts.append(item)
+    return parts
+
+
+def _body_primitives(overlay, frame, *, show_model):
     from .blade_review import COCO_EDGES
 
     use, uv = overlay['use'][frame], overlay['uv'][frame]
@@ -89,6 +125,12 @@ def body_overlay_primitives(overlay, frame, *, show_model):
             if np.isfinite(points[[a, b]]).all():
                 parts.append(dict(kind='line', points=points[[a, b]], color=(.72, .3, 1., 1.), width=2.,
                                   evidence_kind='model_body_projection', model_joint_indices=(a, b)))
+        if 'blade_uv' in overlay:
+            for side, edges in enumerate(overlay['blade_uv'][frame]):
+                for edge, xy in enumerate(edges):
+                    if np.isfinite(xy).all():
+                        parts.append(dict(kind='line', points=xy, color=(1., .25, .56, 1.), width=1.7,
+                                          evidence_kind='model_edge_projection', side=side, edge=edge))
     return parts
 
 

@@ -15,14 +15,18 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import sys
 import tempfile
 import time
+import uuid
 
 from .storage import AssetStore
 
 MIB = 1 << 20
 GIB = 1 << 30
 PACKABLE = {".npz", ".npy", ".csv"}
+DEFAULT_LOW_SPACE_GIB = 80.0
+DEFAULT_SYSTEM_LOW_SPACE_GIB = 10.0
 
 
 def linked(info):
@@ -175,6 +179,138 @@ def inherit(root):
             raise RuntimeError(f"Compression inheritance failed: {folder}")
         changed += 1
     return changed
+
+
+def ensure_compressed_dir(folder: str | Path) -> bool:
+    """Best-effort NTFS compression inheritance for a newly created output directory."""
+    if os.name != "nt":
+        return False
+    target = Path(folder)
+    try:
+        if not target.is_dir():
+            return False
+        st = target.lstat()
+        if linked(st) or target.resolve() != target:
+            return False
+        if getattr(st, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_COMPRESSED:
+            return False
+        kernel, handle = _win_handle(target, directory=True)
+        try:
+            _compress_handle(handle)
+        finally:
+            kernel.CloseHandle(handle)
+        return bool(getattr(target.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_COMPRESSED)
+    except OSError:
+        return False
+
+
+def _file_sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def link_or_copy(src: str | Path, dst: str | Path, *, replace: bool = False, verify: bool = False) -> str:
+    """Hardlink an immutable file on the same volume, falling back to an atomic copy.
+
+    Never mutates an existing hardlinked target in place: when replace=True, both
+    hardlink and copy paths stage in the destination directory and swap via replace().
+    """
+    source, target = Path(src), Path(dst)
+    src_stat = source.lstat()
+    if linked(src_stat) or not stat.S_ISREG(src_stat.st_mode):
+        raise ValueError(f"Expected an ordinary file to link or copy: {source}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        dst_stat = target.lstat()
+        if not linked(dst_stat) and dst_stat.st_ino == src_stat.st_ino and dst_stat.st_dev == src_stat.st_dev:
+            return "hardlink"
+        if not replace:
+            raise FileExistsError(f"Destination already exists: {target}")
+    if not replace:
+        try:
+            os.link(source, target)
+            return "hardlink"
+        except OSError:
+            pass
+        tmp = target.parent / f".{target.name}.{uuid.uuid4().hex[:10]}.partial"
+        try:
+            shutil.copyfile(source, tmp)
+            if verify and _file_sha256(tmp) != _file_sha256(source):
+                raise OSError(f"Incomplete copy of {source} to {target}")
+            if os.name == "nt":
+                tmp.rename(target)
+            else:
+                os.link(tmp, target)
+                tmp.unlink(missing_ok=True)
+            return "copy"
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
+    tmp = target.parent / f".{target.name}.{uuid.uuid4().hex[:10]}.partial"
+    try:
+        try:
+            os.link(source, tmp)
+            mode = "hardlink"
+        except OSError:
+            shutil.copyfile(source, tmp)
+            if verify and _file_sha256(tmp) != _file_sha256(source):
+                raise OSError(f"Incomplete copy of {source} to {target}")
+            mode = "copy"
+        tmp.replace(target)
+        return mode
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
+def check_free_space(
+    path: str | Path,
+    *,
+    min_gib: float | None = None,
+    system_min_gib: float | None = None,
+) -> dict:
+    """Report volume headroom and print a stderr warning when free space falls below threshold."""
+    target = Path(path)
+    probe = target if target.exists() else target.parent
+    while not probe.exists() and probe.parent != probe:
+        probe = probe.parent
+    limit = float(os.environ.get("RINKSPACE_LOW_SPACE_GIB", DEFAULT_LOW_SPACE_GIB)) if min_gib is None else float(min_gib)
+    sys_limit = (
+        float(os.environ.get("RINKSPACE_SYSTEM_LOW_SPACE_GIB", DEFAULT_SYSTEM_LOW_SPACE_GIB))
+        if system_min_gib is None
+        else float(system_min_gib)
+    )
+    usage = shutil.disk_usage(probe)
+    free_gib = usage.free / GIB
+    warnings = []
+    if free_gib < limit:
+        warnings.append(
+            f"[RinkSpace storage warning] Data volume free space is low: {free_gib:.2f} GiB < {limit:.1f} GiB ({probe}). "
+            "Run `python -m rinkspace storage report` or `python -m rinkspace storage gc --apply`."
+        )
+    sys_free_gib = None
+    if os.name == "nt":
+        sys_drive = os.environ.get("SystemDrive", "C:") + "\\"
+        try:
+            sys_free_gib = shutil.disk_usage(sys_drive).free / GIB
+            if sys_free_gib < sys_limit:
+                warnings.append(
+                    f"[RinkSpace storage warning] System drive {sys_drive} free space is low: "
+                    f"{sys_free_gib:.2f} GiB < {sys_limit:.1f} GiB."
+                )
+        except OSError:
+            pass
+    for msg in warnings:
+        print(msg, file=sys.stderr, flush=True)
+    return dict(
+        path=str(probe),
+        free_bytes=usage.free,
+        free_gib=free_gib,
+        threshold_gib=limit,
+        system_free_gib=sys_free_gib,
+        system_threshold_gib=sys_limit,
+        warnings=warnings,
+    )
 
 
 def checksum(stream):
@@ -353,6 +489,9 @@ def experiment(args):
             f"PTZ output {root} ~{before/GIB:.3f} GiB, volume free {shutil.disk_usage(store.data).free/GIB:.3f} GiB",
             flush=True,
         )
+        check_free_space(store.data)
+        if root.is_dir():
+            ensure_compressed_dir(root)
     previous = _remaining
     set_budget(None if limit is None else Value("q", int(limit * GIB)))
     try:

@@ -48,9 +48,14 @@ def setup_scene(folder,record):
 
 
 def setup(folder,record,shape):
+    setup_scene(folder,record)
+    setup_compact(folder,shape)
+
+
+def setup_compact(folder,shape):
+    """Build the player's compact SMPL-X reference independently of the rink format."""
     from .body_prior import _upstream_runtime
     from .pelvis_footwear_geometry import plantar_patch_indices
-    setup_scene(folder,record)
     torch=_upstream_runtime()
     from hmr4d.utils.body_model.smplx_lite import SmplxLiteCoco17
     coco=SmplxLiteCoco17().cpu().eval()

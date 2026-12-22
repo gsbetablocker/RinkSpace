@@ -10,6 +10,7 @@ from .ptz_quality import LINE, RISE
 # Negative profile IDs have disjoint namespaces for corners, panels, new
 # ice measurements and print groups. Never classify ink by a one-sided test.
 PROFILE_RANGE = 100_000_000
+SUPPLEMENT_BASE = 600_000_000
 GRAZING_BASE = 1_000_000_000
 FLANK_BASE = GRAZING_BASE + PROFILE_RANGE
 COLUMN_BASE = FLANK_BASE + PROFILE_RANGE
@@ -620,7 +621,8 @@ def check_columns(w, k, f, a):
             and str(q["profiles_sha256"]) == str(a["profiles_sha256"]) and str(q["field_sha256"]) == w["field"]
             and str(q["source_sha256"]) == w["source_sha256"] and np.array_equal(q["pts"], shot["pts"][shot["live"]]),
             "source column binding")
-    r, why = select_columns(q, {key:a[key][~take] for key in ("uv", "family", "frame")})
+    supp = (a["profile_index"] <= -SUPPLEMENT_BASE) & (a["profile_index"] > -SUPPLEMENT_BASE - PROFILE_RANGE)
+    r, why = select_columns(q, {key:a[key][~take & ~supp] for key in ("uv", "family", "frame")})
     use = why == 0
     require(np.array_equal(why, q["decision"]) and take.sum() == use.sum(), "source column admission")
     if r is not None:

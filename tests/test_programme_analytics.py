@@ -835,7 +835,9 @@ def test_footwork_isu_turns_mohawk_choctaw_clusters_and_crossover_filter() -> No
     # HTML renders the new ISU footwork & clusters panel cleanly
     html = render_report_html(rep)
     assert "单足连续难度步法串" in html
-    assert "Rocker 摇滚步" in html
+    assert "Rocker 内勾步" in html
+    assert "Counter 外勾步" in html
+    assert "Three-turn 转三" in html
     assert "Choctaw 乔克塔步" in html
 
 
@@ -2112,3 +2114,379 @@ def test_supplied_inputs_fail_closed_on_mismatched_camera(tmp_path):
     bad.write_text(json.dumps({"camera": {"sha256": "b" * 64}}), encoding="utf8")
     with pytest.raises(ValueError, match="Camera registration"):
         compute_report_from_files(motion, camera_reg_json=bad)
+
+
+def test_separate_turning_skate_from_contact_mode():
+    from rinkspace.programme_analytics import _turn_support
+    # Variable motion clock at an edit. A momentary brush is not a two-blade step.
+    t=np.array([0.,.04,.066,.08,.12,.16,.20,.24])
+    low=np.zeros((len(t),2))
+    clear=np.zeros(len(t),bool)
+    a=_turn_support(low,clear,t,0,len(t)-1)
+    assert a['foot_mode']=='both_near_ice'
+    assert a['both_near_ice_s']==.24
+    low[:,0]=.082
+    low[3,0]=.003
+    clear[:]=True
+    b=_turn_support(low,clear,t,0,len(t)-1)
+    assert b['foot_mode']=='uncertain_support'
+    assert b['both_near_ice_s']==.027
+    low[3,0]=.082
+    assert _turn_support(low,clear,t,0,len(t)-1)['foot_mode']=='one_foot'
+
+
+
+def test_exported_samples_reproduce_active_distance():
+    packet, events, _ = _synthetic_programme()
+    trajectory = {}
+    report = build_programme_report(packet, events, trajectory_out=trajectory)
+    np.testing.assert_array_equal(trajectory['pts'], packet['pts'])
+    ds = np.linalg.norm(np.diff(trajectory['smooth_com_m'][:, :2], axis=0), axis=1)
+    active = trajectory['active']
+    np.testing.assert_allclose(np.diff(trajectory['cumulative_active_m']),
+                               ds * active[1:] * active[:-1], atol=1e-10)
+    distance = report['overview']['active_distance']
+    assert abs(trajectory['cumulative_active_m'][-1] - distance['value']) <= .05
+    assert abs(trajectory['cumulative_m'][-1] - distance['total_distance_m']) <= .05
+
+
+def test_los_virtual_ice_trace_rocker_cluster_and_hop_detection() -> None:
+    """Verify LOS-degraded Rocker/Counter/Bracket recovery via one-sided ice trace, shallow exit, and non-scored hop detection."""
+    packet, _, _ = _synthetic_programme()
+    fps = 50.0
+    dt = 1.0 / fps
+    n = 601  # 12.0 s @ 50 Hz
+    t = np.arange(n, dtype=np.float64) * dt
+    pts = (np.arange(n, dtype=np.int64) * 256) + 256000
+
+    # [0,2): CCW LFO -> t=2.0 CCW Rocker -> [2,4): CW LBO -> t=4.0 CCW Counter -> [4,6): CCW LFO
+    # -> t=6.0 CW Bracket -> [6,8.5): CCW LBI -> [8.8, 9.04]: 0.24s non-scored turning hop (180 deg) -> [9.2, 12.0]: glide
+    v = 4.2
+    k_arr = np.zeros(n, dtype=np.float64)
+    k_arr[t < 2.0] = +0.22
+    k_arr[(t >= 2.0) & (t < 4.0)] = -0.22
+    k_arr[(t >= 4.0) & (t < 8.5)] = +0.22
+
+    psi = np.cumsum(v * k_arr * dt)
+    x = np.cumsum(v * np.cos(psi) * dt)
+    y = np.cumsum(v * np.sin(psi) * dt)
+    z = np.full(n, 0.90, dtype=np.float64)
+    hop_m = (t >= 8.80) & (t <= 9.04)
+    tau_h = t[hop_m] - 8.80
+    z[hop_m] = 0.90 + 0.5 * GRAVITY_M_S2 * (0.24 * tau_h - tau_h * tau_h)
+
+    def sstep(tv: np.ndarray, tc: float, hw: float = 0.14) -> np.ndarray:
+        u = np.clip((tv - (tc - hw)) / (2.0 * hw), 0.0, 1.0)
+        return u * u * (3.0 - 2.0 * u)
+
+    rel_yaw = (
+        +np.pi * sstep(t, 2.0)   # CCW Rocker on L
+        + np.pi * sstep(t, 4.0)  # CCW Counter on L
+        - np.pi * sstep(t, 6.0)  # CW Bracket on L
+        + np.pi * sstep(t, 8.92, 0.12)  # 180 deg turning hop
+    )
+    yaw = psi + rel_yaw
+    lq = np.zeros((n, 22, 4), dtype=np.float64)
+    lq[:, :, 3] = 1.0
+    lq[:, 0] = Rotation.from_rotvec(np.column_stack([np.zeros(n), np.zeros(n), yaw])).as_quat()
+
+    be = np.zeros((n, 2, 4, 3), dtype=np.float64)
+    cp = np.zeros((n, 4), dtype=np.float64)
+    cam_centers = np.zeros((n, 3), dtype=np.float64)
+    for i in range(n):
+        v_left = np.array([-np.sin(psi[i]), np.cos(psi[i]), 0.0])
+        fwd = np.array([np.cos(yaw[i]), np.sin(yaw[i]), 0.0])
+        # Force pure LOS-degraded viewing geometry (camera directly along -v_left everywhere!)
+        cam_centers[i] = np.array([x[i], y[i], 2.0]) - 25.0 * v_left
+        if hop_m[i]:
+            cp[i, 0] = 1.0
+            zb = max(0.03, z[i] - 0.85)
+            bm_L = np.array([x[i], y[i], zb])
+            bm_R = np.array([x[i], y[i], zb + 0.05])
+        else:
+            sup_is_L = t[i] < 8.80
+            cp[i, 1 if sup_is_L else 2] = 1.0
+            lean_rad = np.arctan((v ** 2 * k_arr[i]) / GRAVITY_M_S2)
+            sup_bm = np.array([x[i], y[i], 0.0]) - v_left * (0.90 * np.tan(lean_rad))
+            if sup_is_L:
+                bm_L, bm_R = sup_bm, sup_bm + np.array([0.0, 0.0, 0.20])
+            else:
+                bm_R, bm_L = sup_bm, sup_bm + np.array([0.0, 0.0, 0.20])
+        for f_i, bm in enumerate((bm_L, bm_R)):
+            be[i, f_i, 0] = bm - 0.12 * fwd
+            be[i, f_i, 1] = bm
+            be[i, f_i, 2] = bm + 0.12 * fwd
+            be[i, f_i, 3] = bm + 0.13 * fwd
+    O_sk = be[:, :, 1, :].copy()
+    O_sk[:, :, 2] += 0.15
+
+    pkt = dict(packet)
+    pkt.update(
+        pts=pts, pelvis_world_m=np.column_stack([x, y, z]),
+        local_quaternion=lq, blade_endpoints_world_m=be,
+        skate_world_origin_m=O_sk, contact_state_probabilities=cp,
+    )
+    events = {"step_sequences": [{"range": [0.0, 1.0e6]}]}
+    rep = build_programme_report(pkt, events, programme_id="los_turn_and_hop_test", camera_centers_m=cam_centers)
+    fw = rep["skating_quality"]["footwork_and_turns"]
+    cs = fw["classification_summary"]
+    # Even under 100% lateral-lean LOS degradation, one-sided virtual ice tracing recovers Rocker, Counter, Bracket & 3-turn cluster!
+    assert cs["rocker"] == 1
+    assert cs["counter"] == 1
+    assert cs["bracket"] == 1
+    assert len(fw["one_foot_difficult_clusters"]) == 1
+    assert set(fw["one_foot_difficult_clusters"][0]["distinct_types"]) == {"rocker", "counter", "bracket"}
+    # Non-scored turning hop detected cleanly in hops_and_leaps!
+    hops = fw["hops_and_leaps"]
+    assert len(hops) == 1
+    assert hops[0]["kind"] in ("turning_hop", "choreo_leap")
+    assert hops[0]["foot"] == "L→R"
+    assert hops[0]["turn_deg"] >= 120.0
+    html = render_report_html(rep)
+    assert "跳步 / 编排跳" in html
+
+
+def test_tight_arc_carving_hop_prerot_and_choreo_jump_subclassification() -> None:
+    """Verify Rule A (tight carving != turn), Rule B (hop pre-rot absorbed), and choreo jump sub-classification."""
+    packet, _, _ = _synthetic_programme()
+    fps = 50.0
+    dt = 1.0 / fps
+    n = 1201  # 24.0 s @ 50 Hz
+    t = np.arange(n, dtype=np.float64) * dt
+    pts = (np.arange(n, dtype=np.int64) * 256) + 256000
+
+    # Schedule of non-scored events (zero scored jumps registered):
+    # [0.5, 1.5]: Tight backward spiral carving arc (R=0.80m, v=3.1m/s => omega=222 dps, d_yaw=135 deg, rel_turn=0!) -> MUST NOT be a turn!
+    # [2.88, 3.00] pre-rot (-135 deg) -> [3.00, 3.16] turning hop (CW) -> MUST NOT emit standalone unclassified_turn!
+    # [4.50, 4.78] Waltz Jump (LFO->RBO, CCW 180 deg, WITH L push-off toe roll at liftoff!) -> waltz_jump
+    # [6.80, 7.12] Choreo Euler (RBO->LBI, CCW 360 deg, non-pick) -> euler_hop
+    # [9.20, 9.52] Choreo 1Lo (RBO->RBO, CCW 360 deg, non-pick) -> single_loop
+    # [11.60, 11.92] Choreo 1S (LBI->RBO, CCW 360 deg, non-pick) -> single_salchow
+    # [14.00, 14.32] Choreo 1T (RBO glide + L toe-pick -> RBO, CCW 360 deg) -> single_toe_loop
+    # [16.40, 16.72] Choreo 1Lz (LBO glide + R toe-pick -> RBO, CCW 360 deg) -> single_lutz
+    # [19.00, 19.34] Split/Stag Leap (105 deg inter-leg split in air) -> split_or_stag_leap
+    v = 3.2
+    k_arr = np.zeros(n, dtype=np.float64)
+    k_arr[(t >= 0.50) & (t <= 1.20)] = +1.25  # tight backward carving arc (~155 deg path turn!)
+    # Mild LBO curve before 1Lz at t in [15.8, 16.4] (backward on L, outside = CW curvature k < 0 => lean right)
+    k_arr[(t >= 15.80) & (t <= 16.42)] = -0.35
+
+    psi = np.cumsum(v * k_arr * dt)
+    x = np.cumsum(v * np.cos(psi) * dt)
+    y = np.cumsum(v * np.sin(psi) * dt)
+    z = np.full(n, 0.90, dtype=np.float64)
+
+    hops_spec = [
+        # (t0, t1, f_to, f_la, to_fb, la_fb, air_deg, pre_deg, pick_foot, split_deg)
+        (3.00, 3.20, "L", "R", "B", "F", -55.0, -125.0, None, 20.0),        # Rule B hop with takeoff pre-rot (B->F => lands F!)
+        (4.50, 4.78, "L", "R", "F", "B", +180.0, 0.0, "L_roll", 25.0),      # Waltz (with L takeoff toe-roll, F->B => lands B!)
+        (6.80, 7.12, "R", "L", "B", "B", +360.0, 0.0, None, 15.0),          # Choreo Euler (1Eu)
+        (9.20, 9.52, "R", "R", "B", "B", +360.0, 0.0, None, 15.0),          # Choreo 1Lo
+        (11.60, 11.92, "L", "R", "B", "B", +360.0, 0.0, None, 15.0),        # Choreo 1S
+        (14.00, 14.32, "R", "R", "B", "B", +360.0, 0.0, "L", 15.0),         # Choreo 1T (L toe-pick)
+        (16.40, 16.72, "L", "R", "B", "B", +360.0, 0.0, "R", 15.0),         # Choreo 1Lz (LBO + R toe-pick)
+        (19.00, 19.34, "L", "R", "B", "F", +180.0, 0.0, None, 105.0),       # Split / Stag Leap
+    ]
+
+    def sstep(tv: np.ndarray, ta: float, tb: float) -> np.ndarray:
+        u = np.clip((tv - ta) / max(tb - ta, 1e-4), 0.0, 1.0)
+        return u * u * (3.0 - 2.0 * u)
+
+    # Track piecewise blade heading offset relative to path heading psi (0=F, pi=B)
+    rel_yaw = np.full(n, np.pi, dtype=np.float64)  # start backward for tight carving arc
+    # Apply hop rotations (hop 1 lands forward for Waltz; Waltz lands backward for 1Eu..1Lz)
+    for ta, tb, _, _, _, _, air_deg, pre_deg, _, _ in hops_spec:
+        if pre_deg != 0.0:
+            rel_yaw += np.radians(pre_deg) * sstep(t, ta - 0.12, ta)
+        rel_yaw += np.radians(air_deg) * sstep(t, ta, tb)
+
+    # Support foot schedule on ice between hops
+    sup_sched = np.zeros(n, dtype=np.int32)  # 0=L, 1=R
+    sup_sched[(t >= 3.20) & (t < 3.70)] = 1
+    sup_sched[(t >= 3.70) & (t < 4.50)] = 0   # L for Waltz
+    sup_sched[(t >= 4.78) & (t < 6.80)] = 1   # R after Waltz & into Euler
+    sup_sched[(t >= 7.12) & (t < 8.10)] = 0   # L after Euler
+    sup_sched[(t >= 8.10) & (t < 9.20)] = 1   # R into 1Lo
+    sup_sched[(t >= 9.52) & (t < 10.60)] = 1  # R after 1Lo
+    sup_sched[(t >= 10.60) & (t < 11.60)] = 0 # L into 1S
+    sup_sched[(t >= 11.92) & (t < 14.00)] = 1 # R after 1S & into 1T
+    sup_sched[(t >= 14.32) & (t < 15.40)] = 1 # R after 1T
+    sup_sched[(t >= 15.40) & (t < 16.40)] = 0 # L into 1Lz
+    sup_sched[(t >= 16.72) & (t < 17.80)] = 1 # R after 1Lz
+    sup_sched[(t >= 17.80) & (t < 19.00)] = 0 # L into Split leap
+    sup_sched[t >= 19.34] = 1                 # R after Split leap
+
+    hop_active = np.zeros(n, dtype=bool)
+    hop_split = np.full(n, 15.0, dtype=np.float64)
+    for ta, tb, _, _, _, _, _, _, _, sp_d in hops_spec:
+        hm = (t >= ta) & (t <= tb)
+        hop_active |= hm
+        tau = t[hm] - ta
+        dur = tb - ta
+        z[hm] = 0.90 + 0.5 * GRAVITY_M_S2 * (dur * tau - tau * tau)
+        hop_split[hm] = sp_d * np.sin(np.pi * tau / max(dur, 1e-4))
+
+    yaw = psi + rel_yaw
+    lq = np.zeros((n, 22, 4), dtype=np.float64)
+    lq[:, :, 3] = 1.0
+    lq[:, 0] = Rotation.from_rotvec(np.column_stack([np.zeros(n), np.zeros(n), yaw])).as_quat()
+
+    # Build 22-joint positions with realistic hip (1,2) and ankle (7,8) split geometry during air
+    # Note: programme_analytics recomputes joints from FK(pelvis, lq, offsets) if local_quaternion is present;
+    # so rotate left/right hip joints (1, 2) in local_quaternion to produce the real 105 deg split in FK!
+    for i in range(n):
+        if hop_split[i] > 35.0:
+            half_sp = np.radians(0.5 * hop_split[i])
+            lq[i, 1] = Rotation.from_rotvec([half_sp, 0.0, 0.0]).as_quat()
+            lq[i, 2] = Rotation.from_rotvec([-half_sp, 0.0, 0.0]).as_quat()
+
+    be = np.zeros((n, 2, 4, 3), dtype=np.float64)
+    cp = np.zeros((n, 4), dtype=np.float64)
+    for i in range(n):
+        v_left = np.array([-np.sin(psi[i]), np.cos(psi[i]), 0.0])
+        fwd = np.array([np.cos(yaw[i]), np.sin(yaw[i]), 0.0])
+        if hop_active[i]:
+            cp[i, 0] = 1.0
+            # Blade clearance above ice matches ballistic pelvis rise (min 0.14m at peak)
+            zb = max(0.04, (z[i] - 0.90) * 1.35 + 0.04)
+            bm_L = np.array([x[i], y[i], zb])
+            bm_R = np.array([x[i], y[i], zb + 0.04])
+            pL = pR = 0.0
+        else:
+            sf = int(sup_sched[i])
+            cp[i, 1 if sf == 0 else 2] = 1.0
+            lean_rad = np.arctan((v ** 2 * k_arr[i]) / GRAVITY_M_S2)
+            sup_bm = np.array([x[i], y[i], 0.0]) - v_left * (0.90 * np.tan(lean_rad))
+            if sf == 0:
+                bm_L, bm_R = sup_bm, sup_bm + np.array([0.0, 0.0, 0.20])
+            else:
+                bm_R, bm_L = sup_bm, sup_bm + np.array([0.0, 0.0, 0.20])
+            pL = pR = 0.0
+            # Apply toe-pick strikes (or L push-off roll on Waltz) right before takeoff
+            for ta, _, _, _, _, _, _, _, pk_f, _ in hops_spec:
+                if (ta - 0.08) <= t[i] <= ta:
+                    if pk_f == "L":
+                        bm_L = sup_bm + np.array([0.0, 0.0, 0.02])
+                        pL = np.radians(-35.0)
+                    elif pk_f == "R":
+                        bm_R = sup_bm + np.array([0.0, 0.0, 0.02])
+                        pR = np.radians(-35.0)
+                    elif pk_f == "L_roll" and t[i] >= ta - 0.03:
+                        # Edge push-off toe-roll on the gliding foot itself (must NOT trigger is_toe_pick!)
+                        pL = np.radians(-32.0)
+        for f_i, (bm, p_ang) in enumerate(((bm_L, pL), (bm_R, pR))):
+            # Pitch downward around lateral axis: front rocker drops, heel rises
+            dir_v = np.cos(p_ang) * fwd + np.sin(p_ang) * np.array([0.0, 0.0, 1.0])
+            heel = bm - 0.12 * dir_v
+            front = bm + 0.12 * dir_v
+            pick = bm + 0.13 * dir_v
+            # Keep lowest point >= 0.005 when pitched on ice
+            if not hop_active[i] and p_ang < -0.2:
+                dz_lift = max(0.0, 0.005 - min(heel[2], front[2], pick[2]))
+                bm = bm + np.array([0.0, 0.0, dz_lift])
+                heel = heel + np.array([0.0, 0.0, dz_lift])
+                front = front + np.array([0.0, 0.0, dz_lift])
+                pick = pick + np.array([0.0, 0.0, dz_lift])
+            be[i, f_i, 0] = heel
+            be[i, f_i, 1] = bm
+            be[i, f_i, 2] = front
+            be[i, f_i, 3] = pick
+
+    O_sk = be[:, :, 1, :].copy()
+    O_sk[:, :, 2] += 0.15
+
+    pkt = dict(packet)
+    pkt.update(
+        pts=pts, pelvis_world_m=np.column_stack([x, y, z]),
+        local_quaternion=lq, blade_endpoints_world_m=be,
+        skate_world_origin_m=O_sk, contact_state_probabilities=cp,
+    )
+    events = {"flights": [], "spins": [], "step_sequences": [{"range": [0.0, 1.0e6]}]}
+    rep = build_programme_report(pkt, events, programme_id="choreo_jump_and_filters_test")
+    fw = rep["skating_quality"]["footwork_and_turns"]
+    # 1) Tight carving arc [0.5, 1.2] & hop pre-rot [2.88, 3.00] must emit ZERO false turns!
+    carving_turns = [e for e in fw["events"] if 0.3 <= e["t_prog_s"] <= 1.6]
+    prerot_turns = [e for e in fw["events"] if 2.6 <= e["t_prog_s"] <= 3.3]
+    assert len(carving_turns) == 0, f"Tight carving arc leaked turn: {carving_turns}"
+    assert len(prerot_turns) == 0, f"Hop pre-rotation leaked turn: {prerot_turns}"
+    assert fw["classification_summary"]["unclassified_turn"] == 0
+    # 2) Non-scored choreo jumps stay out of scored `jumps` and classify cleanly in `hops_and_leaps`!
+    assert len(rep["jumps"]) == 0
+    hops = fw["hops_and_leaps"]
+    by_kind = {h["kind"]: h for h in hops}
+    assert "turning_hop" in by_kind and by_kind["turning_hop"]["turn_deg"] >= 160.0
+    assert "waltz_jump" in by_kind and (not by_kind["waltz_jump"]["toe_pick_takeoff"])
+    assert "euler_hop" in by_kind
+    assert "single_loop" in by_kind
+    assert "single_salchow" in by_kind
+    assert "single_toe_loop" in by_kind and by_kind["single_toe_loop"]["pick_foot"] == "L"
+    assert "single_lutz" in by_kind and by_kind["single_lutz"]["pick_foot"] == "R"
+    assert "split_or_stag_leap" in by_kind and by_kind["split_or_stag_leap"]["max_split_deg"] >= 85.0
+    html = render_report_html(rep)
+    assert "华尔兹跳 (Waltz)" in html and "编排欧勒跳 (1Eu)" in html and "分腿跳 / 鹿跳" in html
+
+
+def test_cartwheel_and_kneeling_slide_not_classified_as_hops() -> None:
+    """Blades rising during a hand-supported cartwheel or kneeling slide must NEVER emit hops/leaps."""
+    packet, _, _ = _synthetic_programme()
+    fps = 50.0
+    dt = 1.0 / fps
+    n = 401  # 8.0 s @ 50 Hz
+    t = np.arange(n, dtype=np.float64) * dt
+    pts = (np.arange(n, dtype=np.int64) * 256) + 256000
+
+    x = 3.0 * t
+    y = np.zeros(n, dtype=np.float64)
+    z = np.full(n, 0.90, dtype=np.float64)
+
+    lq = np.zeros((n, 22, 4), dtype=np.float64)
+    lq[:, :, 3] = 1.0
+    be = np.zeros((n, 2, 4, 3), dtype=np.float64)
+    cp = np.zeros((n, 4), dtype=np.float64)
+
+    # [2.0, 2.5]: Hand-supported cartwheel (body inverted 180 deg, wrists on ice, blades 1.2m high, 140 deg split)
+    cw_m = (t >= 2.00) & (t <= 2.50)
+    # [5.0, 5.6]: Kneeling slide (pelvis drops to 0.42m, knees touch ice, blades float 6-12cm above ice)
+    ks_m = (t >= 5.00) & (t <= 5.60)
+    z[ks_m] = 0.42
+
+    for i in range(n):
+        fwd = np.array([1.0, 0.0, 0.0])
+        if cw_m[i]:
+            # Flip pelvis upside-down around X (roll 180 deg) so head & wrists drop to ice and legs point up
+            lq[i, 0] = Rotation.from_rotvec([np.pi, 0.0, 0.0]).as_quat()
+            lq[i, 1] = Rotation.from_rotvec([0.0, np.radians(70.0), 0.0]).as_quat()
+            lq[i, 2] = Rotation.from_rotvec([0.0, np.radians(-70.0), 0.0]).as_quat()
+            cp[i, 0] = 1.0
+            bm_L = np.array([x[i], -0.4, 1.25])
+            bm_R = np.array([x[i], +0.4, 1.35])
+        elif ks_m[i]:
+            cp[i, 0] = 1.0
+            bm_L = np.array([x[i], -0.1, 0.06])
+            bm_R = np.array([x[i], +0.1, 0.12])
+        else:
+            cp[i, 1] = 1.0
+            bm_L = np.array([x[i], 0.0, 0.0])
+            bm_R = np.array([x[i], 0.1, 0.20])
+        for f_i, bm in enumerate((bm_L, bm_R)):
+            be[i, f_i, 0] = bm - 0.12 * fwd
+            be[i, f_i, 1] = bm
+            be[i, f_i, 2] = bm + 0.12 * fwd
+            be[i, f_i, 3] = bm + 0.13 * fwd
+
+    O_sk = be[:, :, 1, :].copy()
+    O_sk[:, :, 2] += 0.15
+    pkt = dict(packet)
+    pkt.update(
+        pts=pts, pelvis_world_m=np.column_stack([x, y, z]),
+        local_quaternion=lq, blade_endpoints_world_m=be,
+        skate_world_origin_m=O_sk, contact_state_probabilities=cp,
+    )
+    # Zero annotations supplied — pure 3D geometry alone must reject both!
+    rep = build_programme_report(pkt, {"flights": [], "spins": []}, programme_id="cartwheel_kneel_guard_test")
+    fw = rep["skating_quality"]["footwork_and_turns"]
+    assert len(fw["hops_and_leaps"]) == 0, f"Cartwheel or kneeling slide leaked into hops: {fw['hops_and_leaps']}"
+
+
+
+

@@ -11,6 +11,7 @@
 ## 代码、数据与存储红线
 - **职责隔离**：公共数学与求解代码（`native/`、`src/rinkspace/`、`calibration/`）不得硬编码赛事或选手名称。赛事模型与事实归 `events/<event_id>/`，节目绑定归 `programmes/<programme_id>/`，不同赛事的场地、广告与相机参数分别核实。
 - **双盘分工**：OneDrive 仓库仅放核心源码、环境清单、赛事定义与最终登记参数；GPU Python 环境、预训练权重、比赛原片及大型运行产物一律放 `D:\CodexData\RinkSpace_Data`（经 `configs/storage.json` / `AssetStore` 解析，复用既有目录）。
+- **防膨胀存储红线**：禁止在节目目录长期落盘无压缩整片解码帧（`frames.npy`）或按试次堆积 `skin.npy`；取帧优先走 `rinkspace.frame_cache`（流式解码 / 无损切片 / 受管 `HotFrameCache`），烘焙皮肤优先走 `exposure_body_review.surface_hot_cache`（默认 2 槽 LRU）；同卷只读 `.npz` 复用一律走 `ptz_storage.link_or_copy`（禁止盲目 `shutil.copyfile`）；整场广播巡检优先 `broadcast-survey --thumbs-format jpeg`；多轨复核视频验收后清理单轨中间 `render.mp4`，定期执行 `python -m rinkspace storage gc --apply`。
 - **路径长度限制**：在 OneDrive 内创建、复制或重命名文件前，核对完整绝对路径长度必须 `< 260`（UTF-16 代码单元），单文件名 `<= 255`。
 - **Git 保护**：真实 Git 库位于 `D:\CodexData\RinkSpace_Data\.git`，仓库根 `.git` 仅为指针文件；严禁清理该目录、移回 OneDrive，未经明确要求严禁重写历史、`git commit` 或 `git push`。
 

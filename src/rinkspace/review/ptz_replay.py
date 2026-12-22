@@ -25,7 +25,8 @@ def arrays(path):
 def packet(w, k):
     from .ptz_short_side import check_binding
     root = w["out"]
-    file = root/(k+("_final_data.npz" if w.get("closed") else "_checked_data.npz"))
+    packet_root = w.get("packet_dir", root)
+    file = packet_root/(k+("_final_data.npz" if w.get("closed") else "_checked_data.npz"))
     a = arrays(file)
     if "patches_sha256" in a:
         require(str(a["patches_sha256"]) == digest(w["job"].parent/"ptz_ice_patches.json"),

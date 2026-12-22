@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param([string]$Variant='', [switch]$Fresh, [switch]$Wait, [string]$Config='', [string]$Registration='', [switch]$Check,
-      [string]$Index='', [string]$Programme='')
+      [string]$Index='', [string]$Programme='', [switch]$Motion, [switch]$Benchmark)
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'LOCAL_PYTHON.ps1')
@@ -41,7 +41,10 @@ try {
             if ($LASTEXITCODE -ne 0 -or $parameterHash -ne $boundParameter) {
                 throw 'The working motion has changed since this replay was exported.'
             }
-            if ($entry.Value.current -and $boundParameter -eq $entry.Value.registered_sha256) {
+            if ($Motion) {
+                if (-not $entry.Value.motion_replay_config) { throw 'No motion-clock replay registered for this programme.' }
+                $Config=Join-Path $eventData $entry.Value.motion_replay_config
+            } elseif ($entry.Value.current -and $boundParameter -eq $entry.Value.registered_sha256) {
                 $Registration=Join-Path (Split-Path -Parent $indexPath) $entry.Value.current
             } else {
                 $Config=Join-Path $eventData $entry.Value.replay_config
@@ -89,7 +92,8 @@ try {
         $values+=@('--registered-parameter-sha256',$boundParameter)
     }
     if ($Check) { $values+='--check' }
-    if ($Wait -or $Check) {
+    if ($Benchmark) { $values+='--benchmark' }
+    if ($Wait -or $Check -or $Benchmark) {
         Push-Location $work
         try {
             & $python @values
@@ -119,7 +123,7 @@ try {
         }
     }
 } catch {
-    if ($Check) { Write-Error -ErrorAction Continue $_; exit 1 }
+    if ($Check -or $Benchmark) { Write-Error -ErrorAction Continue $_; exit 1 }
     Add-Type -AssemblyName System.Windows.Forms
     [void][System.Windows.Forms.MessageBox]::Show([string]$_,'RinkSpace 3D player - startup failed')
     exit 1

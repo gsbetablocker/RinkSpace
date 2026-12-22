@@ -5,13 +5,35 @@ import numpy as np
 from .rebuild_prepare import load,digest
 
 
+def model_windows(data):
+    """Split layered observations by shot, retaining integer source timestamps."""
+    from .body_prior import _windows
+    pts = data['source_pts']
+    if len(pts)<2 or pts.dtype.kind not in 'iu':
+        raise ValueError('Expected at least two integer source PTS')
+    if 'motion_ns' not in data:
+        if not np.all(np.diff(pts)==512):
+            raise ValueError('Expected 25 Hz source or explicit motion times')
+        return [np.arange(len(pts))]
+    ns,shot = data['motion_ns'],data['shot']
+    if ns.shape!=pts.shape or ns.dtype!=np.int64 or shot.shape!=pts.shape:
+        raise ValueError('Invalid shot clock')
+    windows=[]
+    for s in np.unique(shot):
+        i=np.flatnonzero(shot==s)
+        if len(i)<2 or np.any(np.diff(pts[i])<=0) or np.any(np.diff(ns[i])!=40_000_000):
+            raise ValueError('Expected distinct 25 Hz exposures within each shot')
+        windows.extend(i[part] for part in _windows(np.arange(len(i))))
+    return windows
+
+
 def infer(prepared,output):
     from .body_prior import (_upstream_runtime,GVHMR_CHECKPOINT,HMR2_CHECKPOINT,
         SMPLX_MODEL,IMAGE_MEAN,IMAGE_STD)
     prepared=Path(prepared).resolve();output=Path(output).resolve();output.mkdir(parents=True,exist_ok=True)
     data=load(prepared);pts=data['source_pts'];n=len(pts)
-    if n<2 or pts.dtype.kind not in 'iu' or not np.all(np.diff(pts)==512):
-        raise ValueError('Require one continuous native 25Hz sequence of real 1/12800 source PTS')
+    windows=model_windows(data)
+    clocks={k:data[k] for k in ('motion_ns','shot','time_base','layer_row','camera_sha256') if k in data}
     expected={'rgb_crop256':(n,256,256,3),'rect_coco17':(n,17,3),
         'bbox_rect_xys':(n,3),'K_rect':(n,3,3),'R_w2c':(n,3,3)}
     for name,shape in expected.items():
@@ -48,19 +70,32 @@ def infer(prepared,output):
     rotations=torch.from_numpy(data['R_w2c']).float()
     boxes=torch.from_numpy(data['bbox_rect_xys']).float()
     joints=torch.from_numpy(data['rect_coco17']).float()
-    batch=dict(length=torch.tensor([n],dtype=torch.long),obs=normalize_kp2d(joints,boxes)[None],
-        bbx_xys=boxes[None],K_fullimg=torch.from_numpy(data['K_rect']).float()[None],
-        cam_angvel=compute_cam_angvel(rotations)[None],f_imgseq=torch.from_numpy(features)[None])
-    batch={k:v.cuda()for k,v in batch.items()}
-    with torch.inference_mode():result=unit.pipeline.forward(batch,train=False,postproc=False,static_cam=False)
-    incam={k:v[0].detach().cpu().numpy()for k,v in result['pred_smpl_params_incam'].items()}
+    context=np.full(n,-1)
+    incam={}
+    for ii in windows:
+        batch=dict(length=torch.tensor([len(ii)],dtype=torch.long),obs=normalize_kp2d(joints[ii],boxes[ii])[None],
+            bbx_xys=boxes[ii][None],K_fullimg=torch.from_numpy(data['K_rect'][ii]).float()[None],
+            cam_angvel=compute_cam_angvel(rotations[ii])[None],f_imgseq=torch.from_numpy(features[ii])[None])
+        batch={k:v.cuda()for k,v in batch.items()}
+        with torch.inference_mode():result=unit.pipeline.forward(batch,train=False,postproc=False,static_cam=False)
+        edge=np.arange(len(ii))
+        distance=np.minimum(edge,edge[::-1])
+        keep=distance>context[ii]
+        context[ii[keep]]=distance[keep]
+        for k,v in result['pred_smpl_params_incam'].items():
+            a=v[0].detach().cpu().numpy()
+            if k not in incam:incam[k]=np.empty((n,*a.shape[1:]),dtype=a.dtype)
+            incam[k][ii[keep]]=a[keep]
+    if np.any(context<0):raise ValueError('Uncovered motion states')
     for name,values in incam.items():
         if not np.isfinite(values).all():raise ValueError('Nonfinite GVHMR '+name)
     np.savez_compressed(output/'camera_prior.npz',pts=pts,source_pts=pts,R_w2c=data['R_w2c'],K_rect=data['K_rect'],
-        **incam)
+        **incam,**clocks)
     record=dict(schema='rinkspace.gvhmr.action-camera-prior.v1',prepared=str(prepared),prepared_sha256=digest(prepared),
         output=str(output/'camera_prior.npz'),output_sha256=digest(output/'camera_prior.npz'),
-        source_time_base=[1,12800],pts_step=512,model_slots=n,one_continuous_model_call=True,
+        source_time_base=data.get('time_base',np.array([1,12800])).tolist(),
+        pts_step=None if 'motion_ns' in data else 512,model_slots=n,one_continuous_model_call=len(windows)==1,
+        model_windows=len(windows),
         checkpoint_sha256=digest(GVHMR_CHECKPOINT),hmr2_checkpoint_sha256=digest(HMR2_CHECKPOINT),
         smplx_model_sha256=digest(SMPLX_MODEL),postproc=False,static_cam=False,
         world_output_used=False,network_translation_used_for_world=False,

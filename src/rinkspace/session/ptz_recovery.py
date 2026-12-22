@@ -11,6 +11,7 @@ import numpy as np
 from scipy import sparse
 from scipy.ndimage import maximum_filter1d
 
+from .. import ptz_storage
 from ..review.ptz_inputs import digest, read, require
 from ..review.ptz_audit import save_json
 from ..review import ptz_replay as replay
@@ -186,7 +187,7 @@ def recover_navigation(w, workers, *, rerun=False):
         if trial is not None:
             old = folder / path.name
             if not old.exists():
-                shutil.copyfile(path, old)
+                ptz_storage.link_or_copy(path, old, replace=False, verify=True)
             require(digest(old) == info["original_sha256"], "different navigation retry")
             save_arrays(path, **trial, restart_from=digest(old))
             print(k, "navigation restart", info["before_all"], "->", info["after_all"], flush=True)
@@ -854,7 +855,7 @@ def guard_mounts(w, args):
         for k in keys:
             p = w["out"] / (k + "_seed.npz")
             require(not (dest / p.name).exists(), "unreconciled lens retry, choose fresh output")
-            shutil.copyfile(p, dest / p.name)
+            ptz_storage.link_or_copy(p, dest / p.name, replace=False, verify=True)
             require(digest(dest / p.name) == first[k]["selected_sha256"], "changed upstream seeds")
         entry.update(decision="retry", focal_limits=envelope[[0, -1]].tolist())
         save_json(folder / "lens.json", reports)

@@ -106,7 +106,8 @@ def angular_variation(fn,times):
     from .centroidal_physics_diagnostics import centroidal_momentum
     state,v,omega,_=fn.velocities(times);source=fn.packet
     ids=source['mass_ids'];offset=source['mass_offsets'];mass=source['mass_fraction'];inertia=source['mass_inertia']
-    if 'relative_mass_per_skate' not in source:
+    if ('relative_mass_per_skate' not in source and
+            'skate_relative_mass_assumed' not in source):
         gear=[tetraVolumeProperties(x) for x in equipment(source)]
         ids=np.r_[ids,7,8];offset=np.vstack([offset,*[g[1] for g in gear]])
         inertia=np.concatenate([inertia,np.stack([g[2] for g in gear])])
@@ -119,4 +120,5 @@ def angular_variation(fn,times):
     H=out['specific_angular_momentum_world_m2ps'];middle=H.mean(0)
     return dict(mean_world_m2_s=middle.round(4).tolist(),relative_vector_rms=float(
         np.sqrt(np.mean(np.sum((H-middle)**2,axis=1)))/max(np.linalg.norm(middle),1e-8)),
-        relative_mass_per_skate=float(np.asarray(source.get('relative_mass_per_skate',.02)).ravel()[0]))
+        relative_mass_per_skate=float(np.asarray(source.get('relative_mass_per_skate',
+                            source.get('skate_relative_mass_assumed',.02))).ravel()[0]))

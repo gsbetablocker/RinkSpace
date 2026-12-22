@@ -121,6 +121,17 @@ def _resolve_spin_hold_posture(
         l_zh, l_en = "燕式展体", "Camel"
         d_zh = f"躯干倾角 {trunk_tilt_deg:.1f}° · 浮足相对髋 {free_ank_hip_cm:+.0f} cm"
         d_en = f"Trunk tilt {trunk_tilt_deg:.1f}° · Free foot vs hip {free_ank_hip_cm:+.0f} cm"
+    elif key in ("side_camel", "high_camel"):
+        family = "camel"
+        l_zh, l_en = (("侧向燕式", "Sideways Camel") if key == "side_camel" else
+                      ("高浮腿燕式", "High Camel"))
+        d_zh = f"躯干倾角 {trunk_tilt_deg:.1f}° · 浮足相对髋 {free_ank_hip_cm:+.0f} cm"
+        d_en = f"Trunk tilt {trunk_tilt_deg:.1f}° · Free foot vs hip {free_ank_hip_cm:+.0f} cm"
+    elif key in ("windmill", "leg_raise"):
+        family = "transition"
+        l_zh, l_en = (("风车转", "Windmill") if key == "windmill" else ("换足提腿", "Leg raise"))
+        d_zh = f"躯干倾角 {trunk_tilt_deg:.1f}° · 浮足相对髋 {free_ank_hip_cm:+.0f} cm"
+        d_en = f"Trunk tilt {trunk_tilt_deg:.1f}° · Free foot vs hip {free_ank_hip_cm:+.0f} cm"
     elif key == "bent_camel":
         family = "camel"
         l_zh, l_en = "屈膝燕式", "Bent-Knee Camel"
@@ -149,14 +160,14 @@ def _resolve_spin_hold_posture(
         else:
             d_zh = f"支撑大腿倾角 {sit_ang_deg:+.1f}° · 屈膝 {sup_knee_flex_deg:.0f}°"
             d_en = f"Skating thigh {sit_ang_deg:+.1f}° · Knee bend {sup_knee_flex_deg:.0f}°"
-    elif key == "layback":
+    elif key in ("layback", "side_layback"):
         family = "layback"
-        l_zh, l_en = "躬身姿态", "Layback"
+        l_zh, l_en = (("侧向躬身", "Sideways Layback") if key == "side_layback" else ("躬身姿态", "Layback"))
         arch_d = upper_arch_deg if upper_arch_deg is not None else trunk_tilt_deg
         arch_s = upper_arch_std_deg if upper_arch_std_deg is not None else trunk_std_deg
         d_zh = f"上体拱仰 {arch_d:.1f}° · 段内标准差 {arch_s:.1f}°"
         d_en = f"Upper-back arch {arch_d:.1f}° · ±{arch_s:.1f}°"
-    elif key == "side_catch":
+    elif key in ("side_catch", "haircutter"):
         family = "catch_layback"
         l_zh, l_en = "单手抓刀躬身", "Catch-Foot Layback"
         arch_d = upper_arch_deg if upper_arch_deg is not None else trunk_tilt_deg

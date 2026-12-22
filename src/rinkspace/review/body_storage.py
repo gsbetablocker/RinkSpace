@@ -238,16 +238,19 @@ def live_references(scope, active=(), registrations=(), *, previews=False):
                     pins.viewer(path, scope, foreign=not bound or public != scope.public)
                 elif role.lower() == "index":
                     selected = re.search(r'-Programme\s+"([^"]+)"', command, re.I)
-                    if selected:
-                        row = read(path)["programmes"][selected[1]]
+                    if selected and path.is_file():
+                        row = (read(path).get("programmes") or {}).get(selected[1])
+                        if not isinstance(row, dict):
+                            continue
                         if "current" in row:
                             records.add((path.parent / row["current"]).resolve())
-                        if "replay_config" in row and "source_reprojection" in row:
-                            # Working-trajectory launchers store the scene and film
-                            # relative to the event's Data directory.
-                            event_data = scope.data / public.parents[1].relative_to(scope.project)
-                            viewer = (event_data / row["replay_config"]).resolve()
-                            pins.viewer(viewer, scope, foreign=not bound or public != scope.public)
+                        event_data = scope.data / public.parents[1].relative_to(scope.project)
+                        for cfg_key in ("replay_config", "motion_replay_config"):
+                            if row.get(cfg_key):
+                                viewer = (event_data / row[cfg_key]).resolve()
+                                if viewer.is_file():
+                                    pins.viewer(viewer, scope, foreign=not bound or public != scope.public)
+                        if row.get("source_reprojection"):
                             pins.media.add((event_data / row["source_reprojection"]).resolve())
                 else:
                     records.add(path)
@@ -255,6 +258,28 @@ def live_references(scope, active=(), registrations=(), *, previews=False):
         for name in ("registration.json", "body_review_registration.json"):
             if inside(runtime / name, scope.data) and (runtime / name).is_file():
                 records.add(runtime / name)
+    for cont in (scope.project / "events").glob("*/body_fit_continuation.json"):
+        if not cont.is_file() or not inside(cont, scope.project):
+            continue
+        try:
+            doc = read(cont)
+        except (OSError, ValueError):
+            continue
+        if doc.get("schema") != "rinkspace.body-fit-continuation.v1":
+            continue
+        event_name = cont.parent.name
+        event_data = scope.data / "events" / event_name
+        for prog_name, row in (doc.get("programmes") or {}).items():
+            if not isinstance(row, dict):
+                continue
+            is_foreign = not bound or (event_name, prog_name) != (scope.event, scope.programme)
+            for cfg_key in ("replay_config", "motion_replay_config"):
+                if row.get(cfg_key):
+                    viewer = (event_data / row[cfg_key]).resolve()
+                    if inside(viewer, scope.data) and viewer.is_file():
+                        pins.viewer(viewer, scope, foreign=is_foreign)
+            if row.get("source_reprojection"):
+                pins.media.add((event_data / row["source_reprojection"]).resolve())
     for record in records:
         pins.registration(record, scope)
     # An unpublished foreign replay can already be used as a comparison.
@@ -618,6 +643,110 @@ def retire_preview_meshes(scope, *, config=None, active=(), registrations=(), ap
                 if inside(shot, cache_root) and shot.is_dir():
                     retire_orphan_locks(shot)
         return retired
+
+
+def _mesh_entry_bytes(path: Path) -> int:
+    total = 0
+    for item in path.iterdir():
+        if item.is_file() and inside(item, path):
+            try:
+                total += item.lstat().st_size
+            except OSError:
+                pass
+    return total
+
+
+def evict_results3d_lru(scope, *, max_gib: float = 12.0, active=(), apply: bool = True,
+                        clean_interrupted: bool = True):
+    """Enforce a soft LRU size cap on derived cache/results3d entries without disturbing live pins or open players."""
+    cache_root = scope.data / "cache/results3d"
+    if not inside(cache_root, scope.data) or not cache_root.is_dir():
+        return []
+    limit_bytes = max(0, int(float(max_gib) * (1 << 30)))
+    active_set = {Path(p).resolve() for p in active}
+
+    def _scan():
+        entries = []
+        total_bytes = 0
+        for shot in cache_root.iterdir():
+            if not inside(shot, cache_root) or not shot.is_dir():
+                continue
+            for entry in shot.iterdir():
+                meta_path = entry / "metadata.json"
+                if (not entry.is_dir() or not inside(entry, cache_root) or not meta_path.is_file()
+                        or not re.fullmatch(r"(?:\.retired_)?[\w-]+_[0-9a-f]{20}", entry.name)):
+                    continue
+                try:
+                    meta = read(meta_path)
+                    mtime = meta_path.lstat().st_mtime
+                except (OSError, ValueError):
+                    continue
+                if not isinstance(meta, dict) or not meta.get("no_new_pose_or_root_fit"):
+                    continue
+                size = _mesh_entry_bytes(entry)
+                total_bytes += size
+                entries.append((mtime, size, entry, meta))
+        return entries, total_bytes
+
+    if not clean_interrupted:
+        _, fast_total = _scan()
+        if fast_total <= limit_bytes:
+            return []
+
+    store_lock = MeshStore(scope.project, scope.data).commit_lock() if apply else nullcontext()
+    with store_lock:
+        if apply and clean_interrupted:
+            retire_interrupted_previews(scope)
+        entries, total_bytes = _scan()
+        if total_bytes <= limit_bytes:
+            return []
+        if apply and not clean_interrupted:
+            retire_interrupted_previews(scope)
+        pins = live_references(scope, active=active_set)
+        protected = set(active_set) | set(pins.caches)
+        # Keep the newest complete cache for each live-pinned slot; older duplicate bakes remain evictable.
+        newest_by_slot = {}
+        for mtime, size, entry, meta in entries:
+            variant_id = meta.get("variant", {}).get("id") if isinstance(meta.get("variant"), dict) else None
+            src_result = meta.get("source_result")
+            if isinstance(variant_id, str) and isinstance(src_result, str):
+                slot = (entry.parent.name, variant_id, Path(src_result).resolve())
+                if slot in pins.slots:
+                    prev = newest_by_slot.get(slot)
+                    if prev is None or mtime > prev[0]:
+                        newest_by_slot[slot] = (mtime, entry)
+        for _, entry in newest_by_slot.values():
+            protected.add(entry)
+        evicted = []
+        for mtime, size, entry, meta in sorted(entries, key=lambda row: row[0]):
+            if total_bytes <= limit_bytes:
+                break
+            if entry in protected:
+                continue
+            name = entry.name.removeprefix(".retired_")
+            writer = entry.parent / f".{name}.lock"
+            if apply:
+                with cache_use(entry.parent, reclaim=True) as available:
+                    if not available:
+                        continue
+                    with cache_use(entry.parent, entry=name, reclaim=True) as unused:
+                        if not unused:
+                            continue
+                        with file_lock(writer, blocking=False) as idle:
+                            if not idle:
+                                continue
+                            if _release_mesh_entry(entry, name, True):
+                                evicted.append((entry, size))
+                                total_bytes -= size
+            else:
+                if _release_mesh_entry(entry, name, False):
+                    evicted.append((entry, size))
+                    total_bytes -= size
+        if apply:
+            for shot in cache_root.iterdir():
+                if inside(shot, cache_root) and shot.is_dir():
+                    retire_orphan_locks(shot)
+        return evicted
 
 
 def rotate(scope, current, *, older=(), active=(), registrations=(), apply=True,

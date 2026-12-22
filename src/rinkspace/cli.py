@@ -68,12 +68,19 @@ def main(argv: list[str] | None = None) -> int:
         "visual", "compare", "benchmark", "reference", "freeze", "cold", "loop", "auto", "batch", "batch-report",
         "ring-audit", "ring-report", "ring-trial", "transfer-check", "motion-trial", "material-geometry",
         "calibration-trial", "motion-tracks", "recover-motion", "motion-verify", "motion-video", "register",
+        "sightlines-scan", "sightlines-fit", "sightlines-verify", "sightlines-video",
+        "sightlines-balance", "sightlines-balance-video",
+        "sightlines-contact", "sightlines-contact-video",
         "ground-tracks", "ground-baseline", "ground-fit", "ground-protect", "ground-audit",
         "trajectory-refine", "trajectory-video"))
     p.add_argument("--ground-reference", type=Path, help="Frozen camera manifest for a metric replay")
     p.add_argument("--ground-motion", type=Path, help="Read-only motion for sampling locations")
     p.add_argument("--ground-refit", nargs="+", help="Only allow local control changes in these shots")
     p.add_argument("--trial-id", default="joint", help="Isolated experiment output name")
+    p.add_argument("--sightline-reference", help="Verified source solution in motion_recovery")
+    p.add_argument("--sightline-motif", help="Coloured advertising motif with a closed outer outline")
+    p.add_argument("--sightline-panels", nargs="+", help="Neighbouring print edges for scale and pan checks")
+    p.add_argument("--contact-lines", nargs=2, help="Visible wide stripes bracketing the skate region at a cut")
     p.add_argument("--geometry-reference", help="Same-field batch ring-audit tag for material-geometry")
     p.add_argument("--calibration-baseline", help="Material-geometry trial name for calibration-trial")
     p.add_argument("--motion-profile", choices=("standard", "spatial"), default="standard")
@@ -165,6 +172,34 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--inherit", action="store_true", help="Enable NTFS compression for future QA files")
     p.add_argument("--min-mib", type=float, default=1, help="Minimum size of a QA array or CSV to compress")
     p.add_argument("--workers", type=int, default=3)
+    p = sub.add_parser("storage", help="Data-volume disk audit, NTFS compression, NPZ dedup, and safe cache GC")
+    p.add_argument("--data-root", type=Path, help="Override configured data root")
+    p.add_argument("--project-root", type=Path, help="Override project root")
+    storage_sub = p.add_subparsers(dest="storage_action", required=True)
+    sp = storage_sub.add_parser("report", help="Read-only breakdown of data-volume disk usage and free space")
+    sp.add_argument("--top", type=int, default=12)
+    sp = storage_sub.add_parser("inherit", help="Enable NTFS compression inheritance on future files")
+    sp.add_argument("--target", default="events", help="Subdirectory relative to data root (default: events)")
+    sp = storage_sub.add_parser("compact", help="In-place SHA-256-verified NTFS compression (dry-run without --apply)")
+    sp.add_argument("--target", default="events")
+    sp.add_argument("--min-mib", type=float, default=1.0)
+    sp.add_argument("--max-mib", type=float, default=2048.0)
+    sp.add_argument("--min-age-hours", type=float, default=2.0)
+    sp.add_argument("--workers", type=int, default=4)
+    sp.add_argument("--apply", action="store_true")
+    sp = storage_sub.add_parser("dedup", help="Hardlink identical NPZ files under events/*/programmes/ (dry-run without --apply)")
+    sp.add_argument("--min-mib", type=float, default=1.0)
+    sp.add_argument("--min-age-hours", type=float, default=2.0)
+    sp.add_argument("--workers", type=int, default=4)
+    sp.add_argument("--apply", action="store_true")
+    sp = storage_sub.add_parser("gc", help="Reclaim rebuildable caches safely (dry-run without --apply)")
+    sp.add_argument("--apply", action="store_true")
+    sp.add_argument("--max-results3d-gib", type=float, default=12.0)
+    sp.add_argument("--keep-skins", type=int, default=2)
+    sp.add_argument("--min-age-hours", type=float, default=2.0)
+    sp.add_argument("--frame-cache-hours", type=float, default=24.0)
+    sp.add_argument("--tmp-hours", type=float, default=24.0)
+    sp.add_argument("--prune-crops", action="store_true", help="Also prune crops.npz when newer camera_prior.npz exists")
     p = sub.add_parser("ptz-experiment", help="Compare field and camera hypotheses in an isolated data directory")
     p.add_argument("--max-new-npz-gib", type=float, help="Limit net growth of experiment NPZ files in GiB")
     p.add_argument("--spec", required=True, type=Path)
@@ -277,6 +312,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("video"); p.add_argument("--packets", action="store_true"); p.add_argument("--out", required=True)
     p = sub.add_parser("index", help="Build complete decoded PTS index (may be slow)")
     p.add_argument("video"); p.add_argument("--out", required=True); p.add_argument("--timeout", type=float, default=1800)
+    p = sub.add_parser("broadcast-survey", help="Index a full broadcast, save BGR thumbnails and screen for cuts")
+    p.add_argument("video", type=Path)
+    p.add_argument("--out", type=Path, required=True, help="Empty survey directory on the data volume")
+    p.add_argument("--thumbs-format", choices=("npy", "jpeg", "none"), default="npy",
+                   help="Thumbnail storage format ('jpeg' saves ~30x disk space; 'none' keeps CSV/shots only)")
+    p.add_argument("--jpeg-quality", type=int, default=85, help="JPEG quality when --thumbs-format jpeg")
+    p = sub.add_parser("rink-bundle", help="Refit a rounded rink from a native-UV observation archive")
+    p.add_argument("observations", type=Path)
+    p.add_argument("--out", type=Path, required=True, help="New solution NPZ under the data root")
     p = sub.add_parser("sample", help="Extract a source-PTS-preserving short sample")
     p.add_argument("video"); p.add_argument("--out", required=True); p.add_argument("--start", type=float, required=True)
     p.add_argument("--duration", type=float, required=True); p.add_argument("--every-n", type=int, default=1)
@@ -399,6 +443,9 @@ def main(argv: list[str] | None = None) -> int:
                 from .review.ptz_review_desk import run
             return run(args)
         if args.command == "ptz-reconstruct":
+            if args.stage.startswith("sightlines-"):
+                from .session import ptz_sightlines
+                return ptz_sightlines.run(args)
             if args.stage in ("trajectory-refine", "trajectory-video"):
                 from .review import ptz_trajectory_refine
                 return ptz_trajectory_refine.run(args)
@@ -490,6 +537,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "ptz-storage":
             from .ptz_storage import run
             return run(args)
+        if args.command == "storage":
+            from .data_storage import run
+            result = run(args)
+            print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
         if args.command == "ptz-experiment":
             from .ptz_storage import experiment
             if args.stage == "house-identity":
@@ -597,6 +649,12 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "index":
             from .media import index_frames
             result = index_frames(args.video, args.out, args.timeout)
+        elif args.command == "broadcast-survey":
+            from .broadcast_survey import run
+            result = run(args.video, args.out, thumbs_format=args.thumbs_format, jpeg_quality=args.jpeg_quality)
+        elif args.command == "rink-bundle":
+            from .rink_bundle import refit_archive
+            result = refit_archive(args.observations, args.out)
         elif args.command == "sample":
             from .media import sample_window
             r = sample_window(args.video, args.out, args.start, args.duration, args.every_n, args.width)

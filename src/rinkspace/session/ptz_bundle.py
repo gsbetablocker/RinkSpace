@@ -512,7 +512,8 @@ class BundleShot:
             self.c = restart
         self.f = field(w)
         suffix = "_final" if w.get("closed") else "_checked" if w.get("verified") else ""
-        self.file = w["out"]/(k+suffix+"_data.npz")
+        packet_root = w.get("packet_dir", w["out"])
+        self.file = packet_root/(k+suffix+"_data.npz")
         with np.load(self.file) as z:
             check_binding(w, k, z)
             if w.get("closed") and (w.get("print_groups") or "groups_sha256" in z):

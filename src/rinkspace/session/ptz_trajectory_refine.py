@@ -1,12 +1,13 @@
-"""Iterative quarter-knot PTZ trajectory refinement and shared-mount sweep readout calibration."""
+"""Iterative quarter-knot PTZ trajectory refinement and shared-mount physical calibration."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
 from scipy import sparse
-from scipy.ndimage import maximum_filter1d
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
 from scipy.sparse.linalg import spsolve
 
 from . import (
@@ -18,7 +19,8 @@ from .ptz_local_zoom import station_replay
 from .ptz_resection import lens_domain
 from ..review import ptz_pixels as pixels, ptz_print_validation as pv, ptz_replay as replay
 from ..review.ptz_comparison import replace_camera
-from ..review.ptz_geometry import house_centers
+from ..review.ptz_conflicts import inward
+from ..review.ptz_geometry import house_centers, residuals
 from ..review.ptz_inputs import require
 
 
@@ -45,19 +47,66 @@ def detect_cadence_shocks(n_frames: int, idx: np.ndarray, pairs: np.ndarray) -> 
     return shocks
 
 
-def balanced_material_weights(sub_a: dict, sub_disp: np.ndarray, f, n_frames: int) -> np.ndarray:
-    """Equalize material vote per (frame, path-group) and cap total material budget per exposure."""
-    if not len(sub_a["frame"]):
+def _material_group_label(label: str) -> str:
+    """Keep distinct parallel curling lane edges separate while grouping concentric house rings and ad strokes."""
+    return label if label.startswith("ice.lane") else label.split(":")[0]
+
+
+def balanced_material_weights(
+    sub_a: dict,
+    sub_disp: np.ndarray,
+    f,
+    n_frames: int,
+    *,
+    cam=None,
+    metres: float = 60.0,
+) -> np.ndarray:
+    """Equalize material vote per (frame, path-group, normal-axis), preserving near-wall ground parallax leverage."""
+    n_obs = len(sub_a["frame"])
+    if not n_obs:
         return np.empty(0, dtype=float)
-    labels = [p["label"].split(":")[0] for p in f.paths.values()]
+    labels = [_material_group_label(p["label"]) for p in f.paths.values()]
     group_id = np.unique(labels, return_inverse=True)[1][sub_a["path"]]
-    key = sub_a["frame"].astype(np.int64) * (int(group_id.max()) + 2) + group_id
+    has_norm = "normal" in sub_a and len(sub_a["normal"]) == n_obs
+    if has_norm:
+        axis_id = ((np.abs(sub_a["normal"][:, 0]) >= 0.45) | sub_a["fixed"]).astype(np.int64)
+        n_axes = 2
+    else:
+        axis_id = np.zeros(n_obs, dtype=np.int64)
+        n_axes = 1
+
+    near_mult = np.ones(n_obs, dtype=float)
+    if cam is not None and "station" in sub_a and hasattr(f, "keys") and hasattr(f, "exact"):
+        wall_idx = next((i for i, p in enumerate(f.paths.values()) if p["label"] == "board.top"), None)
+        if wall_idx is not None:
+            w_xyz, w_tan = f.at(f.keys[wall_idx], np.linspace(0.0, f.period, 360, endpoint=False))
+            w_face = inward(w_xyz[:, :2], w_tan[:, :2])
+            piv_xy = cam.rig[15:17] * metres
+            j_m = int(np.argmin(np.sum((w_xyz[:, :2] * metres - piv_xy) ** 2, axis=1)))
+            n_m = w_face[j_m]
+            xyz = np.empty((n_obs, 3), dtype=float)
+            for pu in np.unique(sub_a["path"]):
+                mp = sub_a["path"] == pu
+                xyz[mp] = f.exact(f.keys[int(pu)], sub_a["station"][mp]) * metres
+            d_vec = xyz[:, :2] - piv_xy[None, :]
+            d_in = d_vec @ n_m
+            d_xy = np.hypot(d_vec[:, 0], d_vec[:, 1])
+            is_near_ice = (xyz[:, 2] < 0.05) & (d_in > 0.5) & (d_in < 4.2) & (d_xy < 24.0)
+            near_mult[is_near_ice] = 3.5
+
+    n_groups = int(group_id.max()) + 2
+    key = (sub_a["frame"].astype(np.int64) * n_groups + group_id) * n_axes + axis_id
     _, inv_g = np.unique(key, return_inverse=True)
     base_w = np.where(sub_disp, 0.05, 1.0) * (sub_a["weight"] ** 2)
     g_sum = np.bincount(inv_g, base_w)[inv_g]
-    w_row = base_w / np.maximum(1.0, g_sum)
-    f_sum = np.bincount(sub_a["frame"], w_row, minlength=n_frames)[sub_a["frame"]]
-    w_row = w_row * np.minimum(1.0, 2.5 / np.maximum(1.0, f_sum))
+    g_boost = np.bincount(inv_g, base_w * near_mult)[inv_g] / np.maximum(1.0e-9, g_sum)
+    w_row = (base_w / np.maximum(1.0, g_sum)) * g_boost
+
+    fa_key = sub_a["frame"].astype(np.int64) * n_axes + axis_id
+    f_sum = np.bincount(fa_key, w_row, minlength=n_frames * n_axes)[fa_key]
+    f_near = np.bincount(fa_key, (near_mult > 1.5).astype(float), minlength=n_frames * n_axes)[fa_key] > 0
+    f_cap = np.where(f_near, 5.0, 2.5)
+    w_row = w_row * np.minimum(1.0, f_cap / np.maximum(1.0, f_sum))
     return np.r_[w_row, w_row[sub_a["fixed"]]]
 
 
@@ -77,6 +126,80 @@ def knot_support_mask(b_base, live: np.ndarray, *, full_shot: bool = False) -> n
     return ~near_inactive
 
 
+def _directional_flow_drift(f, cam, n_frames: int, idx: np.ndarray, pairs: np.ndarray, shocks: np.ndarray) -> np.ndarray:
+    """Detect multi-exposure coherent signed background flow drift that stays sub-threshold per step."""
+    drift_seed = np.zeros(n_frames, dtype=bool)
+    if cam is None or f is None or n_frames <= 4 or not len(idx):
+        return drift_seed
+    err, _, ok, kind = mr.nav.flow_error(f, cam, idx, pairs, classify=True)
+    use = ok & (kind != 2)
+    if not use.any():
+        return drift_seed
+    mx, cnt = replay.medians(idx[use], err[use, 0], n_frames - 1)
+    my, _ = replay.medians(idx[use], err[use, 1], n_frames - 1)
+    valid = (cnt >= 8) & (~shocks) & np.isfinite(mx) & np.isfinite(my)
+    vx = np.where(valid, mx, 0.0)
+    vy = np.where(valid, my, 0.0)
+    v_cnt = valid.astype(float)
+    for win_len, thresh in ((4, 2.05), (8, 3.15)):
+        if n_frames - 1 < win_len:
+            continue
+        sx = uniform_filter1d(vx, win_len, mode="constant", origin=-(win_len // 2))[: n_frames - win_len] * win_len
+        sy = uniform_filter1d(vy, win_len, mode="constant", origin=-(win_len // 2))[: n_frames - win_len] * win_len
+        sc = uniform_filter1d(v_cnt, win_len, mode="constant", origin=-(win_len // 2))[: n_frames - win_len] * win_len
+        hit = np.flatnonzero((sc >= win_len - 1) & (np.hypot(sx, sy) >= thresh))
+        for st in hit:
+            drift_seed[st : st + win_len + 1] = True
+    return drift_seed
+
+
+def _material_discrepancy_stats(n_frames: int, a: dict, z: dict, f, clean: np.ndarray):
+    """Compute per-frame P90, worst path-group median |err|, and directional horizontal/vertical support counts."""
+    frame_p90 = np.zeros(n_frames, dtype=float)
+    group_peak = np.zeros(n_frames, dtype=float)
+    horiz_counts = np.full(n_frames, 99, dtype=int)
+    vert_bi_counts = np.full(n_frames, 99, dtype=int)
+    if not clean.any():
+        return frame_p90, group_peak, horiz_counts, vert_bi_counts
+
+    f_cl = a["frame"][clean]
+    err_abs = np.abs(z["err"][clean])
+    order = np.argsort(f_cl, kind="mergesort")
+    f_sorted = f_cl[order]
+    e_sorted = err_abs[order]
+    cuts = np.flatnonzero(np.r_[True, f_sorted[1:] != f_sorted[:-1], True])
+    for lo_i, hi_i in zip(cuts[:-1], cuts[1:]):
+        if hi_i - lo_i >= 8:
+            frame_p90[int(f_sorted[lo_i])] = float(np.percentile(e_sorted[lo_i:hi_i], 90))
+
+    if f is not None and hasattr(f, "paths") and "normal" in a and "fixed" in a:
+        pvals = list(f.paths.values())
+        labels = [_material_group_label(p["label"]) for p in pvals]
+        is_bi = np.array([p["layer"] in ("ice", "board") for p in pvals], dtype=bool)
+        gid_all = np.unique(labels, return_inverse=True)[1][a["path"][clean]]
+        n_cl = a["normal"][clean]
+        fix_cl = a["fixed"][clean]
+        is_h = (np.abs(n_cl[:, 0]) >= 0.45) | fix_cl
+        is_v_bi = ((np.abs(n_cl[:, 1]) >= 0.45) | fix_cl) & is_bi[a["path"][clean]]
+        horiz_counts = np.bincount(f_cl[is_h], minlength=n_frames)
+        vert_bi_counts = np.bincount(f_cl[is_v_bi], minlength=n_frames)
+
+        n_g = int(gid_all.max()) + 2
+        b_key = (f_cl.astype(np.int64) * n_g + gid_all) * 2 + is_h.astype(np.int64)
+        b_ord = np.argsort(b_key, kind="mergesort")
+        bk_s = b_key[b_ord]
+        be_s = err_abs[b_ord]
+        bf_s = f_cl[b_ord]
+        b_cuts = np.flatnonzero(np.r_[True, bk_s[1:] != bk_s[:-1], True])
+        for lo_b, hi_b in zip(b_cuts[:-1], b_cuts[1:]):
+            if hi_b - lo_b >= 4:
+                med_g = float(np.median(be_s[lo_b:hi_b]))
+                fi = int(bf_s[lo_b])
+                if med_g > group_peak[fi]:
+                    group_peak[fi] = med_g
+    return frame_p90, group_peak, horiz_counts, vert_bi_counts
+
+
 def candidate_windows(
     n_frames: int,
     base_metrics: dict,
@@ -88,7 +211,7 @@ def candidate_windows(
     pairs: np.ndarray,
     shocks: np.ndarray,
 ) -> list[np.ndarray]:
-    """Identify disjoint kinematic, cadence-ringing and tracking-lag excursion windows."""
+    """Identify disjoint kinematic, directional-drift, material-offset and blind-pan excursion windows."""
     if n_frames <= 2:
         return []
     fl_raw, cnt = mr.flow_summary(f, cam, idx, pairs)
@@ -116,7 +239,7 @@ def candidate_windows(
     for off in (0, 1, 2):
         seed[off : n_frames - 2 + off] |= bad_2
 
-    # 3. Ground contact-site local drift (require both metric mm and >=1.15 px image shift to avoid far-grazing noise)
+    # 3. Ground contact-site local drift
     loc_mm = base_metrics["local_mm"]
     if "local_x" in base_metrics and "local_y" in base_metrics:
         loc_px = np.hypot(base_metrics["local_x"], base_metrics["local_y"])
@@ -126,64 +249,62 @@ def candidate_windows(
         bad_loc = np.isfinite(loc_mm) & (loc_mm >= 28.0)
     seed |= bad_loc
 
+    # 4. Multi-step coherent directional background flow drift
+    drift_seed = _directional_flow_drift(f, cam, n_frames, idx, pairs, shocks)
+    seed |= drift_seed
+
+    # 5. Direct material alignment discrepancy (e.g. newly observed B2/goal_line/lane1/board.top or drifted ads)
+    frame_p90, group_peak, horiz_counts, vert_bi_counts = _material_discrepancy_stats(n_frames, a, z, f, clean)
+    mat_seed = (frame_p90 >= 4.25) | (group_peak >= 3.60)
+    seed |= mat_seed
+
     if not seed.any():
         return []
 
-    severe_seed = np.zeros(n_frames, dtype=bool)
-    bad_1_sev = (cnt >= 6) & np.isfinite(eff_1) & (eff_1 >= 1.50)
-    severe_seed[:-1] |= bad_1_sev
-    severe_seed[1:] |= bad_1_sev
-    bad_2_sev = np.isfinite(two_ang) & (two_ang >= 2.45)
-    for off in (0, 1, 2):
-        severe_seed[off : n_frames - 2 + off] |= bad_2_sev
-    if loc_px is not None:
-        severe_seed |= np.isfinite(loc_mm) & (loc_mm >= 40.0) & np.isfinite(loc_px) & (loc_px >= 1.50)
-
-    # Expand across the entire connected lag-and-catchup or zero-obs excursion
+    # Expand across connected lag-and-catchup, fast-pan directional blind zones, or elevated material drift
     clean_counts = np.bincount(a["frame"][clean], minlength=n_frames)
+    if len(idx):
+        med_dx, cnt_sp = replay.medians(idx, pairs[:, 2] - pairs[:, 0], n_frames - 1)
+        med_dy, _ = replay.medians(idx, pairs[:, 3] - pairs[:, 1], n_frames - 1)
+        spd_iv = np.where((cnt_sp >= 6) & np.isfinite(med_dx), np.hypot(med_dx, med_dy), 0.0)
+        fast_pan = np.zeros(n_frames, dtype=bool)
+        fast_pan[:-1] |= spd_iv >= 6.0
+        fast_pan[1:] |= spd_iv >= 6.0
+    else:
+        fast_pan = np.ones(n_frames, dtype=bool)
+
     excursion = np.zeros(n_frames, dtype=bool)
-    ex_1 = (cnt >= 6) & np.isfinite(eff_1) & (eff_1 >= 0.75)
+    ex_1 = (cnt >= 6) & np.isfinite(eff_1) & (eff_1 >= 0.78)
     excursion[:-1] |= ex_1
     excursion[1:] |= ex_1
-    ex_2 = np.isfinite(two_ang) & non_shock_2 & (two_ang >= 1.25)
+    ex_2 = np.isfinite(two_ang) & non_shock_2 & (two_ang >= 1.28)
     for off in (0, 1, 2):
         excursion[off : n_frames - 2 + off] |= ex_2
     if loc_px is not None:
-        excursion |= np.isfinite(loc_px) & (loc_px >= 0.70)
-    excursion |= clean_counts < 6
+        excursion |= np.isfinite(loc_px) & (loc_px >= 0.75)
+    excursion |= (
+        (clean_counts < 6)
+        | (fast_pan & ((horiz_counts < 8) | (vert_bi_counts < 6)))
+        | (frame_p90 >= 3.65)
+        | (group_peak >= 3.15)
+        | drift_seed
+    )
 
-    active_mild = seed.copy()
-    ex_pad = maximum_filter1d(excursion, 7)
+    active_core = seed.copy()
+    ex_pad = maximum_filter1d(excursion, 9)
     while True:
-        nxt = active_mild | (maximum_filter1d(active_mild, 3) & ex_pad)
-        if np.array_equal(nxt, active_mild):
+        nxt = active_core | (maximum_filter1d(active_core, 3) & ex_pad)
+        if np.array_equal(nxt, active_core):
             break
-        active_mild = nxt
-    active = maximum_filter1d(active_mild, 27)
-
-    if severe_seed.any():
-        frame_p90 = np.zeros(n_frames, dtype=float)
-        if clean.any():
-            err_abs = np.abs(z["err"][clean])
-            f_cl = a["frame"][clean]
-            order = np.argsort(f_cl, kind="mergesort")
-            f_sorted = f_cl[order]
-            e_sorted = err_abs[order]
-            cuts = np.flatnonzero(np.r_[True, f_sorted[1:] != f_sorted[:-1], True])
-            for lo_i, hi_i in zip(cuts[:-1], cuts[1:]):
-                if hi_i - lo_i >= 6:
-                    frame_p90[int(f_sorted[lo_i])] = float(np.percentile(e_sorted[lo_i:hi_i], 90))
-        active_sev = severe_seed.copy()
-        ex_sev_pad = maximum_filter1d(excursion | (frame_p90 >= 4.5), 7)
-        while True:
-            nxt = active_sev | (maximum_filter1d(active_sev, 3) & ex_sev_pad)
-            if np.array_equal(nxt, active_sev):
-                break
-            active_sev = nxt
-        active |= maximum_filter1d(active_sev, 31)
+        active_core = nxt
+    active = maximum_filter1d(active_core, 29)
 
     windows = []
-    for lo, hi in pv.ranges(active, 14):
+    for lo, hi in pv.ranges(active, 16):
+        if lo <= 12:
+            lo = 0
+        if hi >= n_frames - 13:
+            hi = n_frames - 1
         win = np.zeros(n_frames, dtype=bool)
         win[lo : hi + 1] = True
         windows.append(win)
@@ -203,11 +324,12 @@ def solve_window_gn(
     shocks: np.ndarray,
     *,
     full_shot: bool = False,
-    flow_gain: float = 28.0,
-    mat_gain: float = 0.12,
+    flow_gain: float = 26.0,
+    mat_gain: float = 0.50,
     iterations: int = 8,
+    refresh_stations: bool = True,
 ) -> np.ndarray:
-    """Multi-iteration Gauss-Newton quarter-knot PTZ solver on fixed verified material stations."""
+    """Multi-iteration Gauss-Newton quarter-knot PTZ solver with sliding contour station refresh."""
     n = len(b_base.pts)
     nk = len(b_base.ctrl)
     movable_knots = knot_support_mask(b_base, live, full_shot=full_shot)
@@ -222,7 +344,7 @@ def solve_window_gn(
     D = mr.nav.difference(nk)
     S_inv = sparse.diags(1.0 / mag.ravel())
     DD = mr.nav.difference(nk - 1) @ D @ S_inv
-    pen_dd = np.tile([0.75, 0.75, 2.20], (nk - 2, 1))
+    pen_dd = np.tile([0.68, 0.68, 1.65], (nk - 2, 1))
     knot_offset = int(round((b_base.time[0] - b_base.first) / b_base.dt))
     for i in np.flatnonzero(shocks):
         lo_m = max(0, knot_offset + 4 * i - 1)
@@ -238,13 +360,18 @@ def solve_window_gn(
     obs_mask = keep[a["frame"]] & (~is_spot[a["path"]])
     obs_ids = np.flatnonzero(obs_mask)
     sub_a = {
-        key: a[key][obs_ids]
+        key: a[key][obs_ids].copy()
         for key in a
         if isinstance(a[key], np.ndarray) and a[key].ndim > 0 and len(a[key]) == len(a["frame"])
     }
     sub_disp = disputed[obs_ids]
-    fixed_stations = z_in["station"][obs_ids]
-    bal_w = balanced_material_weights(sub_a, sub_disp, f, n) if len(obs_ids) else np.empty(0)
+    cur_stations = z_in["station"][obs_ids].copy()
+    metres_w = float(w.get("metres", 60.0))
+    if len(obs_ids):
+        sub_a["station"] = cur_stations
+        bal_w = balanced_material_weights(sub_a, sub_disp, f, n, cam=b_base, metres=metres_w)
+    else:
+        bal_w = np.empty(0)
 
     old_fl, old_raw, _ = mr.nav.shot_flow(w, k, b_base)
     clean_raw = ~pixels.blocked(old_raw[:, :2], [[x - 64, y - 64, r + 64, s + 64] for x, y, r, s in w["hud"]])
@@ -256,7 +383,15 @@ def solve_window_gn(
     cnt_1 = np.bincount(idx_1, minlength=n - 1)
 
     cam = b_base
-    for _ in range(iterations):
+    for it in range(iterations):
+        if refresh_stations and len(obs_ids) and it in (0, 2, 4, 6):
+            r_slide = residuals(f, sub_a, cam, init=cur_stations, guard_print=True)
+            if np.isfinite(r_slide["s"]).all():
+                cur_stations = r_slide["s"]
+                sub_a["station"] = cur_stations
+                sub_a["normal"] = r_slide["normal"]
+                bal_w = balanced_material_weights(sub_a, sub_disp, f, n, cam=cam, metres=metres_w)
+
         _, _, ok1, kind1 = mr.nav.flow_error(f, cam, idx_1, pairs_1, classify=True)
         u1 = ok1 & (kind1 != 2)
         H, g = mr.motion_equations(f, cam, cam, mag, idx_1[u1], pairs_1[u1], np.full(n - 1, flow_gain))
@@ -304,24 +439,28 @@ def solve_window_gn(
                     g += y2
 
         if len(obs_ids):
-            st_rep = station_replay(f, sub_a, cam, fixed_stations)
+            st_rep = station_replay(f, sub_a, cam, cur_stations)
             rows_mat = mfit.auto.anchors(f, sub_a, st_rep)
             A_m, r_m, _ = mfit.fit.matrix(cam, cam, f, mag, rows_mat)
-            w_irls = mat_gain * bal_w / (1.0 + (r_m / 2.2) ** 2)
+            h_scale = 9.0 if it < 2 else (6.0 if it < 5 else 4.5)
+            is_disp_eq = np.r_[sub_disp, sub_disp[sub_a["fixed"]]]
+            w_huber = 1.0 / np.maximum(1.0, np.abs(r_m) / h_scale)
+            w_cauchy = 1.0 / (1.0 + (r_m / 2.4) ** 2)
+            w_irls = mat_gain * bal_w * np.where(is_disp_eq, w_cauchy, w_huber)
             H += A_m.T.multiply(w_irls) @ A_m
             g += A_m.T @ (w_irls * r_m)
 
-        H_sys = H + W_dd + sparse.eye(mag.size) * 0.0004
-        g_sys = g + W_dd @ (cam.ctrl * mag).ravel() + ((cam.ctrl - b_base.ctrl) * mag).ravel() * 0.0001
+        H_sys = H + W_dd + sparse.eye(mag.size) * 0.0002
+        g_sys = g + W_dd @ (cam.ctrl * mag).ravel() + ((cam.ctrl - b_base.ctrl) * mag).ravel() * 0.00004
 
         step_sub = spsolve(H_sys[cols][:, cols].tocsc(), -g_sys[cols])
         require(np.isfinite(step_sub).all(), "non-finite Gauss-Newton trajectory step")
         max_s = float(np.max(np.abs(step_sub)))
-        alpha_step = min(1.0, 35.0 / max(max_s, 1.0e-9))
+        alpha_step = min(1.0, 42.0 / max(max_s, 1.0e-9))
         full_step = np.zeros(mag.size)
         full_step[cols] = alpha_step * step_sub
         cam = replace(cam, ctrl=cam.ctrl + full_step.reshape(-1, 3) / mag)
-        if max_s * alpha_step < 0.015:
+        if max_s * alpha_step < 0.012:
             break
     return cam.ctrl
 
@@ -343,87 +482,181 @@ def _build_bundle_shot_compat(w: dict, k: str, cam):
 
 
 def calibrate_mount_sweeps(w: dict, f, allowed_shots: set[str], reference_cameras: dict) -> dict:
-    """Detect and recalibrate any shared mount with consistent vertical-panel rolling-shutter error."""
+    """Recalibrate shared mounts with vertical rolling-shutter error or unphysical telephoto-extrapolated lens distortion."""
     by_mount: dict[str, list[str]] = {}
     for k, s in w["shots"].items():
         by_mount.setdefault(s["mount"], []).append(k)
 
+    pkt_root = w.get("packet_dir", w["out"])
+    pvals = list(f.paths.values())
+    wall_idx = next((i for i, p in enumerate(pvals) if p["label"] == "board.top"), None)
+    if wall_idx is not None:
+        wall_xyz, wall_tan = f.at(f.keys[wall_idx], np.linspace(0.0, f.period, 720, endpoint=False))
+        wall_face = inward(wall_xyz[:, :2], wall_tan[:, :2])
+    else:
+        wall_xyz = wall_face = None
     recalibrated = {}
     for mount_id, keys in sorted(by_mount.items()):
         if len(keys) < 2 or not set(keys).issubset(allowed_shots):
             continue
         probe_estimates = []
         focal_lo, focal_hi = np.inf, 0.0
+        min_k1, max_abs_k2, max_quartic_px = np.inf, 0.0, 0.0
+        rig_len = 0
+        bvls_clipped = False
         for k in keys:
             cam_ref, _ = reference_cameras[k]
-            a_raw = replay.arrays(w["out"] / f"{k}_final_data.npz")
+            rig_len = len(cam_ref.rig)
+            if rig_len == 43 and abs(abs(float(cam_ref.rig[31])) - 0.11) < 1.0e-3 and abs(abs(float(cam_ref.rig[32])) - 0.09) < 1.0e-3:
+                bvls_clipped = True
+            a_raw = replay.arrays(pkt_root / f"{k}_final_data.npz")
             st = bundle.sweep_timing(SimpleNamespace(a=a_raw, c=cam_ref, f=f))
             if st is not None:
                 probe_estimates.append(st)
-            fx = cam_ref.pose(f.core, cam_ref.time)["fx"]
+            pose = cam_ref.pose(f.core, cam_ref.time)
+            fx, fy = pose["fx"], pose["fy"]
+            rc2 = (960.0 / fx) ** 2 + (540.0 / fy) ** 2
             focal_lo = min(focal_lo, float(fx.min()))
             focal_hi = max(focal_hi, float(fx.max()))
-        if not bundle.consistent_timing(probe_estimates):
+            min_k1 = min(min_k1, float(np.min(pose["k1"])))
+            max_abs_k2 = max(max_abs_k2, float(np.max(np.abs(pose["k2"]))))
+            max_quartic_px = max(max_quartic_px, float(np.max(np.abs(pose["k2"]) * (rc2 ** 2) * 1102.0)))
+
+        bad_sweep = bundle.consistent_timing(probe_estimates)
+        bad_lens = (rig_len == 43) and (
+            bvls_clipped or max_quartic_px > 5.0 or max_abs_k2 > 0.35 or min_k1 > 0.05
+        )
+        if not bad_sweep and not bad_lens:
             continue
 
-        # Run 14-parameter physical mount + native-spline GPU bundle with unlocked readout
         w_bundle = dict(w, closed=True, verified=True, solution="solution", verify_lens=True)
         g_list = []
         for k in keys:
-            sol_native = w["out"] / "solution" / f"{k}.npz"
-            cam_nat = replace_camera(sol_native)
-            z_nat = replay.arrays(sol_native)
-            b = _build_bundle_shot_compat(w_bundle, k, cam_nat)
-            b.station, b.normal = z_nat["station"].copy(), z_nat["normal"].copy()
-            b.units = bundle.scales(w["metres"]).copy()
-            b.units[13] = min(0.008, (0.018 - abs(cam_nat.rig[37])) * 0.5)
-            require(b.units[13] > 0.0, f"invalid reference readout on {mount_id}")
+            cam_ref_k, _ = reference_cameras[k]
+            b = _build_bundle_shot_compat(w_bundle, k, cam_ref_k)
             g_list.append(b)
 
-        seed = g_list[0].c.rig.copy()
-        units = g_list[0].units
+        seed_orig = g_list[0].c.rig.copy()
+        seed = seed_orig.copy()
+        metres = float(w["metres"])
+
+        focal_grid = np.geomspace(0.92 * focal_lo, 1.08 * focal_hi, 128)
+        if bad_lens:
+            # Sanitize unphysical quartic mustache polynomial slots while scaling 2nd-order zoom radial basis by (f_ref/2400)^2
+            f_ref = float(seed[24])
+            k1_scale = max(1.0, (f_ref / 2400.0) ** 2)
+            seed[26:28] = [956.0, 532.0]
+            seed[28] = -0.0025
+            seed[29:37] = 0.0
+            seed[39:43] = 0.0
+            if seed[37] < 0.008:
+                seed[37] = 0.0135
+            units = bundle.head_scales(metres).copy()
+            units[1:4] = np.array([0.45, 0.45, 0.30]) / metres
+            units[6:8] = [10.0, 10.0]
+            units[8] = 0.008
+            units[9:11] = [0.095 * k1_scale, 0.105 * k1_scale]
+            units[13] = min(0.006, max(0.001, (0.018 - abs(seed[37])) * 0.5))
+            units[14:17] = [0.03, 0.03, 0.04]
+            units[17:21] *= 0.45
+            units[21:23] = [3.0, 3.0]
+            units[23:25] = [1.0e-4, 1.0e-4]
+            units[25] = 0.065 * k1_scale
+            units[26] = 1.0e-4
+            units[27:29] = [0.002, 0.002]
+            param_names = bundle.PARAMS + bundle.HEAD_PARAMS
+            prior = np.array([
+                12.0, 2.5, 2.5, 2.5, 160.0, 160.0, 120.0, 120.0, 35.0, 8.0, 10.0, 400.0, 400.0, 25.0,
+                3.0, 3.0, 3.0, 350.0, 350.0, 350.0, 350.0, 1200.0, 1200.0, 1.0e6, 1.0e6, 10.0, 1.0e6, 1600.0, 1600.0,
+            ])
+            piv_xy = seed_orig[15:17] * metres
+            n_mount = None
+            if wall_xyz is not None:
+                j_mount = int(np.argmin(np.sum((wall_xyz[:, :2] * metres - piv_xy) ** 2, axis=1)))
+                n_mount = wall_face[j_mount]
+            for b in g_list:
+                nk3 = 3 * len(b.c.ctrl)
+                scale_diag = sparse.diags(np.r_[np.full(nk3, 16.0 / 280.0), np.ones(b.L.shape[0] - nk3)])
+                b.L = (scale_diag @ b.L).tocsr()
+                b.prior = b.L.T @ b.L
+                b.prior_gradient = b.L.T @ b.offset
+                b.c = replace(b.c, rig=seed.copy())
+                b.units = units.copy()
+                r_init = residuals(b.f, b.a, b.c)
+                b.station, b.normal = r_init["s"], r_init["normal"]
+                if n_mount is not None:
+                    xyz_b = np.empty((len(b.station), 3), dtype=float)
+                    for p_u in np.unique(b.a["path"]):
+                        m_p = b.a["path"] == p_u
+                        xyz_b[m_p] = b.f.exact(b.f.keys[int(p_u)], b.station[m_p]) * metres
+                    d_vec = xyz_b[:, :2] - piv_xy[None, :]
+                    d_in = d_vec @ n_mount
+                    d_xy = np.hypot(d_vec[:, 0], d_vec[:, 1])
+                    near_ice = (xyz_b[:, 2] < 0.05) & (d_in > 0.5) & (d_in < 4.2) & (d_xy < 24.0)
+                    if near_ice.any():
+                        b.a["weight"] = b.a["weight"].copy()
+                        b.a["weight"][near_ice] *= 3.2
+            max_iters = 10
+        else:
+            units = bundle.scales(metres).copy()
+            units[13] = min(0.008, (0.018 - abs(seed[37])) * 0.5)
+            require(units[13] > 0.0, f"invalid reference readout on {mount_id}")
+            param_names = bundle.PARAMS
+            prior = np.full(len(units), 600.0)
+            prior[13] = 20.0
+            for b in g_list:
+                b.units = units.copy()
+                r_init = residuals(b.f, b.a, b.c)
+                b.station, b.normal = r_init["s"], r_init["normal"]
+            max_iters = 10
+
         state = np.zeros(len(units))
-        prior = np.full(len(units), 600.0)
-        prior[13] = 20.0
         x = [np.zeros(b.motion.shape[1]) for b in g_list]
         rig = seed.copy()
-        results = [b.evaluate(dx, rig) for b, dx in zip(g_list, x)]
         history = []
-        for _ in range(10):
-            start = sum(v[0] for v in results) + 0.5 * float(state @ (prior * state))
-            parts = [b.linearize(dx, rig, state)[0] for b, dx in zip(g_list, x)]
-            dz = bundle.shared_step(parts, state, prior)
-            moves = [q["conditional"] @ np.r_[1.0, dz] for q in parts]
-            largest = max(float(abs(dv).max()) for dv in moves)
-            scale = min(1.0, 15.0 / max(largest, 1.0e-10))
-            accepted = False
-            cost = start
-            while scale >= 1.0 / 64.0 and largest * scale > 0.005:
-                trial = state + scale * dz
-                test_rig = bundle.mount(seed, units * trial)
-                new_x = [v + scale * dv for v, dv in zip(x, moves)]
-                try:
-                    vals = [b.evaluate(dx, test_rig) for b, dx in zip(g_list, new_x)]
-                except bundle.InvalidProjection:
-                    scale *= 0.5
-                    continue
-                cost = sum(v[0] for v in vals) + 0.5 * float(trial @ (prior * trial))
-                if cost < start:
-                    accepted = True
-                    break
-                scale *= 0.5
-            history.append(dict(before=float(start), after=float(cost), scale=float(scale if accepted else 0.0)))
-            if not accepted:
-                break
-            x, state, rig, results = new_x, trial, test_rig, vals
-            for b, (_, r) in zip(g_list, vals):
-                b.normal, b.station = r["normal"], r["s"]
-            if (start - cost) / max(start, 1.0) < 1.0e-4 or largest * scale < 0.015:
-                break
+        with ThreadPoolExecutor(max_workers=min(len(g_list), 4)) as pool:
+            def _eval_all(x_vec, r_vec):
+                futs = [pool.submit(b.evaluate, dx, r_vec) for b, dx in zip(g_list, x_vec)]
+                return [fu.result() for fu in futs]
 
-        focal_grid = np.geomspace(0.94 * focal_lo, 1.06 * focal_hi, 128)
+            results = _eval_all(x, rig)
+            for _ in range(max_iters):
+                start = sum(v[0] for v in results) + 0.5 * float(state @ (prior * state))
+                parts = [b.linearize(dx, rig, state)[0] for b, dx in zip(g_list, x)]
+                dz = bundle.shared_step(parts, state, prior)
+                moves = [q["conditional"] @ np.r_[1.0, dz] for q in parts]
+                largest = max(float(abs(dv).max()) for dv in moves)
+                scale = min(1.0, 20.0 / max(largest, 1.0e-10))
+                accepted = False
+                cost = start
+                while scale >= 1.0 / 64.0 and largest * scale > 0.004:
+                    trial = state + scale * dz
+                    test_rig = bundle.mount(seed, units * trial)
+                    if bad_lens and float(lens_domain(test_rig, focal_grid)[0].min()) < 0.38:
+                        scale *= 0.5
+                        continue
+                    new_x = [v + scale * dv for v, dv in zip(x, moves)]
+                    try:
+                        vals = _eval_all(new_x, test_rig)
+                    except bundle.InvalidProjection:
+                        scale *= 0.5
+                        continue
+                    cost = sum(v[0] for v in vals) + 0.5 * float(trial @ (prior * trial))
+                    if cost < start:
+                        accepted = True
+                        break
+                    scale *= 0.5
+                history.append(dict(before=float(start), after=float(cost), scale=float(scale if accepted else 0.0)))
+                if not accepted:
+                    break
+                x, state, rig, results = new_x, trial, test_rig, vals
+                for b, (_, r) in zip(g_list, vals):
+                    b.normal, b.station = r["normal"], r["s"]
+                if (start - cost) / max(start, 1.0) < 1.0e-4 or largest * scale < 0.012:
+                    break
+
         min_margin = float(lens_domain(rig, focal_grid)[0].min())
-        require(min_margin >= 0.35, f"unsafe lens domain {min_margin:.3f} after sweep calibration on {mount_id}")
+        require(min_margin >= 0.35, f"unsafe lens domain {min_margin:.3f} after mount calibration on {mount_id}")
 
         after_estimates = []
         shots_out = {}
@@ -433,13 +666,16 @@ def calibrate_mount_sweeps(w: dict, f, allowed_shots: set[str], reference_camera
             if st_after is not None and st_after[1] >= 0.008 ** 2:
                 after_estimates.append(float(st_after[0]))
             _, z_orig = reference_cameras[b.k]
-            a_raw = replay.arrays(w["out"] / f"{b.k}_final_data.npz")
+            a_pkt = replay.arrays(pkt_root / f"{b.k}_final_data.npz")
             st_new = r["s"][: b.n_current].copy()
             if "excluded_centers" in b.a:
-                st_new[b.a["excluded_centers"]] = z_orig["station"][b.a["excluded_centers"]]
-            rep = station_replay(f, a_raw, c_new, st_new)
+                n_orig_b = min(len(z_orig["station"]), b.n_current)
+                exc_orig = b.a["excluded_centers"][:n_orig_b]
+                st_new[:n_orig_b][exc_orig] = z_orig["station"][:n_orig_b][exc_orig]
+            rep = station_replay(f, a_pkt, c_new, st_new)
             z_new = dict(
                 z_orig,
+                data_sha256=replay.digest(pkt_root / f"{b.k}_final_data.npz"),
                 rig=rig,
                 ctrl=c_new.ctrl,
                 first=c_new.first,
@@ -449,26 +685,30 @@ def calibrate_mount_sweeps(w: dict, f, allowed_shots: set[str], reference_camera
             shots_out[b.k] = (c_new, z_new)
 
         before_good = [float(dt) for dt, info_val in probe_estimates if info_val >= 0.008 ** 2]
-        require(
-            after_estimates and abs(np.median(after_estimates)) < 0.35 * abs(np.median(before_good)),
-            f"sweep readout calibration did not reduce vertical timing shear on {mount_id}",
-        )
+        if bad_sweep and not bad_lens:
+            require(
+                after_estimates and abs(np.median(after_estimates)) < 0.35 * abs(np.median(before_good)),
+                f"sweep readout calibration did not reduce vertical timing shear on {mount_id}",
+            )
         recalibrated[mount_id] = dict(
             mount=mount_id,
+            mode="head_and_lens_29p" if bad_lens else "sweep_readout_14p",
             shots=keys,
-            readout_before_ms=round(float(seed[37]) * 1000.0, 4),
+            readout_before_ms=round(float(seed_orig[37]) * 1000.0, 4),
             readout_after_ms=round(float(rig[37]) * 1000.0, 4),
             sweep_before_ms=[round(v, 3) for v in before_good],
             sweep_after_ms=[round(v, 3) for v in after_estimates],
             lens_margin_min=round(min_margin, 4),
-            physical_change=dict(zip(bundle.PARAMS, (state * units).tolist())),
+            pivot_after_m=[round(float(v * metres), 4) for v in rig[15:18]],
+            physical_change=dict(zip(param_names, (state * units).tolist())),
             history=history,
             rig=rig,
             cameras=shots_out,
         )
         print(
-            f"recalibrated {mount_id} readout: {seed[37]*1000:.2f} ms -> {rig[37]*1000:.2f} ms "
-            f"(sweep median {np.median(before_good):+.2f} -> {np.median(after_estimates):+.2f} ms)",
+            f"recalibrated {mount_id} ({recalibrated[mount_id]['mode']}): "
+            f"readout {seed_orig[37]*1000:.2f} -> {rig[37]*1000:.2f} ms, "
+            f"pivot_m={recalibrated[mount_id]['pivot_after_m']}, margin={min_margin:.3f}",
             flush=True,
         )
     return recalibrated

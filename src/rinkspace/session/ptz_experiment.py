@@ -107,6 +107,7 @@ def setup(spec_path, out_path, resume):
         require(resume and marker.is_file() and read(marker) == manifest, "use a new candidate directory or --resume")
     else:
         out.mkdir(parents=True)
+        ptz_storage.ensure_compressed_dir(out)
         save_json(marker, manifest)
     code = Path(__file__).resolve()
     versions = {p.name:digest(p) for p in

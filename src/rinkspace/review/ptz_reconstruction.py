@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 from functools import lru_cache
+import os
 
 import cv2
 import numpy as np
@@ -133,6 +134,12 @@ def annotate(w, f, c, i, im, k, a, review, ix):
         text(side, f'Cyan diamonds  /  {motif.sum()} motifs', (300, 301), .51, (255, 255, 0))
     if disputed.any():
         text(side, f'Grey x   /   {disputed.sum()} uncertain ice readings', (22, 338), .51)
+    if "origin" in a:
+        kind = a["origin"][ix]
+        text(side, f'Lip  {(kind==0).sum()}      Goal  {(kind==1).sum()}      Logo  {(kind==2).sum()}',
+             (22, 377), .56)
+        if i+1 < len(c.pts) and review["gaps"][i]:
+            text(side, f'Inferred sensor interval  x{1+review["gaps"][i]}', (22, 782), .57, (64, 162, 255))
     side[797:] = 22
     if "print_hits" in review and review["print_hits"][i]:
         dx = review["print_peak_x"][i]
@@ -162,14 +169,14 @@ def annotate(w, f, c, i, im, k, a, review, ix):
     return result
 
 
-def encode_shot(w, k):
+def encode_shot(w, k, *, verified_packet=None):
     import av
     from .ptz_replay import arrays, packet
     from .ptz_inputs import digest
     cv2.setNumThreads(1)
     dest = w.get("review_dir", w["out"]/"review")
     f = field(w)
-    a, _, c = packet(w, k)
+    a, _, c = packet(w, k) if verified_packet is None else verified_packet
     r = arrays(dest/(k+".npz"))
     require(str(r["camera_sha256"]) == digest(w["out"]/w["solution"]/(k+".npz"))
             and np.array_equal(c.pts, r["pts"]), "replay changed before rendering")
@@ -183,7 +190,8 @@ def encode_shot(w, k):
         video.pix_fmt = "yuv420p"
         video.time_base = video.codec_context.time_base = clock
         video.codec_context.max_b_frames = 0
-        video.options = {"preset":"p4", "rc":"vbr", "cq":"18", "b":"0"}
+        cq = str(w.get("review_cq", os.environ.get("RINKSPACE_REVIEW_CQ", "22")))
+        video.options = {"preset":"p4", "rc":"vbr", "cq":cq, "b":"0"}
         for i, im in pictures(w, c.pts, np.ones(len(c.pts), bool)):
             canvas = annotate(w, f, c, i, im, k, a, r, runs[i])
             if i in chosen:

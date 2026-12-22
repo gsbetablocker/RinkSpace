@@ -14,6 +14,7 @@ from aitviewer.renderables.spheres import Spheres
 from .data import ExposureClock, ResultCatalog, CachedSequence, digest, shell_triangles, ribbon_triangles, simplify_curve, programme_body_presentation, uses_legacy_presentation
 from .framing import body_view_near, fit_comparison_camera, comparison_panel_sizes
 from .imgui_buffers import install_dynamic_buffers
+from .pacing import FramePacer, wait_for_input
 from .source import (SourceVideo, SupportObservations, region_outline, source_value, observation_used,
                      load_world_regions, read_body_overlay, body_overlay_primitives)
 from .blade_review import BladeReview, overlay_primitives, diagnostic_lines, skate_axis_primitives
@@ -149,7 +150,7 @@ class ResultsPlayer(Viewer):
         self.show_source_model_trajectory=bool(catalog.config.get('source_review_model_trajectory_default',False))
         self.show_model_body=bool(catalog.config.get('source_review_model_body_default',False))
         self.show_body_observations=bool(catalog.config.get('source_body_observations_default',False))
-        self.show_legacy_source=not has_source_structures
+        self.show_legacy_source=not has_source_structures and not catalog.config.get('clock_domain')
         self.show_source_ice_grid=False
         self.world_region_nodes = []
         self._build_rink()
@@ -164,7 +165,8 @@ class ResultsPlayer(Viewer):
         self.load_variant(selected)
         self.observer = FrameObserver(self)
         self.scene.add(self.observer)
-        initial_pts = old.get('source_pts', catalog.config['initial_source_pts'])
+        saved_stamp='motion_ns' if catalog.config.get('clock_domain')=='motion' else 'source_pts'
+        initial_pts = old.get(saved_stamp, catalog.config['initial_source_pts'])
         self.scene.current_frame_id = int(np.argmin(abs(catalog.pts - initial_pts)))
         self.last_tracking_position = (self.tracking_points[self.frame].copy()
                                        if self.tracking_points is not None else None)
@@ -267,11 +269,17 @@ class ResultsPlayer(Viewer):
         tracking_points = s.get('com_world_mid') if use_com else s['P']
         last_tracking_position = (tracking_points[frame].copy()
                                   if tracking_points is not None else None)
-        # The cache already expresses points in display metres. Differentiate on
-        # the source clock, independently of playback speed or the observing view.
-        com_velocity = (np.gradient(tracking_points, self.catalog.seconds, axis=0,
-                                      edge_order=2 if len(tracking_points)>2 else 1)
-                        if use_com and tracking_points is not None else None)
+        # Repeated video frames and delayed cuts are not a derivative basis.
+        com_velocity = None
+        if use_com and tracking_points is not None:
+            packet = getattr(self.catalog, 'packet', {})
+            if 'motion_ns' in packet:
+                com_velocity = np.asarray(packet['motion_velocity'])
+                if com_velocity.shape != tracking_points.shape or not np.isfinite(com_velocity).all():
+                    raise ValueError('Invalid saved motion velocity')
+            else:
+                com_velocity = np.gradient(tracking_points, self.catalog.seconds, axis=0,
+                                           edge_order=2 if len(tracking_points)>2 else 1)
         connections = np.asarray([(int(p),j) for j,p in enumerate(s['parents']) if j and p>=0],np.int32)
         versioned_skate='template_version' in s
         assembled_skate='skate_mesh_local_m' in s
@@ -605,6 +613,7 @@ class ResultsPlayer(Viewer):
 
     def set_view(self, view, *, fit_comparison=True):
         cam=self.scene.camera
+        up_y=float(self.catalog.config.get('rink_up_y',1))
         p = (self.tracking_points[self.frame].copy()
              if self.tracking_points is not None else cam.target.copy())
         if self.trajectory_reference == 'pelvis':
@@ -613,7 +622,7 @@ class ResultsPlayer(Viewer):
         if view in ('support_top','support_side'):
             p=self.support_view_center();self.last_view_center=p.copy()
             cam.position=p+([0.,0.,1.4] if view=='support_top' else [0.,-1.4,.08]);cam.target=p
-            if view=='support_top':cam.up=np.array([0.,1.,0.])
+            if view=='support_top':cam.up=np.array([0.,up_y,0.])
             cam.is_ortho=True;cam.ortho_size=.32
             if getattr(self.catalog,'source_video',None):
                 width,height=self.window_size
@@ -625,13 +634,13 @@ class ResultsPlayer(Viewer):
         elif view=='grasp':
             cam.position=p+[.65,-1.1,.45];cam.target=p;cam.is_ortho=True;cam.ortho_size=.35
         elif view=='top':
-            cam.position=p+[0,0,10];cam.target=p;cam.up=np.array([0.,1.,0.]);cam.is_ortho=True;cam.ortho_size=2.2
+            cam.position=p+[0,0,10];cam.target=p;cam.up=np.array([0.,up_y,0.]);cam.is_ortho=True;cam.ortho_size=2.2
         elif view=='side':
-            cam.position=p+[0,-8,0];cam.target=p;cam.is_ortho=True;cam.ortho_size=1.5
+            cam.position=p+[0,-8*up_y,0];cam.target=p;cam.is_ortho=True;cam.ortho_size=1.5
         elif view=='end':
             cam.position=p+[8,0,0];cam.target=p;cam.is_ortho=True;cam.ortho_size=1.5
         elif view=='rink':
-            cam.position=np.array([42.,-48.,40.]);cam.target=np.zeros(3);self.follow=False
+            cam.position=np.array([42.*up_y,-48.*up_y,40.]);cam.target=np.zeros(3);self.follow=False
         elif view in ('feet','feet_oblique','feet_side','feet_end'):
             state=self.sequence.state
             p=self.feet_view_center()
@@ -649,7 +658,7 @@ class ResultsPlayer(Viewer):
                 offset=axis*.95+np.array([0.,0.,.16])
             else:offset=[.55,-.75,.4]
             cam.position=p+offset;cam.target=p;cam.is_ortho=True;cam.ortho_size=.34
-        else:cam.position=p+[2.0,-2.7,1.3];cam.target=p
+        else:cam.position=p+[2.*up_y,-2.7*up_y,1.3];cam.target=p
         self.comparison_framing=None
         if fit_comparison and view in ('free','top','side','end') and self.catalog.config.get('comparison_variants'):
             self.comparison_framing=fit_comparison_camera(self,self.comparison_sequences(),self.frame,
@@ -679,6 +688,14 @@ class ResultsPlayer(Viewer):
             camera=dict(position=cam.position.tolist(),target=cam.target.tolist(),up=cam.up.tolist(),
                         is_ortho=bool(cam.is_ortho),ortho_size=float(cam.ortho_size)),
             geometry_cache=str(self.sequence.path),accuracy_accepted=False)
+        if self.catalog.config.get('clock_domain'):
+            packet=self.catalog.packet
+            stamp=int(packet['source_pts'][frame])
+            num,den=map(int,packet['source_time_base'])
+            state.update(clock_domain=self.catalog.config['clock_domain'],
+                         motion_ns=int(packet['motion_ns'][frame]),
+                         source_pts=stamp if stamp>=0 else None,
+                         source_seconds=stamp*num/den if stamp>=0 else None)
         path=self.catalog.session_root/'player_state.json';temporary=path.with_suffix('.tmp')
         temporary.write_text(json.dumps(state,ensure_ascii=False,indent=2),encoding='utf8');temporary.replace(path)
         self._last_saved=time.monotonic()
@@ -695,6 +712,49 @@ class ResultsPlayer(Viewer):
     def update_body_view_depth(self,frame):
         camera=self.scene.camera
         camera.near=body_view_near(self.sequence,frame,camera.position,camera.target,self._ordinary_view_near)
+
+    def run(self, *args, log=True, benchmark=None):
+        """Pace the native window only. Offline rendering still calls on_render directly."""
+        # Follow AITViewer's startup/shutdown sequence, but wait before *any* GL work.
+        self._init_scene()
+        self.export_animation_range[-1] = self.scene.n_frames - 1
+        native = self.window._window
+        pacer = FramePacer()
+        pacer.attach(native)
+        self.timer.start()
+        self._last_frame_rendered_at = self.timer.time
+
+        def resume(now):
+            # Hidden time must not skip the part of the programme under review.
+            self.exposure_clock.reset(self.frame, now)
+
+        try:
+            while not self.window.is_closing:
+                native.dispatch_events()
+                if self.window.is_closing:
+                    break
+                if benchmark is not None:
+                    benchmark.poll(self)
+                    if self.window.is_closing:
+                        break
+                if self.server is not None:
+                    self.server.process_messages()
+                restored = pacer.hidden
+                if not pacer.ready(self.window.visible, self.run_animations,
+                                   wait_for_input, resume):
+                    continue
+                current, delta = self.timer.next_frame()
+                self.window.clear()
+                self.window.render(current, min(delta, pacer.active_interval) if restored else delta)
+                self.window.swap_buffers()
+        finally:
+            _, duration = self.timer.stop()
+            self.on_close()
+            imgui.destroy_context(self.imgui_ctx)
+            self.window.close()
+            self.window.destroy()
+        if log and duration > 0:
+            print(f'Duration: {duration:.2f}s @ {self.window.frames / duration:.2f} FPS')
 
     def on_render(self,render_time,frame_time,**kwargs):
         if self.run_animations and not kwargs.get('export',False):
@@ -772,7 +832,13 @@ class ResultsPlayer(Viewer):
                 if self.body_overlay is not None:
                     _,self.show_body_observations=imgui.checkbox('实际入拟合的人体点（青左／橙右）',self.show_body_observations)
                     if self.blade_review is None:
-                        _,self.show_model_body=imgui.checkbox('模型人体回投（紫）',self.show_model_body)
+                        layered='blade_uv' in self.body_overlay
+                        label='模型回投（紫色人体／粉色双刃）' if layered else '模型人体回投（紫）'
+                        _,self.show_model_body=imgui.checkbox(label,self.show_model_body)
+                        if layered:
+                            for i in np.flatnonzero(self.body_overlay['other_frame']==self.frame):
+                                imgui.text('叠化次层  %s   权重 %.2f'%(self.body_overlay['other_shot'][i],
+                                                                    self.body_overlay['other_weight'][i]))
                 if self.blade_review is not None:
                     _,self.show_blade_review=imgui.checkbox('原片源结构描线（非模型）',self.show_blade_review)
                     _,self.show_model_runner=imgui.checkbox('模型鞋刀回投（粉色钢刃／浅蓝鞋体）',self.show_model_runner)
@@ -833,7 +899,7 @@ class ResultsPlayer(Viewer):
                         body_items=body_overlay_primitives(self.body_overlay,self.frame,
                             show_model=review is None and self.show_model_body)
                         primitives.extend(p for p in body_items if self.show_body_observations
-                                          or p['evidence_kind']=='model_body_projection')
+                                          or p['evidence_kind'] in ('model_body_projection','model_edge_projection'))
                     width,height=self.source_image_size
                     display_width=max(100.,imgui.get_content_region_available()[0])
                     self.gui_source_image(rows,(0.,0.,float(width),float(height)),display_width,primitives)
@@ -861,7 +927,8 @@ class ResultsPlayer(Viewer):
                             imgui.text('源鞋刀放大 | foot=%s%s'%(str(source_foot),''if source_track is None else' | '+source_track))
                             crop_width=min(display_width,420.*(upper[0]-lower[0])/max(upper[1]-lower[1],1.))
                             self.gui_source_image(rows,(*lower,*upper),crop_width,primitives)
-                    if not crops and(self.show_blade_review or review is None):imgui.text('本曝光没有完整源结构描线；不以模型线冒充源图结果。')
+                    if not crops and self.body_overlay is None and (self.show_blade_review or review is None):
+                        imgui.text('本曝光没有完整源结构描线；不以模型线冒充源图结果。')
                     for row in rows:
                         used=observation_used(state,row,self.frame)
                         used_label='unknown' if used=='unknown' else ('是' if used else '否')
@@ -885,7 +952,10 @@ class ResultsPlayer(Viewer):
                         for row in review['source_steel_segments']:
                             imgui.text_wrapped('原片可见钢子段 foot=%d（非刀前后端）| %s'%
                                 (row['foot'],row.get('uncertainty','unknown')))
-                imgui.text_wrapped('区域来自原图；3D范围为同源名义平面条件诊断，不是第二份观测。')
+                if self.catalog.config.get('clock_domain'):
+                    imgui.text_wrapped('青色和橙色为观测层关键点，遮挡位置可能误检。模型线按逐层相机回投。')
+                else:
+                    imgui.text_wrapped('区域来自原图；3D范围为同源名义平面条件诊断，不是第二份观测。')
             imgui.end()
 
     def gui_source_image(self,rows,crop,display_width,primitives=()):
@@ -947,7 +1017,10 @@ class ResultsPlayer(Viewer):
         imgui.set_next_window_size(self.control_panel_width,self.window.size[1]-28,condition=imgui.FIRST_USE_EVER)
         with imgui.font(self.zh_font):
             imgui.begin('RinkSpace 三维结果播放器')
-            imgui.text('%s | 原片 %.3f–%.3f 秒'%(self.catalog.config['shot'],self.catalog.seconds[0],self.catalog.seconds[-1]))
+            domain=self.catalog.config.get('clock_domain')
+            clock_name='动作' if domain=='motion' else '原片'
+            imgui.text_wrapped('%s | %s %.3f–%.3f 秒'%(self.catalog.config['shot'],clock_name,
+                                                      self.catalog.seconds[0],self.catalog.seconds[-1]))
             imgui.text_wrapped('轨迹版本：'+replay_caption(self.catalog,self.variant))
             imgui.text_wrapped('冰场：'+self.catalog.config.get('scene_label','本轮人体实验配套的冻结场景'))
             imgui.text_colored('当前人体结果：候选，尚未验收',1.,.78,.32)
@@ -965,7 +1038,9 @@ class ResultsPlayer(Viewer):
             window=self.sequence.state.get('window_mask')
             binding=self.sequence.state.get('footwear_binding_applied_mask')
             refined=self.sequence.state.get('body_refinement_window_mask')
-            if binding is not None:
+            if domain:
+                imgui.text_wrapped(self.catalog.config['body_scope_label'])
+            elif binding is not None:
                 imgui.text_wrapped(self.catalog.config.get('footwear_scope_label','装备配准作用范围按保存的 mask 显示。'))
                 imgui.text_colored('本帧装备：共享穿合绑定已作用' if bool(binding[f]) else '本帧装备：沿用保存的参考几何',1.,.78,.32)
                 if refined is not None:
@@ -987,7 +1062,25 @@ class ResultsPlayer(Viewer):
                 else:imgui.text_colored('本帧：段外保存参考，未参与本轮优化',1.,.7,.35)
                 imgui.text_wrapped(self.catalog.config.get('body_scope_label','保存时间轴用于对照；本轮只优化标记窗口，整节目人体尚未完成。'))
             else:imgui.text('本帧：历史保存候选，未参与本轮全身优化')
-            imgui.text('原片时间：%06.3f 秒  |  PTS %d'%(seconds,self.catalog.pts[f]))
+            if domain:
+                packet=self.catalog.packet
+                actual=packet['motion_ns'][f]*1e-9
+                scope = self.catalog.config.get('motion_window')
+                if scope:
+                    imgui.text('节目时间 %.3f 秒'%((int(packet['motion_ns'][f])-scope['origin_ns'])*1e-9))
+                if scope and packet['motion_ns'][f] < scope['first_fitted_ns']:
+                    imgui.text_colored('开场推断与衔接段，仅用于回放',1.,.78,.32)
+                elif packet['source_frame'][f] < 0:
+                    imgui.text_colored('动作 %.3f 秒   切镜间求解样本，无原片曝光'%actual,1.,.78,.32)
+                else:
+                    num,den=packet['source_time_base']
+                    pts=int(packet['source_pts'][f])
+                    source=pts*num/den
+                    imgui.text('原片 %02d:%06.3f  F%d  PTS %d'%(int(source//60),source%60,
+                                                             packet['source_frame'][f],pts))
+                    imgui.text('动作 %.3f 秒   %s   延迟 %d ms'%(actual,packet['source_shot'][f],packet['delay_ms'][f]))
+            else:
+                imgui.text('原片时间：%06.3f 秒  |  PTS %d'%(seconds,self.catalog.pts[f]))
             imgui.text('当前片段帧：%d / %d'%(f+1,len(self.catalog.pts)))
             if self.trajectory_reference == 'com':
                 if self.tracking_points is None:
@@ -997,8 +1090,9 @@ class ResultsPlayer(Viewer):
                     velocity = self.com_velocity[f]
                     imgui.text('估算 COM XYZ：%.3f / %.3f / %.3f 条件米' % tuple(position))
                     imgui.text('COM 速率：%.3f 条件米/秒' % np.linalg.norm(velocity))
-                    imgui.text('水平 %.3f | 竖直 %+.3f（按源时钟差分）' %
-                               (np.linalg.norm(velocity[:2]), velocity[2]))
+                    velocity_source='按动作时钟求导' if domain else '按源时钟差分'
+                    imgui.text('水平 %.3f | 竖直 %+.3f（%s）' %
+                               (np.linalg.norm(velocity[:2]), velocity[2],velocity_source))
             if self.source_navigation:
                 labels=[row['label'] for row in self.source_navigation]
                 changed,selected=imgui.combo('摄影切镜',self.source_navigation_index,labels)
@@ -1026,7 +1120,7 @@ class ResultsPlayer(Viewer):
                     if episode['start_frame']<=j<=episode['end_frame'] and self.catalog.pts[j]==worst:
                         imgui.same_line()
                         if imgui.button('最差曝光'):self.seek(j)
-                imgui.text('动作原片区间 %.2f–%.2f 秒'%(self.catalog.seconds[episode['start_frame']],self.catalog.seconds[episode['end_frame']]))
+                imgui.text('%s区间 %.2f–%.2f 秒'%(clock_name,self.catalog.seconds[episode['start_frame']],self.catalog.seconds[episode['end_frame']]))
                 if episode.get('reason_zh'):imgui.text_wrapped(episode['reason_zh'])
             s=self.sequence.state
             if self.blade_review is not None:
@@ -1210,8 +1304,10 @@ def main():
     parser.add_argument('--variant');parser.add_argument('--fresh',action='store_true')
     parser.add_argument('--registered-parameter-sha256', help='Open the checksum-bound programme replay with shared presentation defaults')
     parser.add_argument('--registered-mesh', type=Path, help='Exact reviewed mesh named by the selected programme registration')
-    parser.add_argument('--check', action='store_true', help='Read and verify the saved replay and report its footwear route without opening a window')
-    parser.add_argument('--self-check',action='store_true',help='Verify this application against its own rendered frames; exits after checks')
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument('--check', action='store_true', help='Verify the saved replay, navigation and footwear without opening a window')
+    checks.add_argument('--self-check',action='store_true',help='Verify this application against its own rendered frames; exits after checks')
+    checks.add_argument('--benchmark', action='store_true', help='Measure playback, idle pause, minimize and restore in a temporary viewer session')
     args=parser.parse_args()
     catalog=ResultCatalog(args.project,args.data_root,args.config,profile=args.event_profile)
     catalog.registered_mesh = args.registered_mesh
@@ -1222,15 +1318,25 @@ def main():
         check_replay(catalog, variant)
         return
     selected = variant['id'] if args.registered_parameter_sha256 else args.variant
-    player=ResultsPlayer(catalog,selected,restore=not args.fresh)
+    benchmark = None
+    if args.benchmark:
+        from .benchmark import PlaybackBenchmark
+        # Keep the user's last frame, camera and ImGui layout intact.
+        catalog.session_root /= 'benchmark'
+        catalog.session_root.mkdir(exist_ok=True)
+        benchmark = PlaybackBenchmark(catalog.session_root)
+    player=ResultsPlayer(catalog,selected,restore=not (args.fresh or args.benchmark))
     player._announce_first_frame = True
     if args.self_check:
         from .verify import PlayerVerification
         player.verification=PlayerVerification(catalog)
-    player.run()
+    player.run(benchmark=benchmark)
 
 
 def check_replay(catalog, variant):
+    # Use the same strict native timestamp checks as ResultsPlayer.__init__.
+    cuts = catalog.navigation_points()
+    events = catalog.navigation_points('events')
     sequence = CachedSequence.from_variant(catalog, variant)
     state = sequence.state
     np.testing.assert_array_equal(state['pts'], catalog.pts)
@@ -1258,8 +1364,14 @@ def check_replay(catalog, variant):
     missing = sorted(required.difference(components.get('lower_parts', ())))
     complete = bool(components.get('upper_faces', 0)) and not missing
     has_detail = components.get('cavity_faces', 0) > 0 and components.get('samples_per_edge', 0) > 1
+    if catalog.config.get('clock_domain'):
+        from .layered import check_layered
+        if not (complete and has_detail):
+            raise ValueError('Incomplete saved skates in layered playback')
+        components.update(check_layered(catalog, variant, sequence))
     print(json.dumps(dict(variant=variant['id'], parameter_sha256=variant.get('parameter_sha256'),
         frames=len(catalog.pts), first_pts=int(catalog.pts[0]), last_pts=int(catalog.pts[-1]),
+        navigation_cuts=len(cuts), navigation_events=len(events),
         trajectory_reference=catalog.config.get('trajectory_reference','pelvis'),
         footwear=route, complete_skates=complete, has_cavity_and_dual_edges=has_detail,
         missing_lower_parts=missing, **components), ensure_ascii=False), flush=True)

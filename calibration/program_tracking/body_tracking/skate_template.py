@@ -55,6 +55,19 @@ class SkateParameters:
     fore_brace_lower_fraction: float = .55
     fore_brace_width_fraction: float = 0.
 
+    @classmethod
+    def from_registration(cls, geom):
+        """Read a metric programme registration without silently resetting measured post positions."""
+        kw = {k[:-3] + "_m": float(v) * .001 for k, v in geom.items()
+              if k.endswith("_mm") and k[:-3] + "_m" in cls.__dataclass_fields__}
+        if "main_rocker_ft" in geom:
+            kw["main_rocker_m"] = float(geom["main_rocker_ft"]) * FT
+        for name in ("rear_post", "front_post", "front_nose_post"):
+            if name + "_pct" in geom:
+                for end in ("upper", "lower"):
+                    kw[name + "_" + end + "_fraction"] = float(geom[name + "_pct"]) / 100.
+        return cls(**kw).validate()
+
     def validate(self):
         a = asdict(self)
         if not all(np.isfinite(v) for v in a.values()):
@@ -405,3 +418,35 @@ if __name__=="__main__":
     args=parser.parse_args()
     result=export_template(args.output,SkateParameters(main_rocker_m=args.main_rocker_ft*FT))
     print(json.dumps(dict(vertices=len(result["vertices"]),faces=len(result["faces"]),parts=list(result["part_ranges"]),exact_arcs=len(result["contact_arcs"]))))
+
+
+def edge_tangent(template, rotation):
+    """Lowest mounted edge or tooth and its horizontal tangent, in SI units.
+
+    Inputs are (...,3,3) matrices from the boot to the world. The full solid
+    still needs a separate penetration check. A tooth has no unique runner
+    tangent, so we return the neighbouring heading and an explicit pick flag.
+    """
+    rotation = np.asarray(rotation, float)
+    if rotation.shape[-2:] != (3, 3) or not np.isfinite(rotation).all():
+        raise ValueError('Expected finite rigid boot orientations')
+    up = rotation[..., 2, :]
+    tilt = np.arctan2(-up[..., 0], up[..., 2])
+    grid = []
+    for arc in template['contact_arcs']:
+        phi = tilt.clip(arc['theta_start_rad'], arc['theta_end_rad'])
+        grid.append(arc['center'] + arc['radius_m'] * (
+            np.cos(phi)[..., None] * arc['axis_cos'] +
+            np.sin(phi)[..., None] * arc['axis_sin']))
+    n_arcs = len(grid)
+    pts = np.stack(grid, axis=-2)
+    tips = next(g['points'] for g in template['contact_point_groups'] if g['id'] == 'tooth_tips')
+    pts = np.concatenate([pts, np.broadcast_to(tips, (*up.shape[:-1], *np.shape(tips)))], axis=-2)
+    where = np.argmin((pts*up[..., None, :]).sum(-1), -1)
+    point = np.take_along_axis(pts, where[..., None, None], axis=-2)[..., 0, :]
+    # Horizontal intersection of the blade plane and the ice. Using the
+    # projected long axis alone is biased for an edged, pitched blade.
+    tangent = np.stack([rotation[..., 1, 1], -rotation[..., 0, 1]], -1)
+    tangent /= np.linalg.norm(tangent, axis=-1, keepdims=True).clip(1.e-10)
+    return point, tangent, where >= n_arcs
+

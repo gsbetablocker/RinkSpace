@@ -9,6 +9,7 @@ import time
 
 import numpy as np
 
+from rinkspace import ptz_storage
 from rinkspace.storage import AssetStore
 from .ptz_geometry import field, ground, residuals, union
 from .ptz_inputs import cameras, digest, plan, read, require
@@ -129,6 +130,7 @@ def run(args):
     else:
         require(args.stage in ("geometry", "all"), "geometry pass required first")
         out.mkdir(parents=True)
+        ptz_storage.ensure_compressed_dir(out)
         save_json(manifest, dict(job=digest(args.job), source=str(args.job.resolve())))
     items = [(w, out / w["programme"] / w["shot"]) for w in tasks]
     require(all(d.resolve().is_relative_to(out) for _, d in items), "invalid output path")

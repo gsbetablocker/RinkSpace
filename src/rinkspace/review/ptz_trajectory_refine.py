@@ -1,8 +1,9 @@
-"""Audit, refine and render full-programme continuous PTZ trajectories and sweep readouts."""
+"""Audit, refine and render full-programme continuous PTZ trajectories and physical mounts."""
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import replace
+import gc
 from pathlib import Path
 import shutil
 
@@ -15,11 +16,13 @@ from . import (
     ptz_pixels as pixels,
     ptz_reconstruction as overlay,
     ptz_replay as replay,
+    ptz_supplement as supp,
 )
 from .ptz_audit import save_json
 from .ptz_geometry import house_centers, residuals
 from .ptz_inputs import checked, digest, frames, read, require
 from .ptz_report import csv_file
+from .. import ptz_storage
 from ..session import (
     ptz_motion_fit as mfit,
     ptz_motion_recovery as fit,
@@ -171,11 +174,10 @@ def prepare_tracks_and_sites(args, w: dict, info: dict, dest: Path, ref_root: Pa
                 if cand.exists():
                     with np.load(cand) as s:
                         if np.array_equal(s["pts"], all_pts) and np.array_equal(s["shot"], all_shots):
-                            shutil.copyfile(cand, sites_path)
+                            ptz_storage.link_or_copy(cand, sites_path, replace=True)
                             copied = True
                             break
             if not copied:
-                # Fallback: fixed rink-origin ice probe when no prior body motion file is supplied
                 save_arrays(
                     sites_path,
                     pts=all_pts,
@@ -212,7 +214,7 @@ def prepare_tracks_and_sites(args, w: dict, info: dict, dest: Path, ref_root: Pa
                         and str(tr["procedure"]) == "zero-lk-blind-template-v1"
                         and np.array_equal(tr["pts"], c_ref.pts)
                     ):
-                        shutil.copyfile(cand, dst_tr)
+                        ptz_storage.link_or_copy(cand, dst_tr, replace=True)
                         found = True
                         break
         if not found:
@@ -226,6 +228,80 @@ def prepare_tracks_and_sites(args, w: dict, info: dict, dest: Path, ref_root: Pa
             ]
             for fut in as_completed(futures):
                 print(info["programme"], "tracks", *fut.result(), flush=True)
+
+
+def _supplement_worker(w: dict, k: str, cam_ref, pkt_path: Path) -> dict:
+    cv2.setNumThreads(1)
+    f = fit.field(w)
+    f.core.motion_projection_threads = 1
+    return supp.supplement_shot_packet(w, k, f, cam_ref, pkt_path)
+
+
+def prepare_supplemented_packets(args, w: dict, info: dict, dest: Path, ref_cams: dict) -> Path:
+    """Build or reuse augmented packets with near-side board.top, goal lines, wide stripes and lane edges."""
+    pkt_dir = dest / "packets"
+    pkt_dir.mkdir(parents=True, exist_ok=True)
+    cache_roots = _candidate_cache_roots(w, w["ref_root"], dest)
+    missing = []
+    for k in sorted(w["shots"], key=lambda s: -len(ref_cams[s][0].pts)):
+        dst_pkt = pkt_dir / f"{k}_final_data.npz"
+        if not dst_pkt.exists():
+            orig_sha = digest(w["out"] / f"{k}_final_data.npz")
+            for rdir in cache_roots:
+                cand = rdir / "packets" / f"{k}_final_data.npz"
+                if cand.exists():
+                    with np.load(cand) as zc:
+                        if (
+                            "base_packet_sha256" in zc
+                            and str(zc["base_packet_sha256"]) == orig_sha
+                            and str(zc["source_sha256"]) == w["source_sha256"]
+                            and str(zc["field_sha256"]) == w["field"]
+                            and int(zc["supplement_version"]) == supp.SUPPLEMENT_VERSION
+                        ):
+                            ptz_storage.link_or_copy(cand, dst_pkt, replace=True)
+                            print(info["programme"], "packet", k, f"added={int(zc['supplement_added'])}", "reused=True", flush=True)
+                            break
+        if not dst_pkt.exists():
+            missing.append(k)
+        else:
+            with np.load(dst_pkt) as zd:
+                if not (
+                    "base_packet_sha256" in zd
+                    and str(zd["base_packet_sha256"]) == digest(w["out"] / f"{k}_final_data.npz")
+                    and str(zd["source_sha256"]) == w["source_sha256"]
+                    and str(zd["field_sha256"]) == w["field"]
+                    and int(zd["supplement_version"]) == supp.SUPPLEMENT_VERSION
+                ):
+                    missing.append(k)
+    if missing:
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            futures = [
+                pool.submit(_supplement_worker, w, k, ref_cams[k][0], pkt_dir / f"{k}_final_data.npz")
+                for k in missing
+            ]
+            for fut in as_completed(futures):
+                res = fut.result()
+                print(info["programme"], "packet", res["shot"], f"added={res['added']}", f"reused={res['reused']}", flush=True)
+    return pkt_dir
+
+
+def _augment_reference_state(f, c_ref, z_ref: dict, a_pkt: dict, n_base: int, pkt_sha: str) -> dict:
+    """Extend z_ref residual arrays onto supplemented observations while preserving original baseline rows."""
+    n_total = len(a_pkt["frame"])
+    if str(z_ref.get("data_sha256", "")) == pkt_sha and len(z_ref["station"]) == n_total:
+        return dict(z_ref, data_sha256=pkt_sha)
+    st_aug = np.empty(n_total, dtype=float)
+    st_aug[:n_base] = z_ref["station"][:n_base]
+    if n_total > n_base:
+        sub_add = {
+            key: a_pkt[key][n_base:]
+            for key in a_pkt
+            if isinstance(a_pkt[key], np.ndarray) and a_pkt[key].ndim > 0 and len(a_pkt[key]) == n_total
+        }
+        r_add = residuals(f, sub_add, c_ref, init=sub_add["station"], guard_print=True)
+        st_aug[n_base:] = np.where(np.isfinite(r_add["s"]), r_add["s"], sub_add["station"])
+    rep_aug = fit.station_replay(f, a_pkt, c_ref, st_aug)
+    return dict(z_ref, data_sha256=pkt_sha, **rep_aug)
 
 
 def projection_summary(before: np.ndarray, after: np.ndarray) -> dict:
@@ -274,12 +350,21 @@ def _evaluate_window_candidate(
         return "invalid_pose", None, {}
 
     obs_in = win[a["frame"]]
-    rep_in = fit.station_replay(
-        f,
-        {key: a[key][obs_in] for key in a if isinstance(a[key], np.ndarray) and a[key].ndim > 0 and len(a[key]) == len(a["frame"])},
-        cam_cand,
-        z_cur["station"][obs_in],
-    )
+    sub_in = {
+        key: a[key][obs_in]
+        for key in a
+        if isinstance(a[key], np.ndarray) and a[key].ndim > 0 and len(a[key]) == len(a["frame"])
+    }
+    st_init_in = z_cur["station"][obs_in]
+    if obs_in.any():
+        r_slide = residuals(f, sub_in, cam_cand, init=st_init_in, guard_print=True)
+        st_in = np.where(np.isfinite(r_slide["s"]), r_slide["s"], st_init_in)
+        is_spot_in = house_centers(f)[sub_in["path"]]
+        if is_spot_in.any():
+            st_in[is_spot_in] = st_init_in[is_spot_in]
+        rep_in = fit.station_replay(f, sub_in, cam_cand, st_in)
+    else:
+        rep_in = fit.station_replay(f, sub_in, cam_cand, st_init_in)
 
     # Verify strict boundary invariance right outside the window
     ring_out = maximum_filter1d(win, 7) & (~win)
@@ -299,7 +384,6 @@ def _evaluate_window_candidate(
     sub_tr, sub_flags = gm.local_tracks(tr, base_stub, eval_mask)
     cand_motion, _ = gm.motion_metrics(f, cam_cand, sub_tr, centre, inv, sub_flags)
 
-    # Also evaluate nmin=6 single-step angular flow so tight close-ups with 6..11 pairs are checked
     idx_sub, uv_sub = fit.consensus(sub_tr)
     _, ang6_cur, _, _, _ = gm.intervals(f, cam_cur, idx_sub, uv_sub, 1, 6, sub_flags[0])
     _, ang6_cand, _, _, _ = gm.intervals(f, cam_cand, idx_sub, uv_sub, 1, 6, sub_flags[0])
@@ -342,19 +426,88 @@ def _evaluate_window_candidate(
         if cnt3_b > 0 and float(np.max(two_a[same_two])) > max(2.95, float(np.max(two_b[same_two])) + 0.05):
             return "introduced_two_step_alarm", None, diag
 
-    if ang_pair["after"] > ang_pair["before"] + 0.01 or ang_pair["max_after"] > max(1.38, ang_pair["max_before"] + 0.02):
+    clean_in = clean_mask[obs_in]
+    med_b = med_a = p85_b = p85_a = hp85_b = hp85_a = vp85_b = vp85_a = gp_p85_b = gp_p85_a = 1.0
+    material_improved = False
+    if clean_in.any():
+        err_b = np.abs(z_cur["err"][obs_in][clean_in])
+        err_a = np.abs(rep_in["err"][clean_in])
+        med_b, p85_b = map(float, np.percentile(err_b, [50, 85]))
+        med_a, p85_a = map(float, np.percentile(err_a, [50, 85]))
+        norm_cl = sub_in["normal"][clean_in]
+        fix_cl = sub_in["fixed"][clean_in]
+        h_mask = (np.abs(norm_cl[:, 0]) >= 0.45) | fix_cl
+        v_mask = (np.abs(norm_cl[:, 1]) >= 0.45) | fix_cl
+        if int(h_mask.sum()) >= 4:
+            hp85_b = float(np.percentile(err_b[h_mask], 85))
+            hp85_a = float(np.percentile(err_a[h_mask], 85))
+        else:
+            hp85_b, hp85_a = p85_b, p85_a
+        if int(v_mask.sum()) >= 6:
+            vp85_b = float(np.percentile(err_b[v_mask], 85))
+            vp85_a = float(np.percentile(err_a[v_mask], 85))
+        else:
+            vp85_b, vp85_a = p85_b, p85_a
+        n_win = int(win.sum())
+        win_map = np.cumsum(win) - 1
+        sub_win_b = dict(
+            frame=win_map[sub_in["frame"]],
+            path=sub_in["path"],
+            normal=sub_in["normal"],
+            fixed=sub_in["fixed"],
+        )
+        _, gp_arr_b, _, _ = trf._material_discrepancy_stats(
+            n_win, sub_win_b, dict(err=z_cur["err"][obs_in]), f, clean_in
+        )
+        sub_win_a = dict(sub_win_b, normal=rep_in["normal"])
+        _, gp_arr_a, _, _ = trf._material_discrepancy_stats(
+            n_win, sub_win_a, rep_in, f, clean_in
+        )
+        has_gp = (gp_arr_b > 0.0) | (gp_arr_a > 0.0)
+        gp_p85_b = float(np.percentile(gp_arr_b[has_gp], 85)) if has_gp.any() else p85_b
+        gp_p85_a = float(np.percentile(gp_arr_a[has_gp], 85)) if has_gp.any() else p85_a
+        diag.update(
+            clean_med_before=med_b,
+            clean_med_after=med_a,
+            clean_p85_before=p85_b,
+            clean_p85_after=p85_a,
+            horiz_p85_before=hp85_b,
+            horiz_p85_after=hp85_a,
+            vert_p85_before=vp85_b,
+            vert_p85_after=vp85_a,
+            group_peak_p85_before=gp_p85_b,
+            group_peak_p85_after=gp_p85_a,
+        )
+        material_improved = (
+            (p85_b >= 3.1 and p85_a <= 0.86 * p85_b and p85_b - p85_a >= 0.70)
+            or (med_b >= 1.75 and med_a <= 0.86 * med_b and med_b - med_a >= 0.32)
+            or (int(h_mask.sum()) >= 4 and hp85_b >= 3.1 and hp85_a <= 0.84 * hp85_b and hp85_b - hp85_a >= 0.75)
+            or (int(v_mask.sum()) >= 6 and vp85_b >= 3.3 and vp85_a <= 0.84 * vp85_b and vp85_b - vp85_a >= 0.80)
+            or (gp_p85_b >= 4.0 and gp_p85_a <= 0.84 * gp_p85_b and gp_p85_b - gp_p85_a >= 0.85)
+            or (
+                eq_pair.get("n", 0) >= 12
+                and eq_pair["before"] >= 14.0
+                and eq_pair["after"] <= 0.86 * eq_pair["before"]
+                and eq_pair["before"] - eq_pair["after"] >= 2.2
+            )
+        )
+
+    ang_tol = 0.055 if material_improved else 0.012
+    ang_ceil = max(ang_pair["before"] + ang_tol, 0.62 if material_improved else 0.0)
+    max_ang_lim = max(1.38, 0.78 * ang_pair["max_before"]) if ang_pair["max_before"] >= 1.50 else max(1.38, ang_pair["max_before"] + 0.03)
+    if ang_pair["after"] > ang_ceil or ang_pair["max_after"] > max_ang_lim:
         return "angular_regression", None, diag
-    if two_pair["n"] and two_pair["after"] > two_pair["before"] + 0.04 and ang_pair["max_before"] < 3.0:
+    two_tol = 0.095 if material_improved else 0.04
+    if two_pair["n"] and two_pair["after"] > max(two_pair["before"] + two_tol, 1.05 if material_improved else 0.0) and ang_pair["max_before"] < 3.0:
         return "two_step_regression", None, diag
 
-    # Check genuine kinematic improvement
-    improved = (
+    kinematic_improved = (
         (ang_pair["max_before"] >= 1.42 and ang_pair["max_after"] <= ang_pair["max_before"] - 0.18)
         or (ang_pair["after"] <= 0.92 * ang_pair["before"] and ang_pair["before"] - ang_pair["after"] >= 0.04)
         or (two_pair["n"] and two_pair["after"] <= 0.90 * two_pair["before"] and two_pair["before"] - two_pair["after"] >= 0.08)
         or (loc_pair["n"] and loc_pair["after"] <= 0.88 * loc_pair["before"] and loc_pair["before"] - loc_pair["after"] >= 1.8)
     )
-    if not improved:
+    if not (kinematic_improved or material_improved):
         return "insufficient_gain", None, diag
 
     loc_px_cur = np.hypot(cur_motion["local_x"], cur_motion["local_y"])
@@ -365,37 +518,40 @@ def _evaluate_window_candidate(
         or (loc_pair["n"] and loc_pair["max_before"] >= 32.0 and max_loc_px >= 1.45)
     )
 
-    if not severe:
+    if eq_pair.get("n") and eq_pair["after"] > max(eq_pair["before"] * 1.16, eq_pair["before"] + 3.5):
+        return "static_ice_regression", None, diag
+    if near_pair.get("n") and near_pair["after"] > max(near_pair["before"] * 1.16, near_pair["before"] + 4.0):
+        return "nearby_ice_regression", None, diag
+    if not severe and not material_improved:
         if eq_pair.get("n") and eq_pair["after"] > max(eq_pair["before"] * 1.08, eq_pair["before"] + 3.0):
             return "static_ice_guard", None, diag
         if near_pair.get("n") and near_pair["after"] > max(near_pair["before"] * 1.06, near_pair["before"] + 3.0):
             return "nearby_ice_guard", None, diag
 
-    clean_in = clean_mask[obs_in]
     if clean_in.any():
-        err_b = np.abs(z_cur["err"][obs_in][clean_in])
-        err_a = np.abs(rep_in["err"][clean_in])
-        med_b, p85_b = map(float, np.percentile(err_b, [50, 85]))
-        med_a, p85_a = map(float, np.percentile(err_a, [50, 85]))
-        diag.update(clean_med_before=med_b, clean_med_after=med_a, clean_p85_before=p85_b, clean_p85_after=p85_a)
         if severe:
             if med_a > max(2.15, med_b + 0.45) or p85_a > max(6.80, p85_b + 2.50):
                 return "material_drift", None, diag
+        elif material_improved:
+            if med_a > max(2.05, med_b + 0.25) or p85_a > max(5.60, p85_b + 0.40):
+                return "material_axis_conflict", None, diag
         else:
             if med_a > med_b + 0.12 or p85_a > p85_b + 0.25:
                 return "mild_material_guard", None, diag
-    else:
-        p85_b = p85_a = 1.0
 
     def _rat(rec):
         return rec["after"] / max(rec["before"], 1.0e-6) if rec.get("n") else 1.0
 
+    alarm_pen = 0.25 * (ang_pair["after_15"] / max(1, ang_pair["before_15"])) if ang_pair.get("before_15", 0) else 0.0
     diag["score"] = (
-        0.42 * _rat(ang_pair)
-        + 0.22 * _rat(two_pair)
-        + 0.18 * _rat(loc_pair)
-        + 0.10 * _rat(eq_pair)
-        + 0.08 * (p85_a / max(1.0, p85_b))
+        0.26 * _rat(ang_pair)
+        + 0.14 * _rat(two_pair)
+        + 0.12 * _rat(loc_pair)
+        + 0.14 * _rat(eq_pair)
+        + 0.12 * (p85_a / max(1.0, p85_b))
+        + 0.10 * (hp85_a / max(1.0, hp85_b))
+        + 0.12 * (gp_p85_a / max(1.0, gp_p85_b))
+        + alarm_pen
     )
     return "accepted", rep_in, diag
 
@@ -407,12 +563,25 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
     f = fit.field(w)
     f.core.motion_projection_threads = 1
 
-    c_ref, z_ref, sol_path = ref_tuple
-    raw_path = w["out"] / f"{k}_final_data.npz"
-    a = replay.arrays(raw_path)
+    c_ref, z_ref_raw, sol_path = ref_tuple
+    orig_raw_path = w["out"] / f"{k}_final_data.npz"
+    pkt_path = w.get("packet_dir", w["out"]) / f"{k}_final_data.npz"
+    pkt_sha = digest(pkt_path)
+    a = replay.arrays(pkt_path)
+    n_base = int(len(replay.arrays(orig_raw_path)["frame"]))
     tr = replay.arrays(dest / "tracks" / f"{k}.npz")
+    orig_raw_sha = digest(orig_raw_path)
+    valid_ref_shas = {orig_raw_sha, pkt_sha}
+    ref_pkt_path = w["ref_root"] / "packets" / f"{k}_final_data.npz"
+    if ref_pkt_path.is_file():
+        with np.load(ref_pkt_path) as z_rp:
+            if "base_packet_sha256" in z_rp and str(z_rp["base_packet_sha256"]) == orig_raw_sha:
+                valid_ref_shas.add(digest(ref_pkt_path))
     require(
-        str(z_ref["data_sha256"]) == digest(raw_path) == item["data"]
+        orig_raw_sha == item["data"]
+        and str(z_ref_raw["data_sha256"]) in valid_ref_shas
+        and len(z_ref_raw["station"]) >= n_base
+        and (pkt_path == orig_raw_path or str(a.get("base_packet_sha256", "")) == orig_raw_sha)
         and np.all(a["keep"])
         and str(a["source_sha256"]) == w["source_sha256"] == str(tr["source"])
         and str(a["field_sha256"]) == w["field"]
@@ -421,8 +590,9 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
         and np.array_equal(tr["pts"], c_ref.pts),
         f"provenance check failed on {k}",
     )
+    z_ref = _augment_reference_state(f, c_ref, z_ref_raw, a, n_base, pkt_sha)
 
-    # 1. Exact baseline metrics on the input ground-reference camera
+    # 1. Exact baseline metrics on the input ground-reference camera over the full supplemented packet
     orig_middle = gm.projection_checks(w, f, c_ref, a, z_ref)
     sites = replay.arrays(dest / "sites.npz")
     centre, inv = gm.closest(dict(w, key=k), f, c_ref, sites)
@@ -482,6 +652,7 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
         if windows:
             b_base, mag, _ = mfit.chart(c_cur, fine=True)
             accum_delta = np.zeros_like(b_base.ctrl)
+            merged_stations = z_cur["station"].copy()
             win_union = np.zeros(n, dtype=bool)
             fl_raw, cnt_raw = fit.flow_summary(f, c_cur, idx, pairs)
             for w_idx, win in enumerate(windows):
@@ -502,9 +673,9 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
                 max_lmm = float(np.nanmax(lmm_win)) if np.isfinite(lmm_win).any() else 0.0
                 win_severe = max_a >= 1.50 or max_t >= 2.45 or (max_lmm >= 32.0 and max_lpx >= 1.45)
                 profiles = (
-                    ((28.0, 0.12), (28.0, 0.28), (24.0, 0.55), (22.0, 0.95))
+                    ((28.0, 0.16), (26.0, 0.45), (24.0, 1.05), (20.0, 2.05))
                     if win_severe
-                    else ((24.0, 0.55), (22.0, 0.95), (18.0, 1.60))
+                    else ((26.0, 0.45), (24.0, 1.05), (20.0, 2.15), (17.0, 3.10))
                 )
                 best = None
                 for fg, mg in profiles:
@@ -518,11 +689,12 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
                     )
                     ev["trials"].append(dict(flow_gain=fg, mat_gain=mg, verdict=verdict, **diag))
                     if verdict == "accepted" and (best is None or diag["score"] < best[0]):
-                        best = (diag["score"], ctrl_try - b_base.ctrl, fg, mg, diag)
+                        best = (diag["score"], ctrl_try - b_base.ctrl, fg, mg, diag, rep_in["station"])
                 if best is not None:
                     require(not np.any(win_union & win), f"overlapping windows on {k}")
                     win_union |= win
                     accum_delta += best[1]
+                    merged_stations[win[a["frame"]]] = best[5]
                     ev["disposition"] = "accepted"
                     ev["selected"] = dict(flow_gain=best[2], mat_gain=best[3], score=best[0])
                 else:
@@ -531,7 +703,7 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
 
             if win_union.any():
                 c_next = replace(b_base, ctrl=b_base.ctrl + accum_delta)
-                rep_all = fit.station_replay(f, a, c_next, z_cur["station"])
+                rep_all = fit.station_replay(f, a, c_next, merged_stations)
                 if not mount_recalibrated:
                     off = ~win_union[a["frame"]]
                     require(
@@ -541,6 +713,7 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
                 c_cur = c_next
                 z_cur = dict(
                     z_cur,
+                    data_sha256=pkt_sha,
                     ctrl=c_cur.ctrl,
                     first=c_cur.first,
                     dt=c_cur.dt,
@@ -554,6 +727,7 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
     if modified:
         z_save = dict(
             z_cur,
+            data_sha256=pkt_sha,
             rig=c_cur.rig,
             ctrl=c_cur.ctrl,
             first=c_cur.first,
@@ -566,9 +740,23 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
         c_final = fit.replace_camera(sol_out)
         z_final = replay.arrays(sol_out)
         touched = int(active.sum())
+    elif len(a["frame"]) != len(z_ref_raw["err"]) or str(z_ref_raw["data_sha256"]) != pkt_sha:
+        # Preserve exact c_ref camera spline while binding the supplemented packet for replay and overlay rendering
+        z_save = dict(
+            z_ref,
+            data_sha256=pkt_sha,
+            parent_sha256=digest(sol_path),
+            refit_pts=np.empty(0, dtype=c_ref.pts.dtype),
+        )
+        save_arrays(sol_out, **z_save)
+        save_arrays(dest / "checked" / f"{k}.npz", **z_save)
+        c_final = c_ref
+        z_final = replay.arrays(sol_out)
+        touched = 0
     else:
-        shutil.copyfile(sol_path, sol_out)
-        require(digest(sol_out) == digest(sol_path), f"unchanged copy digest mismatch on {k}")
+        mode = ptz_storage.link_or_copy(sol_path, sol_out, replace=True, verify=True)
+        if mode != "hardlink":
+            require(digest(sol_out) == digest(sol_path), f"unchanged copy digest mismatch on {k}")
         c_final, z_final = c_ref, z_ref
         touched = 0
 
@@ -605,6 +793,7 @@ def refine_shot_worker(w: dict, k: str, item: dict, ref_tuple: tuple, mount_init
         frames=n,
         intervals=n - 1,
         observations=len(a["frame"]),
+        supplement_added=len(a["frame"]) - n_base,
         active=int(active.sum()),
         touched=touched,
         windows_tested=len(events),
@@ -655,7 +844,6 @@ def assemble_and_report(w: dict, dest: Path, ref_export: Path, recalibrated: dic
         )
     csv_file(dest / "shots.csv", records)
 
-    # Build metrics.csv, cuts.csv, exposures.csv matching ptz_ground_motion format
     before, after, rows, metrics = {}, {}, [], []
     sites = replay.arrays(dest / "sites.npz")
     names = list(w["shots"])
@@ -708,7 +896,7 @@ def assemble_and_report(w: dict, dest: Path, ref_export: Path, recalibrated: dic
     totals = {
         name: sum(row[name] for row in records)
         for name in (
-            "observations", "good", "new_crossings", "recovered",
+            "observations", "supplement_added", "good", "new_crossings", "recovered",
             "active", "touched", "support_changes", "frames", "intervals",
         )
     }
@@ -738,7 +926,7 @@ def assemble_and_report(w: dict, dest: Path, ref_export: Path, recalibrated: dic
 
 
 def _find_verified_overlay_chunk(w: dict, k: str, dest: Path, ref_root: Path, signature: dict) -> Path | None:
-    """Reuse an existing encoded shot chunk ONLY when camera, renderer, source and MP4 digests match."""
+    """Reuse an existing encoded shot chunk ONLY when camera, packet, renderer, source and MP4 digests match."""
     candidates = [
         (dest / "review" / f"{k}_overlay.mp4", dest / "checked" / f"{k}_movie.json"),
         (ref_root / "review" / f"{k}_overlay.mp4", ref_root / "review" / f"{k}_movie.json"),
@@ -748,6 +936,8 @@ def _find_verified_overlay_chunk(w: dict, k: str, dest: Path, ref_root: Path, si
             w["out"] / "motion_recovery/native02/evidence" / k / "movie.json",
         ),
     ]
+    for rdir in _candidate_cache_roots(w, ref_root, dest):
+        candidates.append((rdir / "review" / f"{k}_overlay.mp4", rdir / "checked" / f"{k}_movie.json"))
     for mp4_path, proof_path in candidates:
         if mp4_path.exists() and proof_path.exists():
             proof = read(proof_path)
@@ -760,10 +950,12 @@ def _render_shot_video_worker(job: dict, k: str, dest: Path, ref_root: Path) -> 
     cv2.setNumThreads(1)
     cam_path = dest / "solution" / f"{k}.npz"
     cam_sha = digest(cam_path)
+    pkt_path = job.get("packet_dir", job["out"]) / f"{k}_final_data.npz"
     chk_meta = read(dest / "checked" / f"{k}.json")["summary"]
     require(chk_meta["camera"] == cam_sha, f"unverified camera solution for {k}")
     signature = dict(
         camera=cam_sha,
+        packet=digest(pkt_path),
         renderer=digest(Path(overlay.__file__)),
         source=job["source_sha256"],
     )
@@ -803,7 +995,14 @@ def run_video(args, w: dict, dest: Path, ref_root: Path) -> int:
         and meta["scene"] == w["field"],
         "unverified trajectory-refine summary before video export",
     )
-    job = dict(w, solution=dest / "solution", review_dir=dest / "review", omit_centre=True)
+    pkt_dir = dest / "packets"
+    job = dict(
+        w,
+        packet_dir=pkt_dir if pkt_dir.is_dir() else w["out"],
+        solution=dest / "solution",
+        review_dir=dest / "review",
+        omit_centre=True,
+    )
     job["review_dir"].mkdir(exist_ok=True, parents=True)
     with ProcessPoolExecutor(max_workers=min(args.workers, 3)) as pool:
         tasks = {
@@ -830,11 +1029,29 @@ def run(args) -> int:
     if args.stage == "trajectory-video":
         return run_video(args, w, dest, ref_root)
 
-    require(not (dest / "solution").exists(), f"destination trial {dest} already contains solution/")
-    for sub in ("baseline", "checked", "solution", "tracks"):
+    require(not (dest / "summary.json").exists(), f"destination trial {dest} already contains summary.json")
+    for sub in ("baseline", "checked", "solution", "tracks", "packets"):
         (dest / sub).mkdir(parents=True, exist_ok=True)
 
     prepare_tracks_and_sites(args, w, info, dest, ref_root, ref_cams)
+    pkt_dir = prepare_supplemented_packets(args, w, info, dest, ref_cams)
+    w["packet_dir"] = pkt_dir
+
+    pending = []
+    for k in sorted(w["shots"], key=lambda s: -len(w["shots"][s]["pts"])):
+        sol_p = dest / "solution" / f"{k}.npz"
+        chk_j = dest / "checked" / f"{k}.json"
+        if (
+            sol_p.exists()
+            and chk_j.exists()
+            and (dest / "baseline" / f"{k}.npz").exists()
+            and (dest / "checked" / f"{k}.npz").exists()
+            and (dest / "checked" / f"{k}.metrics.npz").exists()
+            and read(chk_j)["summary"].get("camera") == digest(sol_p)
+        ):
+            print(info["programme"], k, "reused verified shot solution", flush=True)
+        else:
+            pending.append(k)
 
     f = fit.field(w)
     recalibrated = trf.calibrate_mount_sweeps(
@@ -842,24 +1059,29 @@ def run(args) -> int:
     )
     mount_inits = {}
     for m_val in recalibrated.values():
-        for k, cam_pair in m_val["cameras"].items():
-            mount_inits[k] = cam_pair
+        for k, cam_pair in m_val.pop("cameras", {}).items():
+            if k in pending:
+                mount_inits[k] = cam_pair
+    del f
+    gc.collect()
 
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        futures = [
-            pool.submit(refine_shot_worker, w, k, info["shots"][k], ref_cams[k], mount_inits.get(k))
-            for k in sorted(w["shots"], key=lambda s: -len(w["shots"][s]["pts"]))
-        ]
-        for fut in as_completed(futures):
-            res = fut.result()
-            print(
-                info["programme"],
-                res["shot"],
-                f"active={res['active']}/{res['frames']}",
-                f"wins={res['windows_accepted']}/{res['windows_tested']}",
-                f"mount_cal={res['mount_recalibrated']}",
-                flush=True,
-            )
+    if pending:
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            futures = [
+                pool.submit(refine_shot_worker, w, k, info["shots"][k], ref_cams[k], mount_inits.get(k))
+                for k in pending
+            ]
+            for fut in as_completed(futures):
+                res = fut.result()
+                print(
+                    info["programme"],
+                    res["shot"],
+                    f"active={res['active']}/{res['frames']}",
+                    f"wins={res['windows_accepted']}/{res['windows_tested']}",
+                    f"supp={res['supplement_added']}",
+                    f"mount_cal={res['mount_recalibrated']}",
+                    flush=True,
+                )
 
     assemble_and_report(w, dest, ref_export, recalibrated)
     return 0

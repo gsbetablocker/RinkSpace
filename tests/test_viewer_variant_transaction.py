@@ -199,6 +199,31 @@ class VariantTransactionTests(unittest.TestCase):
         self.path = Path(self.temp.name)
         (self.path / 'metadata.json').write_text('{}')
 
+    def test_replay_check_rejects_off_grid_event_before_loading_mesh(self):
+        import json
+        from rinkspace.viewer3d.data import ResultCatalog
+
+        tree = ast.parse(SOURCE.read_text(encoding='utf8'))
+        check = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'check_replay')
+        namespace = dict(CachedSequence=Mock())
+        exec(compile(ast.Module(body=[check], type_ignores=[]), str(SOURCE), 'exec'), namespace)
+        catalog = ResultCatalog.__new__(ResultCatalog)
+        catalog.config_path = self.path / 'viewer3d.json'
+        nav = self.path / 'navigation.json'
+        catalog.config = dict(source_navigation=str(nav))
+        catalog.assets = Mock()
+        catalog.assets.resolve.return_value = nav
+        for scale in (1, 1_000_000):
+            with self.subTest(scale=scale):
+                catalog.time_base = (1, 1000 * scale)
+                catalog.pts = np.array([1000, 1033, 1433, 1467], dtype=np.int64) * scale
+                nav.write_text(json.dumps(dict(schema='rinkspace.viewer-source-navigation.v1',
+                    time_base=catalog.time_base, cuts=[],
+                    events=[dict(label='review', start_pts=1000 * scale, end_pts=1440 * scale)])))
+                with self.assertRaisesRegex(ValueError, 'ordered native PTS range'):
+                    namespace['check_replay'](catalog, {})
+        namespace['CachedSequence'].from_variant.assert_not_called()
+
     def assert_switch_failure(self, fixture):
         with self.assertRaises(InjectedFailure) as caught:
             fixture.switch(fixture.player, 'new')

@@ -287,3 +287,107 @@ def fit(reg, out, parent, pose_file, tracks_file, holds_file, version, *, events
     with np.load(parent.parent/(parent.stem+'_phase.npz')) as z:phasor=dict(z)
     write_packet(parent.parent/(version+'_phase.npz'),**dict(phasor,phase=phase))
     return dest
+
+
+def mounted_reach(track, packet, records, interval, stance, *, close_read_mm,
+                  depth_shift=0., knot_time=.72, edge_angle=None):
+    """Estimate a held split directly from the revolving material reads.
+
+    Infer individual boot poses in the frame of the supporting foot without
+    imposing leg lengths, hip placement or wrist/grip constraints. The input
+    body supplies only smooth initial phase and a camera-depth prior. Use the
+    resulting separation to test how much extension a shaped skeleton needs.
+    """
+    from scipy.optimize import least_squares
+    from scipy.interpolate import CubicSpline
+    from .skate_template import build_skate, edge_tangent
+    from .programme_filmed_boot_fit import PROFILE_NAMES, filmed_parameters, filmed_material, optical_batch
+
+    mo = ProgrammeMotion.from_exposures(track,packet)
+    k, h = stance, 1-stance
+    axis = mo.motion_axis
+    left, right = map(int, interval)
+    g = np.arange(left,right+1)
+    t = mo.times[g]
+    body = mo(t)
+    sho = body['rotations'][:,7:9] @ packet['shoe_mount_basis']
+    phi = np.unwrap(np.arctan2(sho[:,k,1,0],sho[:,k,0,0]))
+    rate = gaussian_filter1d(np.gradient(phi,t), 2.5, mode='nearest')
+    phase = np.r_[0, np.cumsum(np.diff(t)*.5*(rate[:-1]+rate[1:]))]
+    phase += np.median(phi-phase)
+    center = gaussian_filter1d(body['com'][:,:2], 2., axis=0)
+    who = {(int(track.frame[i]), int(track.pts[i]), str(track.shot[i])): i
+           for i in np.flatnonzero((axis.row_to_state>=left)&(axis.row_to_state<=right))}
+    selected = []
+    for r in records:
+        key = (int(r['frame']),int(r['pts']),str(r['shot']))
+        if key in who:
+            selected.append((who[key],'LR'.index(r['side']),PROFILE_NAMES.index(r['point']),
+                             float(r['u']),float(r['v']),float(r['sigma_px'])))
+    data = np.asarray(selected)
+    row, foot, point = data[:,:3].astype(int).T
+    i = axis.row_to_state[row]-left
+    if min(np.bincount(foot,minlength=2)) < 10:
+        raise ValueError('Need material observations of both mounted skates')
+    mu = data[:,3:5]
+    sigma = np.hypot(data[:,5],2.2)
+    cam = track.c[row]
+    along = center[i]-cam[:,:2]
+    along /= np.linalg.norm(along,axis=1,keepdims=True)
+    across = np.stack([-along[:,1],along[:,0]],1)
+    par = filmed_parameters(json.loads(str(packet['assembly_registration_json'])))
+    template = build_skate(par)
+    mat = filmed_material(par,packet['skate_dimensions_m'][2])
+    for name,offset in close_read_mm.items():
+        mat[PROFILE_NAMES.index(name)] += np.asarray(offset)*.001
+    a = packet['shoe_anchor_local_m']
+    reverse = Rotation.from_euler('Z',-phase[:,None]).as_matrix()
+    off = body['joints'][:,7+k,:2] - center
+    orbit = np.median((reverse[:,:2,:2]@off[:,:,None])[:,:,0],axis=0)
+    rel = body['joints'][:,7+h] - body['joints'][:,7+k]
+    sep = np.median((reverse@rel[:,:,None])[:,:,0],axis=0)
+    turn = Rotation.from_matrix(reverse @ sho[:,h]).mean().as_matrix()
+    p0 = np.r_[0.,depth_shift,0.,orbit, .065,0.,sep, np.zeros(3)]
+    std = np.r_[.060, .20, .25, .07, .07, .054, .070, .15, .15, .15, .56, .56, .56]
+    if edge_angle is not None:
+        p0[5] = np.radians(edge_angle)
+        std[5] = np.radians(.28)
+    knots = np.linspace(t[0],t[-1],max(3,int(np.ceil(np.ptp(t)/knot_time))+1))
+    basis = CubicSpline(knots,np.eye(len(knots)),bc_type='natural')(t)
+    select = np.array([0,1,2,5,7,8,9,10,11,12])
+    variable = np.array([.018,.047,.135,.015,.048,.048,.019,.09,.09,.09])
+    if edge_angle is not None:
+        variable[3] *= .1
+    tau = variable[:,None]*np.eye(len(std))[select]
+    def solution(x):
+        m = len(std)
+        params = p0+std*x[:m]+(basis@x[m:].reshape(len(knots),-1))@tau
+        yaw = Rotation.from_euler('Z',(phase+params[:,2])[:,None]).as_matrix()
+        stance_R = yaw @ Rotation.from_euler('YX',params[:,5:7]).as_matrix()
+        free_R = yaw @ Rotation.from_rotvec(params[:,10:]).as_matrix() @ turn
+        cp, _, _ = edge_tangent(template,stance_R)
+        ank = np.zeros((len(g),3))
+        ank[:,:2] = center + (yaw[:,:2,:2] @ params[:,3:5,None])[:,:,0]
+        ank[:,2] = -np.sum(stance_R[:,2]*(cp-a[k]),axis=1)
+        step = (yaw @ params[:,7:10,None])[:,:,0]
+        P = ank[i]+step[i]*(foot==h)[:,None]
+        P[:,:2] += params[i,:1]*across+params[i,1:2]*along
+        B = np.where((foot==k)[:,None,None],stance_R[i],free_R[i])
+        pred = optical_batch(cam,P[:,None]+(mat[point]-a[foot])[:,None,:]@B.transpose(0,2,1))[:,0]
+        return pred,params,ank[:,2],stance_R,free_R,step
+    def residual(x):
+        pred,pars,*_ = solution(x)
+        e = (pred-mu)/sigma[:,None]
+        edge = np.minimum(pars[:,5]+.02,.0)+np.maximum(pars[:,5]-.155,.0)
+        soft = e * np.sqrt(2./(np.sqrt(1.+(e/2.)**2)+1.))
+        return np.r_[soft.ravel(),x,edge/.024]
+    res = least_squares(residual,np.zeros(len(std)+len(knots)*len(select)),
+                        ftol=2.e-7, max_nfev=70)
+    pred,pars,az,sr,fr,step = solution(res.x)
+    max_len = np.linalg.norm(np.diff(packet['rest'][[7,4,1,2,5,8]],axis=0),axis=1).sum()
+    return dict(row=row, foot=foot, point=point, measurements=mu, error_px=pred-mu,
+                leg_span_m=np.linalg.norm(step,axis=1), chain_length_m=np.asarray(max_len),
+                phase=phase+pars[:,2], tilt=pars[:,5], ankle_z_m=az, step_m=step,
+                free_R=fr, stance_R=sr, depth_m=pars[:,1], axis_ns=axis.time_ns[g],
+                cost=np.asarray(res.cost), nfev=np.asarray(res.nfev))
+

@@ -68,7 +68,7 @@ def mesh_scanner(faces,nv):
     return broad,allowed,np.empty((3*len(faces),2),np.int32)
 
 
-def crossing_faces(vertices,faces,parts,scanner):
+def crossing_faces(vertices,faces,parts,scanner,*,distal=None):
     broad,allowed,buf=scanner
     vertices=np.ascontiguousarray(vertices,np.float64)
     def fill(array):
@@ -78,7 +78,12 @@ def crossing_faces(vertices,faces,parts,scanner):
         buf=np.empty((n,2),np.int32);n=fill(buf)
     if n<0 or n>len(buf):raise ValueError('Incomplete surface broad phase')
     a,b=buf[:n].T
-    pairs=buf[:n][~allowed[parts[a],parts[b]]]
+    active = ~allowed[parts[a],parts[b]]
+    if distal is not None:
+        # The arm-to-clavicle seam is continuous, but an elbow passing
+        # through the torso is a real crossing away from that seam.
+        active |= (distal[a] & (parts[b]==0)) | (distal[b] & (parts[a]==0))
+    pairs=buf[:n][active]
     if not len(pairs):return pairs
     A,B=(vertices[faces[idx]] for idx in pairs.T)
     hits=np.zeros(len(pairs),bool)
@@ -164,3 +169,98 @@ def scan(reg,out,path,stride=1,*,reference=None):
     print(path.stem,len(ids),'with any sampled crossing',int((total>0).sum()),
           'most crossed part pairs',[(names[a],names[b],int(last[a,b])) for a,b in
                                         zip(*np.unravel_index(np.argsort(last.ravel())[-8:][::-1],last.shape))],flush=True)
+
+def exposure_topology(packet):
+    """Use the identical full-resolution rigid solids as the layered player."""
+    with np.load(SMPLX_MODEL) as z:
+        body = z['f'].astype(int)
+        raw = skin_assignment(SimpleNamespace(weights=z['weights']))
+    group = np.array([0,1,2,0,1,2,0,3,4,0,3,4,0,0,0,5,6,7,6,7,8,9])
+    labels = group[raw]
+    parts = np.argmax(np.eye(14,dtype=np.int16)[labels[body]].sum(1),axis=1)
+    shoe = np.asarray(packet['skate_mesh_faces'],int)
+    steel = np.isin(packet['skate_mesh_parts'],['steel_runner','toe_pick_head'])
+    n = packet['skate_mesh_local_m'].shape[1]
+    faces = np.vstack([body,len(raw)+shoe,len(raw)+n+shoe])
+    parts = np.r_[parts,10+2*steel,11+2*steel]
+    names = ['torso','left_leg','right_leg','left_foot','right_foot','head','left_arm','right_arm',
+             'left_hand','right_hand','left_boot','right_boot','left_steel','right_steel']
+    return faces,parts,labels,names
+
+
+def distal_arm_faces(packet,faces):
+    """Exclude the continuous shoulder seam, not the forearms next to the trunk."""
+    with np.load(SMPLX_MODEL) as model:
+        bones = skin_assignment(SimpleNamespace(weights=model['weights']))
+        rest = model['v_template']+model['shapedirs'][:,:,:10]@packet['betas']
+    free = np.isin(bones,[18,19])
+    for shoulder in (16,17):
+        arm = packet['rest'][shoulder+2]-packet['rest'][shoulder]
+        along = (rest-packet['rest'][shoulder])@arm / (arm@arm)
+        free |= (bones==shoulder)&(along>.42)
+    use = faces.max(1)<len(free)
+    out = np.zeros(len(faces),bool)
+    out[use] = free[faces[use]].sum(1)>=2
+    return out
+
+
+def interval_ticks(packet, ids, fraction):
+    """Sample each requested interval on its actual clock, including cuts."""
+    t = packet['motion_state_ns']
+    if not (0. <= fraction < 1.) or (ids<0).any() or (ids>=len(t)-int(fraction>0)).any():
+        raise ValueError('Invalid interval samples')
+    if fraction == 0:
+        return t[ids]
+    return t[ids]+np.rint((t[ids+1]-t[ids])*fraction).astype(np.int64)
+
+
+def exposure_surface_check(track, packet, vertices, *, indices=None, parameter_sha256='', fraction=0.):
+    """Scan native exposures for actual face intersections and skin height.
+
+    Index results by motion states and keep their source keys. Body/skin
+    clipping is reported separately from rigid segment or blade contact.
+    The lining region is allowed to enter its own shoe, never the other.
+    """
+    from .exposure_body_fit import primary
+    from .programme_world_motion import ProgrammeMotion
+    motion = ProgrammeMotion.from_exposures(track,packet)
+    n_clock = len(motion.times)-int(fraction>0)
+    if indices is None:
+        indices = np.arange(n_clock)
+    indices = np.asarray(indices,dtype=int)
+    ticks = interval_ticks(packet,indices,fraction)
+    states = motion(ticks/1.e9)
+    from .programme_skate_assembly import exposed_boot_vertices
+    gear = states['joints'][:,7:9,None]+exposed_boot_vertices(packet,indices+fraction if fraction else indices) @ (
+            states['rotations'][:,7:9].transpose(0,1,3,2))
+    faces,parts,labels,names = exposure_topology(packet)
+    expected = len(labels)+2*gear.shape[2]
+    if vertices.shape!=(n_clock,len(labels),3):
+        raise ValueError('Unmatched surface cache')
+    scanner = mesh_scanner(faces,expected)
+    distal = distal_arm_faces(packet,faces)&np.isin(parts,[6,7])
+    topology_hash = hashlib.sha256(faces.tobytes()+parts.tobytes()+scanner[1].tobytes()+distal.tobytes()).hexdigest()
+    n = len(indices)
+    count = np.zeros((n,14,14),dtype=np.int32)
+    floors = np.empty((n,10),dtype=float)
+    surface_parts = [np.flatnonzero(labels==i) for i in range(10)]
+    hits = []
+    hashes = np.empty((n,32),dtype=np.uint8)
+    for k,i in enumerate(indices):
+        skin = vertices[i]
+        hashes[k] = geometry_hashes(skin[None],gear[k:k+1])[0]
+        mixed = np.vstack([skin,gear[k].reshape(-1,3)])
+        floors[k] = [np.min(skin[j,2]) for j in surface_parts]
+        pairs = crossing_faces(mixed,faces,parts,scanner,distal=distal)
+        if len(pairs):
+            a,c = np.sort(parts[pairs],axis=1).T
+            np.add.at(count[k],(a,c),1)
+            hits.append(np.c_[np.full(len(a),i,dtype=int),pairs])
+    h = np.vstack(hits) if hits else np.empty((0,3),dtype=int)
+    rows = primary(track)[indices]
+    return dict(pts=track.pts[rows],frame=track.frame[rows],shot=track.shot[rows],
+                state=indices,motion_ns=ticks,interval_fraction=np.asarray(fraction),counts=count,
+                hit_frame=h[:,0],hit_faces=h[:,1:],skin_floor=floors,parts=names,
+                parameter_sha256=parameter_sha256,camera_sha256=packet['camera_sha256'],
+                geometry_sha256=hashes,topology_sha256=topology_hash)
+

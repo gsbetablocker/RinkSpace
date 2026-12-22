@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 import numpy as np
 
+from .. import ptz_storage
 from ..review import ptz_replay as replay, ptz_visual_check as visual
 from ..review.ptz_inputs import digest, read, require
 from ..review.ptz_report import csv_file
@@ -589,7 +590,7 @@ def trim_secondary(w, k, item, bad, *, output=None):
             and digest(auto.camera_path(initial, k)) == item["initial"]["camera"], "changed parent camera")
     with tempfile.TemporaryDirectory(dir=dest) as folder:
         tmp = dict(w, solution=Path(folder))
-        shutil.copyfile(auto.camera_path(initial, k), auto.camera_path(tmp, k))
+        ptz_storage.link_or_copy(auto.camera_path(initial, k), auto.camera_path(tmp, k), replace=True)
         before = auto.inspect(tmp, k, f, a, seed, c)
         require(auto.signals(before) == old, "secondary cold comparison not repeatable")
         restore(w, k, f, c, before, item)

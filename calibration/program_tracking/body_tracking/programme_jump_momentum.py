@@ -161,20 +161,7 @@ def refine(reg,out,path,dest,iterations=420,*,flight_reads=None,jump_names=None,
             grad=grad-n*(grad*n).sum(-1,keepdim=True)
             raw=a*n[left]+b*n[right]+c*grad[left]+d*grad[right]+sub
             rate=A*n[left]+B*n[right]+C*grad[left]+D*grad[right]+subrate
-            length=raw.norm(dim=-1,keepdim=True);rot=raw/length
-            rate=(rate-rot*(rate*rot).sum(-1,keepdim=True))/length
-            omega=2*(rot[...,3:]*rate[...,:3]-rate[...,3:]*rot[...,:3]+cross(rot[...,:3],rate[...,:3]))
-            local=quaternion_to_matrix(torch.cat((rot[...,3:],rot[...,:3]),-1))
-            rr=[local[:,:1]];ww=[omega[:,:1]];xx=[torch.zeros_like(omega[:,:1])];vv=[torch.zeros_like(xx[0])]
-            for ch,pa,bone in blocks:
-                R=rr[-1][:,pa];w=ww[-1][:,pa];lever=mv(R,bone)
-                vv.append(vv[-1][:,pa]+cross(w,lever))
-                xx.append(xx[-1][:,pa]+lever);ww.append(w+mv(R,omega[:,ch]));rr.append(R@local[:,ch])
-            R=torch.cat(rr,1)[:,inv];W=torch.cat(ww,1)[:,inv]
-            X=torch.cat(xx,1)[:,inv];V=torch.cat(vv,1)[:,inv]
-            rm=R[:,mi];shift=mv(rm,offset);centres=X[:,mi]+shift;cm=(centres*mass).sum(1)
-            vel=V[:,mi]+cross(W[:,mi],shift);rel=centres-cm[:,None]
-            H=(mass*(cross(rel,vel-(vel*mass).sum(1,keepdim=True))+mv(rm@inertia@rm.transpose(-1,-2),W[:,mi]))).sum(1)
+            H,cm,X,R,local=_rigid_momentum(raw,rate,blocks,inv,mi,offset,mass,inertia)
             X=X+(world_com-cm)[:,None]
             if plane is not None:
                 correction=torch.nn.functional.pad(basis@plane,(0,1))
@@ -301,4 +288,125 @@ def refine(reg,out,path,dest,iterations=420,*,flight_reads=None,jump_names=None,
     folder=dest.with_suffix('');folder.mkdir(exist_ok=True);(folder/'jump_angular_conservation.json').write_text(json.dumps(records,indent=2),encoding='utf8')
     log(out,'continuous_jump_angular_momentum',version=dest.stem,records=records)
     return records
+
+
+def _rigid_momentum(raw, rate, blocks, inv, mi, offset, mass, inertia):
+    """Analytic COM and specific angular momentum. Quaternion order is xyzw."""
+    import torch
+    from pytorch3d.transforms import quaternion_to_matrix
+
+    def mv(a,b):
+        return (a@b[...,None])[...,0]
+
+    def cross(a,b):
+        return torch.cross(a,b,dim=-1)
+
+    size = raw.norm(dim=-1,keepdim=True)
+    rot = raw/size
+    rate = (rate-rot*(rate*rot).sum(-1,keepdim=True))/size
+    omega = 2*(rot[...,3:]*rate[...,:3]-rate[...,3:]*rot[...,:3]+cross(rot[...,:3],rate[...,:3]))
+    local = quaternion_to_matrix(torch.cat((rot[...,3:],rot[...,:3]),-1))
+    rr = [local[:,:1]]
+    ww = [omega[:,:1]]
+    xx = [torch.zeros_like(omega[:,:1])]
+    vv = [torch.zeros_like(xx[0])]
+    for ch,pa,bone in blocks:
+        R=rr[-1][:,pa];w=ww[-1][:,pa];lever=mv(R,bone)
+        vv.append(vv[-1][:,pa]+cross(w,lever))
+        xx.append(xx[-1][:,pa]+lever);ww.append(w+mv(R,omega[:,ch]));rr.append(R@local[:,ch])
+    R=torch.cat(rr,1)[:,inv];W=torch.cat(ww,1)[:,inv]
+    X=torch.cat(xx,1)[:,inv];V=torch.cat(vv,1)[:,inv]
+    rm=R[:,mi];shift=mv(rm,offset);centres=X[:,mi]+shift;cm=(centres*mass).sum(1)
+    vel=V[:,mi]+cross(W[:,mi],shift);rel=centres-cm[:,None]
+    H=(mass*(cross(rel,vel-(vel*mass).sum(1,keepdim=True))+mv(rm@inertia@rm.transpose(-1,-2),W[:,mi]))).sum(1)
+    return H, cm, X, R, local
+
+
+class ExposureFlight:
+    """Use only interior flight stencils, including original motion knots and
+    intermediate times. Each flight has independent momentum and affine COM.
+    The first/last photographed contact are used for derivatives only.
+    """
+    def __init__(self, packet, times, groups, tensor, index, subdivision=4):
+        parent = packet['parents'][:22]
+        dep = np.zeros(22,int)
+        for k in range(1,22):
+            dep[k] = dep[parent[k]]+1
+        levels = [np.flatnonzero(dep==n) for n in range(dep.max()+1)]
+        inv = index(np.argsort(np.concatenate(levels)))
+        blocks = [(index(ch),index(np.searchsorted(levels[n],parent[ch])),
+                   tensor(packet['rest'][ch]-packet['rest'][parent[ch]]))
+                  for n,ch in enumerate(levels[1:])]
+        self.props = (blocks, inv, index(packet['mass_ids']), tensor(packet['mass_offsets']),
+                      tensor(packet['mass_fraction'])[None,:,None], tensor(packet['mass_inertia']))
+        self.samples = []
+        samples, axes, seq, aggregate = [], [], [], []
+        from scipy.linalg import block_diag
+        for ids in groups:
+            knots = np.arange(ids[0]-1,ids[-1]+2)
+            if knots[0]<0 or knots[-1]>=len(times) or not np.all(np.diff(ids)==1):
+                raise ValueError('Incomplete exposure stencil for a filmed flight')
+            nt = times[knots]
+            t = np.r_[np.linspace(nt[1:-2],nt[2:-1],subdivision,endpoint=False,axis=1).ravel(),nt[-2]]
+            seq.append(knots)
+            self.samples.append(t)
+            samples.append((np.searchsorted(nt,t,side='right')-1).clip(1,len(nt)-3)+sum(len(s) for s in seq[:-1]))
+            rel = t-t.mean()
+            A = np.c_[np.ones(len(t)),rel]
+            axes.append(np.eye(len(t))-A@np.linalg.pinv(A))
+            aggregate.append(np.eye(len(t))-np.ones((len(t),len(t)))/len(t))
+        ids = np.concatenate(seq)
+        self.us = index(ids)
+        left = np.concatenate(samples)
+        right = left+1
+        nt = times[ids]
+        step = nt[right]-nt[left]
+        u = (np.concatenate(self.samples)-nt[left])/step
+        self.left, self.right = index(left), index(right)
+        # Tangents on a generally non-uniform SI time axis. Neighbours outside
+        # a flight have no influence across the boundary of the next group.
+        i = np.r_[left,right]
+        valid = np.unique(i)
+        derivative = np.zeros((len(nt),len(nt)))
+        before, after = nt[valid]-nt[valid-1], nt[valid+1]-nt[valid]
+        derivative[valid,valid-1] = -after/(before*(before+after))
+        derivative[valid,valid+1] = before/(after*(before+after))
+        derivative[valid,valid] = 1./before - 1./after
+        self.derivative = tensor(derivative)
+        self.coeff = [tensor(v).view(-1,1,1) for v in
+              ((1+2*u)*(1-u)**2,(3-2*u)*u*u,step*u*(1-u)**2,-step*u*u*(1-u),
+               6*u*(u-1)/step,6*u*(1-u)/step,1-4*u+3*u*u,3*u*u-2*u)]
+        self.constant = tensor(block_diag(*aggregate))
+        self.affine = tensor(block_diag(*axes))
+        self.gravity = tensor(np.concatenate([.5*9.80665*(t-t.mean())**2 for t in self.samples])[:,None]*
+                              np.array([0.,0.,1.]))
+        self.subdivision = subdivision
+
+    def evaluate(self, P, U):
+        import torch
+        from pytorch3d.transforms import matrix_to_quaternion
+        q = matrix_to_quaternion(U[self.us,:22])[...,[1,2,3,0]]
+        sign = torch.where((q[:-1]*q[1:]).sum(-1,keepdim=True)<0.,-1.,1.)
+        q = torch.cat([q[:1],q[1:]*sign.cumprod(dim=0)],0)
+        grad = (self.derivative@q.flatten(1)).reshape_as(q)
+        grad = grad-q*(grad*q).sum(-1,keepdim=True)
+        a,b,c,d,A,B,C,D = self.coeff
+        l,r = self.left,self.right
+        raw = a*q[l]+b*q[r]+c*grad[l]+d*grad[r]
+        rate = A*q[l]+B*q[r]+C*grad[l]+D*grad[r]
+        H,cm,_,_,_ = _rigid_momentum(raw, rate, *self.props)
+        root = P[self.us]
+        tangent = self.derivative@root
+        xyz = a[:,0]*root[l]+b[:,0]*root[r]+c[:,0]*tangent[l]+d[:,0]*tangent[r]
+        return H, cm+xyz
+
+    def loss(self,P,U,stage):
+        H,com = self.evaluate(P,U)
+        err = self.constant@H
+        residual = self.affine@(com-com[:1]+self.gravity)
+        # Remove unknown vectors analytically per flight. No prescribed axis
+        # or rotation count is used, including on a flying spin entry.
+        q = (err/[.088,.037,.016,.009][stage]).square().sum()
+        q += (residual/[.012,.007,.004,.0022][stage]).square().sum()
+        return q/self.subdivision
 

@@ -112,8 +112,9 @@ def restore_matches(w, tag):
         dest = root/src.relative_to(old)
         if not dest.exists():
             with ptz_storage.staging(dest) as tmp:
-                shutil.copyfile(src, tmp)
-                require(digest(tmp) == digest(src), "changed navigation cache")
+                mode = ptz_storage.link_or_copy(src, tmp, replace=True, verify=True)
+                if mode != "hardlink":
+                    require(digest(tmp) == digest(src), "changed navigation cache")
                 ptz_storage.publish(tmp, dest, replace=False)
         require(digest(dest) == digest(src), "navigation output occupied")
     print("navigation inputs", tag, len(files), flush=True)

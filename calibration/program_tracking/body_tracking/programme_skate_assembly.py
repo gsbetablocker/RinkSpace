@@ -554,29 +554,14 @@ def align_and_contain_posed_footwear(
         x_taper_end = min(float(rx_orig[-1]), x_collar + 0.42 * sole_len)
         x_taper_end_y = min(float(rx_orig[-1]), x_collar + 0.48 * sole_len)
 
-        def _cuff_flex_hx(x_arr: np.ndarray, z_arr: np.ndarray) -> np.ndarray:
-            # Match SMPL-X ankle-to-shin LBS blend weight w_shin(Z) inside the upper collar (Z > 0)
-            lon_w = np.clip((x_taper_end - x_arr) / max(x_taper_end - x_taper_start, 1e-3), 0.0, 1.0)
-            lon_w = lon_w * lon_w * (3.0 - 2.0 * lon_w)
-            return 0.30 * np.maximum(0.0, z_arr) * lon_w
-
-        def _cuff_flex_hy(x_arr: np.ndarray, z_arr: np.ndarray) -> np.ndarray:
-            lon_w = np.clip((x_taper_end_y - x_arr) / max(x_taper_end_y - x_taper_start, 1e-3), 0.0, 1.0)
-            lon_w = lon_w * lon_w * (3.0 - 2.0 * lon_w)
-            return 0.28 * np.maximum(0.0, z_arr) * lon_w
-
         vx, vy, vz = v_b_all[:, :, 0], v_b_all[:, :, 1], v_b_all[:, :, 2]
         is_foot_v = np.isin(owners[cand_vids], [7 + s, 10 + s]) & (neutral_y < 0.018)
         in_boot = (neutral_y < 0.064)[None, :] & (vz < cuff_z - 0.0015)
 
         def _eval_deformed_rings(r_base: np.ndarray) -> np.ndarray:
             rb_flat = r_base.reshape(-1, 3)
-            hx_r = _cuff_flex_hx(rb_flat[:, 0], rb_flat[:, 2])
-            hy_r = _cuff_flex_hy(rb_flat[:, 0], rb_flat[:, 2])
-            slots = np.arange(len(rb_flat))
-            welt = (slots % 6 == 0) | (slots % 6 == 1)
-            hx_r[welt] = 0.0
-            hy_r[welt] = 0.0
+            modes = _shin_flex_basis(rb_flat,n_rings,x_taper_start,x_taper_end,x_taper_end_y)
+            hx_r, hy_r = modes[0,:,0], modes[1,:,1]
             out_r = np.broadcast_to(rb_flat[None, :, :], (n_frames, len(rb_flat), 3)).copy()
             out_r[:, :, 0] += d_slope[:, 0:1] * hx_r[None, :]
             out_r[:, :, 1] += d_slope[:, 1:2] * hy_r[None, :]
@@ -765,24 +750,11 @@ def align_and_contain_posed_footwear(
 
         # Build 2-DOF shin-flex upper & cavity displacement bases (zero on outsole welt j=0,1 and lower hardware)
         up_b = mesh_b[upper_ids]
-        hx_up = _cuff_flex_hx(up_b[:, 0], up_b[:, 2])
-        hy_up = _cuff_flex_hy(up_b[:, 0], up_b[:, 2])
-        ring_v_slots = np.arange(len(upper_ids))
-        welt_mask = (ring_v_slots < 6 * n_rings) & ((ring_v_slots % 6 == 0) | (ring_v_slots % 6 == 1))
-        hx_up[welt_mask] = 0.0
-        hy_up[welt_mask] = 0.0
-
-        m0_up_b = np.column_stack([hx_up, np.zeros_like(hx_up), np.zeros_like(hx_up)])
-        m1_up_b = np.column_stack([np.zeros_like(hy_up), hy_up, np.zeros_like(hy_up)])
+        args = (n_rings,x_taper_start,x_taper_end,x_taper_end_y)
+        m0_up_b, m1_up_b = _shin_flex_basis(up_b,*args)
         upper_basis[s, 0] = (m0_up_b @ r_fb[s].T).astype(np.float32)
         upper_basis[s, 1] = (m1_up_b @ r_fb[s].T).astype(np.float32)
-
-        hx_cav = _cuff_flex_hx(cav_b[:, 0], cav_b[:, 2])
-        hy_cav = _cuff_flex_hy(cav_b[:, 0], cav_b[:, 2])
-        hx_cav[welt_mask] = 0.0
-        hy_cav[welt_mask] = 0.0
-        m0_cv_b = np.column_stack([hx_cav, np.zeros_like(hx_cav), np.zeros_like(hx_cav)])
-        m1_cv_b = np.column_stack([np.zeros_like(hy_cav), hy_cav, np.zeros_like(hy_cav)])
+        m0_cv_b, m1_cv_b = _shin_flex_basis(cav_b,*args)
         cavity_basis[s, 0] = (m0_cv_b @ r_fb[s].T).astype(np.float32)
         cavity_basis[s, 1] = (m1_cv_b @ r_fb[s].T).astype(np.float32)
 
@@ -1022,4 +994,208 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def collar_end(upper_faces, rings):
+    """Index of the first pair of lip vertices joined by a roof triangle."""
+    for i in range(rings-1):
+        if np.any(np.all(np.isin(upper_faces, [i*6+3,i*6+4,i*6+9,i*6+10]),axis=1)):
+            return i
+    raise ValueError('Upper mesh has no front lip')
+
+
+def _shin_flex_basis(points, rings, start, end_x, end_y):
+    """Two leather flex modes. Points are relative to the ankle in shoe axes."""
+    basis = np.zeros((2,len(points),3))
+    for k,(end,gain) in enumerate([(end_x,.30),(end_y,.28)]):
+        weight = np.clip((end-points[:,0])/max(end-start,.001),0.,1.)
+        basis[k,:,k] = gain*np.maximum(points[:,2],0.)*weight**2*(3.-2.*weight)
+    slot = np.arange(6*rings)
+    basis[:,slot[slot%6 < 2]] = 0.
+    return basis
+
+
+def refresh_shin_flex(packet):
+    """Align the fitted two-mode upper with the same native ankle rotations."""
+    if str(packet.get('skate_upper_motion_source',''))!='exposure_shin_relative_collar_flex_v1':
+        return packet
+    from .programme_world_motion import quat_matrices
+    x = packet['rest'][4:6]-packet['rest'][7:9]
+    q = quat_matrices(packet['local_quaternion'][:,7:9])
+    d = np.einsum('ki,nkij->nkj',x,q@packet['shoe_mount_basis'])
+    d /= np.maximum(np.linalg.norm(d,axis=-1,keepdims=True),1.e-12)
+    slope = d[:,:,:2]/np.maximum(d[:,:,2:],.35)
+    coeff = np.clip(slope-packet['skate_shin_slope'], -.65, .65)
+    if len(coeff)!=len(packet['motion_state_ns']):
+        raise ValueError('Collar coefficients need one row per unique motion time')
+    return dict(packet,skate_upper_coefficients=coeff.astype(np.float32))
+
+
+def bind_exposure_collar(packet, *, wall=.003, extra=.0015, fit_opening=False):
+    """Fit an open cuff to the neutral shin without moving the mounted boot.
+
+    Use the same two shin-driven modes as the complete foot-containment fit.
+    The shaped skin determines a minimum width at the lip. The heel, last,
+    attachment seam, rigid sole, posts, steel, ankle frame and skeleton stay
+    fixed. All offsets are measured relative to the anatomical ankle.
+    """
+    from .body_prior import SMPLX_MODEL
+    from .exposure_body_fit import fit_boot_lining
+    if any(key in packet for key in UPPER_MOTION_FIELDS):
+        raise ValueError('Start from the registered undeformed assembly')
+    faces = packet['skate_mesh_faces'][packet['skate_mesh_parts']=='upper']
+    ids = np.unique(faces)
+    n = int(packet['skate_upper_rings'])
+    if not np.array_equal(ids,np.arange(n*6+4)):
+        raise ValueError('Need six-point material rings and four tongue nodes')
+    lip = collar_end(faces,n)
+    if lip<1:
+        raise ValueError('No open collar')
+    mesh = packet['skate_mesh_local_m'].copy()
+    with np.load(SMPLX_MODEL) as model:
+        human = model['v_template'] + model['shapedirs'][:,:,:10]@packet['betas']
+        label = model['weights'].argmax(1)
+    L = packet['skate_dimensions_m'][0]
+    rows,up,cv,bounds,neutral,stats = [],[],[],[],[],[]
+    for k in range(2):
+        B = packet['shoe_mount_basis'][k]
+        A = packet['shoe_anchor_local_m'][k]
+        rest = packet['rest'][7+k]
+        shank = (packet['rest'][4+k]-rest)@B
+        neutral.append(shank[:2]/shank[2])
+        local = mesh[k,ids]@B
+        ring = local[:n*6].reshape(n,6,3)
+        tongue = local[n*6:]
+        shin = (human[np.isin(label,[4+k,7+k])]-rest)@B
+        sample = shin[(shin[:,2]>.029)&(shin[:,2]<ring[:,3,2].max()+.008)]+A
+        if len(sample)<8:
+            raise ValueError('Insufficient neutral lower-leg cross section')
+        wide = max(abs(np.percentile(sample[:,1],[1.,99.])))+wall+extra
+        fore = np.percentile(sample[:,0],99.)+wall+extra
+        x0 = ring[lip,3,0]
+        x = ring[:,3,0].copy()
+        # Keep the first two rings of the rigid vamp ordered in X.
+        travel = np.clip(fore-(x0+A[0]),0.,.45*(x[lip+1]-x0))
+        spread = np.maximum(1.-abs(x-x0)/(L*.08),0.)
+        if fit_opening:
+            # Distribute travel over the upper vamp instead of moving the
+            # lip past the next ring on a steep last. Leave sole rows fixed.
+            travel = np.clip(fore-(x0+A[0]),0.,.12*L)
+            spread = np.interp(x,[x0-.12*L,x0,x0+.32*L],[0.,1.,0.])
+        w = np.interp(x,[x[0],x0-L*.08,x0,x0+L*.23],[.73,1.,1.,0.])
+        for j in (3,4):
+            rim = ring[:,j]
+            sign = 1 if j==3 else -1
+            rim[:,1] += sign*w*np.maximum(0.,wide-(rim[:,1]+A[1])*sign)
+            rim[:,0] += travel*spread
+        # The two upper corners of the tongue share the front lip.
+        tongue[:2] = ring[lip,[4,3]]
+        mesh[k,ids] = local@B.T
+        cavity = _inward_cavity_from_shoe_frame(ring,tongue,wall)
+        rows.append(cavity@B.T)
+        args = (n,x0-.04*L,min(x[-1],x0+.42*L),min(x[-1],x0+.48*L))
+        def make(points):
+            return _shin_flex_basis(points,*args) @ B.T
+        up.append(make(local))
+        cv.append(make(cavity))
+        bounds.append(np.array([ring[0,[3,4]].mean(0),ring[lip,[3,4]].mean(0),
+                                ring[:lip+1,3].mean(0),ring[:lip+1,4].mean(0)]))
+        stats.append([wide,fore,travel,len(sample)])
+    # Entry/topology tested independently of the collision margin.
+    rigid = np.unique(packet['skate_mesh_faces'][packet['skate_mesh_parts']!='upper'])
+    np.testing.assert_array_equal(mesh[:,rigid],packet['skate_mesh_local_m'][:,rigid])
+    out = dict(packet,skate_mesh_local_m=mesh,skate_cavity_local_m=np.array(rows),
+               skate_upper_basis_local_m=np.asarray(up),skate_cavity_basis_local_m=np.asarray(cv),
+               skate_upper_motion_source=np.asarray('exposure_shin_relative_collar_flex_v1'),
+               skate_shin_slope=np.asarray(neutral),skate_lip_index=np.int64(lip),
+               skate_lip_bounds_m=np.array(bounds),skate_lip_profile=np.array(stats))
+    out = refresh_shin_flex(fit_boot_lining(out))
+    upper_motion_fields(out,len(out['motion_state_ns']))
+    return out
+
+
+def exposed_boot_vertices(packet, state):
+    """Material vertices on the motion axis, linearly blending the flexible upper only."""
+    V = packet['skate_mesh_local_m']
+    if 'skate_upper_coefficients' not in packet:
+        return V
+    item = np.asarray(state)
+    out = np.broadcast_to(V,item.shape+V.shape).copy()
+    ids = np.unique(packet['skate_mesh_faces'][packet['skate_mesh_parts']=='upper'])
+    coeff = packet['skate_upper_coefficients']
+    if np.issubdtype(item.dtype,np.integer):
+        coeff = coeff[item]
+    else:
+        if not np.isfinite(item).all() or np.any((item<0)|(item>len(coeff)-1)):
+            raise ValueError('Upper motion index outside registered timeline')
+        i = item.astype(np.int64)
+        w = (item-i)[...,None,None]
+        coeff = (1.-w)*coeff[i]+w*coeff[np.minimum(i+1,len(coeff)-1)]
+    out[...,ids,:] += np.einsum('...fk,fkvj->...fvj',coeff,packet['skate_upper_basis_local_m'])
+    return out
+
+
+def fit_posed_cuff_skin(packet, vertices, side, ankle, rotation, coefficients):
+    """Soft tissue against the moving inner walls. All inputs are in metres.
+
+    Apply after the neutral foot seat. Only the low shank skin is affected.
+    Neither the ankle or bone poses nor the boot material are optimization
+    variables here. The contact tapers to zero above the open mouth.
+    """
+    result = vertices.copy()
+    n, lip = int(packet['skate_upper_rings']), int(packet['skate_lip_index'])
+    if coefficients.shape != (len(vertices), 2, 2) or side.shape != (vertices.shape[1],):
+        raise ValueError('Inconsistent paired leather/skin samples')
+
+    def ramp(u):
+        t = np.clip(u,0.,1.)
+        return t*t*(3.-2.*t)
+
+    def cap(u):
+        # Smooth the transition across a two-millimetre band.
+        return .5*(u+np.hypot(u,.001))
+
+    for k in (0,1):
+        take = np.flatnonzero(side==k)
+        if not len(take):
+            continue
+        basis = packet['shoe_mount_basis'][k]
+        mount = rotation[:,k] @ basis
+        x0 = ankle[:,k,None]
+        local = (vertices[:,take]-x0) @ mount
+        x,y,h = np.moveaxis(local,-1,0)
+        # The closed forefoot is already bound to its fitted last.
+        active = np.nonzero((h > -.016) & (x < .108))
+        if not len(active[0]):
+            continue
+        rest = packet['skate_cavity_local_m'][k,:6*n]
+        modes = packet['skate_cavity_basis_local_m'][k,:,:6*n]
+        ring = (rest + np.einsum('nk,kvi->nvi',coefficients[:,k],modes)) @ basis
+        ring = ring.reshape(len(vertices),n,6,3)
+        idx = active[0]
+        top = ring[:, :, 3]
+        fore = top[:,lip]
+        # Front of the tongue. Constrain a section up to the top edge,
+        # allowing more space under the instep and above the cuff.
+        weight = ramp((h[active]+.016)/.038)
+        hz = h[active]-fore[idx,2]
+        limit = fore[idx,0]+np.maximum(-hz,0.)*.23
+        x[active] -= weight*ramp(1.-hz/.042)*cap(x[active]-limit)
+        # Interpolate each inner side separately. The anatomical pivot
+        # is generally off-centre and cannot define a symmetric opening.
+        xx = x[active]
+        def interp(node,axis):
+            knots = ring[:,:,node]
+            j = ((knots[idx,1:-1,0] < xx[:,None]).sum(1))
+            a,b = knots[idx,j],knots[idx,j+1]
+            w = np.clip((xx-a[:,0])/np.maximum(b[:,0]-a[:,0],1.e-6),0.,1.)
+            return a[:,axis]+w*(b[:,axis]-a[:,axis])
+        z1,z2 = interp(2,2),interp(3,2)
+        mix = np.clip((h[active]-z1)/np.maximum(z2-z1,1.e-6),0.,1.)
+        inside = weight*ramp(1.-(h[active]-z2)/.041)
+        for a,b,sign in ((2,3,1.),(5,4,-1.)):
+            wall = (1.-mix)*interp(a,1)+mix*interp(b,1)
+            y[active] -= sign*inside*cap(sign*(y[active]-wall))
+        result[:,take] = local @ mount.swapaxes(-1,-2) + x0
+    return result
 

@@ -10,6 +10,7 @@ import shutil
 import cv2
 import numpy as np
 
+from .. import ptz_storage
 from . import ptz_candidate as candidate_policy, ptz_curve_repair as repair
 from .ptz_experiment import save_arrays
 from .ptz_resection import shot_flow
@@ -675,7 +676,7 @@ def solve_shot(w, k):
     candidate_policy.attach(w, k, f, c, before, result)
     candidate_policy.independent_scan(w, k, f, c, before, result)
     motion = variant(w, "motion")
-    shutil.copyfile(initial, camera_path(motion, k))
+    ptz_storage.link_or_copy(initial, camera_path(motion, k), replace=True)
     repair.stabilize_shot(motion, k)
     with np.load(camera_path(motion, k)) as z:
         verdict = str(z["motion_decision"])
@@ -1006,7 +1007,7 @@ def summarize(w, results, binding):
         path = camera_path(w, k)
         if digest(path) != item["final"]["camera"]:
             with ptz_storage.staging(path) as tmp:
-                shutil.copyfile(src, tmp)
+                ptz_storage.link_or_copy(src, tmp, replace=True, verify=True)
                 require(digest(tmp) == item["final"]["camera"], "changed trial during selection")
                 ptz_storage.publish(tmp, path)
     stats = dict(counts)
@@ -1062,7 +1063,7 @@ def loop(w, workers):
                 require(
                     "registered_station" not in z and "motion_decision" not in z, "requires a cold joint fit"
                 )
-            shutil.copyfile(path, first)
+            ptz_storage.link_or_copy(path, first, replace=False)
         record = root / (k + ".json")
         if record.exists():
             info = read(record)

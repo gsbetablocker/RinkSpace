@@ -294,3 +294,81 @@ def add_filmed_skate_outlines(reg,out,reads,shot,destination):
                  limb_reads_file=limb.name,limb_reads_sha256=_sha256(limb),
                  outline_reads_file=reads.name,outline_reads_sha256=_sha256(reads))
     return destination
+
+
+def collect_exposure_silhouettes(track, pose, frames, weights, *, batch=12):
+    """One subject mask per original exposure/layer using source-only boxes.
+
+    Keep detector prompts and quality for review. Camera, skate and body fit
+    parameters never vote on foreground pixels. Repeated presentations share
+    their exposure's mask, and dissolves retain both sets of prompts.
+    """
+    import torch
+    from transformers import Sam2Model
+
+    for key in ('frame', 'pts', 'shot'):
+        np.testing.assert_array_equal(pose[key], getattr(track, key))
+    torch.set_num_threads(2)
+    cv2.setNumThreads(1)
+    model = Sam2Model.from_pretrained(str(weights), local_files_only=True)
+    model = model.cuda().bfloat16().eval().requires_grad_(False)
+    mean = torch.tensor([.485, .456, .406], device='cuda')[None, :, None, None]
+    std = torch.tensor([.229, .224, .225], device='cuda')[None, :, None, None]
+    ids = track.motion_axis().sample_rows
+    n = len(ids)
+    seed_rows = {(track.shot[r], track.frame[r]): i for i, r in enumerate(ids)}
+    lookup = np.asarray([seed_rows[k] for k in zip(track.shot, track.exposure_frame)])
+    boxes = np.asarray(pose['boxes'][ids], float)
+    pix = pose['whole'][ids, :23].astype(float)
+    box, roi, points = [], [], []
+    for base, obs in zip(boxes, pix):
+        span = max(70., *(base[2:]-base[:2]))
+        bound = base.copy()
+        ok = (np.isfinite(obs).all(1) & (obs[:, 2] > .46) &
+              (abs(obs[:, :2]-(base[:2]+base[2:])*.5) < .71*span).all(1))
+        if ok.any():
+            bound[:2] = np.minimum(bound[:2], obs[ok, :2].min(0))
+            bound[2:] = np.maximum(bound[2:], obs[ok, :2].max(0))
+        center = .5*(bound[:2]+bound[2:])
+        size = max(96., np.max(bound[2:]-bound[:2]))*1.33
+        origin = center-size/2.
+        positive = []
+        for joints in ([5, 6, 11, 12], [0], [5, 6], [11, 12]):
+            valid = [j for j in joints if ok[j]]
+            if valid:
+                positive.append(np.mean(obs[valid, :2], axis=0))
+            else:
+                positive.append(positive[0] if positive else center)
+        points.append((np.array(positive)-origin)*1024./size)
+        roi.append([*origin, size])
+        box.append((bound+size*.035*np.array([-1., -1., 1., 1.])-np.tile(origin, 2))*1024./size)
+    roi, box, points = [np.asarray(x, np.float32) for x in (roi, box, points)]
+    masks, quality = [], []
+    with torch.inference_mode():
+        for start in range(0, n, batch):
+            sl = slice(start, start+batch)
+            crops = []
+            for r, (x, y, length) in zip(ids[sl], roi[sl]):
+                im = frames[track.frame[r]-track.frame.min()]
+                fac = length/1024
+                crop = cv2.warpAffine(im, np.array([[fac, 0., x], [0., fac, y]]), (1024, 1024),
+                                      flags=cv2.WARP_INVERSE_MAP | cv2.INTER_LINEAR)
+                crops.append(crop)
+            images = torch.as_tensor(np.ascontiguousarray(np.stack(crops)[..., ::-1]), device='cuda')
+            im = (images.permute(0, 3, 1, 2).float()/255.-mean)/std
+            out = model(pixel_values=im.bfloat16(),
+                        input_boxes=torch.tensor(box[sl, None], device='cuda'),
+                        input_points=torch.tensor(points[sl, None], device='cuda'),
+                        input_labels=torch.ones((len(crops), 1, 4), dtype=torch.long, device='cuda'),
+                        multimask_output=False)
+            prob = out.pred_masks[:, 0, 0].float().cpu().numpy()
+            masks.append(np.packbits(prob > 0, axis=-1))
+            quality.append(out.iou_scores.float().cpu().numpy().reshape(-1))
+            if start % (batch*25) == 0:
+                print('source masks', start, n, np.round(np.median(quality[-1]), 3), flush=True)
+    return dict(rows=ids, row_index=lookup, roi=roi, prompt_boxes=box, prompt_points=points,
+                frame=track.frame[ids], pts=track.pts[ids], shot=track.shot[ids],
+                mask_bits=np.concatenate(masks), quality=np.concatenate(quality),
+                model_sha256=_sha256(weights/'model.safetensors'), source_sha256=pose['source_sha256'],
+                camera_sha256=pose['camera_sha256'])
+

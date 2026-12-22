@@ -4,6 +4,7 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 import argparse
 import json
+import os
 import shutil
 import time
 import numpy as np
@@ -205,6 +206,15 @@ def prepared_variant(catalog,variant,surface=None):
             leases.enter_context(cache_use(root, entry=path.name))
         if not (path/'metadata.json').is_file():
             _publish_variant(catalog,v,identity,path,surface,scope)
+            if scope is not None and os.environ.get('RINKSPACE_RESULTS3D_AUTO_EVICT', '1') != '0':
+                try:
+                    max_gib = float(os.environ.get('RINKSPACE_RESULTS3D_MAX_GIB', '16.0'))
+                    if max_gib > 0:
+                        from rinkspace.review.body_storage import evict_results3d_lru
+                        active = {path} | ({pinned} if pinned is not None else set())
+                        evict_results3d_lru(scope, max_gib=max_gib, active=active, apply=True, clean_interrupted=False)
+                except (OSError, ValueError):
+                    pass
         yield path
 
 
@@ -239,11 +249,42 @@ def _publish_variant(catalog,v,identity,path,surface,scope):
             if scope:
                 share_unchanged_mesh_arrays(staging, v['id'], identity['result'])
             (staging/'preview-owner.json').unlink(missing_ok=True)
-            staging.rename(path)
+            # Windows can briefly retain a reader on a just-written cache.
+            # Keep the writer lock while retrying only these sharing failures.
+            for attempt in range(5):
+                try:
+                    staging.rename(path)
+                    break
+                except PermissionError as exc:
+                    if getattr(exc,'winerror',None) not in (5,32) or attempt == 4 or path.exists():
+                        raise
+                    time.sleep(.05 * (2**attempt))
         finally:
             if staging.exists():
                 shutil.rmtree(staging)
     print(json.dumps(dict(variant=v['id'],frames=frames,seconds=seconds,path=str(path))),flush=True)
+
+
+def _apply_saved_lining(vertices, saved, rows, ratio):
+    """Bind only the registered foot vertices to the saved boot interior."""
+    if 'lining_vertex' not in saved:
+        return
+    ids, side = saved['lining_vertex'], saved['lining_side']
+    mix, local = saved['lining_mix'], saved['lining_local_m']
+    if (ids.ndim != 1 or ids.dtype.kind not in 'iu' or side.dtype.kind not in 'iu'
+            or side.shape != ids.shape or mix.shape != ids.shape or local.shape != (len(ids), 3)
+            or np.any((ids < 0) | (ids >= vertices.shape[1])) or np.any((side < 0) | (side > 1))
+            or np.any((mix < 0) | (mix > 1)) or not np.isfinite(mix).all() or not np.isfinite(local).all()):
+        raise ValueError('Invalid saved shoe lining')
+    ankle = saved['skate_ankle_origin'][rows][:, side]
+    basis = saved['skate_ankle_rotation'][rows][:, side]
+    fitted = (ankle + np.einsum('nvij,vj->nvi', basis, local))*ratio
+    vertices[:, ids] += mix[None, :, None]*(fitted-vertices[:, ids])
+    if 'lining_cuff_contact' in saved:
+        from calibration.program_tracking.body_tracking.programme_skate_assembly import fit_posed_cuff_skin
+        vertices[:,ids] = ratio*fit_posed_cuff_skin(
+            saved,vertices[:,ids]/ratio,side,saved['skate_ankle_origin'][rows],
+            saved['skate_ankle_rotation'][rows],saved['skate_upper_coefficients'][rows])
 
 
 def _write_variant_cache(catalog, v, identity, staging, surface, scope=None):
@@ -286,6 +327,7 @@ def _write_variant_cache(catalog, v, identity, staging, surface, scope=None):
             if saved is not None:max_saved_error=max(max_saved_error,_reconstruction_error(bodyworld,saved[a:b],'COCO world'))
             if fullbody:
                 max_native_error=max(max_native_error,_reconstruction_error(nativeworld,state['saved']['native22_world_mid'][a:b],'native joints world'))
+                _apply_saved_lining(vertices, state['saved'], slice(a,b), ratio)
                 # Unified candidates own their saved rigid equipment. The old
                 # shared_geometry is provenance, never a second attachment pass.
                 gear[a:b]=state['saved']['gear_world_mid'][a:b]*ratio

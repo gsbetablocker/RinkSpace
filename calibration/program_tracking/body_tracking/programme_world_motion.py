@@ -10,6 +10,8 @@ from scipy.sparse import diags, eye, kron, coo_matrix
 from scipy.sparse.linalg import spsolve
 from scipy.spatial.transform import Rotation
 
+from rinkspace.exposure_camera import MotionAxis
+
 from .body_prior import SMPLX_MODEL
 from .segment_mass_proxy import prepare_segment_mass_proxy
 from .subframe_translation import SubframeTranslation
@@ -193,14 +195,58 @@ class _RootWithSubframes:
         return self.base(seconds, nu) + self.correction(seconds, nu)
 
 
+def stance_quaternion_rate(q, adjustment):
+    """An additive local angular velocity in body axes, radians per second.
+
+    Use the occupied quaternion sheet, so a change of sign of the rotation
+    lift changes the sign of its derivative too. Input is scalar-last.
+    """
+    omega=np.asarray(adjustment)
+    if (omega.shape!=(len(q),6,3) or q.shape[1]<9 or not np.isfinite(omega).all()
+            or np.any(omega[[0,-1]]!=0)):
+        raise ValueError('Invalid lower-body tangent adjustment')
+    bones=[1,2,4,5,7,8]
+    xyz=q[:,bones,:3]
+    w=q[:,bones,3:]
+    dq=np.zeros_like(q)
+    dq[:,bones,:3]=.5*(w*omega+np.cross(xyz,omega))
+    dq[:,bones,3]=-.5*np.sum(xyz*omega,axis=-1)
+    return dq
+
+
 class ProgrammeMotion:
-    """One continuously differentiable root and rotation per joint on original seconds."""
-    def __init__(self, packet):
+    """One continuously differentiable root and rotation per joint in physical seconds."""
+
+    @classmethod
+    def from_exposures(cls, camera, states):
+        """Bind state-ordered body parameters to a layered camera registration.
+
+        Supply motion_state_ns from camera.motion_axis().time_ns with the
+        parameters. The source PTS stay on the camera. Each distinct action
+        time has one state, even where multiple views coincide.
+        """
+        return cls(states, exposure_camera=camera)
+
+    def __init__(self, packet, *, exposure_camera=None):
         if isinstance(packet,(str,Path)):
             with np.load(packet,allow_pickle=False) as archive:
                 packet=dict(archive)
         self.packet=packet
-        self.times=packet['pts']*float(packet['time_base'][0])/packet['time_base'][1]
+        self.exposure_camera=exposure_camera
+        if exposure_camera is None:
+            if any(k in packet for k in ('motion_tick','delay_ms','motion_rate','motion_state_ns')):
+                raise ValueError('Bind motion states with ProgrammeMotion.from_exposures')
+            self.times=packet['pts']*float(packet['time_base'][0])/packet['time_base'][1]
+        else:
+            self.motion_axis=exposure_camera.motion_axis()
+            ns=np.asarray(packet.get('motion_state_ns'))
+            if ns.dtype!=np.int64 or not np.array_equal(ns,self.motion_axis.time_ns):
+                raise ValueError('Expected motion_state_ns in unique motion order')
+            if any(k=='pts' or k.endswith('_pts') for k in packet):
+                raise ValueError('Source PTS belong on the camera, not on motion states')
+            self.times=self.motion_axis.seconds
+            if any(len(packet[k])!=len(ns) for k in ('local_quaternion','pelvis_world_m')):
+                raise ValueError('Expected one body pose per motion state')
         if len(self.times)<3 or np.any(np.diff(self.times)<=0):
             raise ValueError('Invalid source times')
         q=packet['local_quaternion']
@@ -209,6 +255,8 @@ class ProgrammeMotion:
             raise ValueError('Unresolved quaternion sign flip')
         dq=np.gradient(q,self.times,axis=0,edge_order=2)
         dq-=q*(q*dq).sum(-1,keepdims=True)
+        if 'stance_local_rate_rad_s' in packet:
+            dq+=stance_quaternion_rate(q,packet['stance_local_rate_rad_s'])
         if 'quality_face_cut_pts' in packet:
             from .face_state import explicit_face
             cuts=np.asarray(packet['quality_face_cut_pts']); native=np.asarray(packet['pts'])
@@ -261,20 +309,24 @@ class ProgrammeMotion:
                 c+=weights[:,:,None]*quarters[None,:,side]
             self.xyz=PPoly(c,self.times)
         self.rot=CubicHermiteSpline(self.times,q,dq)
-        if 'contact_curve_pts' in packet:
-            clock=np.asarray(packet['contact_curve_pts'])
+        if 'contact_curve_pts' in packet or 'contact_curve_ns' in packet:
+            layered = exposure_camera is not None
+            if layered != ('contact_curve_ns' in packet) or layered and 'contact_curve_pts' in packet:
+                raise ValueError('Contact interpolation requires the matching motion clock')
+            native=np.asarray(packet['motion_state_ns' if layered else 'pts'])
+            clock=np.asarray(packet['contact_curve_ns' if layered else 'contact_curve_pts'])
             bones=np.asarray(packet['contact_curve_joints'])
             if (clock.ndim!=1 or not np.issubdtype(clock.dtype,np.integer) or len(clock)<3 or
                     np.any(clock[1:]<=clock[:-1]) or
-                    clock[0]<packet['pts'][0] or clock[-1]>packet['pts'][-1] or
+                    clock[0]<native[0] or clock[-1]>native[-1] or
                     bones.ndim!=1 or not np.issubdtype(bones.dtype,np.integer) or len(bones)==0 or
                     len(np.unique(bones))!=len(bones) or np.any((bones<0)|(bones>=q.shape[1]))):
                 raise ValueError('Invalid contact curve clock or joint indices')
-            native=np.asarray(packet['pts']);native=native[(native>=clock[0])&(native<=clock[-1])]
+            native=native[(native>=clock[0])&(native<=clock[-1])]
             ix=np.searchsorted(clock,native)
             if np.any(ix>=len(clock)) or not np.array_equal(clock[ix],native):
                 raise ValueError('Contact curve must retain every native exposure')
-            sub=clock*float(packet['time_base'][0])/packet['time_base'][1]
+            sub=clock/1_000_000_000 if layered else clock*float(packet['time_base'][0])/packet['time_base'][1]
             for attr,prefix,shape,selected in [('rot','quat',(len(clock),len(bones),4),bones),('xyz','root',(len(clock),3),None)]:
                 delta=packet['contact_curve_'+prefix+'_delta'];rate=packet['contact_curve_'+prefix+'_rate']
                 if delta.shape!=shape or (len(ix) and np.max(abs(delta[ix]))>1.e-8):
@@ -283,26 +335,31 @@ class ProgrammeMotion:
                 mid=packet.get('contact_curve_root_midpoint') if attr=='xyz' else None
                 if mid is not None and accel is None:raise ValueError('Contact midpoint requires endpoint accelerations')
                 setattr(self,attr,_ContactCurve(getattr(self,attr),sub,delta,rate,selected,accel,mid))
-        if 'stance_ik_curve_pts' in packet:
-            clock=np.asarray(packet['stance_ik_curve_pts']);bones=np.asarray(packet.get('stance_ik_curve_joints',[1,2,4,5,7,8]))
+        if 'stance_ik_curve_pts' in packet or 'stance_ik_curve_ns' in packet:
+            layered=exposure_camera is not None
+            if layered != ('stance_ik_curve_ns' in packet):
+                raise ValueError('Stance interpolation requires the matching motion clock')
+            native=np.asarray(packet['motion_state_ns' if layered else 'pts'])
+            clock=np.asarray(packet['stance_ik_curve_ns' if layered else 'stance_ik_curve_pts'])
+            bones=np.asarray(packet.get('stance_ik_curve_joints',[1,2,4,5,7,8]))
             if not any(np.array_equal(bones,expected) for expected in ([1,2,4,5,7,8],[0,1,2,4,5,7,8])):
                 raise ValueError('Invalid stance interpolation joints')
             if (clock.ndim!=1 or not np.issubdtype(clock.dtype,np.integer) or len(clock)<3
-                    or not np.all(np.diff(clock)>0) or clock[0]<packet['pts'][0] or clock[-1]>packet['pts'][-1]):
+                    or not np.all(np.diff(clock)>0) or clock[0]<native[0] or clock[-1]>native[-1]):
                 raise ValueError('Invalid supported leg clock')
-            native=packet['pts'][(packet['pts']>=clock[0])&(packet['pts']<=clock[-1])]
+            native=native[(native>=clock[0])&(native<=clock[-1])]
             ii=np.searchsorted(clock,native)
             if np.any(ii>=len(clock)) or not np.array_equal(clock[ii],native):
                 raise ValueError('Supported leg corrections must preserve the native clock')
             delta=packet['stance_ik_curve_delta'];rate=packet['stance_ik_curve_rate']
             if (delta.shape!=(len(clock),len(bones),4) or rate.shape!=delta.shape
-                    or np.max(abs(delta[ii]))>1.e-8 or not np.isfinite(delta).all() or not np.isfinite(rate).all()):
+                    or len(ii)==0 or np.max(abs(delta[ii]))>1.e-8 or not np.isfinite(delta).all() or not np.isfinite(rate).all()):
                 raise ValueError('Invalid supported leg interpolation')
             if 'fixed_pose_from_pts' in packet:
                 held=clock>=packet['fixed_pose_from_pts']
                 if np.any(abs(delta[held])>1.e-9) or np.any(abs(rate[held])>1.e-9):
                     raise ValueError('The supported pose moves during a filmed finishing hold')
-            times=clock*float(packet['time_base'][0])/packet['time_base'][1]
+            times=clock/1_000_000_000 if layered else clock*float(packet['time_base'][0])/packet['time_base'][1]
             self.rot=_ContactCurve(self.rot,times,delta,rate,bones)
         if 'mass_plane_position_m' in packet or 'mass_plane_velocity_m_s' in packet:
             position=np.asarray(packet.get('mass_plane_position_m'))
@@ -319,6 +376,13 @@ class ProgrammeMotion:
                 if np.any(shifts[4*held:] != 0.):
                     raise ValueError("Subframe translation moves the filmed finishing hold")
             self.xyz = _RootWithSubframes(self.xyz, self.times, shifts)
+
+    def at_source_pts(self, pts):
+        """Evaluate one pose per visible layer of an exact playback timestamp."""
+        if self.exposure_camera is None:
+            raise ValueError('Expected a layered exposure camera')
+        rows=self.exposure_camera.rows_at(pts)
+        return self(self.times[self.motion_axis.row_to_state[rows]])
 
     def __call__(self, seconds):
         times=np.atleast_1d(np.asarray(seconds,float))
@@ -382,9 +446,26 @@ def world_root(p, rays, transverse_sigma, gear, com, times, events, foot_visible
     Image-plane motion and unobserved ray depth have separate residual scales.
     Ice/ballistics are added to the same least-squares system as image evidence.
     """
-    n=len(p); dt=float(np.median(np.diff(times)))
-    if not np.allclose(np.diff(times),dt):
-        raise ValueError('World translation fit requires uniform native exposures')
+    # A layered camera can overlap the previous shot or leave a gap. The body
+    # unknowns and constraints are already in unique motion-state order here.
+    n=len(p)
+    if isinstance(times,MotionAxis):
+        times=times.seconds
+        if len(times)!=n or n<3:
+            raise ValueError('Expected one world root per distinct motion state')
+        step=np.diff(times)
+        left,right=step[:-1],step[1:]
+        acceleration=diags([2/(left*(left+right)), -2/(left*right),
+                            2/(right*(left+right))], [0,1,2],shape=(n-2,n),format='csr')
+        motion_scale=5.
+        glide_dt=step[:,None]
+    else:
+        dt=float(np.median(np.diff(times)))
+        if dt<=0 or not np.allclose(np.diff(times),dt):
+            raise ValueError('World translation fit requires uniform native exposures or a MotionAxis')
+        acceleration=diags([1.,-2.,1.],[0,1,2],shape=(n-2,n),format='csr')
+        motion_scale=dt*dt*5.
+        glide_dt=dt
     u=rays/np.linalg.norm(rays,axis=1,keepdims=True)
     along=u[:,:,None]*u[:,None,:]
     sigma=np.maximum(np.asarray(transverse_sigma),.004)
@@ -397,9 +478,8 @@ def world_root(p, rays, transverse_sigma, gear, com, times, events, foot_visible
     rhs=(blocks@p[:,:,None]).ravel()
     normal=design.T@design
     target=design.T@rhs
-    d2=diags([1.,-2.,1.],[0,1,2],shape=(n-2,n),format='csr')
     # Penalise frame-to-frame acceleration, while allowing real jump/turn dynamics.
-    motion=kron(d2,eye(3),format='csr')/(dt*dt*5.0)
+    motion=kron(acceleration,eye(3),format='csr')/motion_scale
     normal+=motion.T@motion
     if glide_state is not None:
         strength,at=glide_state
@@ -409,7 +489,7 @@ def world_root(p, rays, transverse_sigma, gear, com, times, events, foot_visible
         side=np.stack((-tangent[:,:,1],tangent[:,:,0],np.zeros_like(tangent[:,:,0])),2)
         unit=side[1:]+side[:-1]
         unit/=np.linalg.norm(unit,axis=2,keepdims=True).clip(.001)
-        ww=np.minimum(strength[1:],strength[:-1])/(dt*.42)
+        ww=np.minimum(strength[1:],strength[:-1])/(glide_dt*.42)
         frame,foot=np.where(ww>.1)
         row=np.broadcast_to(np.arange(len(frame))[:,None,None],(len(frame),2,3))
         col=3*np.stack([frame,frame+1],1)[:,:,None]+np.arange(3)

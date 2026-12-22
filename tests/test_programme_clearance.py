@@ -116,6 +116,23 @@ def test_invalid_review_ranges_and_contact_readings():
         pc.fit_observed_arm(source, {}, 8, 8, None, None, None, 1)
 
 
+def test_registered_shin_checks_follow_own_moving_tongue():
+    # Only the moving tongue cuts the left ankle-knee segment in sample 1.
+    J = np.zeros((3, 22, 3))
+    J[:, 4, 2] = .4
+    J[:, 10, 0] = .12
+    J[:, 8, 0] = 1.
+    J[:, 5] = [1., 0., .4]
+    J[:, 11] = [1.1, 0., 0.]
+    V = np.array([[-.01, -.01, .06], [.01, -.01, .06], [0., .01, .06]])
+    faces = np.array([[0, 1, 2]])
+    tongue = V + np.array([.05, 0., .05])[:, None, None]*[1., 0., 0.]
+    rot = np.broadcast_to(np.eye(3), (3, 2, 3, 3))
+    hits = pc.registered_leg_hits(J,J[:,7:9],rot,[(tongue,faces),(V+[.06,0.,0.],faces)])
+    assert set(hits) == {(7, -1)}
+    np.testing.assert_array_equal(hits[(7, -1)], [1])
+
+
 def test_arm_fade_preserves_joins_without_resetting_an_ending_gesture():
     ids = np.arange(28)
     both = pc._arm_fit_fade(ids, 8, 19, len(ids))

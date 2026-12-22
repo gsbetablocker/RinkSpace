@@ -242,11 +242,25 @@ function metricCard(id, title, m, extraNote="") {{
 // Header & Legend
 document.getElementById("title").textContent = `RinkSpace 单节目运动学报告 · ${{R.provenance.programme_id}}`;
 document.getElementById("subtitle").textContent =
-  `原生 ${{R.provenance.frames}} 帧 @ ${{R.provenance.native_fps}} fps · 时长 ${{R.provenance.duration_s}} s · ` +
+  `原片 ${{R.provenance.frames}} 帧 @ ${{R.provenance.native_fps}} fps · ` +
+  (R.provenance.motion_states ? `动作 ${{R.provenance.motion_states}} 个时刻 @ ${{R.provenance.motion_hz}} Hz · ` : "") +
+  `时长 ${{R.provenance.duration_s}} s · ` +
   `裸足模型高 ${{(R.provenance.stature_barefoot_m * 100).toFixed(1)}} cm · ` +
   `相机视线分解: ${{R.provenance.has_camera_los ? "已绑定标定相机" : "无相机光心（仅 PCA）"}} · 参数哈希 ${{R.provenance.parameter_sha256.slice(0, 12)}}`;
 
 const prov = R.provenance;
+function sourceLabel(point, i) {{
+  if (!point) return "";
+  const pts = (i === undefined) ? point.pts : point.pts[i];
+  const frame = (i === undefined) ? point.frame : point.frame[i];
+  const ms = Math.round(pts * prov.time_base[0] * 1000 / prov.time_base[1]);
+  const pad = (v,n) => String(v).padStart(n,"0");
+  return pad(Math.floor(ms/60000),2) + ":" + pad(Math.floor(ms/1000)%60,2)
+    + "." + pad(ms%1000,3) + " · F" + frame;
+}}
+function sourceRange(x) {{
+  return x ? sourceLabel(x,0) + " ～ " + sourceLabel(x,1) : "";
+}}
 document.getElementById("source-scope").textContent = [
   `原片 PTS ${{prov.source_pts_range.join("–")}} · 时基 ${{prov.time_base.join("/")}}`,
   `下半身推断 ${{prov.lower_body_inferred_count}} 帧 · 身份存疑 ${{prov.identity_suspect_count}} 帧 · 几何复核 ${{prov.geometry_review_count}} 帧`,
@@ -261,7 +275,7 @@ document.getElementById("tier-legend").innerHTML = Object.entries(R.policy.tier_
 const ov = R.overview;
 document.getElementById("overview-cards").innerHTML = [
   metricCard("ov_avg", "行进段均速（主指标）", ov.active_average_speed, `全片均速（含旋转/原地）: ${{ov.active_average_speed.all_programme_mean_kmh}} km/h`),
-  metricCard("ov_pk", "峰值滑行速度", ov.peak_speed, `出现在节目第 ${{ov.peak_speed.t_prog_s}} s`),
+  metricCard("ov_pk", "峰值滑行速度", ov.peak_speed, ov.peak_speed.source ? "原片 " + sourceLabel(ov.peak_speed.source) : `出现在节目第 ${{ov.peak_speed.t_prog_s}} s`),
   metricCard("ov_dist", "有效滑行距离", ov.active_distance, `全片总路径长: ${{ov.active_distance.total_distance_m}} m`),
   metricCard("ov_cov", "几何冰面覆盖 (r=1.5m)", ov.ice_coverage_geometric, `高速(≥18 km/h)覆盖 ${{ov.ice_coverage_geometric.high_speed_sweep_r15_pct}}% · 近围挡3m ${{ov.ice_coverage_geometric.near_board_3m_pct}}%`),
   metricCard("ov_hs", "高速滑行占比 (≥18 km/h)", ov.high_speed_ratio, `四象限极差 ${{ov.ice_coverage_geometric.quadrant_max_minus_min_pp ?? "—"}} pp · 均衡熵 ${{ov.ice_coverage_geometric.quadrant_balance_entropy}}`),
@@ -545,7 +559,8 @@ function handleTimelinePointer(e) {{
   drawRink();
   const ec = ["中性/平刃", "FO 前外", "FI 前内", "BO 后外", "BI 后内"][tl.edge_code[best]];
   document.getElementById("cursor-readout").innerHTML =
-    `<span><b>时刻：</b>${{tl.t_prog_s[best].toFixed(2)}} s</span>` +
+    `<span>节目 ${{tl.t_prog_s[best].toFixed(2)}} s</span>` +
+    (tl.exposures ? "<span><b>原片 " + sourceLabel(tl.exposures,best) + "</b></span>" : "") +
     `<span><b>速度：</b>${{tl.speed_kmh[best].toFixed(1)}} km/h${{tl.speed_review[best] ? " · 存疑" : ""}}</span>` +
     `<span><b>阶段：</b>${{PHASE_NAMES[tl.phase[best]]}}</span>` +
     `<span><b>支撑：</b>${{SUP_NAMES[tl.support_tri_state[best]]}}</span>` +
@@ -590,6 +605,7 @@ function renderJumps() {{
   const cushCm = m.landing_equiv_g_force.com_cushion_cm ?? "—";
   const cushDeg = m.landing_equiv_g_force.knee_cushion_deg ?? "—";
   document.getElementById("jump-detail").innerHTML = `
+    ${{j.takeoff_exposure ? "<p>原片起跳附近 " + sourceLabel(j.takeoff_exposure) + "　落冰附近 " + sourceLabel(j.landing_exposure) + "</p>" : ""}}
     <div class="cards">
       ${{metricCard("jh", "质心抬升高度", m.com_height_rise, hSub)}}
       ${{metricCard("jd", "水平跨越远度", m.horizontal_distance, `腾空 ${{m.flight_time.value}} s (${{m.flight_time.uncertainty}})${{angTxt}}${{losTxt}}`)}}
@@ -678,7 +694,7 @@ function renderSpins() {{
   const m = s.metrics;
   const holdsRows = s.holds.map((h, hi) => `<tr>
     <td><span class="dot" style="background:${{HOLD_PALETTE[hi % HOLD_PALETTE.length]}};"></span><b>${{h.label_zh || h.name}}</b> <span class="small-muted">(${{h.source !== "auto_segmented" ? "登记" : "自动分段"}})</span></td>
-    <td>${{h.support_foot === "left" ? "左足" : "右足"}}</td>
+    <td>${{h.support_foot === "left" ? "左足" : "右足"}}${{h.exposures ? '<br><small>'+sourceRange(h.exposures)+'</small>' : ''}}</td>
     <td>${{h.duration_s}}s / <b>${{h.revolutions}}</b> 圈</td>
     <td><b>${{h.mean_rps}}</b> (峰 ${{h.peak_rps}})</td>
     <td>${{h.centering_p50_cm}} / ${{h.centering_p90_cm}} cm <span class="small-muted">(环径 ${{h.loop_radius_p50_cm}} cm)</span></td>
@@ -804,7 +820,7 @@ document.getElementById("quality-grid").innerHTML = `
     </div>
     ${{caHtml}}
     <div style="margin-top:12px;">
-      ${{metricCard("q_fw", "步法与转体事件（单足 + 换足）", fw, `每分钟 ${{fw.turns_per_active_minute}} 次 · 难度转体候选 ${{fw.difficult_candidate_count ?? "—"}} 次（Twizzle ${{fw.classification_summary.twizzle ?? 0}} · Loop ${{fw.classification_summary.loop ?? fw.classification_summary.loop_or_multi_turn ?? 0}} · Rocker ${{fw.classification_summary.rocker ?? 0}} · Counter ${{fw.classification_summary.counter ?? 0}} · Bracket ${{fw.classification_summary.bracket ?? 0}} · Choctaw ${{fw.classification_summary.choctaw ?? 0}}）· 三字步 ${{fw.classification_summary.three_turn ?? 0}} · 莫霍克 ${{fw.classification_summary.mohawk ?? 0}} · 多周复合转 ${{fw.classification_summary.multi_turn_or_slow_twizzle ?? 0}}`)}}
+      ${{metricCard("q_fw", "步法与转体事件（单足 + 换足 + 跳步）", fw, `每分钟 ${{fw.turns_per_active_minute}} 次 · 难度转体候选 ${{fw.difficult_candidate_count ?? "—"}} 次（捻转步 ${{fw.classification_summary.twizzle ?? 0}} · 结环步 ${{fw.classification_summary.loop ?? fw.classification_summary.loop_or_multi_turn ?? 0}} · 内勾步 ${{fw.classification_summary.rocker ?? 0}} · 外勾步 ${{fw.classification_summary.counter ?? 0}} · 括弧步 ${{fw.classification_summary.bracket ?? 0}} · 乔克塔步 ${{fw.classification_summary.choctaw ?? 0}}）· 转三 ${{fw.classification_summary.three_turn ?? 0}} · 莫霍克步 ${{fw.classification_summary.mohawk ?? 0}} · 跳步/编排跳 ${{fw.hop_count ?? 0}}`)}}
     </div>
   </div>
   <div class="panel">
@@ -822,20 +838,42 @@ const TURN_LABELS = {{
   loop: "Loop 结环步",
   loop_or_multi_turn: "Loop 结环步",
   multi_turn_or_slow_twizzle: "复合多周转 / 慢速捻转",
-  rocker: "Rocker 摇滚步",
-  counter: "Counter 反括弧步",
+  rocker: "Rocker 内勾步",
+  counter: "Counter 外勾步",
   bracket: "Bracket 括弧步",
   choctaw: "Choctaw 乔克塔步",
-  three_turn: "Three-turn 三字步",
+  three_turn: "Three-turn 转三",
   mohawk: "Mohawk 莫霍克步",
   step_turn_flat: "平刃换足转体",
   multi_turn_or_pivot: "低速枢轴/出口转",
-  unclassified_turn: "待细分转体"
+  unclassified_turn: "待细分转体",
+  single_axel: "编排 1A (Single Axel)",
+  waltz_jump: "华尔兹跳 (Waltz)",
+  euler_hop: "编排欧勒跳 (1Eu)",
+  single_loop: "编排 1Lo (Single Loop)",
+  single_salchow: "编排 1S (Single Salchow)",
+  single_toe_loop: "编排 1T (Single Toe Loop)",
+  single_flip: "编排 1F (Single Flip)",
+  single_lutz: "编排 1Lz (Single Lutz)",
+  single_toe_jump: "编排一周点冰跳 (1F/1Lz)",
+  unannotated_multi_rev_jump: "未登记多周跳",
+  split_or_stag_leap: "分腿跳 / 鹿跳",
+  half_toe_jump: "半周点冰跳",
+  choreo_leap: "编排大跳",
+  turning_hop: "转体跳步",
+  hop_step: "换足跳步 / 小跳"
+}};
+const EDGE_QUALITY_LABELS = {{
+  clear: "",
+  shallow_or_brief: " · 浅刃/短保持",
+  los_ice_trace: " · 冰痕反演(LOS)",
+  partial_or_flat: " · 刃浅/不全"
 }};
 let fwFilter = "difficult";
 function renderFootworkPanel() {{
   const clusters = fw.one_foot_difficult_clusters || [];
   const evsAll = fw.events || [];
+  const hopsAll = fw.hops_and_leaps || [];
   const fz = (R.pacing_and_distribution.open_ice_pacing || {{}}).dense_footwork_window;
   const clusterHtml = clusters.length
     ? clusters.map((c, idx) => `<div class="card" style="padding:10px 12px;">
@@ -846,31 +884,57 @@ function renderFootworkPanel() {{
         <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin:4px 0;">${{c.sequence.join(" → ")}}</div>
         <div class="small-muted">节目 ${{c.t_prog_range[0]}}–${{c.t_prog_range[1]}} s（时长 ${{c.duration_s}} s · 均速 ${{c.mean_kmh}} km/h · 不换脚）</div>
       </div>`).join("")
-    : `<div class="small-muted">未检出 ≥2 步同足连续不换脚难度转体串。</div>`;
+    : `<div class="small-muted">未检出 ≥3 步同足连续不换脚难度转体串。</div>`;
 
-  const evs = evsAll.filter(ev => {{
-    if (fwFilter === "difficult") return !!ev.is_difficult_candidate;
-    if (fwFilter === "stsq") return fz ? (ev.t_prog_s >= fz.t_prog_range[0] && ev.t_prog_s <= fz.t_prog_range[1]) : true;
-    if (fwFilter === "foot_change") return ev.foot_mode === "foot_change";
-    return true;
-  }});
-  const rowsHtml = evs.map(ev => {{
-    const lbl = TURN_LABELS[ev.kind] || ev.kind;
-    const geomTxt = ev.foot_mode === "foot_change"
-      ? (ev.edge_change_detected ? "换足换刃" : "换足同刃/平")
-      : (ev.curve_change_detected ? "S弯·保同刃" : (ev.edge_change_detected ? "C弯·换内外刃" : "同刃/平弧"));
-    const styleDiff = ev.is_difficult_candidate ? "color:#38bdf8;font-weight:600;" : "color:#cbd5e1;";
-    return `<tr>
-      <td>${{ev.t_prog_s}} s</td>
-      <td style="${{styleDiff}}">${{lbl}}</td>
-      <td>${{ev.foot}}</td>
-      <td>${{ev.entry_edge || "—"}} → ${{ev.exit_edge || "—"}}</td>
-      <td>${{ev.direction}} ${{ev.turn_deg}}° (${{ev.peak_dps}}°/s)</td>
-      <td>${{ev.speed_kmh}} km/h</td>
-      <td class="small-muted">${{geomTxt}}</td>
-      <td>${{badge(ev.tier)}}</td>
+  let tableHtml = "";
+  if (fwFilter === "hops") {{
+    const hopRows = hopsAll.map(h => {{
+      const fbTxt = (h.takeoff_fb && h.landing_fb) ? `${{h.takeoff_fb}}→${{h.landing_fb}}` : "";
+      const pickTxt = h.toe_pick_takeoff ? (h.pick_foot ? ` · ${{h.pick_foot}}点冰` : " · 点冰") : "";
+      const splitTxt = (h.max_split_deg && h.max_split_deg >= 60) ? ` · 劈叉 ${{h.max_split_deg}}°` : "";
+      const airTxt = (h.air_turn_deg !== undefined && Math.abs(h.turn_deg - h.air_turn_deg) >= 35) ? ` (空中 ${{h.air_turn_deg}}°)` : "";
+      return `<tr>
+      <td>${{h.t_prog_s}} s${{h.source ? "<br><small>"+sourceLabel(h.source)+"</small>" : ""}}</td>
+      <td style="color:#fbbf24;font-weight:600;">${{TURN_LABELS[h.kind] || h.kind}}</td>
+      <td>${{h.foot}}${{fbTxt ? ` <span class="small-muted">${{fbTxt}}${{pickTxt}}</span>` : ""}}</td>
+      <td>腾空 ${{h.duration_s}} s · 跨距 ${{h.horizontal_dist_m}} m</td>
+      <td>${{h.direction}} ${{h.turn_deg}}°${{airTxt}}</td>
+      <td>双刀离冰 ${{h.max_blade_clear_cm}} cm / 浮刀 ${{h.max_free_blade_cm}} cm</td>
+      <td class="small-muted">骨盆抬升 +${{h.pelvis_rise_cm}} cm${{splitTxt}}${{h.in_registered_step_sequence ? " · StSq内" : ""}}</td>
     </tr>`;
-  }}).join("");
+    }}).join("");
+    tableHtml = `<table><thead><tr><th>时刻</th><th>跳步 / 编排跳类型</th><th>起落足与方向</th><th>腾空 / 跨距</th><th>转向角</th><th>离冰高度</th><th>备注</th></tr></thead>
+      <tbody>${{hopRows || "<tr><td colspan='7'>未检出非计分跳步或编排跳</td></tr>"}}</tbody></table>`;
+  }} else {{
+    const evs = evsAll.filter(ev => {{
+      if (fwFilter === "difficult") return !!ev.is_difficult_candidate;
+      if (fwFilter === "stsq") return fz ? (ev.t_prog_s >= fz.t_prog_range[0] && ev.t_prog_s <= fz.t_prog_range[1]) : true;
+      if (fwFilter === "foot_change") return ev.foot_mode === "foot_change";
+      return true;
+    }});
+    const rowsHtml = evs.map(ev => {{
+      const lbl = TURN_LABELS[ev.kind] || ev.kind;
+      const eqTag = EDGE_QUALITY_LABELS[ev.edge_quality] || "";
+      const geomTxt = (ev.foot_mode === "both_near_ice" ? "双刀近冰 · "+ev.both_near_ice_s+" s"
+        : ev.foot_mode === "uncertain_support" ? "支撑待定"
+        : ev.foot_mode === "foot_change"
+        ? (ev.edge_change_detected ? "换足换刃" : "换足同刃/平")
+        : (ev.curve_change_detected ? "S弯·保同刃" : (ev.edge_change_detected ? "C弯·换内外刃" : "同刃/平弧"))) + eqTag;
+      const styleDiff = ev.is_difficult_candidate ? "color:#38bdf8;font-weight:600;" : "color:#cbd5e1;";
+      return `<tr>
+        <td>${{ev.t_prog_s}} s${{ev.source ? "<br><small>"+sourceLabel(ev.source)+"</small>" : ""}}</td>
+        <td style="${{styleDiff}}">${{lbl}}</td>
+        <td>${{ev.foot}}</td>
+        <td>${{ev.entry_edge || "—"}} → ${{ev.exit_edge || "—"}}</td>
+        <td>${{ev.direction}} ${{ev.turn_deg}}° (${{ev.peak_dps}}°/s)</td>
+        <td>${{ev.speed_kmh}} km/h</td>
+        <td class="small-muted">${{geomTxt}}</td>
+        <td>${{badge(ev.tier)}}</td>
+      </tr>`;
+    }}).join("");
+    tableHtml = `<table><thead><tr><th>时刻</th><th>步法类型</th><th>脚</th><th>入刃 → 出刃</th><th>方向 / 转角 / 峰值角速</th><th>滑速</th><th>弧线与刃性</th><th>评级</th></tr></thead>
+      <tbody>${{rowsHtml || "<tr><td colspan='8'>该筛选条件下无转体记录</td></tr>"}}</tbody></table>`;
+  }}
 
   document.getElementById("footwork-panel").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -879,14 +943,12 @@ function renderFootworkPanel() {{
         <button class="elem-pill ${{fwFilter === "difficult" ? "active" : ""}}" onclick="fwFilter='difficult';renderFootworkPanel();">难度转体候选 (${{evsAll.filter(e=>e.is_difficult_candidate).length}})</button>
         ${{fz ? `<button class="elem-pill ${{fwFilter === "stsq" ? "active" : ""}}" onclick="fwFilter='stsq';renderFootworkPanel();">高密步法窗 ${{fz.t_prog_range[0]}}–${{fz.t_prog_range[1]}}s (${{fz.turn_count}})</button>` : ""}}
         <button class="elem-pill ${{fwFilter === "foot_change" ? "active" : ""}}" onclick="fwFilter='foot_change';renderFootworkPanel();">换足转体 (${{evsAll.filter(e=>e.foot_mode==='foot_change').length}})</button>
+        <button class="elem-pill ${{fwFilter === "hops" ? "active" : ""}}" onclick="fwFilter='hops';renderFootworkPanel();">跳步 / 编排跳 (${{hopsAll.length}})</button>
         <button class="elem-pill ${{fwFilter === "all" ? "active" : ""}}" onclick="fwFilter='all';renderFootworkPanel();">全部转体 (${{evsAll.length}})</button>
       </div>
     </div>
     <div class="cards" style="margin-bottom:12px;">${{clusterHtml}}</div>
-    <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">
-      <table><thead><tr><th>时刻</th><th>步法类型</th><th>脚</th><th>入刃 → 出刃</th><th>方向 / 转角 / 峰值角速</th><th>滑速</th><th>弧线与刃性</th><th>评级</th></tr></thead>
-      <tbody>${{rowsHtml || "<tr><td colspan='8'>该筛选条件下无转体记录</td></tr>"}}</tbody></table>
-    </div>`;
+    <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">${{tableHtml}}</div>`;
 }}
 
 drawRink();

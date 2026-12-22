@@ -508,3 +508,42 @@ def filmed_glides(reg, out, path, landmarks, event_file, local_glides, version):
         write_packet(dest.with_name(version+'_phase.npz'),**dict(phase))
     log(out,'visible_glide_headings',parameter_sha256=_sha256(dest),feet=reports)
     return dest
+
+
+def glide_samples(motion, times, template=None, *, batch=2048):
+    """Analytic material velocities and applicabilities on a motion curve.
+
+    For an edge roll, do not differentiate the location of the tangency
+    on the runner. The steel's velocity is the ankle velocity plus omega
+    cross the lever arm to the instantaneous contact material point.
+    Keeping shell clearance separate also identifies boot/knee slides.
+    """
+    from .skate_template import SkateParameters, build_skate, edge_tangent
+    p = motion.packet
+    if template is None:
+        geom = json.loads(str(p['assembly_registration_json']))
+        template = build_skate(SkateParameters.from_registration(geom))
+    times = np.atleast_1d(np.asarray(times, float))
+    if times.ndim != 1 or not len(times) or not np.isfinite(times).all() or batch <= 0:
+        raise ValueError('A non-empty one-dimensional source clock is required')
+    chunks = []
+    for start in range(0, len(times), batch):
+        ts = times[start:start+batch]
+        value, v, omega, _ = motion.velocities(ts)
+        ankle = value['joints'][:, 7:9]
+        rot = value['rotations'][:, 7:9]
+        B = rot @ p['shoe_mount_basis']
+        cp, fwd, pick = edge_tangent(template, B)
+        arm = (B @ (cp-p['shoe_anchor_local_m'])[..., None])[..., 0]
+        pos = ankle + arm
+        speed = v[:, 7:9] + np.cross(omega[:, 7:9], arm)
+        floor = ankle[..., 2] + (p['skate_mesh_local_m'] @ rot[..., 2, :, None]).min(axis=-2)[..., 0]
+        chunks.append(dict(
+            time_s=ts, shoe_contact_m=cp, world_contact_m=pos, solid_floor_m=floor,
+            tangent=fwd, pick=pick, normal_m_s=speed[..., 2],
+            transverse_m_s=fwd[..., 0]*speed[..., 1]-fwd[..., 1]*speed[..., 0],
+            along_m_s=(speed[..., :2]*fwd).sum(-1),
+            tilt_rad=np.arctan2(-B[..., 2, 0], B[..., 2, 2]),
+            bank_rad=np.arctan2(B[..., 2, 1], B[..., 2, 2])))
+    return {k:np.concatenate([row[k] for row in chunks]) for k in chunks[0]}
+

@@ -46,3 +46,55 @@
 - 全局拟合后，用局部求解器处理错跟、腿长和鞋刀闭合。在已核验的动作段内可用 `programme_clearance.refine_projected_chains` 和 `fit_observed_arm` 对齐肢端。跌倒、手扶冰和跪滑需分别检查髋、手和膝接触，刀刃最低点本身无法判断这些动作的支撑部位。
 - 导出前对闭合动作运行 `python -m calibration.program_tracking.body_tracking.programme_clearance <motion.npz> --workers 7 --subdivisions 200 --also-slerp --output <run>/impact/clearance.json`。50 Hz 下以 0.1 ms 间距核查原生曲线和线性位移配合四元数球面插值的回放，检查骨轴相交、骨轴与实体鞋刀相交、双鞋相交及低于冰面 3 mm 的点。检查文件和播放参数通过 SHA-256 绑定。
 - 在 `coupled_span_review` 生成播放器时可用 `--events <events.json>` 传递本节目片源、时基匹配的动作书签。跳跃按原片起落区间，旋转按范围换算到原生曝光。共享场地的其他节目的动作书签不参与导出。用 `--native-video-only` 生成同源回投，再用视频实际解码所得的每个 PTS 核对源时钟。
+
+### 分层曝光相机与不同步的动作时钟
+
+逐曝光相机提供 `ExposureCamera` 时，用 `motion_axis()` 排序动作时刻，按 `row_to_state` 给每个原片曝光层回投。保留原生整数 PTS、重复帧、叠化权重和相对机位延迟。不同步机位的相邻动作时刻可能倒序或相隔多个周期。
+
+1. `exposure_body_fit.world_fit` 处理初值与全身。随后用 `exposed_lower_mask` 的鞋部提示、分割精炼和下缘观测，以及 `programme_partial_boot`、`programme_source_steel` 的钢刃读点。包靴裤袜遮住的区域采用单向覆盖，检测不到的部位保留失效原因。钢刃点存踝坐标系材料位置和传感器像素法向，法向约束无法识别沿刀身的平移。
+2. 在 `coupled_local_refiner.ExposureLocalRefiner` 构造时传入相机、现有动作包、姿态层、鞋部方向观测和钢片读点。按原求解器的 `run_local()` 执行两阶段优化，再用 `export_samples()` 写入髋、膝、踝。与原路径共用层级 FK、刚体装配、遮挡模式、李群样条和控制量优化。采用逐层 q16 投影和分数时刻接冰项，未启用旧相机的分行读出项。调用 `evaluate_material` 在相同方向与相同读点上比较前后版本。
+3. 用 `feasible_lower_body` 检查连续骨轴和实体鞋刀，`constrain_leg_changes` 限制同一鞋被左右腿重复检测造成的突跳，保留手已经固定的抓足链。用 `seat_support` 检查膝盖伸直后 IK 端点的可达范围。若更新了支撑段节点，重新求帧间支撑曲线。核对实体触冰、刀弧横滑、每个材料点的速度、抓足距离和同源投影。相片误差和三维干涉分别汇报。
+4. 三维回放使用 `python -m rinkspace.viewer3d.layered <节目动作登记.json>` 生成原生 `ResultsPlayer` 的资源。节目目录下的 `START_LATEST_3D.cmd` 读赛事索引，`-Motion` 选择动作轴。用 `-Check` 和 `-Motion -Check` 分别核验。观测层有人工身份修正时用登记中的评分包核对实际回投和显示点序。
+
+### 阶段 A · 独立二维人体与鞋刀跟踪
+
+[`exposure_image_tracks`](exposure_image_tracks.py) 用原片曝光、二维检测、弱掩膜和原画读点重新定位人体与双鞋。读取冻结相机的时轴和来源指纹，不读取三维轨迹。识别以运动员自身左右为准，坐标为原片像素，刀段按尾端到前端排列。
+
+```text
+python -B -m calibration.program_tracking.body_tracking.exposure_image_tracks STAGE CAMERA OBS OUT --review REVIEW [选项]
+```
+
+`CAMERA` 指向冻结相机登记，`OBS` 包含 `pose_v1.npz`、`flip.npz` 和训练时所需的 `boot/masks/`。`OUT` 为数据盘观测目录，`REVIEW` 为数据盘验收目录。已有登记时优先直接读取 `tracks.npz`。重新训练或导出试验使用独立目标目录，以免覆盖已登记的文件。
+
+1. 新建观测时，先准备原画刀轴 `reads.csv`。可用 `centers.csv` 登记搜索位置和遮挡，`qualification.csv` 标记复核结果，`joints.csv` 登记关节读数。原片帧与 PTS 必须一致。先用 `detect --model ONNX` 取得四路新候选，随后执行 `patches → train → scan → negatives → train → scan`，加入误检背景再扫描。模型推理与训练使用现有 CUDA 环境。
+2. 依次执行 `detail → adaptive → measure → flow → extent → track`。有动作区间时为 `detail` 和 `track` 传相同的 `--events FILE`。姿态、掩膜、局部刀段与双向光流分别保留。两次相邻曝光属于不同镜头或动作轴不连续时断开时序关联。
+3. `audit` 导出逐脚观测、中断、接回、时钟映射与统计。`film --name STEM --audio MEDIA` 生成原片时钟和运动时钟多轨回放。用 `verify --name STEM` 解码检查时间戳、画面和声音。本回放使用 1920×1080 原画。
+
+`tracks.npz` 中 `body` 为 COCO 17 点，`joint` 保存读点来源。`center`、`counts` 和 `outline` 表示鞋中心与有效轮廓，轮廓按曝光和左右脚顺序连续存放。`blade` 为两个可见端点，状态枚举随包保存为 `joint_codes`、`boot_codes` 和 `steel_codes`。缺测坐标留空。传播值与图像读点分开，`role_hint` 只表示动作区间或复核给出的脚别提示。实线仅说明二维画面有可用刀段，实体触冰仍需三维检查。
+
+### 阶段 A2 · 按原画动作复核二维鞋刀
+
+沿用上面的入口，使用另一个 `OUT` 和 `REVIEW` 目录。依次运行 `material`、`motion`，每次加 `--baseline BASE --events FILE --motion-plan PLAN`。BASE 为 A 的观测目录，包含原始局部灰度、响应图、轮廓和轨迹。FILE 是同一批经原画复核的动作记录，PLAN 由节目登记，绑定原片、相机、动作文件与 A 的指纹。重跑 `motion` 会同时导出常规审计和动作审计。沿用 `film` 和 `verify` 生成与逐轨解码检查。
+
+[`exposure_skate_motion`](exposure_skate_motion.py) 检查刀刃两侧和两端的图像响应。器材反光和压缩模糊可能产生多条相似边缘，竞争严重时降低可信度。PLAN 以闭区间登记动作与支撑提示，`-` 沿用已有提示，`?` 表示本段换脚待定。膝、手和冰刀接触分别处理。交叉步根据同侧膝踝和遮挡两侧的轨迹维持脚别，长弧线可用冻结相机和冰面局部切线。双足滑行中仍分别估计两脚。快速转向、点冰、腾空、切镜和接触改变时限制或中断传播。旋转时仅在同镜头、同抓刀状态内比较跨圈局部纹理。
+
+读取 `tracks.npz` 时保留以下区分。
+
+- `steel` 与 `blade` 保存图像分级和候选。`motion_blade` 为复核时展示的线段，`motion_origin` 对应 `origin_codes`。仅 `direct` 是检测或复核通过的图像线段。`weak_image` 仍有疑问，其余非空来源均为传播或推断。`motion_ordered` 为假时不能给端点定头尾。`merged` 表示双鞋重合，原始候选不作独立脚别依据。
+- `motion_center` 包含短时鞋中心估计，`center_origin` 非零时属于推断。`support_point` 仅提供位置，`point_radius` 是像素尺度的搜索范围，`read_radius` 非零时有原画读点。部分视角可以定位接近冰面的区域，仍缺少方向。`arc_proxy` 为二维切线参考，未参与人体三维求解。
+- `role_hint` 为逐脚软提示，1 表示可能支撑，0 表示预计离冰，−1 表示待定。A2 的 `layout.npz` 和 `evidence.npz` 复用 A 原始输入，校正后的接触提示以 A2 的 `tracks.npz` 为准。具体复核记录保存在 `motion_plan` 和节目 PLAN 中。
+- `motion.csv` 导出逐曝光逐脚动作、来源、原因和 A 原候选的图像剖面。`gaps.csv` 汇总缺少刀段和定位点的连续区间。`motion.json` 的帧间比较固定使用 A 的同一组光流参照，数值表示一致性。前后帧若同步跟到刀架上，仍须以原画纠正。
+
+### 沿刀身失跟和抓刀复核
+
+在同一曝光上保留原片行号、整数 PTS、运动状态和脚别。`programme_source_steel.section_basis` 用安装后的钢刀建立取样坐标。`match_boot_sections` 比较相近视角的整鞋、前段、后段和鞋筒。`score_boot_sections` 分开给出沿刃平移权重 `wt` 和横截面钢刃权重 `wy`。零权重表示该方向缺少可信证据。`plate` 标出疑似鞋底或刀架的强边缘。先对照前后原画，再用相同读点比较版本间的改进或回退。刀身缩成短线、鞋体重叠或出现反光时保留未采用的读数。
+
+`programme_joint_support.solve_support` 可按脚启用控制点。双鞋交叉时可以用 `depth_precision` 约束沿视线的地面分量，遮挡时用 `shin_precision` 约束鞋内胫骨朝向。已有抓刀解配合 `wrist_targets` 约束可达范围，使用 `carry_grasp` 在原有接触曲线上保持手相对鞋刀的位置和朝向，必要时通过 `elbow_curve` 调节肘部的摆动平面。曲线横轴用运动纳秒，角度用弧度。重放阶段 `reacquire_support` 依次恢复腿部、更正量、站立曲线、滚动接触和抓刀。验收时分别检查手指与钢刃、骨轴与鞋壳、实体鞋底与冰面，并累积同一材料点在相邻采样间的横移绝对值。
+
+### 按动作分段试算
+
+`exposure_action_trial` 读取节目目录的试算配置、冻结相机、父版三维解、材料点和逐曝光跟踪结果。每段首尾以原片帧号和整数 PTS 双重登记。相同时刻的不同机位共用运动状态，保留各自的读点。按动作和支撑脚设置权重，弧线约束在切镜、快速转向和换脚时分开处理。遮挡段的离冰高度与交接时刻必须作为推断单独记录。此入口处理非腾空段。
+
+调用 `python -m calibration.program_tracking.body_tracking.exposure_action_trial <配置路径> <阶段>`。先用 `fit` 求解，`--iterations` 可以指定迭代次数。用 `replay --recipe <复核参数路径>` 从求解增量重放支撑、鞋距、手刀接触和区间曲线。未编辑区间保留父版的加密接触节点。随后执行 `assess`、`compare`、`sweep` 和 `film`，最后一步使用支持 NVENC 的视频环境。试算和复核目录由配置指定，同名输出会更新。
+
+`comparison.json` 对比同一批直接刀段和人体点。`foot_check.csv` 保留原始来源、采纳方式、刀端顺序、三维离冰高度和到下一时刻的横移。浮脚的横移包含动作本身，横滑统计只用连续近冰区间。注册三维预览时向 `rinkspace.viewer3d.layered.publish` 传入 `register=False`，将返回的条目写入独立的播放器索引。

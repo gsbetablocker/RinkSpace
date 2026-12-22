@@ -14,6 +14,7 @@ from .ptz_bands import SPAN, STEPS, capture, sample_key
 from .ptz_geometry import field, residuals
 from .ptz_inputs import cameras, digest, read, require
 from .ptz_profiles import valid
+from .. import ptz_storage
 from ..session.ptz_experiment import save_arrays
 
 REASONS = ("accepted", "protected", "crossing", "not_two_flanks", "obscured", "unstable",
@@ -181,7 +182,7 @@ def write_packet(w, dest, change):
     target = dest/"packet.npz"
     partial = dest/"packet.partial"
     if not len(rr):
-        shutil.copyfile(w["packet"], partial)
+        ptz_storage.link_or_copy(w["packet"], partial, replace=True)
     else:
         with np.load(w["packet"]) as packet:
             data = {k:packet[k] for k in packet.files}

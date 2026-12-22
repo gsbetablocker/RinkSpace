@@ -35,6 +35,7 @@ from .programme_world_fit import calibration
 from .programme_world_motion import evaluate_fk, quat_matrices
 from .skate_binding import NEW_B_TO_OLD
 from .skate_template import FT, SkateParameters, _sole_bottom
+from .spin_tomography import apply_spin_tomography_to_priors
 
 FLIP_PAIRS_23 = [
     (1, 2), (3, 4), (5, 6), (7, 8), (9, 10),
@@ -131,13 +132,9 @@ def auto_skate_geom_from_smplx(betas: np.ndarray, rest: np.ndarray) -> dict:
 
 def build_whole_skate_from_rig(betas: np.ndarray, rest: np.ndarray, geom: dict) -> dict:
     """Build one complete whole rigid skate per foot plus exact anatomical foot & straight-blade endpoints."""
-    metric = {
-        k[:-3] + "_m": float(v) * 0.001
-        for k, v in geom.items()
-        if k.endswith("_mm") and (k[:-3] + "_m") in SkateParameters.__dataclass_fields__
-    }
-    p = SkateParameters(**metric, main_rocker_m=float(geom["main_rocker_ft"]) * FT)
-    rise = 0.145 * float(geom.get("upper_height_scale", 1.0))
+    p = SkateParameters.from_registration(geom)
+    rise = (.001 * float(geom["upper_rise_mm"]) if "upper_rise_mm" in geom
+            else 0.145 * float(geom.get("upper_height_scale", 1.0)))
     upper_profile = (
         (float(geom.get("cuff_front_mm", 0.0)) - float(geom.get("cuff_rear_mm", 0.0))) * 0.001,
         1.0 + float(geom.get("cuff_width_mm", 0.0)) * 0.001 / p.sole_width_m,
@@ -1759,21 +1756,26 @@ def build_bundle(
     jump_names = list(st_jump_names)
     raw_brackets_list = [row.copy() for row in st_jump_brackets]
     takeoff_feet: list[int | None] = [None] * len(jump_names)
+    landing_feet: list[int | None] = [None] * len(jump_names)
     edge_only_flags: list[bool] = [_is_edge_or_choreo_flight(nm) for nm in jump_names]
 
     for fl in events.get("flights", []):
         nm = str(fl["name"])
         tf_str = fl.get("takeoff_foot")
+        lf_str = fl.get("landing_foot")
         tf_id = (0 if tf_str == "left" else 1) if tf_str in ("left", "right") else None
+        lf_id = (0 if lf_str == "left" else 1) if lf_str in ("left", "right") else None
         is_edge = _is_edge_or_choreo_flight(nm)
         if nm in jump_names:
             k_j = jump_names.index(nm)
             takeoff_feet[k_j] = tf_id
+            landing_feet[k_j] = lf_id
             edge_only_flags[k_j] = is_edge
         else:
             jump_names.append(nm)
             raw_brackets_list.append(np.array([fl["takeoff"], fl["landing"]], dtype=np.float64))
             takeoff_feet.append(tf_id)
+            landing_feet.append(lf_id)
             edge_only_flags.append(is_edge)
     raw_jump_brackets_s = np.asarray(raw_brackets_list, dtype=np.float64) if raw_brackets_list else np.zeros((0, 2, 2), dtype=np.float64)
 
@@ -1813,15 +1815,39 @@ def build_bundle(
     spin_support_foot = np.full(n, -1, dtype=np.int8)
     grasp_mode = np.zeros(n, dtype=np.uint8)  # 0=none, 1=nearest wrist, 2=both wrists
     grasp_foot = np.zeros(n, dtype=np.uint8)
+    grasp_span_full_mask = np.zeros(n, dtype=bool)
+    spin_flex_mask = np.zeros(n, dtype=bool)
+    sit_fold_mask = np.zeros(n, dtype=bool)
+    layback_flex_mask = np.zeros(n, dtype=bool)
+    overhead_collar_mask = np.zeros(n, dtype=bool)
     for sh_hold in events.get("spin_holds", []):
         t_h0, t_h1 = float(sh_hold["range"][0]), float(sh_hold["range"][1])
         sel_h = (times_s >= t_h0) & (times_s <= t_h1)
+        sel_pad = (times_s >= t_h0 - 0.14) & (times_s <= t_h1 + 0.14)
         sup_f = 0 if sh_hold.get("support") == "left" else 1
         spin_support_foot[sel_h] = sup_f
+        spin_zone_mask |= sel_pad
+        spin_flex_mask |= sel_pad
+        f_low = str(sh_hold.get("form", "")).lower()
+        v_low = f"{sh_hold.get('variation', '')} {sh_hold.get('name', '')}".lower()
         g_type = sh_hold.get("grasp")
+        if "sit" in f_low:
+            sit_fold_mask |= sel_pad
+        if ("layback" in f_low) or any(tok in v_low for tok in ("biellmann", "side", "camel_catch", "donut")):
+            layback_flex_mask |= sel_pad
+        if (g_type == "both") or any(tok in v_low for tok in ("biellmann", "i_spin", "overhead")):
+            overhead_collar_mask |= sel_pad
         if g_type in ("nearest", "both"):
             grasp_mode[sel_h] = 1 if g_type == "nearest" else 2
             grasp_foot[sel_h] = 1 - sup_f
+            if any(tok in v_low for tok in ("i_spin", "side", "y_spin", "overhead", "front", "up")):
+                grasp_span_full_mask[sel_h] = True
+
+    bc_cfg = events.get("broadcast_clock", {})
+    broadcast_clock_pts_range = np.array([
+        int(bc_cfg.get("programme_start_pts", pts[0])),
+        int(bc_cfg.get("programme_end_pts", pts[-1])),
+    ], dtype=np.int64)
 
     # Load SAM2 exposed_lower contours & RTMW133 associated keypoints across all selected shots
     contours_list, mask_valid_list, area_list, rtm_list = [], [], [], []
@@ -1934,12 +1960,16 @@ def build_bundle(
             ):
                 sep_prev = np.linalg.norm(orig_bo_uv[g_prev, 11] - orig_bo_uv[g_prev, 12])
                 sep_next = np.linalg.norm(orig_bo_uv[g_next, 11] - orig_bo_uv[g_next, 12])
-                if sep_prev > 35.0 and sep_next > 35.0:
+                pxm_gi = float(px_per_m[gi])
+                min_sep_1f = max(20.0, 0.13 * pxm_gi)
+                min_id_1f = max(36.0, 0.23 * pxm_gi)
+                mrg_1f = max(16.0, 0.10 * pxm_gi)
+                if sep_prev > min_sep_1f and sep_next > min_sep_1f:
                     d_id_p = np.linalg.norm(orig_bo_uv[gi, 11] - orig_bo_uv[g_prev, 11]) + np.linalg.norm(orig_bo_uv[gi, 12] - orig_bo_uv[g_prev, 12])
                     d_sw_p = np.linalg.norm(orig_bo_uv[gi, 12] - orig_bo_uv[g_prev, 11]) + np.linalg.norm(orig_bo_uv[gi, 11] - orig_bo_uv[g_prev, 12])
                     d_id_n = np.linalg.norm(orig_bo_uv[gi, 11] - orig_bo_uv[g_next, 11]) + np.linalg.norm(orig_bo_uv[gi, 12] - orig_bo_uv[g_next, 12])
                     d_sw_n = np.linalg.norm(orig_bo_uv[gi, 12] - orig_bo_uv[g_next, 11]) + np.linalg.norm(orig_bo_uv[gi, 11] - orig_bo_uv[g_next, 12])
-                    if d_id_p > 70.0 and d_id_n > 70.0 and (d_sw_p + 25.0 < d_id_p) and (d_sw_n + 25.0 < d_id_n):
+                    if d_id_p > min_id_1f and d_id_n > min_id_1f and (d_sw_p + mrg_1f < d_id_p) and (d_sw_n + mrg_1f < d_id_n):
                         iso_swap_indices.append(int(gi))
     for gi in iso_swap_indices:
         for s_a, s_b in [(7, 8), (9, 10), (11, 12)]:
@@ -2297,6 +2327,197 @@ def build_bundle(
     if spin_unswap_cnt or spin_sup_dup_cnt:
         print(f"  Spin support invariant un-swapped {spin_unswap_cnt} inverted spin frames and suppressed {spin_sup_dup_cnt} off-ice support duplicates.")
 
+    # Label-symmetric 2D spin-axis ground-pivot vs orbiting-free-leg invariant:
+    # P_pivot_2d(t) = (G_14(0.5*(u_hipL + u_hipR)), M_15(max(v_ankL, v_ankR))) is 100% invariant to L/R swaps.
+    # In any single-foot spin hold (especially low sit / forward-upright spins where vertical dv alone is small),
+    # if 2D latched the free-leg label onto the stationary ground pivot while putting the support-leg label on the
+    # wide-orbiting free leg, un-swap L/R before foot-keypoint extraction and 3D spin tomography!
+    piv_orb_bo_cnt, piv_orb_rtm_cnt = 0, 0
+    for sh_po in events.get("spin_holds", []):
+        r0_po, r1_po = float(sh_po["range"][0]), float(sh_po["range"][1])
+        sup_po = 0 if sh_po.get("support") == "left" else 1
+        free_po = 1 - sup_po
+        sel_po = np.flatnonzero((times_s >= r0_po - 1e-4) & (times_s <= r1_po + 1e-4))
+        if len(sel_po) < 6:
+            continue
+        ok_h_po = (
+            (body_conf[sel_po, 7] > 0.20)
+            & (body_conf[sel_po, 8] > 0.20)
+            & np.isfinite(body_uv[sel_po, 7:9]).all(axis=(1, 2))
+        )
+        if int(ok_h_po.sum()) < 4:
+            continue
+        uh_raw_po = 0.5 * (body_uv[sel_po, 7, 0] + body_uv[sel_po, 8, 0])
+        u_axis_po = gaussian_filter1d(
+            np.interp(np.arange(len(sel_po)), np.flatnonzero(ok_h_po), uh_raw_po[ok_h_po]),
+            sigma=14.0,
+            mode="nearest",
+        )
+        vmax_po = np.maximum(
+            np.where(body_conf[sel_po, 11] > 0.20, body_uv[sel_po, 11, 1], -1e9),
+            np.where(body_conf[sel_po, 12] > 0.20, body_uv[sel_po, 12, 1], -1e9),
+        )
+        vok_po = np.flatnonzero(vmax_po > 0.0)
+        if len(vok_po) < 4:
+            continue
+        m_win = min(15, len(sel_po) if len(sel_po) % 2 == 1 else max(3, len(sel_po) - 1))
+        v_ice_po = median_filter(np.interp(np.arange(len(sel_po)), vok_po, vmax_po[vok_po]), size=m_win)
+        piv_2d_po = np.column_stack([u_axis_po, v_ice_po])
+
+        for loc_k, gi in enumerate(sel_po):
+            pxm_g = float(px_per_m[gi])
+            sep_min = max(26.0, 0.095 * pxm_g)
+            margin_po = max(28.0, 0.105 * pxm_g)
+            piv_max_po = max(78.0, 0.32 * pxm_g)
+            piv_pt = piv_2d_po[loc_k]
+
+            if (
+                body_conf[gi, 11] > 0.20
+                and body_conf[gi, 12] > 0.20
+                and np.isfinite(body_uv[gi, 11:13]).all()
+                and float(np.linalg.norm(body_uv[gi, 11] - body_uv[gi, 12])) > sep_min
+            ):
+                d_sup_b = float(np.linalg.norm(body_uv[gi, 11 + sup_po] - piv_pt))
+                d_free_b = float(np.linalg.norm(body_uv[gi, 11 + free_po] - piv_pt))
+                if (d_free_b + margin_po < d_sup_b) and (d_free_b < piv_max_po):
+                    for s_a, s_b in [(7, 8), (9, 10), (11, 12)]:
+                        body_uv[gi, [s_a, s_b]] = body_uv[gi, [s_b, s_a]]
+                        body_conf[gi, [s_a, s_b]] = body_conf[gi, [s_b, s_a]]
+                    piv_orb_bo_cnt += 1
+
+            rtm_sw_po = False
+            if (
+                rtm_kps[gi, 15, 2] > 1.2
+                and rtm_kps[gi, 16, 2] > 1.2
+                and float(np.linalg.norm(rtm_kps[gi, 15, :2] - rtm_kps[gi, 16, :2])) > sep_min
+            ):
+                dr_sup = float(np.linalg.norm(rtm_kps[gi, 15 + sup_po, :2] - piv_pt))
+                dr_free = float(np.linalg.norm(rtm_kps[gi, 15 + free_po, :2] - piv_pt))
+                if (dr_free + margin_po < dr_sup) and (dr_free < piv_max_po):
+                    for a, b_id in [(11, 12), (13, 14), (15, 16), (17, 20), (18, 21), (19, 22)]:
+                        rtm_kps[gi, [a, b_id]] = rtm_kps[gi, [b_id, a]]
+                    contours_uv[gi, [0, 1]] = contours_uv[gi, [1, 0]]
+                    mask_valid[gi, [0, 1]] = mask_valid[gi, [1, 0]]
+                    mask_area[gi, [0, 1]] = mask_area[gi, [1, 0]]
+                    piv_orb_rtm_cnt += 1
+                    rtm_sw_po = True
+
+            if (not rtm_sw_po) and mask_valid[gi, 0] and mask_valid[gi, 1]:
+                m_sup_c = np.nanmean(contours_uv[gi, sup_po], axis=0)
+                m_free_c = np.nanmean(contours_uv[gi, free_po], axis=0)
+                if np.isfinite(m_sup_c).all() and np.isfinite(m_free_c).all() and float(np.linalg.norm(m_sup_c - m_free_c)) > sep_min:
+                    dm_sup = float(np.linalg.norm(m_sup_c - piv_pt))
+                    dm_free = float(np.linalg.norm(m_free_c - piv_pt))
+                    if (dm_free + margin_po < dm_sup) and (dm_free < piv_max_po + 16.0):
+                        contours_uv[gi, [0, 1]] = contours_uv[gi, [1, 0]]
+                        mask_valid[gi, [0, 1]] = mask_valid[gi, [1, 0]]
+                        mask_area[gi, [0, 1]] = mask_area[gi, [1, 0]]
+                        piv_orb_rtm_cnt += 1
+    if piv_orb_bo_cnt or piv_orb_rtm_cnt:
+        print(
+            f"  Spin 2D ground-pivot vs orbit invariant un-swapped {piv_orb_bo_cnt} body and "
+            f"{piv_orb_rtm_cnt} RTMW/mask sit/upright spin frames."
+        )
+
+    # Flight takeoff/landing support-foot & single-knee ice-contact geometric invariants
+    flight_unswap_bo, flight_unswap_rtm = 0, 0
+    for k_fl, br_fl in enumerate(raw_jump_brackets_s):
+        t_tk0, t_tk1 = float(br_fl[0, 0]), float(br_fl[0, 1])
+        t_ld0, t_ld1 = float(br_fl[1, 0]), float(br_fl[1, 1])
+        checks_fl = []
+        if k_fl < len(takeoff_feet) and takeoff_feet[k_fl] is not None:
+            checks_fl.append((int(takeoff_feet[k_fl]), t_tk0 - 0.04, t_tk1 + 0.02))
+        if k_fl < len(landing_feet) and landing_feet[k_fl] is not None:
+            checks_fl.append((int(landing_feet[k_fl]), t_ld0 - 0.02, t_ld1 + 0.12))
+        for f_ice, tw0, tw1 in checks_fl:
+            f_air = 1 - f_ice
+            for gi in np.flatnonzero((times_s >= tw0) & (times_s <= tw1)):
+                pxm_g = float(px_per_m[gi])
+                dz_thr = max(20.0, 0.115 * pxm_g)
+                if rtm_kps[gi, 15 + f_ice, 2] > 1.2 and rtm_kps[gi, 15 + f_air, 2] > 1.2:
+                    if float(rtm_kps[gi, 15 + f_ice, 1]) < float(rtm_kps[gi, 15 + f_air, 1]) - dz_thr:
+                        for a, b_id in [(11, 12), (13, 14), (15, 16), (17, 20), (18, 21), (19, 22)]:
+                            rtm_kps[gi, [a, b_id]] = rtm_kps[gi, [b_id, a]]
+                        contours_uv[gi, [0, 1]] = contours_uv[gi, [1, 0]]
+                        mask_valid[gi, [0, 1]] = mask_valid[gi, [1, 0]]
+                        mask_area[gi, [0, 1]] = mask_area[gi, [1, 0]]
+                        flight_unswap_rtm += 1
+                if (
+                    body_conf[gi, 11 + f_ice] > 0.20
+                    and body_conf[gi, 11 + f_air] > 0.20
+                    and np.isfinite(body_uv[gi, 11:13]).all()
+                ):
+                    if float(body_uv[gi, 11 + f_ice, 1]) < float(body_uv[gi, 11 + f_air, 1]) - dz_thr:
+                        for s_a, s_b in [(7, 8), (9, 10), (11, 12)]:
+                            body_uv[gi, [s_a, s_b]] = body_uv[gi, [s_b, s_a]]
+                            body_conf[gi, [s_a, s_b]] = body_conf[gi, [s_b, s_a]]
+                        flight_unswap_bo += 1
+    if flight_unswap_bo or flight_unswap_rtm:
+        print(f"  Flight support-foot invariant un-swapped {flight_unswap_bo} body and {flight_unswap_rtm} RTMW/mask takeoff/landing frames.")
+
+    knee_unswap_bo, knee_unswap_rtm = 0, 0
+    single_knee = (~spin_zone_mask) & ((knee_contact_mask[:, 0] > 0.5) ^ (knee_contact_mask[:, 1] > 0.5))
+    for gi in np.flatnonzero(single_knee):
+        k_on = 0 if knee_contact_mask[gi, 0] > 0.5 else 1
+        k_off = 1 - k_on
+        dz_kn = max(16.0, 0.095 * float(px_per_m[gi]))
+        if rtm_kps[gi, 13 + k_on, 2] > 1.2 and rtm_kps[gi, 13 + k_off, 2] > 1.2:
+            if float(rtm_kps[gi, 13 + k_on, 1]) < float(rtm_kps[gi, 13 + k_off, 1]) - dz_kn:
+                for a, b_id in [(11, 12), (13, 14), (15, 16), (17, 20), (18, 21), (19, 22)]:
+                    rtm_kps[gi, [a, b_id]] = rtm_kps[gi, [b_id, a]]
+                contours_uv[gi, [0, 1]] = contours_uv[gi, [1, 0]]
+                mask_valid[gi, [0, 1]] = mask_valid[gi, [1, 0]]
+                mask_area[gi, [0, 1]] = mask_area[gi, [1, 0]]
+                knee_unswap_rtm += 1
+        if body_conf[gi, 9 + k_on] > 0.20 and body_conf[gi, 9 + k_off] > 0.20 and np.isfinite(body_uv[gi, 9:11]).all():
+            if float(body_uv[gi, 9 + k_on, 1]) < float(body_uv[gi, 9 + k_off, 1]) - dz_kn:
+                for s_a, s_b in [(7, 8), (9, 10), (11, 12)]:
+                    body_uv[gi, [s_a, s_b]] = body_uv[gi, [s_b, s_a]]
+                    body_conf[gi, [s_a, s_b]] = body_conf[gi, [s_b, s_a]]
+                knee_unswap_bo += 1
+
+    # Long-window (31-frame) median L/R track consistency on kneeling sequences so 4-12f alternating flips unify cleanly
+    kneel_any = (~spin_zone_mask) & (knee_contact_mask.max(axis=1) > 0.5)
+    if kneel_any.any():
+        for s in shots:
+            sel_k = np.flatnonzero((shot_ids == s) & kneel_any)
+            if len(sel_k) < 15:
+                continue
+            ok_pair_b = (body_conf[sel_k, 11] > 0.25) & (body_conf[sel_k, 12] > 0.25) & np.isfinite(body_uv[sel_k, 11:13]).all((1, 2))
+            if ok_pair_b.sum() >= 11:
+                vec_b = np.zeros((len(sel_k), 2), dtype=np.float64)
+                val_b = np.flatnonzero(ok_pair_b)
+                for c in (0, 1):
+                    raw_d = body_uv[sel_k[val_b], 11, c] - body_uv[sel_k[val_b], 12, c]
+                    vec_b[:, c] = median_filter(np.interp(np.arange(len(sel_k)), val_b, raw_d), size=min(31, len(sel_k) | 1))
+                for loc_i, gi in enumerate(sel_k):
+                    if ok_pair_b[loc_i] and np.linalg.norm(vec_b[loc_i]) > max(22.0, 0.12 * float(px_per_m[gi])):
+                        cur_d = body_uv[gi, 11] - body_uv[gi, 12]
+                        if np.linalg.norm(cur_d) > 20.0 and float(np.dot(cur_d, vec_b[loc_i])) < -0.35 * float(np.linalg.norm(cur_d) * np.linalg.norm(vec_b[loc_i])):
+                            for s_a, s_b in [(7, 8), (9, 10), (11, 12)]:
+                                body_uv[gi, [s_a, s_b]] = body_uv[gi, [s_b, s_a]]
+                                body_conf[gi, [s_a, s_b]] = body_conf[gi, [s_b, s_a]]
+                            knee_unswap_bo += 1
+            ok_pair_r = (rtm_kps[sel_k, 15, 2] > 1.2) & (rtm_kps[sel_k, 16, 2] > 1.2)
+            if ok_pair_r.sum() >= 11:
+                vec_r = np.zeros((len(sel_k), 2), dtype=np.float64)
+                val_r = np.flatnonzero(ok_pair_r)
+                for c in (0, 1):
+                    raw_dr = rtm_kps[sel_k[val_r], 15, c] - rtm_kps[sel_k[val_r], 16, c]
+                    vec_r[:, c] = median_filter(np.interp(np.arange(len(sel_k)), val_r, raw_dr), size=min(31, len(sel_k) | 1))
+                for loc_i, gi in enumerate(sel_k):
+                    if ok_pair_r[loc_i] and np.linalg.norm(vec_r[loc_i]) > max(22.0, 0.12 * float(px_per_m[gi])):
+                        cur_dr = rtm_kps[gi, 15, :2] - rtm_kps[gi, 16, :2]
+                        if np.linalg.norm(cur_dr) > 20.0 and float(np.dot(cur_dr, vec_r[loc_i])) < -0.35 * float(np.linalg.norm(cur_dr) * np.linalg.norm(vec_r[loc_i])):
+                            for a, b_id in [(11, 12), (13, 14), (15, 16), (17, 20), (18, 21), (19, 22)]:
+                                rtm_kps[gi, [a, b_id]] = rtm_kps[gi, [b_id, a]]
+                            contours_uv[gi, [0, 1]] = contours_uv[gi, [1, 0]]
+                            mask_valid[gi, [0, 1]] = mask_valid[gi, [1, 0]]
+                            mask_area[gi, [0, 1]] = mask_area[gi, [1, 0]]
+                            knee_unswap_rtm += 1
+    if knee_unswap_bo or knee_unswap_rtm:
+        print(f"  Kneeling L/R invariant un-swapped {knee_unswap_bo} body and {knee_unswap_rtm} RTMW/mask kneeling frames.")
+
     # Anatomical foot keypoints [toe_mid, big_toe, heel]
     anat_foot_uv = np.zeros((n, 2, 3, 2), dtype=np.float32)
     anat_foot_conf = np.zeros((n, 2, 3), dtype=np.float32)
@@ -2431,16 +2652,122 @@ def build_bundle(
     for j in range(21):
         prior_local_gv[:, j] = Slerp(times_s[good_idx], Rotation.from_matrix(raw_prior[good_idx, j]))(t_good).as_matrix()
 
+    # Foreground silhouette distance field (computed before 3D spin tomography so multi-view silhouette chamfer is ready)
+    sil_masks = np.unpackbits(sil_bits, axis=-1)[..., :128]
+    sil_dist_px = np.zeros((n, 128, 128), dtype=np.float32)
+    for i in range(n):
+        if sil_qual[i] > 0.2 and sil_roi[i, 2] > 16:
+            outside = (sil_masks[i] == 0).astype(np.uint8)
+            if outside.any() and not outside.all():
+                sil_dist_px[i] = cv2.distanceTransform(outside, cv2.DIST_L2, 3) * (float(sil_roi[i, 2]) / 128.0)
+
+    spin_holds_cfg = events.get("spin_holds", [])
+    spin_ranges_unhandled = [
+        (t_s0, t_s1, sp_nm)
+        for (t_s0, t_s1, sp_nm) in spin_ranges_s
+        if not any(min(t_s1, float(sh["range"][1])) > max(t_s0, float(sh["range"][0])) + 0.05 for sh in spin_holds_cfg)
+    ]
+
     sh_diff_x = rtm_kps[:, 5, 0] - rtm_kps[:, 6, 0]
     prior_root, prior_local = fuse_and_unwrap_priors(
         times_s, prior_root_gv, prior_local_gv, static_root, static_local,
-        sh_diff_x, jump_brackets_s, spin_ranges_s, offscreen_ranges_s,
+        sh_diff_x, jump_brackets_s, spin_ranges_unhandled, offscreen_ranges_s,
         hand_support_ranges_s=hand_support_ranges_s, jump_names=jump_names,
         shot_ids=shot_ids, prior_valid=good,
     )
     prior_local = sanitize_legs_anatomically(
         prior_root, prior_local, rest, parents, mass_ids, mass_offsets, mass_fraction, skate_geom["mount_local_m"],
     )
+
+    # Determine skater's natural spin sign (+1 CCW / -1 CW) from unwrapped multi-rev jumps or fallback +1 CCW
+    yaw_after_jumps = np.unwrap(np.arctan2(prior_root[:, 1, 0], prior_root[:, 0, 0]))
+    jump_yaw_sum = 0.0
+    for br_j in jump_brackets_s:
+        j0 = max(0, int(np.searchsorted(times_s, float(br_j[0, 0]))))
+        j1 = min(n - 1, int(np.searchsorted(times_s, float(br_j[1, 1]))))
+        if j1 > j0 + 4 and abs(yaw_after_jumps[j1] - yaw_after_jumps[j0]) > np.deg2rad(200.0):
+            jump_yaw_sum += float(yaw_after_jumps[j1] - yaw_after_jumps[j0])
+    nat_spin_sign = -1.0 if jump_yaw_sum < -np.pi else 1.0
+
+    prior_root, prior_local, pelvis_init, spin_tomography_mask = apply_spin_tomography_to_priors(
+        spin_holds_cfg,
+        times_s,
+        prior_root,
+        prior_local,
+        pelvis_init,
+        body_uv,
+        body_conf,
+        anat_foot_uv,
+        anat_foot_conf,
+        sil_roi,
+        sil_dist_px,
+        sil_qual,
+        px_per_m,
+        rest,
+        parents,
+        skate_geom["blade_pts_local_m"],
+        skate_geom["anat_foot_local_m"],
+        joint_offsets,
+        native_joint_ids,
+        c_rot,
+        c_centre_m,
+        fx_arr,
+        fy_arr,
+        cam.midpoint["cx"][idx],
+        cam.midpoint["cy"][idx],
+        default_spin_sign=nat_spin_sign,
+    )
+
+    # Cross-cut stationary stance propagation & off-screen lower-body level-ice stance anchoring
+    if standing_lock_mask.any() and boots_offscreen_mask.any():
+        st_diff = np.diff(standing_lock_mask.astype(int), prepend=0, append=0)
+        for sa, sb in zip(np.flatnonzero(st_diff == 1), np.flatnonzero(st_diff == -1) - 1):
+            sub_sl = np.arange(sa, sb + 1)
+            in_view_st = sub_sl[~boots_offscreen_mask[sub_sl]]
+            off_view_st = sub_sl[boots_offscreen_mask[sub_sl]]
+            if len(in_view_st) >= 3 and len(off_view_st) >= 1:
+                pelvis_init[off_view_st] = np.median(pelvis_init[in_view_st], axis=0)
+                ref_fr = int(in_view_st[-1] if in_view_st[-1] < off_view_st[0] else in_view_st[0])
+                for j_low in (0, 1, 3, 4, 6, 7, 9, 10):
+                    prior_local[off_view_st, j_low] = prior_local[ref_fr, j_low]
+                print(
+                    f"  Anchored cross-cut off-screen stationary stance [{times_s[off_view_st[0]]:.2f}..{times_s[off_view_st[-1]]:.2f}s] "
+                    f"from visible stationary frames ({len(in_view_st)}f)."
+                )
+
+    off_glide_mask = boots_offscreen_mask & (~standing_lock_mask) & (~hand_support_mask)
+    if off_glide_mask.any():
+        og_diff = np.diff(off_glide_mask.astype(int), prepend=0, append=0)
+        for oa, ob in zip(np.flatnonzero(og_diff == 1), np.flatnonzero(og_diff == -1) - 1):
+            # Replace hallucinated mid-air knee-kick priors during waist-up opening/closing glides with a calm, level two-foot glide stance
+            ref_idx = min(n - 1, ob + 3) if ob + 1 < n else max(0, oa - 3)
+            neutral_legs = np.broadcast_to(np.eye(3, dtype=np.float64), (21, 3, 3)).copy()
+            # Slight natural skating knee bend (+16 deg knee, -9 deg hip, -7 deg ankle) so both skates glide level on z=0
+            neutral_legs[0] = Rotation.from_rotvec([-np.deg2rad(9.0), 0.0, 0.0]).as_matrix()
+            neutral_legs[1] = Rotation.from_rotvec([-np.deg2rad(9.0), 0.0, 0.0]).as_matrix()
+            neutral_legs[3] = Rotation.from_rotvec([np.deg2rad(16.0), 0.0, 0.0]).as_matrix()
+            neutral_legs[4] = Rotation.from_rotvec([np.deg2rad(16.0), 0.0, 0.0]).as_matrix()
+            neutral_legs[6] = Rotation.from_rotvec([-np.deg2rad(7.0), 0.0, 0.0]).as_matrix()
+            neutral_legs[7] = Rotation.from_rotvec([-np.deg2rad(7.0), 0.0, 0.0]).as_matrix()
+            ia_g = max(0, oa - 10)
+            ib_g = min(n - 1, ob + 12)
+            for gi in range(ia_g, ib_g + 1):
+                if gi < oa:
+                    w_g = (gi - ia_g + 1) / max(oa - ia_g + 1, 1)
+                elif gi > ob:
+                    w_g = (ib_g - gi + 1) / max(ib_g - ob + 1, 1)
+                else:
+                    w_g = 1.0
+                w_g = 0.5 * (1.0 - np.cos(np.pi * np.clip(w_g, 0.0, 1.0)))
+                for j_low in (0, 1, 3, 4, 6, 7, 9, 10):
+                    q_cur = Rotation.from_matrix(prior_local[gi, j_low]).as_quat()
+                    q_neu = Rotation.from_matrix(neutral_legs[j_low]).as_quat()
+                    if np.dot(q_cur, q_neu) < 0.0:
+                        q_neu = -q_neu
+                    q_mix = (1.0 - w_g) * q_cur + w_g * q_neu
+                    q_mix /= max(float(np.linalg.norm(q_mix)), 1e-8)
+                    prior_local[gi, j_low] = Rotation.from_quat(q_mix).as_matrix()
+            print(f"  Leveled off-screen lower-body gliding stance across [{times_s[oa]:.2f}..{times_s[ob]:.2f}s] (ref={times_s[ref_idx]:.2f}s).")
 
     # Suppress hidden free skate when occluded behind thigh/skirt (e.g. events["hidden_free_skate"])
     for hfs in events.get("hidden_free_skate", []):
@@ -2482,6 +2809,42 @@ def build_bundle(
     if inv_toe_heel.any():
         anat_foot_conf[inv_toe_heel] = 0.0
         print(f"  Rejected {int(inv_toe_heel.sum())} anatomically inverted (>103°) 2D toe-heel hallucinations.")
+
+    # During spin_tomography holds, un-swap 2D lower-limb detections when RTMW swapped the stationary support pivot and orbiting free leg!
+    uv_ank_tomo = optical(
+        pelvis_init[:, None, :] + j_pri[:, [7, 8]], camera_nodes(cam)[1], idx, scale_scene
+    )
+    spin_tomo_leg_unswap = 0
+    for gi in np.flatnonzero(spin_tomography_mask & (spin_support_foot >= 0)):
+        pxm_g = float(px_per_m[gi])
+        thr_leg = max(34.0, 0.14 * pxm_g)
+        b_ok_both = (
+            body_conf[gi, 11] > 0.25
+            and body_conf[gi, 12] > 0.25
+            and np.isfinite(body_uv[gi, 11:13]).all()
+            and float(np.linalg.norm(body_uv[gi, 11] - body_uv[gi, 12])) > max(26.0, 0.09 * pxm_g)
+        )
+        if b_ok_both:
+            d_id_b = float(
+                np.linalg.norm(uv_ank_tomo[gi, 0] - body_uv[gi, 11])
+                + np.linalg.norm(uv_ank_tomo[gi, 1] - body_uv[gi, 12])
+            )
+            d_sw_b = float(
+                np.linalg.norm(uv_ank_tomo[gi, 0] - body_uv[gi, 12])
+                + np.linalg.norm(uv_ank_tomo[gi, 1] - body_uv[gi, 11])
+            )
+            if (d_sw_b + thr_leg < d_id_b) and (d_sw_b < 0.55 * pxm_g + 65.0):
+                for s_a, s_b in [(7, 8), (9, 10), (11, 12)]:
+                    body_uv[gi, [s_a, s_b]] = body_uv[gi, [s_b, s_a]]
+                    body_conf[gi, [s_a, s_b]] = body_conf[gi, [s_b, s_a]]
+                anat_foot_uv[gi, [0, 1]] = anat_foot_uv[gi, [1, 0]]
+                anat_foot_conf[gi, [0, 1]] = anat_foot_conf[gi, [1, 0]]
+                contours_uv[gi, [0, 1]] = contours_uv[gi, [1, 0]]
+                mask_valid[gi, [0, 1]] = mask_valid[gi, [1, 0]]
+                mask_area[gi, [0, 1]] = mask_area[gi, [1, 0]]
+                spin_tomo_leg_unswap += 1
+    if spin_tomo_leg_unswap:
+        print(f"  Spin tomography pivot-vs-orbit invariant un-swapped {spin_tomo_leg_unswap} 2D lower-limb spin frames.")
 
     # During single-foot spins (Camel, Layback, Catch, Biellmann, AND Sit spins),
     # reject or reassign false free-leg detections that collapsed onto the supporting ice skate pivot!
@@ -2669,15 +3032,6 @@ def build_bundle(
                     bad_ft_out = (dev > (0.24 * px_per_m[sel] + 18.0)) & (lin_ft > 28.0)
                     anat_foot_conf[sel[bad_ft_out], f, k_pt] *= 0.04
 
-    # Foreground silhouette distance field
-    sil_masks = np.unpackbits(sil_bits, axis=-1)[..., :128]
-    sil_dist_px = np.zeros((n, 128, 128), dtype=np.float32)
-    for i in range(n):
-        if sil_qual[i] > 0.2 and sil_roi[i, 2] > 16:
-            outside = (sil_masks[i] == 0).astype(np.uint8)
-            if outside.any() and not outside.all():
-                sil_dist_px[i] = cv2.distanceTransform(outside, cv2.DIST_L2, 3) * (float(sil_roi[i, 2]) / 128.0)
-
     # Classify each foot's exposed_lower mask + build shin-trimmed union contour & outward overlap directions!
     knees_uv = body_uv[:, 9:11]
     ankles_uv = body_uv[:, 11:13]
@@ -2808,8 +3162,15 @@ def build_bundle(
         spin_zone_mask=spin_zone_mask,
         fast_leg_mask=fast_leg_mask,
         spin_support_foot=spin_support_foot,
+        spin_flex_mask=spin_flex_mask,
+        sit_fold_mask=sit_fold_mask,
+        layback_flex_mask=layback_flex_mask,
+        overhead_collar_mask=overhead_collar_mask,
+        spin_tomography_mask=spin_tomography_mask,
         grasp_mode=grasp_mode,
         grasp_foot=grasp_foot,
+        grasp_span_full_mask=grasp_span_full_mask,
+        broadcast_clock_pts_range=broadcast_clock_pts_range,
         knee_contact_mask=knee_contact_mask,
         palm_support_mask=palm_support_mask,
         hand_support_mask=hand_support_mask,

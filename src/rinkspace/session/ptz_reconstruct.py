@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .. import ptz_storage
 from ..review.ptz_inputs import checked, digest, frames, read, require
 from ..storage import AssetStore
 from .ptz_experiment import save_arrays
@@ -268,6 +269,8 @@ def prepare(path, output=None, programme=None):
     from ..review.ptz_print_groups import settings as group_settings
     w["print_groups"] = group_settings(w)
     out.mkdir(parents=True, exist_ok=True)
+    ptz_storage.ensure_compressed_dir(out)
+    ptz_storage.check_free_space(w["data"])
     return w
 
 
@@ -385,7 +388,7 @@ def guard_shot(w, k, item):
     # Recreate the identical initial check in scratch space, never overwrite its signed evidence.
     with tempfile.TemporaryDirectory(dir=root) as folder:
         tmp = dict(w, solution=Path(folder))
-        shutil.copyfile(auto.camera_path(initial, k), auto.camera_path(tmp, k))
+        ptz_storage.link_or_copy(auto.camera_path(initial, k), auto.camera_path(tmp, k), replace=True)
         before = auto.inspect(tmp, k, f, a, seed, c)
         require(auto.signals(before) == old, "guard baseline not repeatable")
         from . import ptz_candidate
