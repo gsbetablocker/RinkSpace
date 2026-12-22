@@ -1,0 +1,526 @@
+{
+  "schema": "rinkspace.coupled-local-refinement.v1",
+  "programme": "inga_gurgenidze_sp",
+  "programme_id": "inga_gurgenidze_sp",
+  "source_sha256": "a612272d284b0226d83ba5df7483e687ef03ee9d2181f603dae7fb39380a68c9",
+  "time_base": [1, 12800],
+  "base_version": "v5_clean_mainline_solver",
+  "export_start_pts": 456448,
+  "export_end_pts": 2606848,
+  "stream_drop_pts": [
+    { "pts": 521984, "mult": 2 },
+    { "pts": 609792, "mult": 2 },
+    { "pts": 883712, "mult": 2 },
+    { "pts": 1279232, "mult": 2 },
+    { "pts": 1386240, "mult": 2 },
+    { "pts": 2342400, "mult": 2 }
+  ],
+  "description": "Surgical C2-clamped local refinement on clean pre-clearance v5_clean_mainline/solver_motion.npz with sub-pixel verified source anchors, L/R swap fixes, and native clearance padding.",
+  "batches": [
+    {
+      "id": "b1_worst_tracking_losses",
+      "summary": "Surgical fixes for the 7 biggest visual tracking losses: S01 opening kneel (35.66-37.30s), 80.3s right arm, CCoSp upright pop-up (86.18-86.82s incl. 01:26.520), CCoSp change-of-foot (88.24-89.20s), FCSp horizontal flying butterfly (118.96-119.58s), post-LSp split stag leap with L/R leg swap fix (144.78-145.36s), and S09-S10 ending kneels & tucked-boot final pose (197.95-203.66s).",
+      "enable_associated_face_shots": ["s01", "s10"],
+      "cut_smooth_half_s": 0.08,
+      "skate_pair_pad_m": 0.012,
+      "skate_leg_pad_m": 0.014,
+      "leg_pair_rad_scale": 0.86,
+      "arm_tor_rad_scale": 1.05,
+      "arm_boot_rad_scale": 1.08,
+      "arm_capsule_clearance_scale": 1.08,
+      "w_src_obs_scale": 1.45,
+      "s1_steps": 380,
+      "s2_steps": 300,
+      "windows": [
+        { "name": "w01_s01_opening_kneel", "core_range_s": [35.66, 37.30], "pad_s": 0.22 },
+        { "name": "w02_s04_arm_80s", "core_range_s": [80.18, 80.44], "pad_s": 0.16 },
+        { "name": "w03_ccosp_upright_86s", "core_range_s": [86.18, 86.82], "pad_s": 0.18 },
+        { "name": "w04_ccosp_changefoot_88s", "core_range_s": [88.24, 89.20], "pad_s": 0.18 },
+        { "name": "w05_fcsp_flying_butterfly", "core_range_s": [118.96, 119.58], "pad_s": 0.22 },
+        { "name": "w06_post_lsp_stag_leap", "core_range_s": [144.78, 145.36], "pad_s": 0.22 },
+        { "name": "w07_s09_s10_ending_kneels", "core_range_s": [197.95, 203.66], "pad_s": 0.24 }
+      ],
+      "swap_auto_body_obs_ranges_s": [
+        [144.98, 145.15]
+      ],
+      "swap_auto_foot_obs_ranges_s": [
+        [144.98, 145.15]
+      ],
+      "acrobatic_ranges_s": [
+        [35.66, 37.25],
+        [86.20, 86.80],
+        [88.25, 89.15],
+        [118.96, 119.54],
+        [144.80, 145.30],
+        [198.00, 203.66]
+      ],
+      "spin_flexibility_ranges_s": [
+        [86.18, 86.82],
+        [88.24, 89.20]
+      ],
+      "suppress_auto_obs": [
+        { "range_s": [35.66, 36.88], "target": "body_slots", "slots": [11, 12], "reason": "S01 opening kneel close-up: auto ankles collapsed/swapped" },
+        { "range_s": [35.66, 36.88], "target": "foot_both", "reason": "S01 opening kneel close-up: auto foot keypoints off-boot" },
+        { "range_s": [119.04, 119.44], "target": "foot_both", "reason": "Flying butterfly horizontal mid-air: auto foot keypoints inverted" },
+        { "range_s": [145.00, 145.16], "target": "body_slots", "slots": [3, 4, 5, 6], "reason": "145.04-145.10s stag leap arms spread horizontally" },
+        { "range_s": [201.40, 203.66], "target": "body_slots", "slots": [11, 12], "reason": "S09-S10 kneeling pivot & final pose: tucked ankles occluded behind skirt" },
+        { "range_s": [201.40, 203.66], "target": "foot_both", "reason": "S09-S10 kneeling pivot & final pose: tucked boots occluded behind skirt" }
+      ],
+      "contact_overrides": [
+        { "range_s": [35.66, 37.30], "cp": [0.0, 0.0, 0.0, 1.0], "knee_down": [0.0, 1.0], "heel_lift": [0.0, 0.85], "toe_pick": [0.0, 0.80] },
+        { "range_s": [86.18, 86.82], "cp": [0.0, 1.0, 0.0, 0.0] },
+        { "range_s": [88.24, 88.66], "cp": [0.0, 1.0, 0.0, 0.0] },
+        { "range_s": [88.72, 89.20], "cp": [0.0, 0.0, 1.0, 0.0] },
+        { "range_s": [119.04, 119.40], "cp": [1.0, 0.0, 0.0, 0.0] },
+        { "range_s": [119.42, 119.58], "cp": [0.0, 0.0, 1.0, 0.0] },
+        { "range_s": [144.86, 145.16], "cp": [1.0, 0.0, 0.0, 0.0] },
+        { "range_s": [145.18, 145.36], "cp": [0.0, 0.0, 1.0, 0.0] },
+        { "range_s": [198.12, 201.10], "cp": [0.0, 0.0, 0.0, 1.0], "knee_down": [0.0, 1.0], "heel_lift": [0.0, 0.85], "toe_pick": [0.0, 0.80] },
+        { "range_s": [201.12, 203.66], "cp": [0.0, 0.0, 0.0, 1.0], "knee_down": [1.0, 1.0], "heel_lift": [0.85, 0.85], "toe_pick": [0.80, 0.80] }
+      ],
+      "palm_support_overrides": [
+        { "side": "left", "range_s": [198.24, 199.18], "flat_hand": true },
+        { "side": "right", "range_s": [198.24, 198.88], "flat_hand": true },
+        { "side": "right", "range_s": [200.80, 203.08], "flat_hand": true }
+      ],
+      "inline_observations": {
+        "skate_points": [
+          { "pts": 456704, "foot": "left", "heel_uv": [1090, 895], "toe_uv": [1235, 903], "boot_uv": [1165, 890], "sigma_px": 5.5 },
+          { "pts": 460288, "foot": "left", "boot_uv": [1170, 895], "sigma_px": 6.5 },
+          { "pts": 463872, "foot": "left", "toe_uv": [1259, 913], "boot_uv": [1175, 898], "sigma_px": 6.0 },
+          { "pts": 471552, "foot": "left", "boot_uv": [1165, 898], "sigma_px": 6.5 },
+
+          { "pts": 1104896, "foot": "right", "boot_uv": [1224, 452], "sigma_px": 6.0 },
+          { "pts": 1104896, "foot": "left", "boot_uv": [996, 744], "sigma_px": 5.5 },
+          { "pts": 1106432, "foot": "right", "boot_uv": [1164, 531], "sigma_px": 6.0 },
+          { "pts": 1106432, "foot": "left", "boot_uv": [984, 740], "sigma_px": 5.5 },
+          { "pts": 1107456, "foot": "left", "heel_uv": [964, 754], "toe_uv": [993, 790], "boot_uv": [975, 765], "sigma_px": 5.5 },
+          { "pts": 1107456, "foot": "right", "boot_uv": [1015, 600], "sigma_px": 6.5 },
+          { "pts": 1108992, "foot": "right", "boot_uv": [762, 670], "sigma_px": 6.0 },
+          { "pts": 1108992, "foot": "left", "boot_uv": [903, 746], "sigma_px": 5.5 },
+
+          { "pts": 1132800, "foot": "left", "heel_uv": [1066, 778], "toe_uv": [1004, 788], "boot_uv": [1040, 775], "sigma_px": 5.5 },
+          { "pts": 1132800, "foot": "right", "boot_uv": [822, 520], "sigma_px": 5.5 },
+          { "pts": 1134336, "foot": "left", "boot_uv": [980, 750], "sigma_px": 5.5 },
+          { "pts": 1134336, "foot": "right", "boot_uv": [810, 600], "sigma_px": 6.0 },
+          { "pts": 1135872, "foot": "right", "boot_uv": [900, 749], "sigma_px": 5.5 },
+          { "pts": 1135872, "foot": "left", "boot_uv": [1008, 711], "sigma_px": 6.0 },
+
+          { "pts": 1523968, "foot": "left", "heel_uv": [841, 670], "toe_uv": [869, 690], "boot_uv": [855, 678], "sigma_px": 5.5 },
+          { "pts": 1523968, "foot": "right", "boot_uv": [780, 425], "sigma_px": 6.0 },
+          { "pts": 1524992, "foot": "left", "boot_uv": [840, 635], "sigma_px": 5.5 },
+          { "pts": 1524992, "foot": "right", "boot_uv": [865, 450], "sigma_px": 6.0 },
+          { "pts": 1525760, "foot": "left", "boot_uv": [825, 575], "sigma_px": 5.5 },
+          { "pts": 1525760, "foot": "right", "boot_uv": [1065, 515], "sigma_px": 5.5 },
+          { "pts": 1526272, "foot": "left", "boot_uv": [830, 545], "sigma_px": 5.5 },
+          { "pts": 1526272, "foot": "right", "boot_uv": [1075, 500], "sigma_px": 5.0 },
+          { "pts": 1527040, "foot": "left", "boot_uv": [945, 440], "sigma_px": 6.0 },
+          { "pts": 1527040, "foot": "right", "boot_uv": [1095, 564], "sigma_px": 5.5 },
+          { "pts": 1527808, "foot": "left", "boot_uv": [995, 405], "sigma_px": 6.0 },
+          { "pts": 1527808, "foot": "right", "boot_uv": [1071, 635], "sigma_px": 5.5 },
+          { "pts": 1528576, "foot": "left", "boot_uv": [1115, 405], "sigma_px": 6.0 },
+          { "pts": 1528576, "foot": "right", "heel_uv": [1072, 676], "toe_uv": [1045, 702], "boot_uv": [1057, 680], "sigma_px": 5.5 },
+
+          { "pts": 1855488, "foot": "left", "boot_uv": [949, 649], "sigma_px": 5.5 },
+          { "pts": 1855488, "foot": "right", "boot_uv": [805, 533], "sigma_px": 5.5 },
+          { "pts": 1856512, "foot": "left", "heel_uv": [722, 527], "toe_uv": [661, 526], "boot_uv": [695, 525], "sigma_px": 5.0 },
+          { "pts": 1856512, "foot": "right", "heel_uv": [917, 643], "toe_uv": [920, 710], "boot_uv": [914, 675], "sigma_px": 5.0 },
+          { "pts": 1857280, "foot": "left", "heel_uv": [692, 526], "toe_uv": [638, 527], "boot_uv": [668, 525], "sigma_px": 5.0 },
+          { "pts": 1857280, "foot": "right", "heel_uv": [883, 751], "toe_uv": [870, 790], "boot_uv": [880, 765], "sigma_px": 5.0 },
+          { "pts": 1858304, "foot": "left", "heel_uv": [659, 550], "toe_uv": [589, 569], "boot_uv": [628, 558], "sigma_px": 5.5 },
+          { "pts": 1858304, "foot": "right", "heel_uv": [862, 847], "toe_uv": [874, 885], "boot_uv": [870, 855], "sigma_px": 5.5 },
+
+          { "pts": 2540544, "foot": "right", "heel_uv": [959, 707], "toe_uv": [903, 744], "boot_uv": [935, 725], "sigma_px": 5.5 },
+          { "pts": 2540544, "foot": "left", "boot_uv": [1190, 715], "sigma_px": 6.5 },
+          { "pts": 2597120, "foot": "right", "boot_uv": [680, 855], "sigma_px": 7.5 },
+          { "pts": 2597120, "foot": "left", "boot_uv": [840, 835], "sigma_px": 8.0 },
+          { "pts": 2603520, "foot": "right", "boot_uv": [690, 860], "sigma_px": 7.5 },
+          { "pts": 2603520, "foot": "left", "boot_uv": [850, 840], "sigma_px": 8.0 }
+        ],
+        "body_points": [
+          { "pts": 456704, "material": "head", "uv": [1355, 463], "sigma_px": 5.5 },
+          { "pts": 456704, "material": "r_shoulder", "uv": [1200, 541], "sigma_px": 6.5 },
+          { "pts": 456704, "material": "r_elbow", "uv": [1253, 832], "sigma_px": 5.5 },
+          { "pts": 456704, "material": "r_wrist", "uv": [1446, 746], "sigma_px": 5.0 },
+          { "pts": 460288, "material": "head", "uv": [1310, 260], "sigma_px": 5.5 },
+          { "pts": 460288, "material": "r_elbow", "uv": [1385, 568], "sigma_px": 5.5 },
+          { "pts": 460288, "material": "r_wrist", "uv": [1464, 444], "sigma_px": 5.0 },
+          { "pts": 460288, "material": "l_knee", "uv": [1149, 670], "sigma_px": 7.0 },
+          { "pts": 463872, "material": "head", "uv": [1200, 116], "sigma_px": 5.5 },
+          { "pts": 463872, "material": "r_elbow", "uv": [1355, 493], "sigma_px": 5.5 },
+          { "pts": 463872, "material": "r_wrist", "uv": [1366, 344], "sigma_px": 5.0 },
+          { "pts": 463872, "material": "l_knee", "uv": [1171, 689], "sigma_px": 7.0 },
+          { "pts": 467456, "material": "head", "uv": [1130, 85], "sigma_px": 5.5 },
+          { "pts": 467456, "material": "r_elbow", "uv": [1232, 463], "sigma_px": 5.5 },
+          { "pts": 467456, "material": "r_wrist", "uv": [1280, 265], "sigma_px": 5.0 },
+          { "pts": 467456, "material": "l_knee", "uv": [1173, 686], "sigma_px": 7.0 },
+          { "pts": 471552, "material": "head", "uv": [1065, 105], "sigma_px": 5.5 },
+          { "pts": 471552, "material": "r_elbow", "uv": [1109, 455], "sigma_px": 5.5 },
+          { "pts": 471552, "material": "r_wrist", "uv": [1227, 278], "sigma_px": 5.0 },
+          { "pts": 471552, "material": "l_knee", "uv": [1191, 683], "sigma_px": 7.0 },
+
+          { "pts": 1028352, "material": "head", "uv": [943, 380], "sigma_px": 5.5 },
+          { "pts": 1028352, "material": "r_elbow", "uv": [867, 490], "sigma_px": 5.5 },
+          { "pts": 1028352, "material": "r_wrist", "uv": [799, 529], "sigma_px": 5.0 },
+          { "pts": 1028352, "material": "l_wrist", "uv": [1177, 426], "sigma_px": 5.0 },
+
+          { "pts": 1104896, "material": "head", "uv": [802, 385], "sigma_px": 5.0 },
+          { "pts": 1104896, "material": "r_wrist", "uv": [763, 605], "sigma_px": 5.5 },
+          { "pts": 1104896, "material": "l_wrist", "uv": [1037, 356], "sigma_px": 5.5 },
+          { "pts": 1106432, "material": "head", "uv": [856, 355], "sigma_px": 5.0 },
+          { "pts": 1106432, "material": "r_wrist", "uv": [783, 547], "sigma_px": 5.5 },
+          { "pts": 1106432, "material": "l_wrist", "uv": [1062, 384], "sigma_px": 5.5 },
+          { "pts": 1107456, "material": "head", "uv": [888, 352], "sigma_px": 4.5 },
+          { "pts": 1107456, "material": "r_shoulder", "uv": [854, 427], "sigma_px": 5.5 },
+          { "pts": 1107456, "material": "l_shoulder", "uv": [930, 384], "sigma_px": 5.5 },
+          { "pts": 1107456, "material": "r_wrist", "uv": [856, 521], "sigma_px": 5.5 },
+          { "pts": 1107456, "material": "l_wrist", "uv": [1044, 397], "sigma_px": 5.5 },
+          { "pts": 1108992, "material": "head", "uv": [946, 355], "sigma_px": 5.0 },
+          { "pts": 1108992, "material": "r_wrist", "uv": [1049, 476], "sigma_px": 6.0 },
+
+          { "pts": 1132800, "material": "head", "uv": [910, 394], "sigma_px": 5.0 },
+          { "pts": 1132800, "material": "r_knee", "uv": [928, 515], "sigma_px": 6.0 },
+          { "pts": 1132800, "material": "r_wrist", "uv": [844, 426], "sigma_px": 6.0 },
+          { "pts": 1132800, "material": "l_wrist", "uv": [995, 564], "sigma_px": 6.0 },
+          { "pts": 1134336, "material": "head", "uv": [911, 430], "sigma_px": 5.0 },
+          { "pts": 1135872, "material": "head", "uv": [1016, 465], "sigma_px": 5.0 },
+
+          { "pts": 1523968, "material": "head", "uv": [985, 479], "sigma_px": 5.5 },
+          { "pts": 1524992, "material": "head", "uv": [984, 467], "sigma_px": 5.5 },
+          { "pts": 1526272, "material": "head", "uv": [900, 484], "sigma_px": 5.5 },
+          { "pts": 1527040, "material": "head", "uv": [958, 478], "sigma_px": 5.5 },
+          { "pts": 1527808, "material": "head", "uv": [958, 468], "sigma_px": 5.5 },
+          { "pts": 1528576, "material": "head", "uv": [896, 506], "sigma_px": 5.5 },
+
+          { "pts": 1855488, "material": "head", "uv": [849, 256], "sigma_px": 5.0 },
+          { "pts": 1855488, "material": "l_wrist", "uv": [899, 143], "sigma_px": 5.5 },
+          { "pts": 1855488, "material": "r_wrist", "uv": [798, 150], "sigma_px": 5.5 },
+          { "pts": 1856512, "material": "head", "uv": [876, 264], "sigma_px": 5.0 },
+          { "pts": 1856512, "material": "r_elbow", "uv": [768, 275], "sigma_px": 5.5 },
+          { "pts": 1856512, "material": "r_wrist", "uv": [706, 213], "sigma_px": 5.0 },
+          { "pts": 1856512, "material": "l_wrist", "uv": [964, 266], "sigma_px": 5.0 },
+          { "pts": 1857280, "material": "head", "uv": [889, 272], "sigma_px": 4.5 },
+          { "pts": 1857280, "material": "r_elbow", "uv": [745, 329], "sigma_px": 5.0 },
+          { "pts": 1857280, "material": "r_wrist", "uv": [653, 311], "sigma_px": 4.5 },
+          { "pts": 1857280, "material": "l_wrist", "uv": [1035, 340], "sigma_px": 5.0 },
+          { "pts": 1858304, "material": "head", "uv": [910, 309], "sigma_px": 5.0 },
+          { "pts": 1858304, "material": "l_wrist", "uv": [1003, 567], "sigma_px": 5.5 },
+          { "pts": 1858304, "material": "r_wrist", "uv": [688, 474], "sigma_px": 5.5 },
+
+          { "pts": 2540544, "material": "head", "uv": [1159, 544], "sigma_px": 5.5 },
+          { "pts": 2540544, "material": "r_wrist", "uv": [1105, 746], "sigma_px": 5.0 },
+          { "pts": 2540544, "material": "l_wrist", "uv": [1213, 741], "sigma_px": 5.0 },
+          { "pts": 2540544, "material": "r_knee", "uv": [1041, 746], "sigma_px": 6.5 },
+          { "pts": 2540544, "material": "l_knee", "uv": [1203, 707], "sigma_px": 6.5 },
+          { "pts": 2583040, "material": "head", "uv": [985, 521], "sigma_px": 5.5 },
+          { "pts": 2583040, "material": "r_wrist", "uv": [905, 708], "sigma_px": 5.5 },
+          { "pts": 2589440, "material": "head", "uv": [1061, 522], "sigma_px": 5.5 },
+          { "pts": 2589440, "material": "r_wrist", "uv": [1006, 657], "sigma_px": 5.5 },
+          { "pts": 2597120, "material": "head", "uv": [1231, 534], "sigma_px": 5.5 },
+          { "pts": 2597120, "material": "r_elbow", "uv": [1140, 839], "sigma_px": 6.0 },
+          { "pts": 2597120, "material": "r_wrist", "uv": [1283, 832], "sigma_px": 5.0 },
+          { "pts": 2603520, "material": "head", "uv": [1254, 445], "sigma_px": 5.5 },
+          { "pts": 2603520, "material": "r_elbow", "uv": [1157, 755], "sigma_px": 6.0 },
+          { "pts": 2603520, "material": "r_wrist", "uv": [1309, 774], "sigma_px": 5.0 }
+        ],
+        "hand_ice_points": [
+          { "pts": 2540544, "hand": "right", "uv": [1105, 746], "sigma_px": 5.0 },
+          { "pts": 2540544, "hand": "left", "uv": [1213, 741], "sigma_px": 5.0 },
+          { "pts": 2583040, "hand": "right", "uv": [905, 708], "sigma_px": 5.5 },
+          { "pts": 2589440, "hand": "right", "uv": [1006, 657], "sigma_px": 5.5 },
+          { "pts": 2597120, "hand": "right", "uv": [1283, 832], "sigma_px": 5.0 }
+        ]
+      },
+      "relax_prior_ranges": [
+        { "range_s": [35.66, 37.28], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.04, "root_scale": 0.06 },
+        { "range_s": [80.20, 80.42], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.04 },
+        { "range_s": [86.20, 86.80], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.03, "root_scale": 0.05 },
+        { "range_s": [88.26, 89.18], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.04, "root_scale": 0.06 },
+        { "range_s": [118.96, 119.56], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.02, "root_scale": 0.02 },
+        { "range_s": [144.80, 145.34], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.02, "root_scale": 0.03 },
+        { "range_s": [198.00, 203.66], "joints": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.04, "root_scale": 0.05 }
+      ]
+    },
+    {
+      "id": "b2_visual_polish_and_s01_sep",
+      "summary": "Sub-pixel verified surgical polish for remaining visual issues: S01 stand-up skate separation (38.6-39.4s), 61s right arm, 68.5s cut, 103.4s & 105.8s heads, 120.0s FCSp camel entry, 171.9s & 179.2s heads, and 185.6s left arm.",
+      "cut_smooth_half_s": 0.08,
+      "skate_pair_pad_m": 0.014,
+      "skate_leg_pad_m": 0.016,
+      "leg_pair_rad_scale": 0.88,
+      "arm_tor_rad_scale": 1.06,
+      "arm_boot_rad_scale": 1.08,
+      "arm_capsule_clearance_scale": 1.08,
+      "w_src_obs_scale": 1.45,
+      "s1_steps": 340,
+      "s2_steps": 260,
+      "windows": [
+        { "name": "w01_s01_standup_sep", "core_range_s": [38.60, 39.42], "pad_s": 0.18 },
+        { "name": "w02_s03_arm_61s", "core_range_s": [60.86, 61.26], "pad_s": 0.16 },
+        { "name": "w03_s03_s04_cut_68s", "core_range_s": [68.30, 68.90], "pad_s": 0.18 },
+        { "name": "w04_s05_head_103s", "core_range_s": [103.22, 103.60], "pad_s": 0.16 },
+        { "name": "w05_s05_head_105s", "core_range_s": [105.60, 105.92], "pad_s": 0.16 },
+        { "name": "w06_fcsp_camel_entry_120s", "core_range_s": [119.86, 120.22], "pad_s": 0.16 },
+        { "name": "w07_stsq_head_171s", "core_range_s": [171.78, 172.10], "pad_s": 0.16 },
+        { "name": "w08_stsq_head_179s", "core_range_s": [179.00, 179.38], "pad_s": 0.16 },
+        { "name": "w09_stsq_arm_185s", "core_range_s": [185.42, 185.72], "pad_s": 0.16 }
+      ],
+      "inline_observations": {
+        "skate_points": [
+          { "pts": 1536512, "foot": "left", "boot_uv": [844, 530], "sigma_px": 5.5 },
+          { "pts": 1536512, "foot": "right", "boot_uv": [893, 685], "sigma_px": 5.5 }
+        ],
+        "body_points": [
+          { "pts": 780800, "material": "head", "uv": [1080, 350], "sigma_px": 5.0 },
+          { "pts": 780800, "material": "r_elbow", "uv": [1214, 421], "sigma_px": 5.0 },
+          { "pts": 780800, "material": "r_wrist", "uv": [1313, 418], "sigma_px": 4.5 },
+
+          { "pts": 875776, "material": "head", "uv": [933, 375], "sigma_px": 5.0 },
+          { "pts": 875776, "material": "l_wrist", "uv": [1098, 292], "sigma_px": 5.0 },
+          { "pts": 875776, "material": "r_wrist", "uv": [710, 466], "sigma_px": 5.0 },
+          { "pts": 877568, "material": "head", "uv": [978, 335], "sigma_px": 5.0 },
+          { "pts": 877568, "material": "l_wrist", "uv": [1169, 338], "sigma_px": 5.0 },
+          { "pts": 877568, "material": "r_wrist", "uv": [727, 445], "sigma_px": 5.0 },
+
+          { "pts": 1323008, "material": "head", "uv": [954, 232], "sigma_px": 4.5 },
+          { "pts": 1323008, "material": "l_elbow", "uv": [938, 437], "sigma_px": 5.5 },
+          { "pts": 1323008, "material": "l_wrist", "uv": [846, 480], "sigma_px": 5.5 },
+          { "pts": 1323008, "material": "r_wrist", "uv": [1079, 460], "sigma_px": 5.5 },
+
+          { "pts": 1353728, "material": "head", "uv": [865, 410], "sigma_px": 4.5 },
+          { "pts": 1353728, "material": "l_wrist", "uv": [1124, 604], "sigma_px": 5.0 },
+          { "pts": 1353728, "material": "r_wrist", "uv": [626, 506], "sigma_px": 5.0 },
+
+          { "pts": 1536512, "material": "head", "uv": [927, 470], "sigma_px": 5.0 },
+          { "pts": 1536512, "material": "l_wrist", "uv": [982, 537], "sigma_px": 5.5 },
+          { "pts": 1536512, "material": "r_wrist", "uv": [802, 517], "sigma_px": 5.5 },
+
+          { "pts": 2200832, "material": "head", "uv": [806, 352], "sigma_px": 4.5 },
+          { "pts": 2200832, "material": "l_wrist", "uv": [845, 634], "sigma_px": 5.5 },
+          { "pts": 2200832, "material": "r_wrist", "uv": [773, 609], "sigma_px": 5.5 },
+
+          { "pts": 2293248, "material": "head", "uv": [784, 378], "sigma_px": 4.5 },
+          { "pts": 2293248, "material": "l_wrist", "uv": [956, 257], "sigma_px": 5.0 },
+          { "pts": 2293248, "material": "r_wrist", "uv": [754, 682], "sigma_px": 5.5 },
+          { "pts": 2294272, "material": "head", "uv": [840, 348], "sigma_px": 4.5 },
+          { "pts": 2294272, "material": "l_wrist", "uv": [912, 203], "sigma_px": 5.0 },
+          { "pts": 2294272, "material": "r_wrist", "uv": [845, 610], "sigma_px": 5.5 },
+
+          { "pts": 2375424, "material": "head", "uv": [968, 365], "sigma_px": 4.5 },
+          { "pts": 2375424, "material": "l_elbow", "uv": [857, 413], "sigma_px": 5.0 },
+          { "pts": 2375424, "material": "l_wrist", "uv": [782, 413], "sigma_px": 4.5 }
+        ]
+      },
+      "relax_prior_ranges": [
+        { "range_s": [38.62, 39.40], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.08 },
+        { "range_s": [60.88, 61.24], "joints": [14, 17, 19, 21], "scale": 0.04 },
+        { "range_s": [68.32, 68.88], "joints": [3, 6, 9, 12, 15, 13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.05 },
+        { "range_s": [103.24, 103.58], "joints": [3, 6, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.04 },
+        { "range_s": [105.62, 105.90], "joints": [3, 6, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.04 },
+        { "range_s": [119.88, 120.20], "joints": [1, 4, 7, 3, 6, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.05 },
+        { "range_s": [171.80, 172.08], "joints": [3, 6, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.04 },
+        { "range_s": [179.02, 179.36], "joints": [3, 6, 9, 12, 15, 16, 17, 18, 19, 20, 21], "scale": 0.04 },
+        { "range_s": [185.44, 185.70], "joints": [13, 16, 18, 20], "scale": 0.04 }
+      ]
+    },
+    {
+      "id": "b3_native_clearance_polish",
+      "summary": "Surgical native-clearance separation on the exact 13 remaining collision windows (S01 standup, 3F+3T, 66-67s, 2A, CCoSp upright/sit/Y-catch, 3Lz, FCSp I-catch, LSp catch/Biellmann, 159.8s, and S09-S10 202.0-203.0s sub-ice hip & tucked boot fix) while preserving verified poses with tight priors.",
+      "cut_smooth_half_s": 0.08,
+      "skate_pair_pad_m": 0.016,
+      "skate_leg_pad_m": 0.018,
+      "leg_pair_rad_scale": 0.96,
+      "tor_leg_rad_scale": 0.92,
+      "arm_tor_rad_scale": 1.06,
+      "arm_leg_rad_scale": 1.06,
+      "arm_distal_leg_rad_scale": 1.08,
+      "arm_boot_rad_scale": 1.18,
+      "arm_capsule_clearance_scale": 1.15,
+      "s1_steps": 320,
+      "s2_steps": 240,
+      "windows": [
+        { "name": "w01_s01_standup_clr", "core_range_s": [38.62, 39.18], "pad_s": 0.16 },
+        { "name": "w02_3f3t_clr", "core_range_s": [56.80, 60.10], "pad_s": 0.18 },
+        { "name": "w03_s03_cross_66_67s", "core_range_s": [66.30, 67.64], "pad_s": 0.16 },
+        { "name": "w04_2a_clr", "core_range_s": [73.34, 73.90], "pad_s": 0.16 },
+        { "name": "w05_ccosp_upright_clr", "core_range_s": [86.52, 87.74], "pad_s": 0.16 },
+        { "name": "w06_ccosp_sit_clr", "core_range_s": [88.96, 90.68], "pad_s": 0.18 },
+        { "name": "w07_ccosp_ycatch_clr", "core_range_s": [91.18, 94.24], "pad_s": 0.18 },
+        { "name": "w08_3lz_clr", "core_range_s": [113.12, 113.78], "pad_s": 0.16 },
+        { "name": "w09_fcsp_icatch_clr", "core_range_s": [123.38, 126.76], "pad_s": 0.18 },
+        { "name": "w10_fcsp_exit_clr", "core_range_s": [128.88, 129.20], "pad_s": 0.14 },
+        { "name": "w11_lsp_catch_clr", "core_range_s": [139.90, 143.74], "pad_s": 0.18 },
+        { "name": "w12_stsq_cross_159s", "core_range_s": [159.68, 160.06], "pad_s": 0.14 },
+        { "name": "w13_s09_s10_z_and_boot", "core_range_s": [201.95, 203.05], "pad_s": 0.18 }
+      ],
+      "spin_flexibility_ranges_s": [
+        [86.52, 87.74],
+        [88.96, 94.24],
+        [123.38, 126.76],
+        [128.88, 129.20],
+        [139.90, 143.74]
+      ],
+      "sit_spin_fold_ranges_s": [
+        [88.96, 90.68]
+      ],
+      "layback_flex_ranges_s": [
+        [139.90, 143.74]
+      ],
+      "suppress_auto_obs": [
+        { "range_s": [201.95, 203.05], "target": "body_slots", "slots": [11, 12], "reason": "S09-S10 tucked ankles occluded behind skirt" },
+        { "range_s": [201.95, 203.05], "target": "foot_both", "reason": "S09-S10 tucked boots occluded behind skirt" }
+      ],
+      "contact_overrides": [
+        { "range_s": [201.95, 203.05], "cp": [0.0, 0.0, 0.0, 1.0], "knee_down": [1.0, 1.0], "heel_lift": [0.85, 0.85], "toe_pick": [0.80, 0.80] }
+      ],
+      "inline_observations": {
+        "skate_points": [
+          { "pts": 2597120, "foot": "right", "boot_uv": [680, 855], "sigma_px": 6.5 },
+          { "pts": 2597120, "foot": "left", "boot_uv": [815, 845], "sigma_px": 5.5 }
+        ],
+        "body_points": [
+          { "pts": 2589440, "material": "head", "uv": [1061, 522], "sigma_px": 5.5 },
+          { "pts": 2589440, "material": "r_wrist", "uv": [1006, 657], "sigma_px": 5.5 },
+          { "pts": 2597120, "material": "head", "uv": [1231, 534], "sigma_px": 5.5 },
+          { "pts": 2597120, "material": "r_wrist", "uv": [1283, 832], "sigma_px": 5.0 }
+        ]
+      },
+      "relax_prior_ranges": [
+        { "range_s": [38.64, 39.16], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.12 },
+        { "range_s": [56.82, 60.08], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.15 },
+        { "range_s": [66.32, 67.62], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.15 },
+        { "range_s": [73.36, 73.88], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.15 },
+        { "range_s": [86.54, 87.72], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.15 },
+        { "range_s": [88.98, 90.66], "joints": [1, 2, 4, 5, 7, 8, 18, 19, 20, 21], "scale": 0.15 },
+        { "range_s": [91.20, 94.22], "joints": [16, 17, 18, 19, 20, 21, 1, 4, 7], "scale": 0.18 },
+        { "range_s": [113.14, 113.76], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.15 },
+        { "range_s": [123.40, 126.74], "joints": [16, 17, 18, 19, 20, 21], "scale": 0.18 },
+        { "range_s": [128.90, 129.18], "joints": [16, 17, 18, 19, 20, 21, 4, 7], "scale": 0.15 },
+        { "range_s": [139.92, 143.72], "joints": [16, 17, 18, 19, 20, 21], "scale": 0.18 },
+        { "range_s": [159.70, 160.04], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.15 },
+        { "range_s": [201.98, 203.02], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.10, "root_scale": 0.12 }
+      ]
+    },
+    {
+      "id": "b4_final_lock_and_z",
+      "summary": "Re-lock 01:26.520 (86.52s) head/arms after b3 pad overlap, clear remaining CCoSp sit (89.0-91.65s) (4,8)/(7,20) proximity, and lift S09 kneeling right hip cleanly above ice (201.90-202.85s).",
+      "cut_smooth_half_s": 0.08,
+      "skate_pair_pad_m": 0.018,
+      "skate_leg_pad_m": 0.020,
+      "leg_pair_rad_scale": 1.05,
+      "tor_leg_rad_scale": 0.96,
+      "arm_tor_rad_scale": 1.08,
+      "arm_leg_rad_scale": 1.12,
+      "arm_distal_leg_rad_scale": 1.12,
+      "arm_boot_rad_scale": 1.18,
+      "arm_capsule_clearance_scale": 1.16,
+      "w_src_obs_scale": 1.50,
+      "s1_steps": 300,
+      "s2_steps": 220,
+      "windows": [
+        { "name": "w01_lock_8652", "core_range_s": [86.25, 86.64], "pad_s": 0.12 },
+        { "name": "w02_ccosp_sit_90s", "core_range_s": [89.00, 91.65], "pad_s": 0.16 },
+        { "name": "w03_s09_hip_z", "core_range_s": [202.00, 202.82], "pad_s": 0.16 }
+      ],
+      "spin_flexibility_ranges_s": [
+        [86.25, 86.64],
+        [89.00, 91.65]
+      ],
+      "sit_spin_fold_ranges_s": [
+        [89.00, 90.65]
+      ],
+      "suppress_auto_obs": [
+        { "range_s": [202.00, 202.82], "target": "body_slots", "slots": [11, 12], "reason": "S09 kneeling spin: tucked ankles occluded" },
+        { "range_s": [202.00, 202.82], "target": "foot_both", "reason": "S09 kneeling spin: tucked boots occluded" }
+      ],
+      "contact_overrides": [
+        { "range_s": [86.25, 86.64], "cp": [0.0, 1.0, 0.0, 0.0] },
+        { "range_s": [202.00, 202.82], "cp": [0.0, 0.0, 0.0, 1.0], "knee_down": [1.0, 1.0], "heel_lift": [0.85, 0.85], "toe_pick": [0.80, 0.80] }
+      ],
+      "inline_observations": {
+        "skate_points": [
+          { "pts": 1107456, "foot": "left", "heel_uv": [964, 754], "toe_uv": [993, 790], "boot_uv": [975, 765], "sigma_px": 5.5 },
+          { "pts": 1107456, "foot": "right", "boot_uv": [1015, 600], "sigma_px": 6.0 }
+        ],
+        "body_points": [
+          { "pts": 1106432, "material": "head", "uv": [856, 355], "sigma_px": 4.5 },
+          { "pts": 1106432, "material": "l_wrist", "uv": [1062, 384], "sigma_px": 5.0 },
+          { "pts": 1106432, "material": "r_wrist", "uv": [783, 547], "sigma_px": 5.0 },
+          { "pts": 1107456, "material": "head", "uv": [888, 352], "sigma_px": 4.0 },
+          { "pts": 1107456, "material": "r_shoulder", "uv": [854, 427], "sigma_px": 5.0 },
+          { "pts": 1107456, "material": "l_shoulder", "uv": [930, 384], "sigma_px": 5.0 },
+          { "pts": 1107456, "material": "r_wrist", "uv": [856, 521], "sigma_px": 5.0 },
+          { "pts": 1107456, "material": "l_wrist", "uv": [1044, 397], "sigma_px": 5.0 },
+          { "pts": 2589440, "material": "head", "uv": [1061, 522], "sigma_px": 5.5 },
+          { "pts": 2589440, "material": "r_wrist", "uv": [1006, 657], "sigma_px": 5.5 }
+        ]
+      },
+      "relax_prior_ranges": [
+        { "range_s": [86.26, 86.62], "joints": [3, 6, 9, 12, 15, 13, 14, 16, 17, 18, 19, 20, 21, 2, 5, 8], "scale": 0.04, "root_scale": 0.08 },
+        { "range_s": [89.02, 91.62], "joints": [1, 2, 4, 5, 7, 8, 16, 17, 18, 19, 20, 21], "scale": 0.14 },
+        { "range_s": [202.02, 202.80], "joints": [1, 2, 4, 5, 7, 8], "scale": 0.15 }
+      ]
+    },
+    {
+      "id": "b5_clean_polish",
+      "summary": "Surgical arm-only L/R unswap fixes on b4: 57.36-57.38s (2-frame), 68.38-68.80s (21-frame), 80.28-80.34s (back-facing), and 123.76-123.82s LSp catch. Leaves all clean b4 leg/body windows bit-exact untouched.",
+      "cut_smooth_half_s": 0.08,
+      "w_src_obs_scale": 1.65,
+      "s1_steps": 300,
+      "s2_steps": 220,
+      "windows": [
+        { "name": "w01_arm_57s_unswap", "core_range_s": [57.28, 57.44], "pad_s": 0.12 },
+        { "name": "w02_arm_68s_unswap", "core_range_s": [68.32, 68.86], "pad_s": 0.14 },
+        { "name": "w03_arm_80s_unswap", "core_range_s": [80.20, 80.42], "pad_s": 0.14 },
+        { "name": "w04_lsp_1238_arm", "core_range_s": [123.72, 123.88], "pad_s": 0.12 }
+      ],
+      "spin_flexibility_ranges_s": [
+        [123.72, 123.88]
+      ],
+      "suppress_auto_obs": [
+        { "range_s": [57.34, 57.40], "target": "body_slots", "slots": [3, 4, 5, 6], "reason": "57.36-57.38s 2-frame RTMW L/R wrist swap" },
+        { "range_s": [68.36, 68.82], "target": "body_slots", "slots": [3, 4, 5, 6], "reason": "68.38-68.80s 21-frame RTMW L/R arm swap" },
+        { "range_s": [80.26, 80.36], "target": "body_slots", "slots": [3, 4, 5, 6], "reason": "80.28-80.34s bundle L/R wrist flip-flop (back facing)" },
+        { "range_s": [123.76, 123.82], "target": "body_slots", "slots": [3, 4, 5, 6], "reason": "123.76-123.82s brief LSp arm glitch" }
+      ],
+      "inline_observations": {
+        "skate_points": [],
+        "body_points": [
+          { "pts": 734208, "material": "l_wrist", "uv": [947, 560], "sigma_px": 5.5 },
+          { "pts": 734208, "material": "r_wrist", "uv": [1189, 563], "sigma_px": 5.0 },
+          { "pts": 734464, "material": "l_wrist", "uv": [942, 571], "sigma_px": 5.5 },
+          { "pts": 734464, "material": "r_wrist", "uv": [1205, 583], "sigma_px": 5.0 },
+          { "pts": 875520, "material": "l_wrist", "uv": [708, 475], "sigma_px": 4.5 },
+          { "pts": 875520, "material": "r_wrist", "uv": [1083, 297], "sigma_px": 4.5 },
+          { "pts": 876288, "material": "l_wrist", "uv": [713, 450], "sigma_px": 4.5 },
+          { "pts": 876288, "material": "r_wrist", "uv": [1123, 294], "sigma_px": 4.5 },
+          { "pts": 877056, "material": "l_wrist", "uv": [719, 443], "sigma_px": 4.5 },
+          { "pts": 877056, "material": "r_wrist", "uv": [1155, 317], "sigma_px": 4.5 },
+          { "pts": 877824, "material": "l_wrist", "uv": [735, 446], "sigma_px": 4.5 },
+          { "pts": 877824, "material": "r_wrist", "uv": [1176, 350], "sigma_px": 4.5 },
+          { "pts": 878592, "material": "l_wrist", "uv": [755, 464], "sigma_px": 4.5 },
+          { "pts": 878592, "material": "r_wrist", "uv": [1179, 391], "sigma_px": 4.5 },
+          { "pts": 879360, "material": "l_wrist", "uv": [781, 480], "sigma_px": 4.5 },
+          { "pts": 879360, "material": "r_wrist", "uv": [1178, 427], "sigma_px": 4.5 },
+          { "pts": 880128, "material": "l_wrist", "uv": [848, 494], "sigma_px": 4.5 },
+          { "pts": 880128, "material": "r_wrist", "uv": [1185, 448], "sigma_px": 4.5 },
+          { "pts": 1027840, "material": "head", "uv": [947, 390], "sigma_px": 5.5 },
+          { "pts": 1027840, "material": "l_wrist", "uv": [797, 555], "sigma_px": 5.0 },
+          { "pts": 1027840, "material": "r_wrist", "uv": [1199, 403], "sigma_px": 5.0 },
+          { "pts": 1028352, "material": "head", "uv": [943, 380], "sigma_px": 5.5 },
+          { "pts": 1028352, "material": "l_wrist", "uv": [798, 531], "sigma_px": 5.0 },
+          { "pts": 1028352, "material": "r_wrist", "uv": [1177, 428], "sigma_px": 5.0 },
+          { "pts": 1584384, "material": "r_wrist", "uv": [1004, 409], "sigma_px": 5.0 },
+          { "pts": 1584896, "material": "l_wrist", "uv": [927, 553], "sigma_px": 5.0 },
+          { "pts": 1584896, "material": "r_wrist", "uv": [1021, 403], "sigma_px": 5.0 }
+        ]
+      },
+      "relax_prior_ranges": [
+        { "range_s": [57.30, 57.42], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.04 },
+        { "range_s": [68.34, 68.84], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.04 },
+        { "range_s": [80.22, 80.40], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.04 },
+        { "range_s": [123.74, 123.86], "joints": [13, 14, 16, 17, 18, 19, 20, 21], "scale": 0.06 }
+      ]
+    }
+  ]
+}

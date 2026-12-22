@@ -12,6 +12,7 @@
     12800
   ],
   "judges_side_y_sign": -1,
+  "temporal_leg_identity": true,
   "broadcast_clock": {
     "first_0_01_pts": 460032,
     "first_0_01_seconds": 35.94,
@@ -105,22 +106,22 @@
   ],
   "palm_support": [
     {
-      "side": "left",
+      "side": "right",
       "range": [142.58, 142.84],
       "pts_range": [1825024, 1828352],
-      "evidence": "S09 SSp4 kneeling exit: left palm touches and supports on the ice during 142.58-142.84s."
+      "evidence": "S09 SSp4 kneeling exit: visually verified on unannotated frames (e.g., 142.70s PTS 1826560) that the right palm plants and supports on the ice during 142.58-142.84s while the right knee kneels."
     },
     {
-      "side": "right",
+      "side": "left",
       "range": [167.80, 168.20],
       "pts_range": [2147840, 2152960],
-      "evidence": "S10 StSq4 side-split knee slide: right palm slides on the ice during 167.80-168.20s."
+      "evidence": "S10 StSq4 side-split knee slide: visually verified on unannotated frames (e.g., 168.08s PTS 2151424) that the left palm plants and slides on the ice during 167.80-168.20s while the right arm lifts upward."
     },
     {
       "side": "left",
       "range": [168.52, 168.62],
       "pts_range": [2157056, 2158336],
-      "evidence": "S10 StSq4 knee-pivot recovery: left hand touches the ice briefly at 168.52-168.62s."
+      "evidence": "S10 StSq4 knee-pivot recovery: visually verified on unannotated frame 168.56s PTS 2157568 that the left hand touches the ice briefly at 168.52-168.62s."
     }
   ],
   "knee_contacts": [
@@ -140,12 +141,12 @@
   "lower_body_crop": [
     {
       "shot": "s01",
-      "range": [34.22, 36.64],
-      "pts_range": [438016, 468992],
+      "range": [34.22, 37.10],
+      "pts_range": [438016, 474880],
       "both_boots_below_image": true,
-      "knees_below_until": 35.98,
-      "release_end": 36.76,
-      "evidence": "S01 waist-up opening zoom-out: knees enter frame around 36.00s and both boots enter completely above v=1080px by 36.76s."
+      "knees_below_until": 36.04,
+      "release_end": 37.22,
+      "evidence": "S01 waist-up opening zoom-out: knees enter frame around 36.04s and both boots enter completely above v=1080px by 37.14-37.22s."
     },
     {
       "shot": "s12",
@@ -157,6 +158,9 @@
       "release_end": 207.66,
       "evidence": "S12 waist-up ending-pose close-up: both knees and boots remain below v=1080px throughout S12 while holding the stationary standing pose established at the end of S11 (204.24-204.50s)."
     }
+  ],
+  "standing_ranges_s": [
+    [204.12, 207.64]
   ],
   "flights": [
     {
@@ -280,7 +284,7 @@
       "name": "CCoSp",
       "code": "CCoSp",
       "kind": "spin",
-      "range": [192.40, 202.70]
+      "range": [192.40, 202.40]
     }
   ],
   "step_sequences": [
@@ -293,68 +297,74 @@
   "spin_holds": [
     {
       "name": "FCSp_camel",
-      "range": [99.68, 105.60],
+      "range": [99.68, 105.68],
       "support": "right",
       "form": "extended_camel"
     },
     {
-      "name": "FCSp_donut",
-      "range": [105.80, 107.24],
+      "name": "FCSp_upward_camel",
+      "range": [105.70, 107.78],
       "support": "right",
-      "form": "catch",
-      "variation": "camel_catch",
-      "grasp": "nearest"
+      "form": "side_camel"
     },
     {
       "name": "FCSp_catch_up",
-      "range": [108.20, 110.10],
+      "range": [107.84, 110.10],
       "support": "right",
       "form": "catch",
       "variation": "side_catch",
-      "grasp": "nearest"
+      "grasp": "left"
     },
     {
       "name": "SSp_pancake",
-      "range": [134.96, 137.00],
+      "range": [134.96, 137.04],
       "support": "left",
       "form": "sit"
     },
     {
       "name": "SSp_tuck",
-      "range": [137.08, 142.36],
+      "range": [137.06, 142.40],
       "support": "left",
       "form": "sit"
     },
     {
       "name": "CCoSp_camel_L",
-      "range": [192.40, 194.20],
+      "range": [192.40, 194.34],
       "support": "left",
       "form": "extended_camel"
     },
     {
       "name": "CCoSp_upright_fwd_L",
-      "range": [194.40, 195.80],
+      "range": [194.36, 195.92],
       "support": "left",
       "form": "upright"
     },
     {
       "name": "CCoSp_camel_up_L",
-      "range": [196.00, 197.90],
+      "range": [195.94, 198.16],
       "support": "left",
-      "form": "extended_camel"
+      "form": "side_camel"
     },
     {
       "name": "CCoSp_sit_twist_R",
-      "range": [198.80, 200.40],
+      "range": [198.72, 200.68],
       "support": "right",
       "form": "sit"
     },
     {
       "name": "CCoSp_sit_behind_R",
-      "range": [200.60, 202.60],
+      "range": [200.70, 202.40],
       "support": "right",
       "form": "sit"
     }
+  ],
+  "fast_leg_ranges_s": [
+    [40.10, 42.35],
+    [86.00, 86.65],
+    [98.75, 99.38],
+    [150.85, 151.45],
+    [184.10, 185.55],
+    [198.16, 198.74]
   ],
   "relative_mass_per_skate": 0.02
 }

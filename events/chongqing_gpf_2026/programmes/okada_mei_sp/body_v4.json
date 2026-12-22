@@ -1,0 +1,565 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "okada_mei_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v3.json",
+  "camera_lock_sha256": "42ec55fa74c9b99011b65d2910ab7cef4161d26610949ce0bd348fe1deb2c090",
+  "camera_sha256": "a517040b0d9405e7dece10d10a77c9c50701853ba082c074436d21ef03ce02f2",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S138": 0,
+      "S139": 0,
+      "S140": 0,
+      "S141": 50,
+      "S142": 0,
+      "S143": 0,
+      "S144": 0,
+      "S145": 0
+    },
+    "state_count": 4206,
+    "shot_exposures": 4206,
+    "within_shot_intervals": 4198,
+    "definition": "Action ns = (40 * motion_tick - delay_ms) * 1000000. Use sorted states for physics and integer source PTS for playback.",
+    "axis": "camera/grid3/exposures.csv",
+    "midpoints": "camera/grid3/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    2273767,
+    2441967
+  ],
+  "layers": 5047,
+  "states": 4206,
+  "frames": 5047,
+  "holdout": 0,
+  "sole_length_m": 0.2306258534230786,
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4.npz",
+      "sha256": "f17fda89818acbaf7d23e564c32cfd2e9f40f2e689cdfa56c94c6dadb7dc813d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_score.npz",
+      "sha256": "8d0bc23c633a67ef2cc59dbeaa9feeebc862cd02d7031eb84875d85f45411000"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_report.json",
+      "sha256": "f300f11e21b0b3b5a85c182a6dfc4d4f4afe3b5dcc05b5f6ee3365bfd9a50b00"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_traj.npz",
+      "sha256": "c90b897f16bc3ca486f0fdde10d862b31758cc505bb163e9d92c39df329ea31d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_x400.json",
+      "sha256": "f685bb0292283bb5cfb51274c4dc41ccf7e93b70784b39b2f617a05da23f7d83"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_digits400.json",
+      "sha256": "38df310051cca28044e79d80313545b8e8cb27957d743ed27672673470ca3d06"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_grasps.csv",
+      "sha256": "7b4736a48a5719db9831df95500ba165a3460e568f5731037d03e93afddca735"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_kin.npz",
+      "sha256": "77fa0573cacee76ff7916fd77c6e1d051321cee40e4e8b5af82e07d13adf3768"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_readbacks.npz",
+      "sha256": "c517d5abe4a1b0932cff6a657cba3b7cc727e30b76b2cb34845df0e93e0f8a66"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_readbacks.json",
+      "sha256": "1b005654603122695c0b5ed49f820117d7dae0e2bc1b1b784184e3d05d962b6d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_skin_audit.npz",
+      "sha256": "33fecfce7955c0ba4ac024ba0408e7711aeae1b01d6a0c52bbc5a9477f1951db"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_mid_skin_audit.npz",
+      "sha256": "7b013473dd706cb167a941f5779a3aab072b76aa4a5d0015265ac0bc5f48b50e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_witness.npz",
+      "sha256": "b921b792863ae7be05cbd4d1ddae360a7e03700e644631ac766eb566c4a99611"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_mid_witness.npz",
+      "sha256": "5a7c0df525e1477858f3e47045980f83de77a45c23665d55068447542e897fa4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_display_mix.json",
+      "sha256": "57b9c6bd16f7d63293fc193d9b535c89f46349e34ec767538cfd3e28bce3940f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/body_v4_report.html",
+      "sha256": "eae65ca1900db5e9b6e57ad93a62ea8a50c79ad92e0cf46ba834c07497945f06"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/assembly.json",
+      "sha256": "f005b77148f22e41c4d259a80c4d5bf357a79ca9e9dd49812778fbdfaea0039e"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/input.npz",
+      "sha256": "d39e0798b1f619251b45e8342511491292aeb34e0aca67a19dd1af3a8812c130"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/start.npz",
+      "sha256": "338e91aaebc8254ef6b5bad610850ac4346c0a28e921e349261e643b09ec0c74"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/support.npz",
+      "sha256": "473f1193e611b0421923e82c08428051d8c5de5ae50eb5d41fd30e1d857c18b1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/turns.json",
+      "sha256": "03ecca39cecf93ea12ec2526b329f4263c71687a53b93b92803075773e902bd5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/turns_web.npz",
+      "sha256": "8b7f33aa15abb05680f87bef26da0d7dcc8af52c222896912905fa5913e4360a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/contact_inputs.npz",
+      "sha256": "5f7f5ef5b3e06cd3585a3217ec874fd6189c7970454367086c602f57f77e2aa9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities.json",
+      "sha256": "f799b45849817f34034ce11c8c3630073e44981ada01b87cb21d3ef08e31255d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities_late.json",
+      "sha256": "14e3c3661b1cda210c8356a818f3173d0ef869c868dc12dd18bcf89a8968deb7"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/late_constraints.npz",
+      "sha256": "ff462855918146586462a8a3f4836dd713092370d7db43d67e82a4f6249e4eff"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities_jumps.json",
+      "sha256": "bb6cf0e2619cb498cf5f447b113ea6d9f8b134985b39bb74baa55eb27e0ceb8e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/flight_input.npz",
+      "sha256": "363eb157f8866f56a4e26eb24fe3c6205648c1f8dfa95f956e42a8dc090a2a11"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/flight2_input.npz",
+      "sha256": "d80418c85334b6edd9b84cf336187ab01cc0a1484cd7f9ed7488122a84312297"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/flight_review.json",
+      "sha256": "91c7d1c0b3cc4dc744d6e4aef7e257d25172e74bac37270aa5b61d078a609cb9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities_step.json",
+      "sha256": "241ace3484fe9da262e2ef7e06c7b7a1e5c4ee1b7c2cc06c43432dc61ece2dd1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/push_profiles.npz",
+      "sha256": "0dcc67dd0ba45006c7f154a4ac8b3fc83d8a101b57f99ad9c7d096b32f1f05dc"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/push_solution.npz",
+      "sha256": "c468b65fe436d22a34af6bfd120107126bc76dfec84d2b4b37a6ab376834b514"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/body_v2.npz",
+      "sha256": "59dc4b70411fbcd5ecb4c1e3ccb5a9a32f88da3e10c1339110ff4377becd9376"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/source_marks.json",
+      "sha256": "2812c3434256665840abaf982b4f2faa372a3fcb5f7badcb79e6cee0e9ae295a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/rim_marks.json",
+      "sha256": "37a4b76dca7c187290b03e841dcb9293342dc46abb39cbca928e92e8faf2a8a4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/search.npz",
+      "sha256": "93b177f5bad5a08de306e369bc421d365289c3eee18643f129dbf466249fe5f6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/screen.npz",
+      "sha256": "750fbffa937864bc4a48a10f984cb0fd4a1cc597185979a39b7ee1179450bb5a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/midweb.npz",
+      "sha256": "9163abef312b9d9cbb3bb10fa0aefb91d992e3d9075f760e7426c099d95e0689"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/midweb.json",
+      "sha256": "1be7dd4273036adb45dd9395c978080d16b3b39694dda310ab312e9e1ce8ae50"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/solution_all.npz",
+      "sha256": "8b374e84d0667fa6b80aa70539d7348db18bbc684d7de71fdfb680e13399e286"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/variants.json",
+      "sha256": "0685a622c3c6957880a608739fbf36d9bde60a1f7e3a361aab6b398cdca18d51"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/web.npz",
+      "sha256": "9b89be427c26a302ad37b83b809f3c84d9ac90d28811709470ddaa4e7d64d78b"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/free_boot_marks.json",
+      "sha256": "064a3d0a6c5ea1c43c47a9105329f26300948df770e900eb86b796e3c0435b31"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/arms_reread.json",
+      "sha256": "89510387f938d098b90f032b9680f4194e4f458f3900890653b1972edea015d8"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/before_free_boot/body_v3.npz",
+      "sha256": "024baf8182337b709eb4197f0b05b3999a018055ce73329ea991fe597cb8c68d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/body_v3.npz",
+      "sha256": "ba1fc502559b11b797313ae4d0f5ab20e434738da71623a6bcd20afd1480c994"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/obs/flip.npz",
+      "sha256": "50ea93449903eb0851da66bf1e6f992fbac53aaf22aaa87e34d7fe3f3e24cc7f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/local_optim.json",
+      "sha256": "0c5e96741944b3f278cce2213e14cf7b7d2d5b30e1df8415229ea43eaa3f349c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/edges_optim.json",
+      "sha256": "6312e42ec07d1bcf7d8235fa2d17267bfa8385f530f8244f9d7ba80687f8aa3f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/contact_optim.json",
+      "sha256": "af70da4a6ec971eafbcb8505113d86f1e1618c2e9652707ee33966ea2a3ee0fe"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/rate_optim.json",
+      "sha256": "361416629bd990bd0bbf95f3b206ce2ef89d0d03b37701b21f70cb44972d50bf"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/safe_optim.json",
+      "sha256": "96577f06ec44469b0960b77f7b0a6814ebcc554ebd29d1f2f759c6566badd51d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/reread_optim.json",
+      "sha256": "344873c781daef9661bf93732c038b60b1bda190d576724fed762b28af0398ec"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/subject.npz",
+      "sha256": "7869607cf2d8e526cae0958048cba85175f12a5afce2bd0d4f8fb176c98b4d78"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/boot/original_boot_envelopes.npz",
+      "sha256": "f8bf336e6c9a8e53e141274590a9329a37bafe317845a8c484182c665c5a1e1e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/boot/verified.npz",
+      "sha256": "c486e9159d58a153331ac5d2c8e27580bcf925c8f69520568d04f0c2463b341c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/boot/sided.npz",
+      "sha256": "e6857cd02db1a091c127bd57ffcb3d0108223b2a0f03df046d2163d54aec5965"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/field.npz",
+      "sha256": "523e2c9c700d3eb716d8b055f9de13b080d0b21c8a00db4d2f902f4f8e40f81c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/v3_rims.npz",
+      "sha256": "5898b202eecfa44fa673e14ce26489751e53576c1358d253a38b0dea3d0f0e23"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/contact_rims.npz",
+      "sha256": "c1269f8915e3c354e25bfc1e887c2b095bd20319afd5c42287ae1ab975bd9e71"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/grips/grip0.npz",
+      "sha256": "4b330ef8b15f7797890688f719b5fa5e6206dcf16b7a072bee950e0b9417cc70"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/grips/grip1.npz",
+      "sha256": "815356829033a45857e57ec677734ea1fc88213bd82fa14a536a11018ac00ed3"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/grips/grip2.npz",
+      "sha256": "ef8e5002112d1cc17f465391aad7fff5576c1c0072b425403a25f0957d26ac42"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/grips/grip3.npz",
+      "sha256": "dd01196fd7111e69d19ee4c13e4970735c64d14ff7e7f563b6543200c5da08f6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/hold.npz",
+      "sha256": "6297398769e8af2f02f6bc95e4f6944def26f69b52c6a26c1c8425dc88fc6533"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/reread.npz",
+      "sha256": "86e3617093d1cf0bdd44cce51de80996be4f467ae65dfb558832184e0d8259cb"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/candidate8.npz",
+      "sha256": "bcd3e61d1b6c1e65ba555ef5c8afe245b7dc00ab42ce197740d275d333a6bbde"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/candidate12.npz",
+      "sha256": "de39addced35742ef159427cd0e014ac011d8a89badda060118a9acd5b49f8de"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/wrist.npz",
+      "sha256": "05bc276c679ce071de06e9e3f745b8644c1ace8b876a2fdb7960892611bb7032"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/gesture.npz",
+      "sha256": "f17fda89818acbaf7d23e564c32cfd2e9f40f2e689cdfa56c94c6dadb7dc813d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/prior_wrist/body_v4.npz",
+      "sha256": "ff7af7383c639ccede6bcd98b6264125e7a27ee26bc1736d887ffe555f0c9ba5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/prior_passage/body_v4.npz",
+      "sha256": "05bc276c679ce071de06e9e3f745b8644c1ace8b876a2fdb7960892611bb7032"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/v3_kin.npz",
+      "sha256": "ed054fa49a17d4f569a59a38116054d5741f85d3a485939237842fc47dfdbbb3"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/v3_readbacks.json",
+      "sha256": "4345c67e36a96f19aa959a9bd137f0735115cf5750f29fd66a0d8222e353f8eb"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v4/rate15_kin.npz",
+      "sha256": "4a79535e9b7f1a0a8c742ed6835c642b9f29b0978dd3e57b354c2086a074c56f"
+    }
+  ],
+  "events": "trajectory_events_v2.json",
+  "events_sha256": "a1b192354b7a97ebb1e401cda0d7531c0a6f166be629a70f2120354289b0f926",
+  "subject_parameter_sha256": "25c5cd00ff7c2859ee923a7c9477cf91af4e8202ff72c05fb1893093218e5030",
+  "player": "START_LATEST_3D.cmd",
+  "prior_registration": "body_v3.json",
+  "prior_registration_sha256": "bf85ab1ffc67cf55c61985ac3d12fd50d4ef338d67d112c09f247e411c0aacbd",
+  "anatomy_source": "same_subject_shape_only",
+  "equipment": {
+    "sole_length_mm": 230.62585342307858,
+    "sole_width_mm": 95.5288715750487,
+    "front_mount_height_mm": 46.19156654218819,
+    "rear_mount_height_mm": 46.69361885548774,
+    "heel_block_height_mm": 28.213154696140492,
+    "runner_rear_extension_mm": 15.627033713238028,
+    "toe_head_length_mm": 19.332795451413332,
+    "runner_front_inset_mm": 9.492299999998135,
+    "rear_post_pct": 11.492783531085413,
+    "front_post_pct": 65.0000002519156,
+    "blade_web_height_mm": 12.452358205342449,
+    "upper_rise_mm": 147.8685665438849,
+    "outsole_length_mm": 230.62585342307858,
+    "steel_overall_length_mm": 256.0933825877318,
+    "mounting_plate_span_mm": 214.4820436834631,
+    "ankle_anchor_mm": [
+      [
+        63.7738217589311,
+        -22.895484953916956,
+        145.19474894951716
+      ],
+      [
+        71.67646100860179,
+        10.501894083490527,
+        141.54302346516863
+      ]
+    ],
+    "shoe_mount_basis": [
+      [
+        [
+          0.06722385972822263,
+          0.9959979751892141,
+          -0.05889809930911383
+        ],
+        [
+          0.12688217790893472,
+          0.05001841356373392,
+          0.9906558793211965
+        ],
+        [
+          0.989637239402563,
+          -0.07406883098546424,
+          -0.12301196146765989
+        ]
+      ],
+      [
+        [
+          -0.0668983338196963,
+          0.9960020214911645,
+          0.05919954491093986
+        ],
+        [
+          0.12686812359051405,
+          -0.050359530932832984,
+          0.9906403973495364
+        ],
+        [
+          0.9896610996441008,
+          0.07378272717742917,
+          -0.12299193884759492
+        ]
+      ]
+    ],
+    "registration_sha256": "f005b77148f22e41c4d259a80c4d5bf357a79ca9e9dd49812778fbdfaea0039e",
+    "source": "source_marks_plus_matched_material_and_profiled_views",
+    "holdout": 0,
+    "inner_collar": "inner_rim_v1",
+    "upper_mode": "exposure_shin_relative_collar_flex_v1",
+    "grouped_sensitivity_mm": {
+      "manual": 227.5095,
+      "left": 229.91,
+      "right": 230.9758,
+      "low": 228.7893,
+      "main": 232.3199,
+      "all": 230.6259
+    },
+    "near_bound": [
+      "front_post_pct",
+      "runner_front_inset_mm"
+    ],
+    "relative_mass_per_foot": 0.02
+  },
+  "solver": {
+    "module": "calibration.program_tracking.body_tracking.exposure_programme_refinement",
+    "entry": "ExposurePass",
+    "initial": "body_v3.npz",
+    "calibration": "Retain frozen camera, fitted assembly, variable cuff and subject-specific body prior.",
+    "observation": "Reconcile direct and flipped leg evidence across exposures, including crossings, duplicate labels and occluded legs. Bind side-aware boot envelopes, material and edge profiles to original PTS.",
+    "stages": [
+      "local base 215 179 --local",
+      "edges local 125 215 225 235 --rims v3 --no-skin",
+      "contact edges 0 130 215 210 --rims v3 --grasp grips",
+      "rate contact 0 0 79 409 --rims contact --grasp grips",
+      "safe rate 0 0 86 183 --rims contact --grasp grips",
+      "reread safe 0 0 58 92 --rims contact --grasp grips"
+    ],
+    "logs": [
+      "local_optim.json",
+      "edges_optim.json",
+      "contact_optim.json",
+      "rate_optim.json",
+      "safe_optim.json",
+      "reread_optim.json"
+    ],
+    "contacts": "Four hand / blade contacts, contact curve at 12 subdivisions with a local 8-subdivision release branch, 400 subdivisions for checks.",
+    "curve": {
+      "release_override": {
+        "first_frame": 72515,
+        "last_frame": 72536,
+        "start_pts": 2417167,
+        "end_pts": 2417867,
+        "sub": 8,
+        "reference": "bcd3e61d1b6c1e65ba555ef5c8afe245b7dc00ab42ce197740d275d333a6bbde",
+        "default_sub": 12,
+        "before": "de39addced35742ef159427cd0e014ac011d8a89badda060118a9acd5b49f8de",
+        "origin": "both forearms part during release of R, select collision-free solution in this interval"
+      },
+      "arm_passages": [
+        {
+          "frame_range": [
+            71978,
+            72008
+          ],
+          "pts_range": [
+            2399267,
+            2400267
+          ],
+          "hand": "L",
+          "reference": "nape",
+          "anchor_pts": [
+            2399467,
+            2399900
+          ],
+          "profile_knots": [
+            2,
+            6,
+            17,
+            20
+          ],
+          "profile": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "wrist_m": [
+            -0.046,
+            0.101,
+            -0.127
+          ]
+        },
+        {
+          "frame_range": [
+            73077,
+            73092
+          ],
+          "pts_range": [
+            2435900,
+            2436400
+          ],
+          "hand": "L",
+          "reference": "knee",
+          "side": "L",
+          "profile_knots": [
+            2,
+            4,
+            7,
+            9
+          ],
+          "profile": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "wrist_m": [
+            0.001,
+            -0.015,
+            -0.122
+          ]
+        }
+      ],
+      "wrist_release": {
+        "state": 3591,
+        "frame": 72522,
+        "pts": 2417400,
+        "joint": 21,
+        "rv": [
+          -0.008194645082877913,
+          0.0235075803260067,
+          0.024468574505451722
+        ],
+        "start_ns": 2417420000000,
+        "end_ns": 2417440000000,
+        "shape": "sin(pi*u)^2",
+        "parent": "ff7af7383c639ccede6bcd98b6264125e7a27ee26bc1736d887ffe555f0c9ba5"
+      }
+    },
+    "audit": "comparison_v4/qa.json",
+    "template": "rate15",
+    "template_sha256": "f9bd5912618ed0a0510dbd5e3cef1e34c6dd245a16cc441ca0c23bdf08850645"
+  },
+  "actions": "body_actions_v4.json",
+  "actions_sha256": "38562eb5049e10c315496d8b49e35e8f2958f5a2db4040e9cc211531f20918ff"
+}

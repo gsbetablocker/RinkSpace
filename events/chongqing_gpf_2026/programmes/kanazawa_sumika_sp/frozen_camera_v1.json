@@ -1,0 +1,37 @@
+{
+  "schema": "rinkspace.frozen_exposure_camera.v1",
+  "status": "frozen",
+  "registration": "camera_v1.json",
+  "registration_sha256": "8896fed85b5f9a783ff3fae016194b225029eb2cb2a102e3f280f879b813dd86",
+  "timeline": "camera_v1.npz",
+  "sha256": "2d1559e41a969433d62c46e5df03ee9567a43f1f8e37b97ea121cbc11d29d2e8",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "motion_clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S110": 80,
+      "S111": 80,
+      "S112": 80,
+      "S113": 0,
+      "S114": 0,
+      "S115": 80,
+      "S116": 0
+    },
+    "state_count": 4142,
+    "shot_exposures": 4144,
+    "within_shot_intervals": 4137,
+    "presentations": 4973,
+    "exposure_overlaps": 2,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000",
+    "axis": "camera/exposures.csv",
+    "midpoints": "camera/midpoints.csv"
+  },
+  "basis": "../../scene/frozen_v4.json",
+  "basis_sha256": "26b348ad41100bb7ee50a1fd850c8c8856c7ed1fba46199c8334fda5985d579e",
+  "controls": "../okada_mei_sp/controls_v3.json",
+  "controls_sha256": "0608b550e334db37ee532bddf7975049dcb151bcad346729ef9c2786f5661141"
+}

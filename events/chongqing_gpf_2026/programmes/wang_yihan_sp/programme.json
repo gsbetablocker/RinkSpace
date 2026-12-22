@@ -1,0 +1,278 @@
+{
+  "schema": "rinkspace.trajectory_working.v1",
+  "event_id": "chongqing_gpf_2026",
+  "programme_id": "wang_yihan_sp",
+  "skater": "Yihan WANG",
+  "status": "working",
+  "checkpoint": "paused",
+  "version": 6,
+  "camera": "camera_v1.json",
+  "camera_sha256": "46d44fff8b31f5ea9d7865acdc9417566ade9c1924b8339c2ae730aa5ed5265f",
+  "camera_lock": "frozen_camera_v1.json",
+  "camera_lock_sha256": "80d6e6019e36e96bac2317224a26ccc4c5226c3888b9c5da06873e9da358519b",
+  "body": "body_v6.json",
+  "body_sha256": "3b836c6267e8bbb58a1179a2398bd3eee4ffb8e92890e6a6a0d454f024405297",
+  "body_registration_sha256": "bfb40eacc8a8e77590085fa597ba4e43196b4cec3ece32d8abb92f5512ed028b",
+  "player": "START_LATEST_3D.cmd",
+  "motion_player": "START_MOTION_3D.cmd",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S082": 0,
+      "S083": 0,
+      "S084": 0,
+      "S085": 80,
+      "S086": 0,
+      "S087": 0,
+      "S088": 80
+    },
+    "state_count": 4208,
+    "shot_exposures": 4212,
+    "within_shot_intervals": 4205,
+    "presentations": 5054,
+    "exposure_overlaps": 4,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000",
+    "axis": "camera/exposures.csv",
+    "midpoints": "camera/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "source_pts": [
+    1538833,
+    1707267
+  ],
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "holdout": 0,
+  "events": "trajectory_events_v1.json",
+  "events_sha256": "cf88bda8ccb80d6e19cb4b201da0b34a349b8cc20763a0050ea25850ff61fa21",
+  "actions": "body_actions_v6.json",
+  "actions_sha256": "2f869a3032900d32489d0267b35cdf5d25022f59ce0a0c9dbae92e8d5f017846",
+  "data_relative": "events/chongqing_gpf_2026/programmes/wang_yihan_sp",
+  "report": "body/trajectory_v6/body_v6_report.html",
+  "qa": "review/body_v6/qa.json",
+  "checks": "review/body_v6/exposure_checks.csv",
+  "assembly": "body/trajectory_v6/assembly.json",
+  "assembly_sha256": "07b879bd54e809dabd8f99b8e2968570724e49cf8789d368448d6cfcde6f1ff6",
+  "reprojection": "review/body_v6/Wang_SP_Body_v6.mp4",
+  "motion_reprojection": "review/body_v6/Wang_SP_Body_v6_25Hz.mp4",
+  "grid": "review/grid_v1/Wang_SP_Grid_v1.mp4",
+  "source_parameter": "body/trajectory_v6/body_v6.npz",
+  "solution_recipe": "body/trajectory_v6/accepted_recipe.json",
+  "notes": "从 v5 续算，保持冻结相机 v1、鞋刀实体和双时钟。全片复核鞋刀并重求部分运动窗口，加入鞋面与前后端读点、转向时钢刀接触和相对手位。遮挡、极端缩短时的刀尾和换脚纵深仍有不确定性。见 body_review_v6.md。",
+  "sha256": {
+    "body/trajectory_v6/body_v6.npz": "3b836c6267e8bbb58a1179a2398bd3eee4ffb8e92890e6a6a0d454f024405297",
+    "body/trajectory_v6/body_v6_score.npz": "02b3adea58b41c718cba6f8d6d7c31dd3f63315ac61693c9ab02eec50d5b95b2",
+    "body/trajectory_v6/body_v6_report.json": "5b169c045d87ddb33c5f503c574e0826f2f33c400b6a1fdd2f80a286380bbc10",
+    "body/trajectory_v6/body_v6_report.html": "93760393528d88c4e4703218eb9d11a0a80c37520d83d88fb47ec733918ba454",
+    "body/trajectory_v6/body_v6_traj.npz": "518b51e8667374901e7f39ba053bae78176f3bf2f8e0a6e2f2187218673cff41",
+    "body/trajectory_v6/body_v6_bound.json": "7d24cf1bbae2877a5b05f61af37ff65e73e859999108c822a696c6562548806f",
+    "body/trajectory_v6/body_v6_kin4.npz": "3210d32e481925235f45795e3dca6fb1b47e28ebcd250ee80b6ba45c3e9700c1",
+    "body/trajectory_v6/body_v6_readbacks.npz": "e3d99afea03bf05177410ea0ca567acebeb86bd27e14538055b0a1d9fbf26457",
+    "body/trajectory_v6/body_v6_readbacks.json": "53b54df9f5d7450970201c755f3ae266e94ebf7ff5258f099a6d98e98f5c3dc5",
+    "body/trajectory_v6/body_v6_endpoint_review.npz": "be81e7b6a9b66e06c7835a7df788f7d1ba36722d2046e0067e6f3ebaba1210b0",
+    "body/trajectory_v6/accepted.npz": "f135f4189230f7a89b07459596907db5265133db0e7b6aa5cd98e9d73fc39f5a",
+    "body/trajectory_v6/accepted_recipe.json": "733586a53ae9c3afac83625bb68b075c1428daaa84c057fc89d40127797d44ac",
+    "body/trajectory_v6/accepted_replayed.json": "0e52805b2d1524de4f4210c38452357b91fb67018e693c27173a5e660c6c8cff",
+    "body/trajectory_v6/accepted_x400.json": "c71dce64e743abb87f7be9932374f03dc8b2727ffbc6d92027b3eb9275fc7cec",
+    "body/trajectory_v6/body_v6_digits400.json": "d8a2e52581fec3dd325270dd5baa252d61d0876332fd0cf4db6190f01a408f27",
+    "body/trajectory_v6/body_v6_hand.csv": "93e85578472b5482c90450f02269e2e1ee70a9adf376348903e76899087dd57a",
+    "body/trajectory_v6/body_v6_skin_audit.npz": "f75e18b0c680fe048933ee5fc988dc598bb8bca0d10dd43f14d282b601bd09a8",
+    "body/trajectory_v6/body_v6_mid_skin_audit.npz": "f2b0465b68e7884ea9da1fabbcdcc50adb2d07e034ca4d15eb67f79eae9484cd",
+    "body/trajectory_v6/body_v6_witness.npz": "3c62caf8ba9cfb47e79e093ddcf9946e72abc860355acd8cc3b2f6f3ea3f2980",
+    "body/trajectory_v6/body_v6_mid_witness.npz": "58b045ab91e1ee39fa31806b0905249fe8bdb04b459ce1d3edb538c8ed8f8a0d",
+    "body/trajectory_v6/assembly.json": "07b879bd54e809dabd8f99b8e2968570724e49cf8789d368448d6cfcde6f1ff6",
+    "body/trajectory_v6/comparison_v5.json": "40b58a60b5fbf500f02032f0785200c205dc9e86cd6d4130faf9a10c9c1a559e",
+    "body/trajectory_v6/body_v6_display_mix.json": "7f7b84499f34c0576c3923f13b94923636013f9546e1179eac7ba313da8a0546",
+    "body/trajectory_v6/review_history.json": "b18d3098719317beaedf7d4601f9b83725f8c76638408620986b1a36ffdda84a",
+    "review/body_v6/blade_endpoints.csv": "056a11a9598a11b1d109cd85a31cf6131e541b62ed3f00de447f8a7cb00e6d4a",
+    "review/body_v6/clock_map.csv": "cc4fa84131ce4e62168fc9fdc85d45603fde0b9c3e6a4c1127dad1b63ef71b31",
+    "review/body_v6/endpoint_audit.csv": "5cc803638cf608a8f3d98971dac4916e6247f98b653111e0a3d68be7a1f63f3e",
+    "review/body_v6/exposure_checks.csv": "63cb888a96a840f367bc642a04fd12e5c9b97839920ea6530fd7d9864a44229b",
+    "review/body_v6/flow_check.json": "0efdb338c92b9c23d089c61b23a24b655509a1323dd52c9582e52e71b33f1c65",
+    "review/body_v6/flow_check.npz": "c1c144ef8949cbcaba7ad15642e649357c24f9b969f5f4f09d58b40ac43572b0",
+    "review/body_v6/geometry.json": "e92134d8c63527a0faf8eb13eee2b4f556cd971da7a078f8fbadfd82dd882084",
+    "review/body_v6/grip_points.csv": "6de76f03ae042081a57acf433dd67a10658fb956313ea05237524dc7e7254db6",
+    "review/body_v6/inspection.json": "e90fb96b7535954e85ef398bb8ed77a78a9210fcac3ab80556fdc2705021c722",
+    "review/body_v6/interval_audit.csv": "fcb851357fcc34f8b4c8a78e0e608c5f0a4869b203ca02083287b8aeb93a7693",
+    "review/body_v6/legacy_web.json": "f29f6047a38d1ae9a48a4c645d69cbcea4e0e3c01f1f5b5a8e4fc34e280e6981",
+    "review/body_v6/motion_verified.json": "29176fc3100667b682aab95511cc558767985034c27867bd65206e3ef731d2f4",
+    "review/body_v6/new_pairs.csv": "ddbc3e87897ccdceca675bbebdb1acc27b4b9f0adff78591f470757a66e8e075",
+    "review/body_v6/normal_vs_motion.json": "0b30084f6f1e07d33ed7486a0948b16d1228574103851969362fc79bbfc1f0e0",
+    "review/body_v6/pivot_curve.json": "914bf38a30b658a5c47989d5f80c388a56044f402591f1ec395cd7a832db83e8",
+    "review/body_v6/player_check.json": "3c4d6721b4e6a01a1ed3f2d0a6e692f3d66c4f206a04fde6f3d38578477f32dd",
+    "review/body_v6/qa.json": "99e84daacc8ce86e0a90b48d0ce96f0f54e8e7cd830ade321b3458b930542dfe",
+    "review/body_v6/residuals_10px.csv": "299c486654d2576c880b5c55d33c0a131ee943e9a93f54f3c75c10cf239a96a3",
+    "review/body_v6/shoe_audit.csv": "9eeda30194c3298dd46560e92c81000f67df098b07f2c6f63b3a7f9adc2a656a",
+    "review/body_v6/slow_grip.json": "828da2f021f1fee699ae134ef1195318c53e0df17aa75a54470d1c58145707b5",
+    "review/body_v6/slow_turn.json": "b8d4653f7680f64c9e837fe96e7f3a33b0817f962b6b5c94577fbc89837588f3",
+    "review/body_v6/toe_depth_audit.csv": "ef8fd9b66e8232309b6cef642e35bb5c63ebd6bf16687ca1243f8f6cfc348ec8",
+    "review/body_v6/toe_depth_trials.json": "5748cf7b2dcf5cf5377de887bfa20e257162d6a7d1d703724216f819db52c25f",
+    "review/body_v6/toe_turns.csv": "ce50c8bf884b17a45109aa445d58d8bc2e542da4b635ad6e28c36d97156a22aa",
+    "review/body_v6/tracking.json": "901e2ad6ae99fa8500e4d811be08289431824cf2d4f2d1fb03e1c9acaab3013a",
+    "review/body_v6/transfer_flags.csv": "14f7e6996e218ebd2cffea3d0023fa290ed04a530a613e8a251dc37c15a60cef",
+    "review/body_v6/turn_points.csv": "4abc103ccda1105c9c02ca6db43eae9727729e99b968ae158a9d20263f3b862d",
+    "review/body_v6/verified.json": "942e765e5e1582ae018c69246f0ab7a3f9e82f23c06ca5caadf9c766b0180e80",
+    "review/body_v6/Wang_SP_Body_v6.mp4": "44d37c6ad50f04f5758427d48a142b5f3bcd09e22e8673e212a586e6139b42a2",
+    "review/body_v6/Wang_SP_Body_v6_25Hz.mp4": "416067ab87709685a326708ddd5c1f8478a2c0e39920ebc9748fdb7f07c2beb3",
+    "review/body_v6/Wang_SP_F46419_v6_4x.mp4": "90c1268d54c74224ad1c7e0f06c2054ea6928794c05b0a2e550cb08e2d8e111c",
+    "review/body_v6/Wang_SP_F48985_v6_4x.mp4": "1b9c3a0f14823ef420199aaefc59c32360778103dc58a532f8a157bccb8a197d",
+    "review/grid_v1/Wang_SP_Grid_v1.mp4": "7109e7eff5d173ca96216f62bf32e95ced966096714247995a38586b52d0cee0"
+  },
+  "videos": {
+    "Wang_SP_Body_v6": {
+      "name": "Wang_SP_Body_v6.mp4",
+      "relative": "review/body_v6/Wang_SP_Body_v6.mp4",
+      "body_sha256": "3b836c6267e8bbb58a1179a2398bd3eee4ffb8e92890e6a6a0d454f024405297",
+      "camera_sha256": "46d44fff8b31f5ea9d7865acdc9417566ade9c1924b8339c2ae730aa5ed5265f",
+      "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+      "clock": "source",
+      "source_pts_range": [
+        1538833,
+        1707267
+      ],
+      "time_base": [
+        1,
+        1000
+      ],
+      "stream_sha256": [
+        "8d19f890b28757c03ad90606bcf114e504f77cf93e65563902bd6b59fd96e392",
+        "f49c3c26658c119b8318e9a820da9d460c55f47af5ad1d11c267ed0c32083a94",
+        "165360150df6267b43aad5ea44a66fdf8c9112f20951b81d7ab91289b842de24",
+        "40124e4199ea40892949e1a5e06043910fdbe2e8d8e90ae1f01611e106bfa91b"
+      ],
+      "streams": [
+        {
+          "n": 5054,
+          "name": "01. Body / COM, left and right skates",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        },
+        {
+          "n": 5054,
+          "name": "02. Source / no overlays",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        },
+        {
+          "n": 5054,
+          "name": "03. Camera / grid and ink",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        }
+      ],
+      "audio": {
+        "start": 0,
+        "duration": 168.4670068027211,
+        "codec": "aac"
+      },
+      "pts_mismatch": 0,
+      "decoded": [
+        5054,
+        5054,
+        5054
+      ],
+      "sha256": "44d37c6ad50f04f5758427d48a142b5f3bcd09e22e8673e212a586e6139b42a2",
+      "audio_samples": 7430144,
+      "sample_rate": 44100,
+      "luma_overlay_delta": [
+        1.896108043193817,
+        2.2821141481399536,
+        2.7008780479431147
+      ],
+      "motion_ns": [
+        1538840000000,
+        1707200000000
+      ],
+      "source_repeats": 842,
+      "distinct_exposures": 4212,
+      "motion_states": 4208
+    },
+    "Wang_SP_Body_v6_25Hz": {
+      "name": "Wang_SP_Body_v6_25Hz.mp4",
+      "relative": "review/body_v6/Wang_SP_Body_v6_25Hz.mp4",
+      "body_sha256": "3b836c6267e8bbb58a1179a2398bd3eee4ffb8e92890e6a6a0d454f024405297",
+      "camera_sha256": "46d44fff8b31f5ea9d7865acdc9417566ade9c1924b8339c2ae730aa5ed5265f",
+      "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+      "clock": "motion",
+      "source_pts_range": [
+        1538833,
+        1707267
+      ],
+      "time_base": [
+        1,
+        1000
+      ],
+      "stream_sha256": [
+        "73fb81fd85e314784dcade42c8d1d73650de1d6d4cd477c754396e62dcd2adcd",
+        "49ff62756f3444d7bf1fe65f8982c23fdfc72bf35d214217f8c69662dcde3663",
+        "40124e4199ea40892949e1a5e06043910fdbe2e8d8e90ae1f01611e106bfa91b"
+      ],
+      "streams": [
+        {
+          "n": 4208,
+          "name": "01. Motion / body and blades",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        },
+        {
+          "n": 4208,
+          "name": "02. Motion / clean",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        }
+      ],
+      "audio": {
+        "start": 0,
+        "duration": 168.4670068027211,
+        "codec": "aac"
+      },
+      "pts_mismatch": 0,
+      "decoded": [
+        4208,
+        4208
+      ],
+      "sha256": "416067ab87709685a326708ddd5c1f8478a2c0e39920ebc9748fdb7f07c2beb3",
+      "audio_samples": 7430144,
+      "sample_rate": 44100,
+      "luma_overlay_delta": [
+        1.8451065063476562,
+        2.242577075958252,
+        2.680146694183349
+      ],
+      "motion_ns": [
+        1538840000000,
+        1707200000000
+      ],
+      "source_repeats": 842,
+      "distinct_exposures": 4212,
+      "motion_states": 4208
+    }
+  },
+  "review": "body_review_v6.md",
+  "review_sha256": "88d25dabb06834f5a168710df4d506dd0826333c9a0a0da25166ce8fba1f09d5"
+}

@@ -1,0 +1,114 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "wang_yihan_sp",
+  "camera_lock": "frozen_camera_v1.json",
+  "camera_lock_sha256": "80d6e6019e36e96bac2317224a26ccc4c5226c3888b9c5da06873e9da358519b",
+  "camera_sha256": "46d44fff8b31f5ea9d7865acdc9417566ade9c1924b8339c2ae730aa5ed5265f",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S082": 0,
+      "S083": 0,
+      "S084": 0,
+      "S085": 80,
+      "S086": 0,
+      "S087": 0,
+      "S088": 80
+    },
+    "state_count": 4208,
+    "shot_exposures": 4212,
+    "within_shot_intervals": 4205,
+    "presentations": 5054,
+    "exposure_overlaps": 4,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000",
+    "axis": "camera/exposures.csv",
+    "midpoints": "camera/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    1538833,
+    1707267
+  ],
+  "layers": 5054,
+  "states": 4208,
+  "frames": 5054,
+  "holdout": 0,
+  "sole_length_m": 0.22026133184272154,
+  "events": "trajectory_events_v1.json",
+  "events_sha256": "cf88bda8ccb80d6e19cb4b201da0b34a349b8cc20763a0050ea25850ff61fa21",
+  "equipment": {
+    "blade_web_height_mm": 11.656350475717817,
+    "front_mount_height_mm": 40.83264566607724,
+    "front_post_pct": 65.00000000053241,
+    "heel_block_height_mm": 40.623233418389745,
+    "rear_mount_height_mm": 39.95157322713839,
+    "rear_post_pct": 13.53848047055939,
+    "runner_front_inset_mm": 7.465822457954052,
+    "runner_rear_extension_mm": 18.16694511231225,
+    "sole_length_mm": 220.26133184272152,
+    "sole_width_mm": 101.68905211797306,
+    "toe_head_length_mm": 22.715607138164028,
+    "upper_rise_mm": 146.81801495102812,
+    "ankle_anchor_mm": [
+      [
+        63.304054416344954,
+        -22.831426131499292,
+        150.20944830081277
+      ],
+      [
+        70.95818233682552,
+        10.440418013514403,
+        145.92319068333322
+      ]
+    ]
+  },
+  "subject_parameter_sha256": "c0e7a9afb62513ea6a90ae6d6a1e39116cbc7d2e009ba607a9328bbb409c0f91",
+  "status": "trial_only",
+  "player": "START_TRIAL_3D.cmd",
+  "motion_player": "START_TRIAL_MOTION_3D.cmd",
+  "plan": "action_trial_b.json",
+  "plan_sha256": "05c9d764771fbda50ea563046374ae185c28f003fc301d955e08ea0920a7cfcf",
+  "iterations": 420,
+  "parent": "body_v6.json",
+  "parent_sha256": "bfb40eacc8a8e77590085fa597ba4e43196b4cec3ece32d8abb92f5512ed028b",
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/action_trial_b/body_trial_b.npz",
+      "sha256": "3408c53fe5b84a81cc989ff3a09f9436ed81f4cb38468abe47db9478aee920ea"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/action_trial_b/body_trial_b_score.npz",
+      "sha256": "afbdd475f4932d1c4007038cabcc1dc4c6529ec5a38b0d3482f22bef8aeb0f25"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/action_trial_b/body_trial_b_traj.npz",
+      "sha256": "045ff54e9d3613817cd2f96bb886cc3be87e109f1e226fe04eb018fd21dd96f5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/action_trial_b/body_trial_b_report.json",
+      "sha256": "43a1576c750c75ddcb10b46c87d55bc462e2799d47a6a50bd3ae9825e06c3358"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/action_trial_b/update.npz",
+      "sha256": "87ab18ae82fbff42f22c4d720c793b6f3146717f6ec99f734401e48b8a6bc0ef"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/action_trial_b/replay.json",
+      "sha256": "ffea5b2230a42a917fa881106efce0b98c27b5f5d03f1091b5d561637b2a73e0"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/action_trial_b/factors.npz",
+      "sha256": "1af7605e3cce7f87ade02430a8ed806d507e74018d5c0913f89e9b30a91e925a"
+    }
+  ],
+  "recipe": "action_trial_b_replay.json",
+  "recipe_sha256": "ffea5b2230a42a917fa881106efce0b98c27b5f5d03f1091b5d561637b2a73e0"
+}

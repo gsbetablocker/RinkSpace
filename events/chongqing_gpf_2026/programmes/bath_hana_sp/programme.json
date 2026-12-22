@@ -1,0 +1,310 @@
+{
+  "schema": "rinkspace.trajectory_working.v1",
+  "event_id": "chongqing_gpf_2026",
+  "programme_id": "bath_hana_sp",
+  "skater": "Hana BATH",
+  "status": "provisional_final",
+  "version": 6,
+  "camera": "camera_v1.json",
+  "camera_sha256": "1ce1dade4ea7a6fe5cbcf52b931ebf05aa941f631b8e23d388c53ad065af8a02",
+  "camera_lock": "frozen_camera_v1.json",
+  "camera_lock_sha256": "0b92d320b0d7cc8583b9890afe79d92e3417c9252361f74eabcfc3bb84d03641",
+  "body": "body_v6.json",
+  "body_sha256": "26683f4a743a9b51f307c59cb811694994bc52f7c02d8205b54c00b507c60970",
+  "body_registration_sha256": "85bca3d9074fe51ee193a1040f4b3ea3fc5c9ee993a2e3b7effc2c204b635710",
+  "player": "START_LATEST_3D.cmd",
+  "motion_player": "START_MOTION_3D.cmd",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S166": 0,
+      "S167": 0,
+      "S168": 0
+    },
+    "state_count": 4250,
+    "shot_exposures": 4250,
+    "within_shot_intervals": 4247,
+    "presentations": 5100,
+    "exposure_overlaps": 0,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000",
+    "axis": "camera/exposures.csv",
+    "midpoints": "camera/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "source_pts": [
+    2655500,
+    2825467
+  ],
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "holdout": 0,
+  "events": "trajectory_events_v4.json",
+  "events_sha256": "b3e4254304c2ae0de45c9d92025681fcebe223b20c824095ea585b4577031eac",
+  "actions": "body_actions_v3.json",
+  "actions_sha256": "1232bcee4d91fac3574e73f624f83c0d908fda66d24a98162a6285ffc33426fb",
+  "data_relative": "events/chongqing_gpf_2026/programmes/bath_hana_sp",
+  "report": "body/review/v6/kinematics/report.html",
+  "qa": "body/review/v6/kinematics/qa.json",
+  "checks": "body/review/v6/kinematics/exposure_checks.csv",
+  "assembly": "body/trajectory_v3/assembly.json",
+  "assembly_sha256": "7aba0481117d78b0d326b803c2c50d9ec9e12967c33bc64a60c3dfd28d6deb85",
+  "grid": "review/grid_v1/Bath_SP_Grid_v1.mp4",
+  "source_parameter": "body/trajectory_v6/body_v6.npz",
+  "solution_recipe": "body/trajectory_v6/check/repair/selection.json",
+  "sha256": {
+    "body/trajectory_v3/body_v3.npz": "db199de32ad4ec4b92ba6ae4d703c8d1c1700221988b70af58502d16132327f1",
+    "body/trajectory_v3/body_v3_score.npz": "94f207e98358bd17b5bbc5f446fca230b70482e3a7f5710bdbb582fc257ec71f",
+    "body/trajectory_v3/body_v3_report.json": "d909cbbce0becccc4cb9f9226f6a0d0d8ee4f3dfa3fc10f3973121555a63f450",
+    "body/trajectory_v3/body_v3_report.html": "03b6acf740954217c71d5e2c9e525d657def6c831f548f2aa29e01889c6a6719",
+    "body/trajectory_v3/body_v3_traj.npz": "071f9f4ae730331ff7bb788cf0deccfc58d8ac386025fbd6f99a29c0b27041ee",
+    "body/trajectory_v3/body_v3_bound.json": "652c75677509df5261c4025dbaf66cb35bfcc3304b9aabd1626231e86da58dba",
+    "body/trajectory_v3/body_v3_kin4.npz": "3d55375e902036a34150751ea9a122c11e8340d2031c9204577b3b75615a2631",
+    "body/trajectory_v3/body_v3_readbacks.npz": "5e06c54e0733558fa4458632a570ff75fef0b3cb6147dcb1614ba367b4467baf",
+    "body/trajectory_v3/body_v3_readbacks.json": "6ee858230386ad1dfbc1af471284b52f517c3c88124db2917916953236dbe95c",
+    "body/trajectory_v3/body_v3_endpoint_review.npz": "50443d70c23a9f6ed3475c0f575b8e2045582ca62f007f921e826e3108a40e66",
+    "body/trajectory_v3/travel.npz": "2faf8d9357a619decbef7b611e396b75b419109fbbc4159a9de13d1c37f1fc6b",
+    "body/trajectory_v3/travel_recipe.json": "5697ae2aa4c30e329f9696654198af8b3c776f78c4550b669afcf9eca30d219b",
+    "body/trajectory_v3/travel_replayed.json": "66c8f506554c52179ea193560edc1663f912aae3cf03a2eab2edf1077591f8d3",
+    "body/trajectory_v3/travel_x400.json": "5f89d5385cc9bfab114eca638bd37d515c41535e25950fb71d71f024403c291c",
+    "body/trajectory_v3/body_v3_digits400.json": "e9ed33e7b767bd14ddcab107e6a85250be969957585c9b73c2858d5cb63cf5f0",
+    "body/trajectory_v3/body_v3_hand.csv": "2d732b02683e7a37e2c7f758f38945794282353b8cf4f765cccb336deb63fa12",
+    "body/trajectory_v3/body_v3_skin_audit.npz": "e27c6a044dcf96c8b272dcba1805edac9d314737fdcc2e4e0c682b78ee40587a",
+    "body/trajectory_v3/body_v3_mid_skin_audit.npz": "feada0ace3985a194dbbf865631c691d4f89e920ecb7154b3a019e5bfb0a5fd7",
+    "body/trajectory_v3/body_v3_witness.npz": "e513f16ac3b3c6f8db3d5977b007c1381202d39c5840c03d14b378c508bd774e",
+    "body/trajectory_v3/body_v3_mid_witness.npz": "9360731b4de5f330d006cf38214e2251f0ededdd76e874efe0cd2c2bdc95e463",
+    "body/trajectory_v3/assembly.json": "7aba0481117d78b0d326b803c2c50d9ec9e12967c33bc64a60c3dfd28d6deb85",
+    "body/trajectory_v3/comparison_v2.json": "5246f6b7ea5394d46b3bc9212add6f6cf25bf28f5e3a32f6a03b88e6d3ed9edb",
+    "body/trajectory_v3/body_v3_display_mix.json": "c81ff0a8f5f778911f0265dc1d263b269e09d093a66841aa22918c7cf880cce6",
+    "body/trajectory_v3/review_history.json": "a0bb4b6c43bc33e413d8347154e4e3aeb094df441fa7da67b8472cb1bc7d82d2",
+    "review/body_v3/qa.json": "a87ec7eb5e276b555410d03bf29d92a8700610e562f66cba621a7ec13abec644",
+    "review/body_v3/verified.json": "c155a4fd18140401edfe3c1de181407265de18afe28165a760815830a4f7a87a",
+    "review/body_v3/motion_verified.json": "cd90ab1746e78db98cf7d3f5f3edbda0f2063e47c2bb2a1f6f9e0310d4653985",
+    "review/body_v3/player_check.json": "3ba0b6a2a59d8afd0e9e52ef820270423481ce353ec1d23f889db15aee4232c1",
+    "review/body_v3/exposure_checks.csv": "e567dddfe315ec8505899294015a73959a16463631f3c95a8ae3cdae7a811d2e",
+    "review/body_v3/render_check.csv": "dafb2e5449a50de7e58c411580f05a2a02f0fc1b9d714e8e866b8dd65ee5d0dc",
+    "review/body_v3/clock_map.csv": "68abb0a2bf5f37db7717325268f40a60b00baf693e19d0d2f2ab5db245c64cc4",
+    "review/body_v3/interval_audit.csv": "6948bcb8fe97b134e6dd6601bd333aa7032e7680beeeb9d10a8d1f820006a27b",
+    "review/body_v3/flow_check.json": "c4caa0cc1749e731a789d97a595beb0aeb4ab482a9e6c7f47148d32be87ae192",
+    "review/body_v3/flow_check.npz": "337f752dca0b61bb6a851db549bd6c596e0fb26043ca1ffa421002d80f0d3bc5",
+    "review/body_v3/Bath_SP_Body_v3.mp4": "8c34770365a60581548d960dfc5bb69adcc6fbd83aefdf62d75e8344d18bea89",
+    "review/body_v3/Bath_SP_Body_v3_25Hz.mp4": "6620b9d8d0952a41698bff9f7e13a146b45be7b29e3a99ff7bdb6f3c12835ab7",
+    "review/grid_v1/Bath_SP_Grid_v1.mp4": "c664ca44b46901648a65c1da6dfd1d194df36d59c2f37156643af734c2af62bc",
+    "body/trajectory_v6/body_v6.npz": "26683f4a743a9b51f307c59cb811694994bc52f7c02d8205b54c00b507c60970",
+    "body/trajectory_v6/body_v6_score.npz": "7eefcd415aa8c03102b6753dcb5ec518ad546a69146bdb61e277b40dae584065",
+    "body/trajectory_v6/body_v6_report.json": "9a944ad9c8d322431a1733eff8342470ca3087f98068b4ba711361795cb4c4e7",
+    "body/trajectory_v6/body_v6_report.html": "168daaecbb02c1492acfad063040beb4c5cfa1d2476990761472f46e08c09008",
+    "body/trajectory_v6/body_v6_traj.npz": "6cd9cfe2ed4de653edc1857d5be1cd183bf52e0595a21de0ef1560021a9b4f8d",
+    "body/trajectory_v6/body_v6_x400.json": "481059de9d0f1b81a44fea7b1804c5fc081b8de4b64469d33403ca743a91de14",
+    "body/trajectory_v6/body_v6_kin4.npz": "c1215b283634f9610f4a358bf7b37c2f94b8c823461d9b1abd1e58a57ebcb3c4",
+    "body/trajectory_v6/body_v6_readbacks.npz": "1601309db0d1f32f5529134407e117a32798ccf27c014ca75ca3270a528cdad7",
+    "body/trajectory_v6/body_v6_skin_audit.npz": "a2922e8aba7a3b29a41b0058f902765983b6f526243b3302cf2ab28b2184be11",
+    "body/trajectory_v6/body_v6_mid_skin_audit.npz": "80d4bf24c1d2600c6fd3dbe733fa57932099ac7b1f02355d0a3c0f7da77c04ab",
+    "body/trajectory_v6/body_v6_witness.npz": "4d390f94fd310470c9f5a4beb831c5a86d9a0fc44482150bccd1913f38c5a540",
+    "body/trajectory_v6/body_v6_mid_witness.npz": "50ebf5caf3223341d0f053017f4edd2cde053490fb832ef8cf64caf2045629e8",
+    "body/review/v6/kinematics/scope.json": "f126aad796d82018b200cea81d4837b20cc265a34a20165c55405f2f5db8ad1a",
+    "body/review/v6/kinematics/contour.csv": "0087ddf28780d2f7481a72a13891354014b7d4a41a57e0c240815562fe10e6ba",
+    "body/review/v6/kinematics/analysis_report.json": "f5489156af760ced69ab03b55cbac6ef5aa26ebdd5e9038793142006f4302414",
+    "body/review/v6/kinematics/replay.json": "8317f7b03d2357481267c64ecede9cd45a06baf52b60ce4502e3e780d9016723",
+    "body/review/v6/kinematics/exposure_checks.csv": "20b9b2fe80ee3bc3cb9244650f10c0fd2277b90131bbeb6dc9cd10d8f20d7b26",
+    "body/review/v6/kinematics/support_changes.csv": "0506080712a383b3ff2a06610ac7983a67ef902fcf7093ecaad8c150476ec75b",
+    "body/review/v6/kinematics/clock_map.csv": "bbf759ca78401af51009ed06bb58bbe3e30359682e76ba154b268821e67511a4",
+    "body/review/v6/kinematics/qa.json": "5c80875617ab3f5bad4268b1cabad67b210d076419696ede8cfbfa02d1b2c49e",
+    "body/review/v6/kinematics/manifest.json": "18ec5b63a2a2b996635082096a103b555e0f0fd268b651910c1662ed03b61fac",
+    "body/review/v6/kinematics/index.html": "c770520310b672de31ed86019c575a6a348a1dae707476d2371c22c2ff76f778",
+    "body/review/v6/kinematics/report.html": "bdb7dedf86fe22934b6a9ad34f8230f6541588040160f31e0bd3eada615f4a43",
+    "body/review/v6/kinematics/verification.json": "b159446fed421a7f7e535e289ba81de34020ea583164b4bfdb0998c3e0380916",
+    "body/review/v6/kinematics/comparison_metrics.csv": "0ecee853029130c8796be0201a583bd1b88104be7d1e85f1159bebc4d0642cce",
+    "body/review/v6/kinematics/review_flags.csv": "f9851d2800318fc3e7a046d5253b7297afcbe7a34825b382df763c12ea37232a",
+    "body/review/v6/kinematics/comparison_fit.csv": "5718de73873a3a43697c826d00c70e9cd90aa869ff0078c79fce9e3a4c6f5615",
+    "body/review/v6/kinematics/comparison_slip.csv": "0e3148ca92647a8cfd912a8c52631176025fe4cda11e62398405d238e69939b9",
+    "body/review/v6/kinematics/comparison_knots.csv": "8dba4718a4c05ee01ac765c24d990ddf2d76988b95ad48ec923247b6a0482f5b",
+    "body/trajectory_v6/check/repair/selection.json": "abd1afe97fc755b7858eec58d1eaf6226583da5db6003d98e3d346304cccebe2"
+  },
+  "videos": {
+    "Bath_SP_Body_v3": {
+      "body_sha256": "db199de32ad4ec4b92ba6ae4d703c8d1c1700221988b70af58502d16132327f1",
+      "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+      "camera_sha256": "1ce1dade4ea7a6fe5cbcf52b931ebf05aa941f631b8e23d388c53ad065af8a02",
+      "name": "Bath_SP_Body_v3.mp4",
+      "relative": "review/body_v3/Bath_SP_Body_v3.mp4",
+      "streams": [
+        {
+          "n": 5100,
+          "name": "01. Body / COM, left and right skates",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        },
+        {
+          "n": 5100,
+          "name": "02. Source / no overlays",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        },
+        {
+          "n": 5100,
+          "name": "03. Camera / grid and ink",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        }
+      ],
+      "audio": {
+        "start": 0,
+        "duration": 170.0,
+        "codec": "aac"
+      },
+      "clock": "source",
+      "source_pts_range": [
+        2655500,
+        2825467
+      ],
+      "time_base": [
+        1,
+        1000
+      ],
+      "stream_sha256": [
+        "9a9c14301ee228bb4994c29ae0a8d0e26e9c4b67225a98d5a2bf3a49ae636001",
+        "4be9a4441ec52361b887acb8fc9bf2096138ade40168270950b6ff1d45d74cdc",
+        "5d8e2238428cb725c082b8a5d1acc3352aaca02a8ec5878f3af997cc5934e140",
+        "1dea2de511a9c1bc81ad7aca47da57e55758ee0d0ce7d873677f62bfe971c3d0"
+      ],
+      "pts_mismatch": 0,
+      "sha256": "8c34770365a60581548d960dfc5bb69adcc6fbd83aefdf62d75e8344d18bea89",
+      "decoded": [
+        5100,
+        5100,
+        5100
+      ],
+      "audio_samples": 7497728,
+      "sample_rate": 44100,
+      "luma_overlay_delta": [
+        2.23,
+        2.66,
+        3.41
+      ]
+    },
+    "Bath_SP_Body_v3_25Hz": {
+      "body_sha256": "db199de32ad4ec4b92ba6ae4d703c8d1c1700221988b70af58502d16132327f1",
+      "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+      "camera_sha256": "1ce1dade4ea7a6fe5cbcf52b931ebf05aa941f631b8e23d388c53ad065af8a02",
+      "name": "Bath_SP_Body_v3_25Hz.mp4",
+      "relative": "review/body_v3/Bath_SP_Body_v3_25Hz.mp4",
+      "streams": [
+        {
+          "n": 4250,
+          "name": "01. Motion / body and blades",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        },
+        {
+          "n": 4250,
+          "name": "02. Motion / clean",
+          "size": [
+            1920,
+            1080
+          ],
+          "time_base": "1/1000",
+          "codec": "h264"
+        }
+      ],
+      "audio": {
+        "start": 0,
+        "duration": 170.0,
+        "codec": "aac"
+      },
+      "clock": "motion",
+      "source_pts_range": [
+        2655500,
+        2825467
+      ],
+      "time_base": [
+        1,
+        1000
+      ],
+      "stream_sha256": [
+        "e0b7ae35ececfef6bd6ff77b95e708d96a2397ad0cb7ee07a21b5e11ec02a786",
+        "184c438579ab952cfbace24743c33911c6f32396f0e1013268ba4aa080a84fae",
+        "1dea2de511a9c1bc81ad7aca47da57e55758ee0d0ce7d873677f62bfe971c3d0"
+      ],
+      "pts_mismatch": 0,
+      "sha256": "6620b9d8d0952a41698bff9f7e13a146b45be7b29e3a99ff7bdb6f3c12835ab7",
+      "decoded": [
+        4250,
+        4250
+      ],
+      "audio_samples": 7497728,
+      "sample_rate": 44100,
+      "same_exposure_luma_mae": {
+        "body": [
+          0.61,
+          0.78,
+          1.04
+        ],
+        "source": [
+          0.56,
+          0.73,
+          0.93
+        ]
+      },
+      "motion_ns": [
+        2655520000000,
+        2825480000000
+      ],
+      "source_repeats": 850,
+      "distinct_exposures": 4250,
+      "motion_states": 4250,
+      "cadence_ms": {
+        "40": 4249
+      }
+    }
+  },
+  "review": "body_review_v6.md",
+  "review_sha256": "b123fa95000dd0e6e0de8bc32e6cb6213a9794321840cb022b96fd48a8ed1397",
+  "historical_checkpoint_v3": "paused",
+  "historical_notes_v3": "保留 v2。v3 使用冻结相机与原双时钟，修正双脚滑行、抓松刀和收尾落脚。45:56.000–45:56.233 短暂腾空、46:02.967 转向卸重及 47:04.867–47:05.100 双鞋交叠的纵深为推断。剩余误差见 body_review_v3.md。",
+  "historical_reprojection_v3": "review/body_v3/Bath_SP_Body_v3.mp4",
+  "historical_motion_reprojection_v3": "review/body_v3/Bath_SP_Body_v3_25Hz.mp4",
+  "historical_interval_audit_v3": "review/body_v3/interval_audit.csv",
+  "historical_flow_check_v3": "review/body_v3/flow_check.json",
+  "designation": {
+    "status": "provisional_final",
+    "label_zh": "Hana BATH 2026 重庆 JGPF 青年组女单短节目人体轨迹暂定最终版",
+    "designated_on": "2026-12-21",
+    "authority": "explicit_user_instruction",
+    "scope": "S166–S168 全节目连续人体与左右鞋刀。运动时钟回放保留补接开场，运动学统计采用 F79665–84669 的 v6 拟合。",
+    "version": "26683f4a743a",
+    "run_version": "v6",
+    "parameter_sha256": "26683f4a743a9b51f307c59cb811694994bc52f7c02d8205b54c00b507c60970"
+  },
+  "provisional_final": "body_provisional_final_1221.json",
+  "provisional_final_sha256": "f2ed7b57ef175a482fbc54daaa50ba90ba9dd28cbc41f46ab48508d278af7e07",
+  "previous": "body_v5.json",
+  "previous_registration_sha256": "e07221e74ae6c3976b67994ae9052abfcf958918a02fc29f843b2b7fdd1608c9",
+  "historical_programme_v3": "body/review/v6/check/registration/programme_v3.json",
+  "player_check": "body/review/v6/kinematics/verification.json",
+  "comparison": "body/review/v6/kinematics/index.html",
+  "review_points": "body/review/v6/kinematics/review_flags.csv",
+  "delivery": "body/review/v6/kinematics/manifest.json",
+  "motion_review": "body/review/v6/kinematics/replay.json",
+  "clock_map": "body/review/v6/kinematics/clock_map.csv"
+}

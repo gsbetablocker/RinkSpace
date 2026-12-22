@@ -12,6 +12,7 @@
     12800
   ],
   "judges_side_y_sign": -1,
+  "temporal_leg_identity": true,
   "broadcast_clock": {
     "first_0_01_pts": 469248,
     "first_0_01_seconds": 36.66,
@@ -71,15 +72,9 @@
     },
     {
       "side": "right",
-      "range": [200.80, 204.80],
-      "pts_range": [2570240, 2621440],
-      "evidence": "S09-S10 kneeling spin and final kneeling pose: right palm contacts the ice from 200.80s through the ending pose."
-    },
-    {
-      "side": "left",
-      "range": [202.40, 204.80],
-      "pts_range": [2590720, 2621440],
-      "evidence": "S09-S10 final crouched kneeling pose: left palm plants on the ice from 202.40s through 204.80s."
+      "range": [200.80, 203.08],
+      "pts_range": [2570240, 2599424],
+      "evidence": "S09-S10 kneeling spin into final crouched pose: right palm contacts the ice from 200.80s until lifting vertically at 203.10s (left hand remains folded behind mid-back)."
     }
   ],
   "knee_contacts": [
@@ -115,6 +110,10 @@
     }
   ],
   "lower_body_crop": [],
+  "standing_ranges_s": [
+    [35.40, 36.84],
+    [202.56, 204.80]
+  ],
   "flights": [
     {
       "name": "开场小跳",
@@ -238,7 +237,7 @@
       "name": "CCoSp",
       "code": "CCoSp",
       "kind": "spin",
-      "range": [81.64, 94.80]
+      "range": [81.64, 93.96]
     },
     {
       "name": "3Lz",
@@ -249,7 +248,7 @@
       "name": "FCSp",
       "code": "FCSp",
       "kind": "spin",
-      "range": [119.46, 129.10]
+      "range": [119.42, 129.08]
     },
     {
       "name": "LSp",
@@ -268,45 +267,45 @@
   "spin_holds": [
     {
       "name": "CCoSp_camel_L",
-      "range": [81.64, 86.44],
+      "range": [81.64, 86.48],
       "support": "left",
       "form": "extended_camel"
     },
     {
       "name": "CCoSp_upright_L",
-      "range": [86.52, 87.84],
+      "range": [86.50, 88.24],
       "support": "left",
       "form": "upright"
     },
     {
       "name": "CCoSp_sit_R",
-      "range": [88.90, 90.88],
+      "range": [88.66, 91.22],
       "support": "right",
       "form": "sit"
     },
     {
-      "name": "CCoSp_catch_I",
-      "range": [91.36, 93.84],
+      "name": "CCoSp_catch_Y",
+      "range": [91.24, 93.66],
       "support": "right",
       "form": "catch",
-      "variation": "i_spin",
-      "grasp": "both"
+      "variation": "side_catch",
+      "grasp": "nearest"
     },
     {
       "name": "CCoSp_upright_R",
-      "range": [93.96, 94.80],
+      "range": [93.68, 93.96],
       "support": "right",
       "form": "upright"
     },
     {
       "name": "FCSp_camel",
-      "range": [119.46, 121.64],
+      "range": [119.42, 121.82],
       "support": "right",
       "form": "extended_camel"
     },
     {
       "name": "FCSp_donut",
-      "range": [121.80, 123.60],
+      "range": [121.84, 123.78],
       "support": "right",
       "form": "catch",
       "variation": "camel_catch",
@@ -314,7 +313,7 @@
     },
     {
       "name": "FCSp_catch_overhead",
-      "range": [124.20, 128.96],
+      "range": [123.80, 129.06],
       "support": "right",
       "form": "catch",
       "variation": "i_spin",
@@ -322,13 +321,13 @@
     },
     {
       "name": "LSp_layback",
-      "range": [136.10, 137.46],
+      "range": [136.10, 137.50],
       "support": "left",
       "form": "layback"
     },
     {
       "name": "LSp_catch_side",
-      "range": [137.54, 141.00],
+      "range": [137.52, 141.28],
       "support": "left",
       "form": "catch",
       "variation": "side_catch",
@@ -336,12 +335,20 @@
     },
     {
       "name": "LSp_biellmann",
-      "range": [141.44, 144.16],
+      "range": [141.30, 144.18],
       "support": "left",
       "form": "catch",
       "variation": "biellmann",
       "grasp": "both"
     }
+  ],
+  "fast_leg_ranges_s": [
+    [68.10, 68.70],
+    [88.24, 88.70],
+    [106.90, 107.70],
+    [113.60, 114.45],
+    [155.00, 155.70],
+    [161.10, 164.75]
   ],
   "relative_mass_per_skate": 0.02
 }

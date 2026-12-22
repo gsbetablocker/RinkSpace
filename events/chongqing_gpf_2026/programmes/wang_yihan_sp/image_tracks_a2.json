@@ -1,0 +1,198 @@
+{
+  "schema": "rinkspace.exposure_image_tracks.v1",
+  "status": "review_only_2d",
+  "event_id": "chongqing_gpf_2026",
+  "programme_id": "wang_yihan_sp",
+  "stage": "A2",
+  "baseline": {
+    "path": "image_tracks_a.json",
+    "sha256": "c827077edd4717b453886c4af0ecfea66d3ddfccba301b2b226eeec50221013b"
+  },
+  "action_plan": {
+    "path": "image_actions_a2.json",
+    "sha256": "0f8a942bd42af3e83f2d2099d9be9eed93cffd8b6a9ff07130ee5b0963de508e"
+  },
+  "action_module": {
+    "path": "calibration/program_tracking/body_tracking/exposure_skate_motion.py",
+    "sha256": "6592a52d6689f7ae57e62b5c1217be06611fdf2b62c77c32c1081f5f6839f17e"
+  },
+  "material": {
+    "path": "material.npz",
+    "sha256": "70b786060b6e276c3020a5c3ac5154cbcf4a288ad66d3feef105708e458d8ef3"
+  },
+  "motion": {
+    "n": 8424,
+    "before": 2952,
+    "direct": 2587,
+    "downgrades": 367,
+    "source": {
+      "none": 3084,
+      "direct": 2587,
+      "weak_image": 2002,
+      "bidirectional_flow": 152,
+      "bracket": 293,
+      "arc_tangent": 272,
+      "hand_relative": 0,
+      "same_phase": 32,
+      "paired_arc": 2
+    },
+    "positions": 457,
+    "center_inferred": 140,
+    "no_line_or_point": 2627,
+    "seen": 7907
+  },
+  "holdout": 0,
+  "source": "events/chongqing_gpf_2026/media/originals/ISU_Junior_Women_SP_Ts3DB67xTaQ_HLS.f616.mp4",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "time_base": [
+    1,
+    1000
+  ],
+  "frame_range": [
+    46165,
+    51218
+  ],
+  "pts_range": [
+    1538833,
+    1707267
+  ],
+  "presentations": 5054,
+  "exposures": 4212,
+  "motion_states": 4208,
+  "motion_rate": [
+    25,
+    1
+  ],
+  "delay_ms": {
+    "S082": 0,
+    "S083": 0,
+    "S084": 0,
+    "S085": 80,
+    "S086": 0,
+    "S087": 0,
+    "S088": 80
+  },
+  "camera": "frozen_camera_v1.json",
+  "camera_sha256": "46d44fff8b31f5ea9d7865acdc9417566ade9c1924b8339c2ae730aa5ed5265f",
+  "camera_binding_sha256": "80d6e6019e36e96bac2317224a26ccc4c5226c3888b9c5da06873e9da358519b",
+  "action_intervals": {
+    "path": "body_actions_v6.json",
+    "sha256": "2f869a3032900d32489d0267b35cdf5d25022f59ce0a0c9dbae92e8d5f017846"
+  },
+  "image_inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/pose_v1.npz",
+      "sha256": "4453982be5a96294ec9a4e8b431395ab5a07e695e6f2bad7239aa9c9c0dea53a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/flip.npz",
+      "sha256": "de24e44cd878a12bc8d3ae93348098cda5abbdd1af0f19de3fedfb0af73aca22"
+    },
+    {
+      "path": "cache/pretrained/exmr/rtmw/rtmw-x_384x288_fp16.onnx",
+      "sha256": "957ddb5ed34576593a918b3e514003ab9cc85d037309b9a23d9e0209530e98ed"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/media/originals/ISU_Junior_Women_SP_Ts3DB67xTaQ_HLS.mp4",
+      "sha256": "c3a466f4fd1cf266adf759c8c73cbc4701d4bccf52ad493b10b58e7a493a48bd"
+    }
+  ],
+  "weak_masks": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/boot/masks",
+  "detector": "Stage A image detections and source review, local ridge, finite endpoints and temporal motion cues",
+  "coordinates": "original pixel xy, athlete L then R, blade tail to front when ordered, undirected segment otherwise",
+  "body": "COCO17",
+  "use_fitted_3d": false,
+  "unit": "camera exposure",
+  "module": {
+    "path": "calibration/program_tracking/body_tracking/exposure_image_tracks.py",
+    "sha256": "03ea683553c4d3eef38c1b826e9ca8d5c1ec33a5d0e3ba44659f4f1c10d534db"
+  },
+  "report": {
+    "path": "image_tracks_a2.md",
+    "sha256": "174e5bf60d20b6b8113bead4eab1efefb76d29ea64d2921a82978be18a8839c6"
+  },
+  "data_relative": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/image_tracks_a2",
+  "file": "tracks.npz",
+  "sha256": "28492537b94904ca2bc7f2b26fced5a12d35ddc1ab6d2f6f510f9f30c9704ae1",
+  "review_relative": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/review/image_tracks_a2",
+  "review": [
+    {
+      "path": "audit.json",
+      "sha256": "1e5713afcf81a275403f73b00b15d6034a92fbb2d2fe7023def9669bf7a38d6f"
+    },
+    {
+      "path": "playback_check.json",
+      "sha256": "973466a4700d1c82184cd29ad9b0c5195077c287801b7287087b9176f75e78d4"
+    },
+    {
+      "path": "focus.csv",
+      "sha256": "32740a8a35da9b1e3b5ec802e64eb320c20ee05b787a0d75862ec85a2e1669e3"
+    },
+    {
+      "path": "clock_map.csv",
+      "sha256": "fa7bf6935c3118bb2d09a06667fdfd10d64eb2edaf6960183f464412531ee37e"
+    },
+    {
+      "path": "observations.csv",
+      "sha256": "c5e3073ddc84eb608bdb3b6fa59be15feb073573fa22f2e0282552f8fe51edeb"
+    },
+    {
+      "path": "reacquisitions.csv",
+      "sha256": "4809a4a32d5ce7297a681a6a762a9fb8552997d954fdd03e78c953f78c1cd7da"
+    },
+    {
+      "path": "interruptions.csv",
+      "sha256": "4851c5bc75fa895684eebd8dd212de966a4b9e00481c32b544cf1f5eedd04621"
+    },
+    {
+      "path": "motion.csv",
+      "sha256": "496a4c69c3ae576bf2ab5c4c0f7056fc4ed03b08fbe1cef9635973b68d36c684"
+    },
+    {
+      "path": "motion.json",
+      "sha256": "8c7e1602bfc8c59afc11e13ca7fd5e4cda457a5f2737744fee19c68ce6a5c7ff"
+    },
+    {
+      "path": "gaps.csv",
+      "sha256": "7e1b637b5c32ed26549e55d781face05e8165626c21ba519db1f9965dc0c3ab4"
+    }
+  ],
+  "video": [
+    {
+      "path": "Wang_SP_2D_A2.mp4",
+      "sha256": "a16bb94fdcfee522898f5c266715c59ba4771e660e231b3a8cb7d73fbd25f3be",
+      "frames": [
+        5054,
+        5054
+      ]
+    },
+    {
+      "path": "Wang_SP_2D_A2_25Hz.mp4",
+      "sha256": "9bd1e169e8e0a38063753003e46744f43d8d218a6640368741eeb46fc192ae5a",
+      "frames": [
+        4208,
+        4208,
+        4208
+      ]
+    }
+  ],
+  "coverage": {
+    "exposures": 4212,
+    "boot": {
+      "unresolved": 205,
+      "seen": 6874,
+      "partial": 1033,
+      "occluded": 294,
+      "out": 10,
+      "inferred": 8
+    },
+    "steel": {
+      "unresolved": 2226,
+      "measured": 2451,
+      "uncertain": 3455,
+      "propagated": 156,
+      "reviewed": 136
+    },
+    "conflict": 230
+  }
+}

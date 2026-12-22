@@ -456,9 +456,9 @@ Inga S08 02:56.160 和 Jurka S03 01:00.680 的原广告竖边绝对误差中位�
 
 | 自由滑名次 | 节目与逐镜检查表 | 镜头数 |
 |---:|---|---:|
-| 1 | [冈田芽衣](programmes/okada_mei_fs/README.md) | 15（拟合 14） |
-| 2 | [金书贤](programmes/jin_shuxian_fs/README.md) | 16 |
-| 3 | [Stefania GLADKI](programmes/stefania_gladki_fs/README.md) | 13 |
+| 1 | [冈田芽衣](programmes/okada_mei_fs/README.md) · [相机暂定最终版 geometry07](programmes/okada_mei_fs/provisional_final_1219.json) | 15（拟合 14） |
+| 2 | [金书贤](programmes/jin_shuxian_fs/README.md) · [相机暂定最终版 refine06](programmes/jin_shuxian_fs/provisional_final_1220.json) | 16 |
+| 3 | [Stefania GLADKI](programmes/stefania_gladki_fs/README.md) · [相机暂定最终版 refine03](programmes/stefania_gladki_fs/provisional_final_1219.json) | 13 |
 | 4 | [Elisabeth DIBBERN](programmes/elisabeth_dibbern_fs/README.md) | 17 |
 
 ## 来源与历史

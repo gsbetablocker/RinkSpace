@@ -1,0 +1,199 @@
+{
+  "schema": "rinkspace.body-working-replay.v1",
+  "event_id": "chongqing_gpf_2026",
+  "programme_id": "bath_hana_sp",
+  "designation": {
+    "status": "provisional_final",
+    "label_zh": "Hana BATH 2026 重庆 JGPF 青年组女单短节目人体轨迹暂定最终版",
+    "designated_on": "2026-12-21",
+    "authority": "explicit_user_instruction",
+    "scope": "S166–S168 全节目连续人体与左右鞋刀。运动时钟回放保留补接开场，运动学统计采用 F79665–84669 的 v6 拟合。",
+    "version": "26683f4a743a",
+    "run_version": "v6",
+    "parameter_sha256": "26683f4a743a9b51f307c59cb811694994bc52f7c02d8205b54c00b507c60970"
+  },
+  "status": "provisional_final",
+  "official": false,
+  "withdrawn": false,
+  "accuracy_accepted": false,
+  "metric_scale_verified": false,
+  "query": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
+  "query_factory": "ProgrammeMotion.from_exposures",
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\media\\originals\\ISU_Junior_Women_SP_Ts3DB67xTaQ_HLS.f616.mp4",
+    "sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+    "url": "https://www.youtube.com/watch?v=Ts3DB67xTaQ"
+  },
+  "source_time_base": [
+    1,
+    1000
+  ],
+  "source_pts": [
+    2655500,
+    2825467
+  ],
+  "source_range_seconds": [
+    2655.5,
+    2825.467
+  ],
+  "frames": 5100,
+  "source_frame_range": [
+    79665,
+    84764
+  ],
+  "exposure_layers": 5100,
+  "clock": {
+    "policy": "layered_exposure_motion_ns",
+    "motion_rate": [
+      25,
+      1
+    ],
+    "camera_delays_ms": {
+      "S166": 0,
+      "S167": 0,
+      "S168": 0
+    },
+    "motion_time_base": [
+      1,
+      1000000000
+    ],
+    "motion_range_ns": [
+      2655520000000,
+      2825480000000
+    ],
+    "motion_states": 4250,
+    "motion_replay_samples": 4203,
+    "fit_motion_replay_samples": 4250,
+    "clock_mapping": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\clock.csv"
+  },
+  "programme_scope": {
+    "source_pts": [
+      2655500,
+      2822300
+    ],
+    "source_frame_range": [
+      79665,
+      84669
+    ],
+    "frames": 5005,
+    "exposure_layers": 5005,
+    "motion_range_ns": [
+      2655520000000,
+      2822320000000
+    ],
+    "motion_states": 4171,
+    "duration_s": 166.8,
+    "initial_source_pts": 2655500,
+    "initial_motion_ns": 2654880000000,
+    "programme_seconds": [
+      0.64,
+      167.44
+    ],
+    "role": "fitted_analysis"
+  },
+  "motion_replay_scope": {
+    "source_pts": [
+      2654867,
+      2822300
+    ],
+    "estimated_start_frame": 79646,
+    "end_frame": 84669,
+    "motion_window": {
+      "origin_ns": 2654880000000,
+      "first_fitted_ns": 2655520000000,
+      "last_fitted_ns": 2822320000000,
+      "lead_step_ns": 20000000
+    },
+    "duration_s": 167.44,
+    "opening_samples": 32,
+    "opening_inferred_s": 0.64,
+    "opening_used_in_analysis": false,
+    "join_frame": 79665,
+    "opening": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\programme_motion\\opening.npz"
+  },
+  "trajectory_reference": "com",
+  "parameter": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6.npz",
+  "parameters": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6.npz",
+  "sha256": "26683f4a743a9b51f307c59cb811694994bc52f7c02d8205b54c00b507c60970",
+  "score": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6_score.npz",
+  "score_sha256": "7eefcd415aa8c03102b6753dcb5ec518ad546a69146bdb61e277b40dae584065",
+  "previous_parameter_sha256": "8c2cf7b6fd0a522807c57b277c6c31d336db1d937b1d523012c6e09e64553212",
+  "fit_registration": "body_v6.json",
+  "fit_registration_sha256": "85bca3d9074fe51ee193a1040f4b3ea3fc5c9ee993a2e3b7effc2c204b635710",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6\\26683f4a743a\\player",
+  "runtime_parameters": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6.npz",
+  "viewer": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6\\26683f4a743a\\player\\viewer3d.json",
+  "motion_runtime": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\programme_motion",
+  "motion_viewer": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\programme_motion\\viewer3d.json",
+  "fit_motion_viewer": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6\\26683f4a743a\\player_motion\\viewer3d.json",
+  "launcher": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\START_LATEST_3D.cmd",
+  "motion_launcher": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\START_MOTION_3D.cmd",
+  "camera": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\camera_v1.npz",
+  "camera_sha256": "1ce1dade4ea7a6fe5cbcf52b931ebf05aa941f631b8e23d388c53ad065af8a02",
+  "camera_lock": "frozen_camera_v1.json",
+  "camera_lock_sha256": "0b92d320b0d7cc8583b9890afe79d92e3417c9252361f74eabcfc3bb84d03641",
+  "scene": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\chongqing_gpf_2026\\scene\\geometry_v4.json",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "annotation": "body_actions_v3.json",
+  "annotation_sha256": "1232bcee4d91fac3574e73f624f83c0d908fda66d24a98162a6285ffc33426fb",
+  "events": "trajectory_events_v4.json",
+  "events_sha256": "b3e4254304c2ae0de45c9d92025681fcebe223b20c824095ea585b4577031eac",
+  "model": {
+    "body_nodes": 55,
+    "shape_coefficients": [
+      -1.7789243459701538,
+      -0.9174275994300842,
+      -0.3825680613517761,
+      0.11577305197715759,
+      0.04296320304274559,
+      -0.160686194896698,
+      -0.003476107958704233,
+      0.23415826261043549,
+      -0.28362515568733215,
+      -0.02361096628010273
+    ],
+    "assembly_sha256": "7aba0481117d78b0d326b803c2c50d9ec9e12967c33bc64a60c3dfd28d6deb85",
+    "mass_policy": "Use 24 saved segments in v6 for identity with motion playback"
+  },
+  "protected_native_exposures_excluded_from_source_fit": 0,
+  "review": {
+    "viewer3d": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6\\26683f4a743a\\player\\viewer3d.json",
+    "viewer3d_motion": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\programme_motion\\viewer3d.json",
+    "viewer3d_fit_motion": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6\\26683f4a743a\\player_motion\\viewer3d.json",
+    "analysis_report_json": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\analysis_report.json",
+    "analysis_report_html": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\report.html",
+    "comparison": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\index.html",
+    "clearance": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\trajectory_v6\\body_v6_x400.json",
+    "local_fit_summary": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\qa.json",
+    "source_check": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\exposure_checks.csv",
+    "player_check": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\verification.json",
+    "motion_review": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\replay.json",
+    "flags": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\review_flags.csv",
+    "manifest": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\bath_hana_sp\\body\\review\\v6\\kinematics\\manifest.json"
+  },
+  "checksums": {
+    "source_viewer": "2b8962c461d713f1e86316eaed0b83bfa6a9103757919056fca08f8ea5878af9",
+    "source_result": "f48dfc4801db375755fa4eeaa2a1b2cd75196eb3703807154c7474c85494fe1b",
+    "motion_viewer": "66607da4ede09c0a1cc5f44c8663e3d8d560a50075cbe3dbaa6d52a2e7207f39",
+    "motion_result": "b10379dc07ae621b5e6bc42a34b376b798128c0b833ceb5ff042166ee2a49de3",
+    "fit_motion_viewer": "e63a26b72ae030652e2cebe1761c8cc9af6d0f40380776c20068bc5ae9db13c0",
+    "fit_motion_result": "2bf1c9490a38672256fb4dad440ffdd7e223b65254eef17d760af373c9d1a0d6",
+    "analysis_report_json": "f5489156af760ced69ab03b55cbac6ef5aa26ebdd5e9038793142006f4302414",
+    "analysis_report_html": "bdb7dedf86fe22934b6a9ad34f8230f6541588040160f31e0bd3eada615f4a43",
+    "comparison": "c770520310b672de31ed86019c575a6a348a1dae707476d2371c22c2ff76f778",
+    "clearance": "481059de9d0f1b81a44fea7b1804c5fc081b8de4b64469d33403ca743a91de14",
+    "local_fit_summary": "5c80875617ab3f5bad4268b1cabad67b210d076419696ede8cfbfa02d1b2c49e",
+    "source_check": "20b9b2fe80ee3bc3cb9244650f10c0fd2277b90131bbeb6dc9cd10d8f20d7b26",
+    "player_check": "b159446fed421a7f7e535e289ba81de34020ea583164b4bfdb0998c3e0380916",
+    "motion_review": "8317f7b03d2357481267c64ecede9cd45a06baf52b60ce4502e3e780d9016723",
+    "flags": "f9851d2800318fc3e7a046d5253b7297afcbe7a34825b382df763c12ea37232a",
+    "manifest": "18ec5b63a2a2b996635082096a103b555e0f0fd268b651910c1662ed03b61fac",
+    "clock_mapping": "b2cf7e33d0c4fd507c4872226c8adc737800195a814ee96d15e96f70a41ff921",
+    "opening": "c42c3300c5c813cd07fa73fd50f4ff387e705c36dd4335736dc3dca8f5ee12c0"
+  },
+  "limits": [
+    "前 0.640 秒共 32 个姿态沿用 v5 推断开场，仅用于回放。",
+    "3T 点冰仍有横移，3Lz 着冰时右踝与刀向有遮挡。接续步左刀提前离冰和换重心按几何推断。",
+    "F83439 扶髋、F84079–84086 换足小跳与部分关节反向分量保留复核记录，瞬时加速度不用于估计冲击力。"
+  ]
+}

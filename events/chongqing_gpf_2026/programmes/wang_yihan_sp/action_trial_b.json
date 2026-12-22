@@ -1,0 +1,381 @@
+{
+  "schema": "rinkspace.action_trial.v1",
+  "programme_id": "wang_yihan_sp",
+  "parent": "body_v6.json",
+  "parent_sha256": "bfb40eacc8a8e77590085fa597ba4e43196b4cec3ece32d8abb92f5512ed028b",
+  "tracks": "image_tracks_a2.json",
+  "tracks_sha256": "45873b12f21cf23793d5f234e56e708c9ecfebc78ac72b86e5a69ac580f86024",
+  "evidence": {
+    "file": "final_obs.npz",
+    "sha256": "8bc1d97fa311b7ce11e68f3033648ff1dc7ffbe75c5cddfaf5c74c7f3225e66b"
+  },
+  "actions": "body_actions_v6.json",
+  "actions_sha256": "2f869a3032900d32489d0267b35cdf5d25022f59ce0a0c9dbae92e8d5f017846",
+  "camera": "frozen_camera_v1.json",
+  "work": "body/action_trial_b",
+  "review": "review/action_trial_b",
+  "time_base": [
+    1,
+    1000
+  ],
+  "windows": [
+    {
+      "frame_range": [
+        46233,
+        46297
+      ],
+      "pts_range": [
+        1541100,
+        1543233
+      ],
+      "name": "opening_cross"
+    },
+    {
+      "frame_range": [
+        46385,
+        46485
+      ],
+      "pts_range": [
+        1546167,
+        1549500
+      ],
+      "name": "rocker_exchange"
+    },
+    {
+      "frame_range": [
+        46644,
+        46710
+      ],
+      "pts_range": [
+        1554800,
+        1557000
+      ],
+      "name": "cross_pressure"
+    },
+    {
+      "frame_range": [
+        46808,
+        46877
+      ],
+      "pts_range": [
+        1560267,
+        1562567
+      ],
+      "name": "low_cut"
+    },
+    {
+      "frame_range": [
+        47207,
+        47292
+      ],
+      "pts_range": [
+        1573567,
+        1576400
+      ],
+      "name": "end_on_arc"
+    },
+    {
+      "frame_range": [
+        47612,
+        47815
+      ],
+      "pts_range": [
+        1587067,
+        1593834
+      ],
+      "name": "first_grip"
+    },
+    {
+      "frame_range": [
+        48047,
+        48105
+      ],
+      "pts_range": [
+        1601567,
+        1603500
+      ],
+      "name": "quick_transfer"
+    },
+    {
+      "frame_range": [
+        48612,
+        48678
+      ],
+      "pts_range": [
+        1620400,
+        1622600
+      ],
+      "name": "paired_glide"
+    },
+    {
+      "frame_range": [
+        48962,
+        49046
+      ],
+      "pts_range": [
+        1632067,
+        1634867
+      ],
+      "name": "rear_web"
+    },
+    {
+      "frame_range": [
+        49512,
+        49571
+      ],
+      "pts_range": [
+        1650400,
+        1652367
+      ],
+      "name": "push_off"
+    },
+    {
+      "frame_range": [
+        49652,
+        49724
+      ],
+      "pts_range": [
+        1655067,
+        1657467
+      ],
+      "name": "spiral_exchange"
+    },
+    {
+      "frame_range": [
+        50127,
+        50161
+      ],
+      "pts_range": [
+        1670900,
+        1672033
+      ],
+      "name": "rise_turn"
+    }
+  ],
+  "ground": [
+    {
+      "frame_range": [
+        48620,
+        48672
+      ],
+      "pts_range": [
+        1620667,
+        1622400
+      ],
+      "foot": "L",
+      "reason": "two runners travelling through the overlap"
+    },
+    {
+      "frame_range": [
+        48620,
+        48672
+      ],
+      "pts_range": [
+        1620667,
+        1622400
+      ],
+      "foot": "R",
+      "reason": "two runners travelling through the overlap"
+    },
+    {
+      "frame_range": [
+        49673,
+        49681
+      ],
+      "pts_range": [
+        1655767,
+        1656034
+      ],
+      "foot": "L",
+      "reason": "weight transfers to continuing left blade ahead of the right-leg swing"
+    }
+  ],
+  "rolling": [
+    {
+      "frame_range": [
+        46416,
+        46425
+      ],
+      "foot": "L",
+      "fit": {
+        "speed": 0.092,
+        "smooth": 0.012,
+        "controls": 9
+      },
+      "max_offset_m": 0.03
+    },
+    {
+      "frame_range": [
+        46425,
+        46433
+      ],
+      "foot": "R",
+      "fit": {
+        "speed": 0.092,
+        "smooth": 0.012,
+        "controls": 9
+      },
+      "max_offset_m": 0.03
+    }
+  ],
+  "carries": [
+    {
+      "window": "first_grip",
+      "hand": "R",
+      "foot": "L"
+    },
+    {
+      "window": "rear_web",
+      "hand": "L",
+      "foot": "R"
+    }
+  ],
+  "reread": [
+    {
+      "frame_range": [
+        46691,
+        46691
+      ],
+      "pts_range": [
+        1556367,
+        1556367
+      ],
+      "foot": "L",
+      "mode": "other_foot",
+      "reason": "The line is on the swinging shoe at image left. The continuing blade is to image right."
+    },
+    {
+      "frame_range": [
+        46663,
+        46675
+      ],
+      "pts_range": [
+        1555433,
+        1555833
+      ],
+      "foot": "LR",
+      "mode": "unordered",
+      "reason": "short rear view during crossover, retain segment only"
+    },
+    {
+      "frame_range": [
+        46391,
+        46401
+      ],
+      "pts_range": [
+        1546367,
+        1546700
+      ],
+      "foot": "L",
+      "mode": "unordered",
+      "reason": "end-on behind the other foot"
+    },
+    {
+      "frame_range": [
+        48051,
+        48057
+      ],
+      "pts_range": [
+        1601700,
+        1601900
+      ],
+      "foot": "L",
+      "mode": "unordered",
+      "reason": "rapid pivot in depth"
+    },
+    {
+      "frame_range": [
+        48080,
+        48085
+      ],
+      "pts_range": [
+        1602666,
+        1602833
+      ],
+      "foot": "R",
+      "mode": "unordered",
+      "reason": "short end view"
+    },
+    {
+      "frame_range": [
+        48977,
+        48979
+      ],
+      "pts_range": [
+        1632567,
+        1632633
+      ],
+      "foot": "L",
+      "mode": "unordered",
+      "reason": "short spin blade"
+    },
+    {
+      "frame_range": [
+        48086,
+        48093
+      ],
+      "pts_range": [
+        1602866,
+        1603100
+      ],
+      "foot": "L",
+      "mode": "pitch",
+      "reason": "sole turns towards camera and toe points down prior to release"
+    },
+    {
+      "frame_range": [
+        50137,
+        50144
+      ],
+      "pts_range": [
+        1671233,
+        1671467
+      ],
+      "foot": "R",
+      "mode": "pitch",
+      "reason": "back half of runner closes to ice after release from knee slide"
+    },
+    {
+      "frame_range": [
+        49661,
+        49675
+      ],
+      "pts_range": [
+        1655367,
+        1655834
+      ],
+      "foot": "LR",
+      "mode": "pitch",
+      "reason": "right to left transfer before spiral"
+    },
+    {
+      "frame_range": [
+        46277,
+        46287
+      ],
+      "pts_range": [
+        1542567,
+        1542900
+      ],
+      "foot": "R",
+      "mode": "pitch",
+      "reason": "rocker settles under the boot"
+    }
+  ],
+  "lift": [
+    {
+      "frame_range": [
+        49675,
+        49680
+      ],
+      "pts_range": [
+        1655834,
+        1656000
+      ],
+      "foot": "R",
+      "min_mm": 6,
+      "reason": "right boot clears ice after left takes the load"
+    }
+  ],
+  "iterations": 360
+}

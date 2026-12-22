@@ -1,0 +1,312 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "dzepka_sofiia_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v1.json",
+  "camera_lock_sha256": "ed9aa46f9df639ba47b1fa540517448306227d527624e14bbb9d16730b0aca39",
+  "camera_sha256": "f69228ad07489a459e92f412b0aba1bf54b083c25d6e59098c582870849587b2",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S191": 0,
+      "S192": 0,
+      "S193": 0,
+      "S194": 0,
+      "S195": 0,
+      "S196": 80,
+      "S197": 0
+    },
+    "state_count": 4268,
+    "shot_exposures": 4270,
+    "within_shot_intervals": 4263,
+    "presentations": 5124,
+    "exposure_overlaps": 2,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000",
+    "axis": "camera/exposures.csv",
+    "midpoints": "camera/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    3026400,
+    3197167
+  ],
+  "layers": 5124,
+  "states": 4268,
+  "frames": 5124,
+  "holdout": 0,
+  "sole_length_m": 0.23628684870419522,
+  "events": "trajectory_events_v1.json",
+  "events_sha256": "29a3cef96992127c3ee9c8254ea689a6de7ffdab9382316ffe1ee56d6fe2ceb9",
+  "subject_parameter_sha256": "ba73f4e02825a63bc01dc0d48288900b781a67a9de45876795f35e7a0dd356d1",
+  "player": "START_LATEST_3D.cmd",
+  "motion_player": "START_MOTION_3D.cmd",
+  "anatomy_source": "programme_fit_with_stature_prior",
+  "equipment": {
+    "blade_web_height_mm": 11.687666226081658,
+    "front_mount_height_mm": 43.47963515293741,
+    "front_post_pct": 71.54989567991876,
+    "heel_block_height_mm": 28.142543313887792,
+    "rear_mount_height_mm": 39.80484449804034,
+    "rear_post_pct": 9.014537388027044,
+    "runner_front_inset_mm": 9.82934999999701,
+    "runner_rear_extension_mm": 29.106071675162145,
+    "sole_length_mm": 236.28684870419522,
+    "sole_width_mm": 97.55301995024838,
+    "toe_head_length_mm": 20.880517564981776,
+    "upper_rise_mm": 153.12833310042967,
+    "ankle_anchor_mm": [
+      [
+        63.46827421992174,
+        -23.86343185491401,
+        141.0937465649027
+      ],
+      [
+        71.83893560334424,
+        11.037316027361852,
+        137.5509812810264
+      ]
+    ]
+  },
+  "actions": "body_actions_v1.json",
+  "actions_sha256": "6064ae2bdd951f968586aecdf912162dc3e94b3e746d2299e642068fb2d22036",
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1.npz",
+      "sha256": "3f1abc0263abf0ac8177b61c978cc7696895ca97369da16421459cfa3582023f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1_score.npz",
+      "sha256": "3b835bbe861b97b4bf96dce2d41436f22834391f161ae80c4f0429a60a46c595"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1_report.json",
+      "sha256": "3b9a3f7c2bef310255c3c43e7b7916ef813742055c31551b824e263f13a623c3"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1_report.html",
+      "sha256": "9f7f2e42e0680ff8f1177983f2e826ec6af68199be2c85afc87fef80149dcce1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1_traj.npz",
+      "sha256": "c262aca5f734958b32c0f061c466bbce79552e6becec55901aa9591053373184"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1_bound.json",
+      "sha256": "6e1112678846108f2730fa8893785de15fc6d854d8778fbdc46be189e4463752"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1_kin4.npz",
+      "sha256": "0d025eb71049cb86bf97f9d55f9060d6edf036eea2e5e77b4308687ab3fc5c3c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1_readbacks.npz",
+      "sha256": "ff8b930d9a2b4d65d9c65766c294da69830b8347daff1935d8e4452770b887f5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1_readbacks.json",
+      "sha256": "e9ea5e4f8f1d9265e7ec73a27672dee2bb318c5e56bcefa1efb82bf0e927cb07"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/body_v1_endpoint_review.npz",
+      "sha256": "02c310f69156d09f041c9034f8809adcf40652fe58be39a6e22f43c518b29776"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing.npz",
+      "sha256": "71e073ff801e75fa220fd60e6c6a31382d84eed670a6d06d05790835135b1038"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_recipe.json",
+      "sha256": "05004afe59bc2771d1c9a544f231d844d4910cf8fb09cf2887b545499cf19080"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_replayed.json",
+      "sha256": "0736891536daa6ef833f622ada1b94c6e20fd805e1bf9c35c92d83dac93389c4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_x400.json",
+      "sha256": "57b0e5438dc557a0f891e9e76ea2c8eaf9ef454c4c69ab85cdd9acd30e15a0c1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_arms400.json",
+      "sha256": "4acf499bc3e7631d90dd6f0140851146fe0288e822da35df5c9609cdecaef973"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_digits400.json",
+      "sha256": "9ad8c005bc8a96d20b5d2e90e010e0e307364985cf9883d6774d218e21eda8cf"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_grasps.csv",
+      "sha256": "b8f9e32106b22dcfd1047e19b742816e6a0c27e35d6ef179ac8b7c102ef91ba5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_skin_audit.npz",
+      "sha256": "d7d0aa8c136632db3a7e4441e926598651413e1b02a8cb88f963c02a558faeab"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_mid_skin_audit.npz",
+      "sha256": "5d19b2c9556ccbeccfe7aed79600e77d2dbcfb8e88d064e4b3e2185f2a12a6f9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_witness.npz",
+      "sha256": "48a83fce1162511845347a2f90d04170eaa4c5a7eb3b8155a18ae145023959e8"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_mid_witness.npz",
+      "sha256": "fb5afdd14ec7ea418f8eb8e2e2323b6d3490258eeb7e03e3ff64d1acf28e9322"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/phrasing_arms.json",
+      "sha256": "f781680249c6459b7ae03d39d6d4cc589d39d2680072570f0ac093944699d16c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/assembly.json",
+      "sha256": "9d9c11a360857347d57a7f121f20aa070b8e409eda7a84d798554fe821d52539"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/subject.npz",
+      "sha256": "ba73f4e02825a63bc01dc0d48288900b781a67a9de45876795f35e7a0dd356d1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/assembled.npz",
+      "sha256": "a2693451bd438f793ce7198cea936f62bcff42a48cc973dadff71875344df06d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/pose_assembled.npz",
+      "sha256": "75652bc38b0b550353e7a7095fe33144ebb8784e14d358669d2a7988675bdaff"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/support_freeleg.npz",
+      "sha256": "e83869a15f7026ef98384e429ad15843746911861b2526dcb090effd9649c5bd"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/flip.npz",
+      "sha256": "5b2c0c1a55679a0688cb4281cec72863c545c920c1a69c962a6725114cf55013"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/registered/arms_reread.json",
+      "sha256": "cc8de730e2667b084038dcf15fc827d5d9099b85cfec7a553e3c7f4df26acad1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/registered/free_boot_marks.json",
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/registered/rim_marks.json",
+      "sha256": "c29d32fb37f9e52abdd44707788d0afe408dfda4fe67d7f3fae0836a236fce63"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/registered/screen.npz",
+      "sha256": "dcf91521e7ec74557190f3f2b09f056119148c3e8a8285bc80bc5fb5604800bf"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/registered/search.npz",
+      "sha256": "d59faab296fa234b9fc9140d1a866c07b1552aa0044bc0198012312845ead10f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/registered/source_marks.json",
+      "sha256": "e5255dc8df62094e2a636191d88ba48863e7b234c78d5e64af112d4d78ca3827"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/obs/registered/web.npz",
+      "sha256": "41d324f024125624e15c8419f2897336d2eb7f0ca14dc48e4aa1a17df5e8e54c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/guard_assigned.json",
+      "sha256": "1ea4553550d1482071f330d5c900ea5224fda80e967e72d2015c0749f34e0fdc"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/outside_in_score.npz",
+      "sha256": "bacb1a1d1d00e0b5f77d8fca0d42179d0bedab862f115df0632f23b29799382e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/crown_s.npz",
+      "sha256": "3377603b3673a0ec709c9b27d3ad9e9a190dfa3f980711fc0801b092a2ac5255"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/fine.npz",
+      "sha256": "809aa4d68764078836c2626613a3c098900422c6cf1409dcc27a1ab51a65e214"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/fine_detail.json",
+      "sha256": "a03ff7f5de0a86996e3bbcef6c2994255aa15532e482f34901ba715885e1d359"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/fine_changes.npz",
+      "sha256": "334fee5c1025e96295abc0439b85b6763b6afc97c389b561dfe62d80766b174e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/steady.npz",
+      "sha256": "46e4056870aae4f78dff22d25a6094b82c0f167df07917a66ae127399559e3d9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/steady_contacts.json",
+      "sha256": "3e09409df7205dc02a2c60f69f708b1bca5d84b2938a78c5a58402cd7053b24c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/steady_changes.npz",
+      "sha256": "f7ed1f2b6962ffe454ac2a752aafdddcf214c6799a15042fc40eda8e95de1a7d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/yaw3.npz",
+      "sha256": "a252a544ae76e67a3c280689ff4ddb866c6e907e99659d3aa8343061839d3ed9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/yaw3_delta.npz",
+      "sha256": "5c4f1575659cb7aee19220f102c152a8ef2a937847e9bed9b55c8175505882ee"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/yaw3_planes.json",
+      "sha256": "2682dd14f195f18d5ca38954984324573457353df2d4256f58e2cd982fcc4547"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/polish.npz",
+      "sha256": "2490971afef4bda3e60faa2e7b5ab20c00012e41dea660a6d07e4aa60735dd5c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/polish_touch.json",
+      "sha256": "ce36731fbb29523b24d12eef04ae4dfc78e962448f970f3063f4583409ed9a5a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/shape3_relief.json",
+      "sha256": "836f9beb0f0abd58e2392d1a42adef978763b14ad5adf69abc61006f7f509c48"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/shape3_relief.npz",
+      "sha256": "cd58b6b28df27220df2ca58a1d71b590f3dc19c65e982d80e6006bfdcd09175f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/dzepka_sofiia_sp/body/trajectory_v1/velvet.npz",
+      "sha256": "a194c9c34ffcb76d79ec7114a24a80425027a6a857bc86c9bc6c379195a4ff9d"
+    }
+  ],
+  "solver": {
+    "module": "calibration.program_tracking.body_tracking.exposure_programme_refinement",
+    "entry": "ExposurePass.replay_solution",
+    "binding": "body_actions_v1.json",
+    "recipe": "phrasing_recipe.json",
+    "parent": "crown_s.npz",
+    "replayed_sha256": "71e073ff801e75fa220fd60e6c6a31382d84eed670a6d06d05790835135b1038",
+    "bound_sha256": "3f1abc0263abf0ac8177b61c978cc7696895ca97369da16421459cfa3582023f",
+    "stages": [
+      "detail",
+      "contacts",
+      "separate",
+      "relief",
+      "passage",
+      "passage"
+    ],
+    "finalize": "ExposurePass.bind_review",
+    "unchanged_motion_fields": 92,
+    "observations": "All native integer PTS. Use exposure ownership and hand and boot revisions in the solution. The 25 Hz motion axis accounts for the camera offsets. No target distance."
+  }
+}

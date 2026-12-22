@@ -1,0 +1,427 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "liu_yuxuan_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v4.json",
+  "camera_lock_sha256": "de098d2c59798f41469354016943fc20d196d4c9db69001178fdd4199535c900",
+  "camera_sha256": "34ce342badfad2be5454f2b9d6f9ef7c2d9d01761afc0e69a6b2cbc5c5242612",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S054": 0,
+      "S055": 0,
+      "S056": 0,
+      "S057": 0,
+      "S058": 74,
+      "S059": 0,
+      "S060": 0,
+      "S061": 66,
+      "S062": 0,
+      "S063": 0
+    },
+    "description": "25 Hz nominal source motion. Relative constant visual delays per shot estimated on S058 and S061. The other cameras define the zero reference. No device timestamps. Sort acquisition times for trajectory work and scatter to native playback PTS. Low camera refinement uses static field and soft support priors.",
+    "binding": "review/cuts4/binding.json",
+    "axis": "review/drift/v4/motion_axis.npz",
+    "midpoints": "review/drift/v4/motion_midpoints.npz",
+    "state_count": 4394,
+    "shot_exposures": 4398,
+    "within_shot_intervals": 4388,
+    "definition": "motion_tick = frame - (frame + 2) // 6. Action time in ms = 40 * motion_tick - delay_ms. Sort by action time for dynamics. Source PTS retain presentation order."
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    1177600,
+    1353333
+  ],
+  "layers": 5278,
+  "frames": 5273,
+  "states": 4394,
+  "stature_prior_m": 1.46,
+  "stature_source": "https://results.isu.org/bios/isufs00120987.htm",
+  "sole_length_m": 0.232,
+  "shoe_mesh_vertices": 676,
+  "assumed": "Engineering boot size. Fitted lining and unobserved fingers are proxies. No facial expression solve.",
+  "fit": {
+    "rows_above_045": {
+      "count": 74808,
+      "p50": 4.233593752262896,
+      "p95": 18.302023622580702,
+      "maximum": 622.5955936400545
+    },
+    "layer_median_px": {
+      "count": 5238,
+      "p50": 4.3080765948056925,
+      "p95": 9.136257949817418,
+      "maximum": 307.54010981558275
+    },
+    "shots": [
+      {
+        "shot": "S054",
+        "layers": 216,
+        "delay_ms": 0,
+        "points_px": {
+          "count": 2413,
+          "p50": 7.49148484130961,
+          "p95": 26.909976040863867,
+          "maximum": 125.7970355883976
+        },
+        "layer_medians_px": {
+          "count": 215,
+          "p50": 7.217762950715709,
+          "p95": 12.74178719925625,
+          "maximum": 20.207514558076504
+        }
+      },
+      {
+        "shot": "S055",
+        "layers": 990,
+        "delay_ms": 0,
+        "points_px": {
+          "count": 15437,
+          "p50": 4.434730988701688,
+          "p95": 17.965536373714805,
+          "maximum": 177.03670450170418
+        },
+        "layer_medians_px": {
+          "count": 990,
+          "p50": 4.464808864448553,
+          "p95": 7.812912149773713,
+          "maximum": 67.71864392832558
+        }
+      },
+      {
+        "shot": "S056",
+        "layers": 228,
+        "delay_ms": 0,
+        "points_px": {
+          "count": 3541,
+          "p50": 3.7330293082876014,
+          "p95": 15.60045990894817,
+          "maximum": 81.87957190110458
+        },
+        "layer_medians_px": {
+          "count": 228,
+          "p50": 3.748640941506691,
+          "p95": 7.763572251358755,
+          "maximum": 13.180804633174816
+        }
+      },
+      {
+        "shot": "S057",
+        "layers": 581,
+        "delay_ms": 0,
+        "points_px": {
+          "count": 8558,
+          "p50": 3.908147448192322,
+          "p95": 16.161888187144978,
+          "maximum": 174.57146311427192
+        },
+        "layer_medians_px": {
+          "count": 581,
+          "p50": 4.03099078253828,
+          "p95": 7.136785363669244,
+          "maximum": 12.965229752266664
+        }
+      },
+      {
+        "shot": "S058",
+        "layers": 230,
+        "delay_ms": 74,
+        "points_px": {
+          "count": 1764,
+          "p50": 4.227321312198683,
+          "p95": 19.22793650754174,
+          "maximum": 105.33815480518085
+        },
+        "layer_medians_px": {
+          "count": 204,
+          "p50": 4.129153854738757,
+          "p95": 9.031372588337014,
+          "maximum": 52.999723022630924
+        }
+      },
+      {
+        "shot": "S059",
+        "layers": 507,
+        "delay_ms": 0,
+        "points_px": {
+          "count": 8134,
+          "p50": 3.8108670352200322,
+          "p95": 15.03707827228453,
+          "maximum": 63.79029472530898
+        },
+        "layer_medians_px": {
+          "count": 507,
+          "p50": 3.7933868480767288,
+          "p95": 5.997190648336912,
+          "maximum": 10.559974403682236
+        }
+      },
+      {
+        "shot": "S060",
+        "layers": 874,
+        "delay_ms": 0,
+        "points_px": {
+          "count": 11574,
+          "p50": 5.8684056178099455,
+          "p95": 23.696562223864817,
+          "maximum": 622.5955936400545
+        },
+        "layer_medians_px": {
+          "count": 864,
+          "p50": 6.009028302309427,
+          "p95": 12.196737916185937,
+          "maximum": 307.54010981558275
+        }
+      },
+      {
+        "shot": "S061",
+        "layers": 252,
+        "delay_ms": 66,
+        "points_px": {
+          "count": 2901,
+          "p50": 1.739259997792725,
+          "p95": 5.511812472718484,
+          "maximum": 24.51917157040601
+        },
+        "layer_medians_px": {
+          "count": 251,
+          "p50": 1.7971588896008512,
+          "p95": 2.9126069649169533,
+          "maximum": 4.341218789176632
+        }
+      },
+      {
+        "shot": "S062",
+        "layers": 269,
+        "delay_ms": 0,
+        "points_px": {
+          "count": 4123,
+          "p50": 4.683361332873657,
+          "p95": 19.350757615199868,
+          "maximum": 157.80653610496358
+        },
+        "layer_medians_px": {
+          "count": 269,
+          "p50": 4.597620031254459,
+          "p95": 7.709042836934454,
+          "maximum": 10.576094145570611
+        }
+      },
+      {
+        "shot": "S063",
+        "layers": 1131,
+        "delay_ms": 0,
+        "points_px": {
+          "count": 16363,
+          "p50": 3.910801677791593,
+          "p95": 15.788594910076219,
+          "maximum": 252.9872757180029
+        },
+        "layer_medians_px": {
+          "count": 1129,
+          "p50": 3.8776689581502133,
+          "p95": 8.12368472408101,
+          "maximum": 45.11781377571597
+        }
+      }
+    ],
+    "non_flight_non_close_non_kneeslide_min_abs_mm": {
+      "count": 3881,
+      "p50": 0.10332379537658642,
+      "p95": 1.0056691454859712,
+      "maximum": 22.75880852184578
+    },
+    "sampling": 1757201,
+    "step_ms_max": 0.285,
+    "tests": {
+      "floor": {
+        "events": 0,
+        "samples": 0,
+        "native_start_samples": 0,
+        "intervals": 0
+      },
+      "joint": {
+        "events": 0,
+        "samples": 0,
+        "native_start_samples": 0,
+        "intervals": 0
+      },
+      "axis": {
+        "events": 0,
+        "samples": 0,
+        "native_start_samples": 0,
+        "intervals": 0
+      },
+      "hardware": {
+        "events": 0,
+        "samples": 0,
+        "native_start_samples": 0,
+        "intervals": 0
+      },
+      "both": {
+        "events": 0,
+        "samples": 0,
+        "native_start_samples": 0,
+        "intervals": 0
+      }
+    }
+  },
+  "cut": {
+    "frame": 39201,
+    "pts": 1306700,
+    "uv_px": [
+      1017.0,
+      795.0
+    ],
+    "old_ref_xy_m": [
+      -9.043678329258316,
+      -11.809931656414197
+    ],
+    "old_read_xy_m": [
+      -9.174523965656942,
+      -11.569047609076197
+    ],
+    "arc_xy_m": [
+      -9.083291056977123,
+      -11.733784798511579
+    ],
+    "plane_uv_px": [
+      1028.6592272105213,
+      793.4022042327595
+    ],
+    "old_read_minus_reference": {
+      "total_cm": 27.412716907759595,
+      "along_ray_cm": -26.99917542987157,
+      "transverse_cm": 4.7435824407285505
+    },
+    "old_read_minus_arc": {
+      "total_cm": 18.831299798274433,
+      "along_ray_cm": -18.57319899763596,
+      "transverse_cm": 3.1071097641868475
+    },
+    "arc_minus_reference": {
+      "total_cm": 8.583421325885004,
+      "along_ray_cm": -8.425976432235608,
+      "transverse_cm": 1.6364726765417026
+    },
+    "metres_one_pixel_uv": [
+      0.0027647382814402904,
+      0.10980639039266465
+    ],
+    "yaw_degrees": [
+      -67.09758975506166,
+      -143.99821637097133
+    ],
+    "station_mm": [
+      155.98050392855293,
+      107.46304740025165
+    ],
+    "elapsed_ms": 106.0,
+    "slip_mm": 1.0419075444660317
+  },
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/obs/landing.npz",
+      "sha256": "5480823490779b2efc7c683563b6be90eaf7b81990ca86c48970183cecff9a83"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/obs/landing_layers.npz",
+      "sha256": "01380b3f1e73eb2684bc5d731532786f4f5bedf1681bb35674b2bd73a18aeb6e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/obs/turn_layers.npz",
+      "sha256": "99ae170597fc6e9bcc59d729c54a6e566cd242589fc8a9bf0b75906b00f914ab"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/events/v2/support.npz",
+      "sha256": "e8447c35c85e438cc5e246aa200c08b047f887b6dd1ecb4b466811f603c0bd1c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/events/v2/turn.csv",
+      "sha256": "d6dd978c8656709eb81b83208531d889e5829931d4b43a5bda568169b1fd435a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/prior/camera_prior.npz",
+      "sha256": "3c4bca26bbafcbecdeb3527f412bab4274ae4111d996591f5b5f3cb767486c48"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/cut/right.npz",
+      "sha256": "e4e02acf36ff73ee11f9ecbc14ce37a9ae632007e11381103d3ed3fbbddb8916"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/check/swap_guard.npz",
+      "sha256": "f6869d44dc757e5026ea3937f14f1441ad0ac6545b84790c8504f41284d99935"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/check/swap_safe.npz",
+      "sha256": "2e9ff8c01dafdb8d35eee25bdde25f9b2365db083c187d5e36d5c8d05bc501f5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/assembled_arm.npz",
+      "sha256": "05cd8caa69a492637f369403a765094a22df68968832cc86565756b130f84e59"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/assembled_hand.npz",
+      "sha256": "63a0f131475160765504d5456ea705f40caaf37e5b4d77874ab65fe350ef94f1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/air.npz",
+      "sha256": "4cf1d056c2b9c20997bda704d73c7c6461f460cc342dc0d075d48f8aa2fa3da6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/prepared.npz",
+      "sha256": "fe857a2306a4aaa658db8fdbc92a0706c941e0347596887cdf0d15e983e169f8"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/body_v1.npz",
+      "sha256": "5453e87c03370c6bcaf61ee205e9eed94713e068ccec23cc71db750fb8b539a4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/body_v1_score.npz",
+      "sha256": "b0730501a57b1db4540ae6b48aa00ba3b28e8509bbe7b05c932b85f60f4bbd28"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/check/body_v1_5453e87c_v2_x400/summary.json",
+      "sha256": "351716bce1da172d22109a198c87d27a5ffa14b1e10721fb19008295ca263346"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/cut/full/body_v1/summary.json",
+      "sha256": "03802515bc2b5a79bbdd7713d1b8f1af77096181761975c8552ebc37837fb3a5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/cut/full/body_v1/v4_comparison.json",
+      "sha256": "0efc74ef67bf5cb8b8b950aeb27c835e143d7b29bc9d34dbb6319af16aa04c36"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/obs/body_v1_verify.json",
+      "sha256": "9ffa3bb54ef4097ebc509de77f86aaac25605df793ed0c4655f93afa9010c378"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/view/body_v1.html",
+      "sha256": "77c415fc9bbe85b6800919b7f2c67bd11d3f420182a284e86af5ab7487913959"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/cut/full/body_v1/right_cut.mp4",
+      "sha256": "cfe23284331d7003d8ba056391e6f2ddc4e320de58e8205fcf3667adba8f3b77"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/review/body_v1/LIU_SP_Body.mp4",
+      "sha256": "8a0c76f59bd65d2521a8db023a98e60f12a2567d6098095cd11af11ac2a23fda"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/body/review/body_v1/LIU_SP_Steps_3x.mp4",
+      "sha256": "20b1c208f746cf9b991b8756cee3985cedf93c3a3b1ceb6ed8246d7e22927a0e"
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "okada_mei_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v3.json",
+  "camera_lock_sha256": "42ec55fa74c9b99011b65d2910ab7cef4161d26610949ce0bd348fe1deb2c090",
+  "camera_sha256": "a517040b0d9405e7dece10d10a77c9c50701853ba082c074436d21ef03ce02f2",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S138": 0,
+      "S139": 0,
+      "S140": 0,
+      "S141": 50,
+      "S142": 0,
+      "S143": 0,
+      "S144": 0,
+      "S145": 0
+    },
+    "state_count": 4206,
+    "shot_exposures": 4206,
+    "within_shot_intervals": 4198,
+    "definition": "Action ns = (40 * motion_tick - delay_ms) * 1000000. Use sorted states for physics and integer source PTS for playback.",
+    "axis": "camera/grid3/exposures.csv",
+    "midpoints": "camera/grid3/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    2273767,
+    2441967
+  ],
+  "layers": 5047,
+  "states": 4206,
+  "frames": 5047,
+  "holdout": 0,
+  "sole_length_m": 0.2306258534230786,
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/body_v3.npz",
+      "sha256": "ba1fc502559b11b797313ae4d0f5ab20e434738da71623a6bcd20afd1480c994"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/body_v3_score.npz",
+      "sha256": "3e870b803e108c332cfcd3b1f836f70e5b79e4a075b18a9647ee5e03b011a526"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/body_v3_report.json",
+      "sha256": "63196318dca7a21a570d043a371738146bb5c82d08310c563cca5a982f8de5f6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/body_v3_traj.npz",
+      "sha256": "b7520b88d8bb197c98fe7d8ebed4e9cbdca3c1d5ebc64edfdff732932d700baf"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/body_v3_scan400.json",
+      "sha256": "d0600f6973e4b5bb7aab3161fbc33b88b6913f207d08267d8bc323cf6b2f1e32"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/assembly.json",
+      "sha256": "f005b77148f22e41c4d259a80c4d5bf357a79ca9e9dd49812778fbdfaea0039e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/fitted_skin_audit.npz",
+      "sha256": "b588f1b9e352a6743c1418812d2f5dab2bf0e2e5579748c7aa945b5c214672b2"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/input.npz",
+      "sha256": "d39e0798b1f619251b45e8342511491292aeb34e0aca67a19dd1af3a8812c130"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/start.npz",
+      "sha256": "338e91aaebc8254ef6b5bad610850ac4346c0a28e921e349261e643b09ec0c74"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/support.npz",
+      "sha256": "473f1193e611b0421923e82c08428051d8c5de5ae50eb5d41fd30e1d857c18b1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/turns.json",
+      "sha256": "03ecca39cecf93ea12ec2526b329f4263c71687a53b93b92803075773e902bd5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/turns_web.npz",
+      "sha256": "8b7f33aa15abb05680f87bef26da0d7dcc8af52c222896912905fa5913e4360a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/contact_inputs.npz",
+      "sha256": "5f7f5ef5b3e06cd3585a3217ec874fd6189c7970454367086c602f57f77e2aa9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities.json",
+      "sha256": "f799b45849817f34034ce11c8c3630073e44981ada01b87cb21d3ef08e31255d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities_late.json",
+      "sha256": "14e3c3661b1cda210c8356a818f3173d0ef869c868dc12dd18bcf89a8968deb7"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/late_constraints.npz",
+      "sha256": "ff462855918146586462a8a3f4836dd713092370d7db43d67e82a4f6249e4eff"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities_jumps.json",
+      "sha256": "bb6cf0e2619cb498cf5f447b113ea6d9f8b134985b39bb74baa55eb27e0ceb8e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/flight_input.npz",
+      "sha256": "363eb157f8866f56a4e26eb24fe3c6205648c1f8dfa95f956e42a8dc090a2a11"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/flight2_input.npz",
+      "sha256": "d80418c85334b6edd9b84cf336187ab01cc0a1484cd7f9ed7488122a84312297"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/flight_review.json",
+      "sha256": "91c7d1c0b3cc4dc744d6e4aef7e257d25172e74bac37270aa5b61d078a609cb9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities_step.json",
+      "sha256": "241ace3484fe9da262e2ef7e06c7b7a1e5c4ee1b7c2cc06c43432dc61ece2dd1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/push_profiles.npz",
+      "sha256": "0dcc67dd0ba45006c7f154a4ac8b3fc83d8a101b57f99ad9c7d096b32f1f05dc"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/push_solution.npz",
+      "sha256": "c468b65fe436d22a34af6bfd120107126bc76dfec84d2b4b37a6ab376834b514"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/body_v2.npz",
+      "sha256": "59dc4b70411fbcd5ecb4c1e3ccb5a9a32f88da3e10c1339110ff4377becd9376"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/source_marks.json",
+      "sha256": "2812c3434256665840abaf982b4f2faa372a3fcb5f7badcb79e6cee0e9ae295a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/rim_marks.json",
+      "sha256": "37a4b76dca7c187290b03e841dcb9293342dc46abb39cbca928e92e8faf2a8a4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/search.npz",
+      "sha256": "93b177f5bad5a08de306e369bc421d365289c3eee18643f129dbf466249fe5f6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/screen.npz",
+      "sha256": "750fbffa937864bc4a48a10f984cb0fd4a1cc597185979a39b7ee1179450bb5a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/midweb.npz",
+      "sha256": "9163abef312b9d9cbb3bb10fa0aefb91d992e3d9075f760e7426c099d95e0689"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/midweb.json",
+      "sha256": "1be7dd4273036adb45dd9395c978080d16b3b39694dda310ab312e9e1ce8ae50"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/solution_all.npz",
+      "sha256": "8b374e84d0667fa6b80aa70539d7348db18bbc684d7de71fdfb680e13399e286"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/variants.json",
+      "sha256": "0685a622c3c6957880a608739fbf36d9bde60a1f7e3a361aab6b398cdca18d51"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/web.npz",
+      "sha256": "9b89be427c26a302ad37b83b809f3c84d9ac90d28811709470ddaa4e7d64d78b"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/free_boot_marks.json",
+      "sha256": "064a3d0a6c5ea1c43c47a9105329f26300948df770e900eb86b796e3c0435b31"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/arms_reread.json",
+      "sha256": "89510387f938d098b90f032b9680f4194e4f458f3900890653b1972edea015d8"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v3/before_free_boot/body_v3.npz",
+      "sha256": "024baf8182337b709eb4197f0b05b3999a018055ce73329ea991fe597cb8c68d"
+    }
+  ],
+  "events": "trajectory_events_v2.json",
+  "events_sha256": "a1b192354b7a97ebb1e401cda0d7531c0a6f166be629a70f2120354289b0f926",
+  "subject_parameter_sha256": "25c5cd00ff7c2859ee923a7c9477cf91af4e8202ff72c05fb1893093218e5030",
+  "player": "START_LATEST_3D.cmd",
+  "prior_registration": "body_v2.json",
+  "prior_registration_sha256": "369bf6d01e229b60dc497200651733855860201d21c1a1c064c695e445e001af",
+  "anatomy_source": "same_subject_shape_only",
+  "equipment": {
+    "sole_length_mm": 230.62585342307858,
+    "sole_width_mm": 95.5288715750487,
+    "front_mount_height_mm": 46.19156654218819,
+    "rear_mount_height_mm": 46.69361885548774,
+    "heel_block_height_mm": 28.213154696140492,
+    "runner_rear_extension_mm": 15.627033713238028,
+    "toe_head_length_mm": 19.332795451413332,
+    "runner_front_inset_mm": 9.492299999998135,
+    "rear_post_pct": 11.492783531085413,
+    "front_post_pct": 65.0000002519156,
+    "blade_web_height_mm": 12.452358205342449,
+    "upper_rise_mm": 147.8685665438849,
+    "outsole_length_mm": 230.62585342307858,
+    "steel_overall_length_mm": 256.0933825877318,
+    "mounting_plate_span_mm": 214.4820436834631,
+    "ankle_anchor_mm": [
+      [
+        63.7738217589311,
+        -22.895484953916956,
+        145.19474894951716
+      ],
+      [
+        71.67646100860179,
+        10.501894083490527,
+        141.54302346516863
+      ]
+    ],
+    "shoe_mount_basis": [
+      [
+        [
+          0.06722385972822263,
+          0.9959979751892141,
+          -0.05889809930911383
+        ],
+        [
+          0.12688217790893472,
+          0.05001841356373392,
+          0.9906558793211965
+        ],
+        [
+          0.989637239402563,
+          -0.07406883098546424,
+          -0.12301196146765989
+        ]
+      ],
+      [
+        [
+          -0.0668983338196963,
+          0.9960020214911645,
+          0.05919954491093986
+        ],
+        [
+          0.12686812359051405,
+          -0.050359530932832984,
+          0.9906403973495364
+        ],
+        [
+          0.9896610996441008,
+          0.07378272717742917,
+          -0.12299193884759492
+        ]
+      ]
+    ],
+    "registration_sha256": "f005b77148f22e41c4d259a80c4d5bf357a79ca9e9dd49812778fbdfaea0039e",
+    "source": "source_marks_plus_matched_material_and_profiled_views",
+    "holdout": 0,
+    "inner_collar": "inner_rim_v1",
+    "upper_mode": "exposure_shin_relative_collar_flex_v1",
+    "grouped_sensitivity_mm": {
+      "manual": 227.5095,
+      "left": 229.91,
+      "right": 230.9758,
+      "low": 228.7893,
+      "main": 232.3199,
+      "all": 230.6259
+    },
+    "near_bound": [
+      "front_post_pct",
+      "runner_front_inset_mm"
+    ],
+    "relative_mass_per_foot": 0.02
+  },
+  "solver": {
+    "ankle_marker_shank_mm": [
+      [
+        20.97706145884143,
+        30.0,
+        -4.39055906411132
+      ],
+      [
+        -7.51150008631639,
+        30.0,
+        -11.478501901936085
+      ]
+    ],
+    "coverage": "every motion state and every source layer",
+    "seated_ik_subdivisions": 96,
+    "clearance_subdivisions": 400,
+    "clearance_own_side": true,
+    "skin_checks": "posed ring envelope, not a full surface intersection count",
+    "ankara_motion_transferred": false,
+    "passes": [
+      {
+        "name": "joint",
+        "steps": 420,
+        "pose_precision": 17
+      },
+      {
+        "name": "joint2",
+        "steps": 475,
+        "pose_precision": 20,
+        "body_image_weight": 1.87
+      },
+      {
+        "name": "rate",
+        "steps": 520,
+        "pose_precision": 23,
+        "blade_turn_weight": 1.6,
+        "body_image_weight": 1.87
+      },
+      {
+        "name": "bearing",
+        "steps": 570,
+        "pose_precision": 30,
+        "blade_turn_weight": 1.75,
+        "body_image_weight": 1.9,
+        "steel_support": true
+      }
+    ],
+    "seed_windows": [
+      {
+        "frame": [
+          68543,
+          68550
+        ],
+        "chain": [
+          2,
+          5,
+          8
+        ]
+      },
+      {
+        "frame": [
+          72073,
+          72078
+        ],
+        "chain": [
+          2,
+          5,
+          8
+        ]
+      }
+    ],
+    "stance_target_mm": 0.075,
+    "scene_fixed": true,
+    "angular_knots": "registered frame q / native exposure ns",
+    "upper_flight_windows": [
+      {
+        "name": "3T",
+        "frame": [
+          69038,
+          69053
+        ],
+        "function": "refine_flight_chest",
+        "steps": 160
+      },
+      {
+        "name": "3Lz",
+        "frame": [
+          71066,
+          71082
+        ],
+        "function": "refine_flight_chest",
+        "steps": 160
+      }
+    ],
+    "grip_refinement": {
+      "rows": 343,
+      "arm_fk_steps": 2,
+      "final_forearm_side": "right",
+      "final_boot_side": "left",
+      "hull_margin_mm": [
+        3.0,
+        3.0,
+        3.5,
+        4.0
+      ],
+      "hull_directions": 2056,
+      "subdivisions": 8,
+      "lower_body_fixed": true,
+      "hand_model": "wrist to sampled steel edge reach"
+    },
+    "free_boot": {
+      "kernel": "refine_free_boot",
+      "side": "R",
+      "read_count": 310,
+      "intervals": [
+        {
+          "frames": [
+            72056,
+            72093
+          ],
+          "padding": 5,
+          "steps": 210,
+          "extension": false,
+          "pelvis_fit": false
+        },
+        {
+          "frames": [
+            72108,
+            72139
+          ],
+          "padding": 5,
+          "steps": 210,
+          "extension": false,
+          "pelvis_fit": false
+        },
+        {
+          "frames": [
+            72230,
+            72310
+          ],
+          "padding": 5,
+          "steps": 325,
+          "extension": true,
+          "pelvis_fit": false
+        },
+        {
+          "frames": [
+            72230,
+            72246
+          ],
+          "padding": 5,
+          "steps": 375,
+          "extension": true,
+          "pelvis_fit": true
+        }
+      ],
+      "before": "before_free_boot/body_v3.npz",
+      "margin_m": 4.6e-05,
+      "branch": {
+        "kernel": "free_boot_depth_branch",
+        "records": [
+          72056,
+          72093
+        ],
+        "seed_frames": [
+          72059,
+          72091
+        ],
+        "yaw_rad": -0.65,
+        "blend_frames": [
+          72059,
+          72065,
+          72085,
+          72096
+        ],
+        "steps": 300
+      }
+    },
+    "upper_glide": {
+      "association": "arms_reread.json",
+      "kernel": "refine_flight_chest",
+      "steps": 290,
+      "interpolation_joint_ids": [
+        3,
+        6,
+        9,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "span_frames": [
+        72068,
+        72079
+      ]
+    }
+  }
+}

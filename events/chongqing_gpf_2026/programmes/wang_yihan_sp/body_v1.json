@@ -1,0 +1,307 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "wang_yihan_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v1.json",
+  "camera_lock_sha256": "80d6e6019e36e96bac2317224a26ccc4c5226c3888b9c5da06873e9da358519b",
+  "camera_sha256": "46d44fff8b31f5ea9d7865acdc9417566ade9c1924b8339c2ae730aa5ed5265f",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S082": 0,
+      "S083": 0,
+      "S084": 0,
+      "S085": 80,
+      "S086": 0,
+      "S087": 0,
+      "S088": 80
+    },
+    "state_count": 4208,
+    "shot_exposures": 4212,
+    "within_shot_intervals": 4205,
+    "presentations": 5054,
+    "exposure_overlaps": 4,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000",
+    "axis": "camera/exposures.csv",
+    "midpoints": "camera/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    1538833,
+    1707267
+  ],
+  "layers": 5054,
+  "states": 4208,
+  "frames": 5054,
+  "holdout": 0,
+  "sole_length_m": 0.22026133184272154,
+  "events": "trajectory_events_v1.json",
+  "events_sha256": "cf88bda8ccb80d6e19cb4b201da0b34a349b8cc20763a0050ea25850ff61fa21",
+  "subject_parameter_sha256": "c0e7a9afb62513ea6a90ae6d6a1e39116cbc7d2e009ba607a9328bbb409c0f91",
+  "player": "START_LATEST_3D.cmd",
+  "motion_player": "START_MOTION_3D.cmd",
+  "anatomy_source": "programme_fit_with_stature_prior",
+  "equipment": {
+    "blade_web_height_mm": 11.656350475717817,
+    "front_mount_height_mm": 40.83264566607724,
+    "front_post_pct": 65.00000000053241,
+    "heel_block_height_mm": 19.853233418389742,
+    "rear_mount_height_mm": 39.95157322713839,
+    "rear_post_pct": 13.53848047055939,
+    "runner_front_inset_mm": 7.465822457954052,
+    "runner_rear_extension_mm": 18.16694511231225,
+    "sole_length_mm": 220.26133184272152,
+    "sole_width_mm": 101.68905211797306,
+    "toe_head_length_mm": 22.715607138164028,
+    "upper_rise_mm": 146.81801495102812,
+    "ankle_anchor_mm": [
+      [
+        56.196234486879455,
+        -23.689553106264395,
+        130.24204787623168
+      ],
+      [
+        64.45031781281669,
+        11.23697876002531,
+        127.34575570507987
+      ]
+    ]
+  },
+  "actions": "body_actions_v1.json",
+  "actions_sha256": "ef8291f3b6a23f6b887ce80d65cda0c3ccc29ee5a7d13980f546087c5daf4daf",
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1.npz",
+      "sha256": "ff69c44f5a9ccb5fd838961b4df2c8179638def5a28243a01d45bc58f2cad527"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1_score.npz",
+      "sha256": "451d559c395a5929b005dcc7cd5cce38e91bb8ffb793952e9f61cd3198b22b95"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1_report.json",
+      "sha256": "0d7470679d90da6a41eb3c77506ae53f695173e568d2f135c26a22338c3dd7bd"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1_report.html",
+      "sha256": "67db38ab749c9349d63696eb4ad35e4e75f0c1a4492be15af0543a627c9d57b5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1_traj.npz",
+      "sha256": "a6394dbfaa8f56b0f2ea17470c440d2854c0c30f2f2def678add192a54ad9026"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1_bound.json",
+      "sha256": "9e7dc2b2b50fb212d674e97b90e9292d6d932290d665841aa65d76d48093c1a1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1_kin4.npz",
+      "sha256": "5340f79df47932475809ec4f5e161a471af08a6cde2d3c5ff7c224ec6a33f6e3"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1_readbacks.npz",
+      "sha256": "8300db2fd989687e40e65ab4dfae9fa5954d03f18a93700d0fba11a9f093f4f6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1_readbacks.json",
+      "sha256": "4e781bd79219f62008be46fc6d53525fa885d4db3ddc632657ff5778c9d1a028"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/body_v1_endpoint_review.npz",
+      "sha256": "35a109079d70091e9d335488d5bbc44f2794efc60a1ef49454806de8113e6f9f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing.npz",
+      "sha256": "8b51ab5af57f590173dde911293a7ba43c9732f5e9fbc19006f230aeec9b5392"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_recipe.json",
+      "sha256": "fd4952269882fa19ee08588c1077bedf42927b0958131a0aaadfa38f79b42557"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_replayed.json",
+      "sha256": "662bae51d533d9d99e699f3d9f215f999bd9031a3f6622a56c7e58da34f81835"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_x400.json",
+      "sha256": "91f70b85b904bf24a057865bf1f88151e20fdc91c4282275e40a34431ddd427e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_arms400.json",
+      "sha256": "350c59da9c94053385b09f129a2cfc41df3429e75f2bd0f44ab86d3994def378"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_digits400.json",
+      "sha256": "b3af212dd1cb6d1ce87d066a1528b24ef6fff570c0e39177c27d6bfaf4e118f5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_grasps.csv",
+      "sha256": "6a7edd1c55176004b2d35631461dbc3c632ebc89c98262f335ae227d26d89ae3"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_skin_audit.npz",
+      "sha256": "515855fbc756890cdf67d7b2070fe98c78162680f377231221cd14dcc6b276da"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_mid_skin_audit.npz",
+      "sha256": "e1b5eaa87114bf92cb7780f90a036bf4acaae07e852a7489579e86c4dc9409d1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_witness.npz",
+      "sha256": "66ecb761bcc325d93922c3dab85c149b7c87374f458267e773a7797024886b0f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_mid_witness.npz",
+      "sha256": "dda9c094969d364d2fa70c184d1bafd2d61c37a262d92128cf90d3de544ca8d2"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/phrasing_arms.json",
+      "sha256": "ed2bcbc6e80f517d1a393cb8fb5c76b42d45909cddd3368f5d7357c369075e07"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/assembly.json",
+      "sha256": "e4cfd0d78dc93f910788a95fd9d9903a431fed8c8db6f61b9b89b7281406184b"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/subject.npz",
+      "sha256": "c0e7a9afb62513ea6a90ae6d6a1e39116cbc7d2e009ba607a9328bbb409c0f91"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/assembled.npz",
+      "sha256": "c3a5abdff5be41f5d1b1c42ecca62b82636ffd12e6926a6ddca821272056f7f7"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/pose_assembled.npz",
+      "sha256": "9024c2822b7979809142b85173924f1397d26e56dd67a3d9c40c8998c60c56da"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/support_exit.npz",
+      "sha256": "5c26627391b83ec2609c27bcf70d9aaf0cf978518c9b8c7f415b9999a8337d73"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/flip.npz",
+      "sha256": "de24e44cd878a12bc8d3ae93348098cda5abbdd1af0f19de3fedfb0af73aca22"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/registered/arms_reread.json",
+      "sha256": "cc8de730e2667b084038dcf15fc827d5d9099b85cfec7a553e3c7f4df26acad1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/registered/free_boot_marks.json",
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/registered/rim_marks.json",
+      "sha256": "24f9b21cf9b29c21b280f9a7a966baf860248710ea2c6dfb9a917b1dc2815c5e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/registered/screen.npz",
+      "sha256": "7026e20933905005b7d2c0da0b090da83e185c9e52eb71a1cbf6467a2459868e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/registered/search.npz",
+      "sha256": "6818d33e44e5b424772d4db9ca2b576206d2f914fa968ee65216eaccba59cbce"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/registered/source_marks.json",
+      "sha256": "4285ac08780de89baf6c0211e1f84e78ee3d6c0447c0440192eb570f8ce15197"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/obs/registered/web.npz",
+      "sha256": "729b9696774a6daadb731f39d22b4d000a7e63368738daf1e59d463ffde5fdf2"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/legs_assigned.json",
+      "sha256": "a48dfcad08f1dde69a0f64bc952529fec0ad10b16c43ee8a50044954db266510"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/open_seed_score.npz",
+      "sha256": "9bfd4bb675eb16e67ebeecdccd74421f202f5842ca65a848ee21f9f298331ff4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/thaw_s.npz",
+      "sha256": "29cd6f41b3e8407dba66c0b3102aadba56c3511df6184bb5e03fdfae0e3d95f6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/fine.npz",
+      "sha256": "cb44a5e345aa5ab28f7f451adaacea632d0bb89dc9866d4cd6740e78d1a44021"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/fine_detail.json",
+      "sha256": "6df76dd29f88c384e169dd2ff47f8e163c15bbd2d7f548a75679305212f83bc8"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/fine_changes.npz",
+      "sha256": "6ba55aabfb504149abe41b82b04b1b465bea280a8a91a43842359082f5c80e00"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/ease3.npz",
+      "sha256": "9216723a31676ec17bfec7d7d703d73f03d367561e2fd37b5f46730041b64727"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/ease3_contacts.json",
+      "sha256": "1ac9063d509315f04c86c2ad1fed25b43a1782db85639b16f846fefb196040e9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/ease3_changes.npz",
+      "sha256": "b8f05591fdeef4bc99c020e0e2ffbfa3dffa21f9a7e558344a14fddff498b64d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/yaw3.npz",
+      "sha256": "db551316bd44b6f910a6bb5c77004268854837929e232a6150066542b09c1f9a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/yaw3_delta.npz",
+      "sha256": "5865a6b9c39540e972c9850b86939312d8f63a345e6cee1c8efb93c5391f82dd"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/yaw3_planes.json",
+      "sha256": "faf3360deb738cf5eb95c3b18fdf9b98aee7673cbd34951e256663a4eab92734"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/polish.npz",
+      "sha256": "3237880583f0c79c6dcf92909515f97c03848aaef856fc010a68df1dedb3f48e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/polish_touch.json",
+      "sha256": "ec64caa4eadfbd8882fb49022c9ba950d4040ba8cd145928a0a6170018cd7840"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/shape3_relief.json",
+      "sha256": "eaf4fbb6aae406b67b5e67149abd3460f14ef3181f6d3365636a9c5690976969"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v1/shape3_relief.npz",
+      "sha256": "4291360f9fa419b6e19efb1b68f50e73d245899cc8ffe343e304bdb3641a0c02"
+    }
+  ],
+  "solver": {
+    "module": "calibration.program_tracking.body_tracking.exposure_programme_refinement",
+    "entry": "ExposurePass.replay_solution",
+    "binding": "body_actions_v1.json",
+    "recipe": "phrasing_recipe.json",
+    "parent": "thaw_s.npz",
+    "replayed_sha256": "8b51ab5af57f590173dde911293a7ba43c9732f5e9fbc19006f230aeec9b5392",
+    "bound_sha256": "ff69c44f5a9ccb5fd838961b4df2c8179638def5a28243a01d45bc58f2cad527",
+    "stages": [
+      "detail",
+      "contacts",
+      "separate",
+      "relief",
+      "passage"
+    ],
+    "finalize": "ExposurePass.bind_review",
+    "unchanged_motion_fields": 92,
+    "observations": "All native integer PTS. Use exposure ownership and hand and boot revisions in the solution. The 25 Hz motion axis accounts for the camera offsets. No target distance."
+  }
+}

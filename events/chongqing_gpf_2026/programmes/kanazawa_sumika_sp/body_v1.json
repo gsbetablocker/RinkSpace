@@ -1,0 +1,315 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "kanazawa_sumika_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v1.json",
+  "camera_lock_sha256": "224e6b2d65ab3716bd50bcc167cd6699f820f3dbb569eb9ab5fab8f6e2eb2246",
+  "camera_sha256": "2d1559e41a969433d62c46e5df03ee9567a43f1f8e37b97ea121cbc11d29d2e8",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S110": 80,
+      "S111": 80,
+      "S112": 80,
+      "S113": 0,
+      "S114": 0,
+      "S115": 80,
+      "S116": 0
+    },
+    "state_count": 4142,
+    "shot_exposures": 4144,
+    "within_shot_intervals": 4137,
+    "presentations": 4973,
+    "exposure_overlaps": 2,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000",
+    "axis": "camera/exposures.csv",
+    "midpoints": "camera/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    1911667,
+    2077400
+  ],
+  "layers": 4973,
+  "states": 4142,
+  "frames": 4973,
+  "holdout": 0,
+  "sole_length_m": 0.2226189220924884,
+  "events": "trajectory_events_v1.json",
+  "events_sha256": "7b0da837aeee56d71fce12172a7b60c946edf721232d061f8d1ea00eda1da67a",
+  "subject_parameter_sha256": "508c8cb1d3128c66b8347360939637d22153a6688b0ce77bf3831a33ed2f0d46",
+  "player": "START_LATEST_3D.cmd",
+  "motion_player": "START_MOTION_3D.cmd",
+  "anatomy_source": "programme_fit_with_stature_prior",
+  "equipment": {
+    "blade_web_height_mm": 10.78711789276279,
+    "front_mount_height_mm": 39.62924209620553,
+    "front_post_pct": 65.00000000001154,
+    "heel_block_height_mm": 18.479513053405984,
+    "rear_mount_height_mm": 38.18815879017809,
+    "rear_post_pct": 11.28262800800578,
+    "runner_front_inset_mm": 3.552133352450102,
+    "runner_rear_extension_mm": 28.4689156196072,
+    "sole_length_mm": 222.6189220924884,
+    "sole_width_mm": 101.90840248290506,
+    "toe_head_length_mm": 11.657457898157888,
+    "upper_rise_mm": 144.66043920265875,
+    "ankle_anchor_mm": [
+      [
+        57.28300301952201,
+        -23.288841392689356,
+        125.65472683564164
+      ],
+      [
+        65.41084118501675,
+        10.860224469038045,
+        122.91091300773711
+      ]
+    ]
+  },
+  "actions": "body_actions_v1.json",
+  "actions_sha256": "b5f41709ece46e6dffbff5c9781b0e907045171ba8505f1c57680d5d429b7386",
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1.npz",
+      "sha256": "4fcfa998c4b9d7e42fcf1d94b9d8766f8a39f5dee312f0f83f0aeef253a9e697"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1_score.npz",
+      "sha256": "68d980db876dfba1156303b3af86a15e9d4390200f1b8cd2e996f56251cd522a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1_report.json",
+      "sha256": "71b363bb7d3d82d935b3131fb67459b47e92149672bba576c27c57451fad00e9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1_report.html",
+      "sha256": "fefd6be09b5994a9fa0eddf78e5903324a885a6a0b89ab8c60580b0bacd36f32"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1_traj.npz",
+      "sha256": "5cda0306d7620078caa0eee991f73fa4be5000b9a7c1ba505fefe49e20a195d6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1_bound.json",
+      "sha256": "15caedce28d232532bea758ff3f61ab5d9cdf2b5306caac5a6813204d0350f84"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1_kin4.npz",
+      "sha256": "53e8c45dadcc6a6187b679d5c3ab8eb80fb05237ec6131fa2763a280ca4e578f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1_readbacks.npz",
+      "sha256": "b8c24b73aed1b1d3399d7fdf41db60fce2200f64422e190ef64eef1d778c8883"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1_readbacks.json",
+      "sha256": "c467855cd0edf1aa01d18b22ad49de727d0214b49e31e91ff094546ee2ee22a4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/body_v1_endpoint_review.npz",
+      "sha256": "1c97cb7aee93bc9b34f327d29fe80e79c2086fd01482e3af0777981cd1507abd"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish.npz",
+      "sha256": "535582294bb3f000593c9d4f6225dd5c08f60f7cac313d439ccdb1fc6942a013"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_recipe.json",
+      "sha256": "490366a147a62eb28d4f4c9464144933f454252cf3a6b2caa9a631e4c8d7695b"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_replayed.json",
+      "sha256": "182c8f0f836a1b4ac3c2b138412374bd50c6a402e11fc628cfa4ba4b5bb214bd"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_x400.json",
+      "sha256": "bf9ce4c803982273e4a5c358fac57ee437ecd9c31dae1197bc9f52e5179b727b"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_arms400.json",
+      "sha256": "5461f10ecff1ccdd87106ec0fc6bcba76f74f39657e4fddb7c96773bba392811"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_digits400.json",
+      "sha256": "55492880e397bb8c6f2e0b4e840c6f97ba4f8a37aebccdaee4b9c7fd8ad609c3"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_grasps.csv",
+      "sha256": "9473ff2ae4f176103f6a3dc3c262937793933c54b4fb58fb1199dc76108ecd63"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_skin_audit.npz",
+      "sha256": "5168193f8f6a420ff11a8364f42eb2b09ca6a66c03dfb02e0ccfe870afce8b5b"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_mid_skin_audit.npz",
+      "sha256": "5e22a07f3391a32a5e4abad78960277f19b1e21d4f6bc26f310b46d3c8d3cbda"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_witness.npz",
+      "sha256": "8602d573abc8e0a18751e72d14edb1a47d4868a642f671dc72004754aa4a4d04"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_mid_witness.npz",
+      "sha256": "f38e3ced6d9f30cd3312fb69cd7c7b3230e92779ccb8b33a99e9d80e382a31bc"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_arms.json",
+      "sha256": "9477c5c8156a24940bde736dfb78e24b53e4124895be4211358541148bca98a5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/assembly.json",
+      "sha256": "6826b0940f4ee97f7f76a41cfeb526f8515f24a6b9f7b06cd8f204604e6dc561"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/subject.npz",
+      "sha256": "508c8cb1d3128c66b8347360939637d22153a6688b0ce77bf3831a33ed2f0d46"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/assembled.npz",
+      "sha256": "f45c33bad9fb6c94abd5013c4a7dc760ae26f50a1bbd47b5fe3378594d73646e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/pose_assembled.npz",
+      "sha256": "52cb67637d03a982096cc9670c42b42e1a85a55bb87a7d695ebdfeca83e4985e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/support_open.npz",
+      "sha256": "f567000025f864deb092491cd797869fc06323f54a6979d4a7ce104e0dd56b8b"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/flip.npz",
+      "sha256": "933edebb989aa2758ba83e07accbe267abf3e6325c2d0bf82366b4f805b77689"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/registered/arms_reread.json",
+      "sha256": "cc8de730e2667b084038dcf15fc827d5d9099b85cfec7a553e3c7f4df26acad1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/registered/free_boot_marks.json",
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/registered/rim_marks.json",
+      "sha256": "37156a1e59de6122ab1ccc3050d01e57cdc0ed4646c9d7b5069814720bf35e7e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/registered/screen.npz",
+      "sha256": "f8260c5ad59f12651b82e544ea23039562d9fb20965fa62a01ff8cf155587885"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/registered/search.npz",
+      "sha256": "6c2c80fb81f6cd86e7ae4809dad4945c1dfb1f96afcdfbed0c43ee3db4dc6250"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/registered/source_marks.json",
+      "sha256": "f691b49d8b17fe0ada8991c5ef4a62cf2bb041c85e1d8bb334274e4b6e04b914"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/obs/registered/web.npz",
+      "sha256": "7917e3eb85b08113a75be3aa04fa5b910c94d53bedef8ecd6ef0f983140385c6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/land_assigned.json",
+      "sha256": "adae3d3a2984636afe3c515f6be2e26179071a7ea7f6d836485c5d3d35822f84"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/underside_score.npz",
+      "sha256": "5590110b4e802a6c123141243ae55fe3339645141b5ecdf3ecd6dd4dd92a40ca"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/clear_s.npz",
+      "sha256": "187da44e66e6cc7235ca0360ab6e577a705040280afe06f9bd9d837d64d48698"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/line.npz",
+      "sha256": "0398de58248f99de5c3867d53815c96fdec047eae93fe55fe73473160b8067be"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/line_detail.json",
+      "sha256": "883dec7653c06f0e038d63c7e50beb748cdf68cafdca4c854579cb5a4e33c8a8"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/line_changes.npz",
+      "sha256": "3bdc78bd26adbd401b43c3e2eaf0727ca61bd7c0b6c06654e6dd6783bfc1f57a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/bound3.npz",
+      "sha256": "10d77ca83254d4f1492348f3aaf9f8733755647d340b84f16c5f9a4bf8138fa0"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/bound3_contacts.json",
+      "sha256": "c85462138bbdbcaf220302227b9838dbd77e491d826c25660de4de38b121b338"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/bound3_changes.npz",
+      "sha256": "7753992ee71bc870bddc3bd330edc4ca8d7e1f6b7b1901d3eff3706a6f08a281"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/yaw3.npz",
+      "sha256": "1a391493a5984a86461608ff4338578e5d7e7b2898389eab94c10b7fd9047043"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/yaw3_delta.npz",
+      "sha256": "063931e7fbe0cce3b01c5cce78236b2ee8b676d6c9948ed424a1de0c11dbe2b7"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/yaw3_planes.json",
+      "sha256": "958ff9739761a1747956ac6c2d3c538426e07e840e5a4edeef1761f9af3312c9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/fingers3.npz",
+      "sha256": "308e83d1d7c602e5fd612b94b98263589fc77bc07961d0b1c1ff9cc156fd3cfc"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/fingers3_curves.npz",
+      "sha256": "4625fafcbdeee6482703f3c315f5b9c960eeb23cdeec451c7bde079007112692"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/fingers3_transfer.json",
+      "sha256": "6c670dcf3a1f8b440d43ef7ebc71175e3b3ad0c081089722bfe5e27c24d8e3f7"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/polish_touch.json",
+      "sha256": "3a45b1b222b8149e60249f0a3d0a425643843db010a20594ae2bf9c2f8c34d5e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/shape3_relief.json",
+      "sha256": "e1200602ae89ba0654751f4220e8ed20175cc97ed7d904ea926c2d0f2560b359"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/kanazawa_sumika_sp/body/trajectory_v1/shape3_relief.npz",
+      "sha256": "55a7b9f032b268b1a4ab71b1a3688a96fea00415b3ea776753e37c085f2bd50f"
+    }
+  ],
+  "solver": {
+    "module": "calibration.program_tracking.body_tracking.exposure_programme_refinement",
+    "entry": "ExposurePass.replay_solution",
+    "binding": "body_actions_v1.json",
+    "recipe": "polish_recipe.json",
+    "parent": "clear_s.npz",
+    "replayed_sha256": "535582294bb3f000593c9d4f6225dd5c08f60f7cac313d439ccdb1fc6942a013",
+    "bound_sha256": "4fcfa998c4b9d7e42fcf1d94b9d8766f8a39f5dee312f0f83f0aeef253a9e697",
+    "stages": [
+      "detail",
+      "contacts",
+      "separate",
+      "transfer",
+      "relief"
+    ],
+    "finalize": "ExposurePass.bind_review",
+    "unchanged_motion_fields": 93,
+    "observations": "All native integer PTS. Use exposure ownership and hand and boot revisions in the solution. The 25 Hz motion axis accounts for the camera offsets. No target distance."
+  }
+}

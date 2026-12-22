@@ -1,0 +1,81 @@
+{
+  "schema": "rinkspace.trajectory_working.v1",
+  "event_id": "chongqing_gpf_2026",
+  "programme_id": "okada_mei_sp",
+  "skater": "Mei OKADA",
+  "status": "working",
+  "camera": "camera_v1.json",
+  "camera_sha256": "f16f7fd92f0cf43d6bbd418847c1298e938bc6f268c493aa2ec70598cc7b56ca",
+  "events": "trajectory_events_v1.json",
+  "events_sha256": "177f9be23402f5fa47c94a3e704fb4950f9d3f89deb9683fe28b1d2504504ec7",
+  "data_relative": "events/chongqing_gpf_2026/programmes/okada_mei_sp",
+  "sha256": {
+    "body/trajectory_v1.npz": "2c089f88ff0aa86372abd58b715d9065f325591e80c835faaa4452410a542fd3",
+    "body/trajectory_start_v1.npz": "832c29eb3eaddc371470d5ada7621cd84a69dd723d3da3925b9823354737f97d",
+    "body/obs/trajectory_input_v1.npz": "119515e8e49efb5e14d526b9f36a30acec029b54fd9c0c36807304d4e1f481bc",
+    "body/trajectory_support_v1.npz": "503f5578fa5085007ed3a808877b80039849adf52951a86133752151fd58eae3",
+    "comparison/analysis.json": "33dfdddf24f18fc8ea40aaa7da961b115eeba59820f22fb191186d11e8199619",
+    "comparison/comparison.json": "99473b54fb8813bc5a325f8378cbd0779efd5f268ca9953f61c5e675c1ad4cc2",
+    "comparison/Okada_SP.html": "48aabc854c23964f448e347a47fde27a95fa732001055651024f04288cfcd3dc",
+    "comparison/chongqing50ms.csv": "15e149d8072b8ff99be0c8e56db38e69f0ac3f775e12b634936a5535fc452c3d",
+    "comparison/ankara50.csv": "1238208885f4a94147aa3db794a17e2d32d0eca4a8b09f1d380ffb7e321af4fa",
+    "comparison/qa.json": "daa1e8f5fd21178403d6db67770c354ccc95b4940487142e06677d2b8a7a7772"
+  },
+  "videos": {
+    "Okada_compare": {
+      "name": "Okada_compare.mp4",
+      "sha256": "378186f685fafc49a679975e5505c4db210edf11243a7acf0a4ad5ea164fa076",
+      "decoded": 5047,
+      "source_pts_mismatch": 0,
+      "audio_lag_ms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "comparison_right_MAE_160x90": [
+        1.6366,
+        1.8523,
+        2.0184,
+        2.1394
+      ]
+    },
+    "Okada_CQ_grid": {
+      "name": "Okada_CQ_grid.mp4",
+      "sha256": "36bfd2507d63e05e89bcbfdc234bcddbc44f8f7b86ea2a85af9509720342ecaf",
+      "decoded": 5047,
+      "source_pts_mismatch": 0,
+      "audio_lag_ms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "comparison_right_MAE_160x90": null
+    }
+  },
+  "subject_rig_from": "events/ankara_2026/programmes/okada_mei_sp/body_provisional_final_1217b.npz",
+  "subject_sha256": "25c5cd00ff7c2859ee923a7c9477cf91af4e8202ff72c05fb1893093218e5030",
+  "estimates": {
+    "ankara50": {
+      "active_m": 540.7408691334964,
+      "total_m": 553.1871846076882,
+      "edge_s": 130.61999999999998,
+      "mean_kmh": 14.9,
+      "active_s": 130.72,
+      "spin_s": 32.76,
+      "stationary_s": 3.08,
+      "n": 8329
+    },
+    "chongqing50ms": {
+      "active_m": 545.2540944892797,
+      "total_m": 555.8075829504814,
+      "edge_s": 130.68000000000075,
+      "mean_kmh": 15.02,
+      "active_s": 130.84,
+      "spin_s": 33.96,
+      "stationary_s": 3.4,
+      "n": 4206
+    }
+  }
+}

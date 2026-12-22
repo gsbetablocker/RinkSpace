@@ -1,0 +1,36 @@
+{
+  "schema": "rinkspace.frozen_exposure_camera.v1",
+  "status": "frozen",
+  "registration": "camera_v3.json",
+  "registration_sha256": "dc78d5950c3075dd6f8e5b554709cb9ef2c764d12cfd385e4c9b4b961a7eb8b5",
+  "timeline": "camera_v3.npz",
+  "sha256": "a517040b0d9405e7dece10d10a77c9c50701853ba082c074436d21ef03ce02f2",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "motion_clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S138": 0,
+      "S139": 0,
+      "S140": 0,
+      "S141": 50,
+      "S142": 0,
+      "S143": 0,
+      "S144": 0,
+      "S145": 0
+    },
+    "state_count": 4206,
+    "shot_exposures": 4206,
+    "within_shot_intervals": 4198,
+    "definition": "Action ns = (40 * motion_tick - delay_ms) * 1000000. Use sorted states for physics and integer source PTS for playback.",
+    "axis": "camera/grid3/exposures.csv",
+    "midpoints": "camera/grid3/midpoints.csv"
+  },
+  "basis": "../../scene/frozen_v4.json",
+  "basis_sha256": "26b348ad41100bb7ee50a1fd850c8c8856c7ed1fba46199c8334fda5985d579e",
+  "controls": "controls_v3.json",
+  "controls_sha256": "0608b550e334db37ee532bddf7975049dcb151bcad346729ef9c2786f5661141"
+}

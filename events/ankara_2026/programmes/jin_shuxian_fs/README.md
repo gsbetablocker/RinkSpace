@@ -2,7 +2,9 @@
 
 自由滑第 2 名，126.39 分，第 37 位出场。[ISU 单项成绩](https://results.isu.org/results/season2627/jgptur2026/SEG004.htm) · [Skating ISU 单节目](https://www.youtube.com/watch?v=PVXWd7nLt8Q) · [官方全场回放](https://www.youtube.com/watch?v=Rd66CneD9io)
 
-表演范围为单节目 **00:31.520–04:16.760**，对应全场 **05:43:54.400–05:47:39.717**。共 16 镜、11,263 个 50 fps 原片显示帧，用户已于 2026-12-17 确认全部机位。
+表演范围为单节目 **00:31.520–04:16.760**，对应全场 **05:43:54.400–05:47:39.717**。共 16 镜、11,263 个 50 fps 原片显示帧，原片 PTS 为 403456–3286528，时基 1/12800 秒，步长 256。用户已于 2026-12-17 确认全部机位。
+
+**相机参数暂定最终版**　2026-12-20 用户指定 `refine06`。后续人体与鞋刀拟合使用[相机登记](provisional_final_1220.json)和[冻结参数包](camera_refine06.npz)，覆盖全部 S01–S16。历史对照包 [frozen_native02.json](frozen_native02.json) 与 [camera_native02.npz](camera_native02.npz) 保留不变。
 
 配乐渐入，按起势前的 00:31.520 收入首镜。停表后选手保持跪姿，取 04:16.760 为收手前的末帧。
 
@@ -38,3 +40,18 @@
 两路视频分别使用 1/12800 秒和 1/15360 秒时基。11,202 / 11,263 个单节目帧通过双向最近画面检验，其余 61 帧的最佳匹配仍在同一镜头内。
 
 [本地单节目原片（含原声）](<D:/CodexData/RinkSpace_Data/events/ankara_2026/media/originals/PVXWd7nLt8Q.av.mp4>) · [两路切点前后帧](<D:/CodexData/RinkSpace_Data/events/ankara_2026/qa/women_fs_1205/PVXWd7nLt8Q/cuts_both.jpg>) · [逐帧对应表](<D:/CodexData/RinkSpace_Data/events/ankara_2026/qa/women_fs_1205/PVXWd7nLt8Q/frame_correspondence.csv>) · [整数 PTS 和机位依据](rebuild_scope.json)
+
+## S01–S16 相机参数暂定最终版（2026-12-20）
+
+本版来自 `review_1217_b/motion_recovery/refine06`，在冻结场地 `lane4_side_1118` 与零留出条件下重标定 `main`、`end`、`secondary` 三台共享物理机位的卷帘读出与二次变焦径向畸变，并联合全片原帧补测约束重算连续摇移、俯仰与变焦。
+
+数据盘 `events/ankara_2026/programmes/jin_shuxian_fs/review_1217_b/motion_recovery/refine06/` 下保留以下复核文件。
+
+- 全片回投，原片 00:31.520–04:16.760 · `review/projection.mp4`
+- 原始导出 · `export/camera.npz`
+- 汇总记录 · `summary.json`
+- 逐镜指标 · `metrics.csv`
+
+- 全片 3,261,854 条几何观测（含近端围挡上沿、长边副机位右球门线、近墙 `Lane1` 下长边 `ice.lane1:edge2` 及长焦特写广告二维笔画补测 246,984 点）全部进入拟合，3,084,580 点残差 `< 4 px`；S06 全段 190 帧 `ice.lane1:edge2`（4,736 点）中位残差 `1.90 px`（`01:44.960` 处 `2.90 px`），S16 全镜 91 帧 `board.top` 中位残差 `0.98 px`、`Ad26`（4,126 点）中位残差 `2.84 px`。
+- 全片静态冰面等效误差 `equivalent_mm` 中位数 `10.29 mm`（`P95 = 54.44 mm`）；11,247 个镜内相邻曝光间隔的背景位移角度残差 `angular_px` 中位数 `0.253 px`（`P95 = 0.601 px`），跨两帧角度残差 `two_angular_px` 中位数 `0.307 px`（`P95 = 0.770 px`），触冰点局部帧间位移 `local_mm` 中位数 `1.72 mm`（`P95 = 8.36 mm`）。
+- 参数包 SHA-256 为 `c84ab26993b597d392f492fd41d32a1113d4ae457c488b991fc9964e8309efd2`。

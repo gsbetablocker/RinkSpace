@@ -1,0 +1,228 @@
+{
+  "schema": "rinkspace.rink_observations.v1",
+  "source": {
+    "video_id": "Ts3DB67xTaQ",
+    "stream": "f616",
+    "sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+    "time_base": [
+      1,
+      1000
+    ],
+    "size": [
+      1920,
+      1080
+    ],
+    "uv": "native, first pixel centre (0,0), +u right, +v down",
+    "crop": null,
+    "resize": null,
+    "frame_zero": 0
+  },
+  "data_relative": "events/chongqing_gpf_2026/qa/jw_sp_map",
+  "sha256": {
+    "map_inputs.npz": "c14af300cfc22e3b278c4b9da071963488a93bf0b10973001d445b577213d175",
+    "map.npz": "311ef3fe9ccf57265ed1a8f26720e76717cfc6aa43c1c466f708a772e22910f2",
+    "support.npz": "c804e534768809b18a5dcfec6a2585d42df9a042d3948f04081d73ed8ffbc0ae",
+    "ice_fine.csv": "e857b3dc33c9bd5cc7df9aaccc937d4bacb3886da25be303b8bc892e2eda0f14",
+    "outside_print.csv": "b8cb8eebdc21f5e64502a82285bede0eebe61e5d27d9fac74402e58da681cfb0",
+    "excluded.csv": "77c09ce1ccb95f31e5a492005fd66ee94ae529a01e0499a6e094613204146e24",
+    "edge_errors.csv": "ae7926387f4cd9137e5a01d2dcaee99ff5412c8c9bd8b5b2b0f1e10d18671a30",
+    "ice_errors.csv": "2775233634a6778f6287fed923b172a54419a7a41f13aca194fbb82e3b00f20c",
+    "projection.json": "86fa47adbe29826832111554cebe699b6816d74e1e95a32b4847996efb29e11f",
+    "boards/map_segments.csv": "91c0c2634541ae540475f5e1733bd926066a3be7f1828bd9329470f76c29637e",
+    "boards/map_alignment.csv": "981081c52fb237c485b167345204abb0e0565b87441f1c0194dff575885c08ac",
+    "ice_map/contours.json": "23f2dd0ebc65adead72767539c286be7280de66d5db81a000f80c390a3c3a844",
+    "sideline/fit.npz": "1142d98a64abb1dac8761a3d810b6fec89c9ec3122f4c78e10598913f9fe015c",
+    "sideline/ends.npz": "ee69721d01a6a6c2dc4c8eabe489e9d1fa831ee0f87d1877c0d2852c7a923974",
+    "sideline/846000.npz": "0c24e1ba4002ee9b54767232d528863410a76937b286f155067519bb844d677c",
+    "sideline/V61.npz": "b125216286a433610f9f8184b331f0727749c0c2e58e8a25b59684023f18cf05",
+    "sideline/detail_h.npz": "713408ae94904bd2205d9c4c82df43f68aef0cdcad675c46506c72ed2ab3d82d",
+    "sideline/detail_pairs.csv": "7e31dd1702b3ce049f1c5fecbbfbfd27e0af07a1bed42a9c257be9d77cb6622c",
+    "coverage/segments.csv": "1e24d3a5185f1fe3017efc66b5f31fe8d29cf16a902d093ef76e616150a960fb",
+    "usage.csv": "4880deef26abb48efbf487d46d67921388ee037c3ad642b1f2f5e83c41ac99a4",
+    "summary.json": "16c3eb940cd9bfe2b5f5a7c2d50d6afa16a02873d5b4cf2c48909bba6b9c105f",
+    "ablation.csv": "37d5de8cfa92f28cf6f998026372fcb602d1414fef5c96ccb91c290a4873363f",
+    "old_marks.csv": "abd6575ce036dd292bfc58d197b67b36cc5488179fe35cb33be6f1e80fdc9ebc"
+  },
+  "inputs": "map_inputs.npz",
+  "solver": "rinkspace rink-bundle",
+  "rim": {
+    "count": 12803,
+    "measure": "oriented normal, sliding contour",
+    "allow": [
+      "blue_foot",
+      "lit_top",
+      "back_top"
+    ],
+    "kind": [
+      0,
+      1,
+      2
+    ],
+    "group": "edge_errors.csv group",
+    "evidence": "edges/<pts>.npz",
+    "indices": "pts_i selects source time for each uv_i in pose i"
+  },
+  "ink": {
+    "count": 25014,
+    "measure": "stationary ice texture patch centre, bidirectional NCC in rectification, native UV pair",
+    "group": "same pair and overlapping patch correlated; same PTS and fixed aliases correlated",
+    "indices": "tie_pts and tie_region align with ties",
+    "exclude": "manual audit plus maximum distance 0.20 m to optical print support in preliminary atlas"
+  },
+  "ingest": {
+    "shared_reference": [
+      0,
+      380000,
+      779000,
+      3358000,
+      3378000
+    ],
+    "representative": 380000,
+    "usage": "usage.csv",
+    "auxiliary": "projection.json and sideline/detail.csv; separate pose and planar checks",
+    "repeated_content": "coverage/reuse.csv"
+  },
+  "primary_metrics": {
+    "all": {
+      "n": 25014,
+      "pairs": 107,
+      "xy_gap_mm": {
+        "median": 11.475267395760879,
+        "p95": 47.43577961861334,
+        "max": 249.85170754802138
+      },
+      "forward_px": {
+        "median": 0.33729955051588045,
+        "p95": 1.4186330610993483,
+        "max": 13.637868048167674
+      },
+      "reverse_px": {
+        "median": 0.30455855150136446,
+        "p95": 1.3104585750561033,
+        "max": 8.839709035538068
+      },
+      "pooled_px": {
+        "median": 0.3189786776656963,
+        "p95": 1.3674967220847112,
+        "max": 13.637868048167674
+      },
+      "symmetric_px": {
+        "median": 0.18214870898715502,
+        "p95": 0.6987395283660944,
+        "max": 4.312028522863388
+      },
+      "width_shift_mm": {
+        "median": 71.52646906027664,
+        "p95": 130.57851626122527,
+        "max": 146.63769956814377
+      }
+    },
+    "central": {
+      "n": 17762,
+      "pairs": 95,
+      "xy_gap_mm": {
+        "median": 9.100442103125888,
+        "p95": 28.230696924882093,
+        "max": 99.6014665701394
+      },
+      "forward_px": {
+        "median": 0.2979328951621246,
+        "p95": 1.2097407573449637,
+        "max": 4.727010121598284
+      },
+      "reverse_px": {
+        "median": 0.26532349135412703,
+        "p95": 1.0627961931239052,
+        "max": 5.1636102250845575
+      },
+      "pooled_px": {
+        "median": 0.2811189780550931,
+        "p95": 1.1488090309400059,
+        "max": 5.1636102250845575
+      },
+      "symmetric_px": {
+        "median": 0.16214666553471682,
+        "p95": 0.5586201001270031,
+        "max": 2.7482236759266265
+      },
+      "width_shift_mm": {
+        "median": 89.11510776451306,
+        "p95": 133.13637782640816,
+        "max": 146.63769956814377
+      }
+    },
+    "left": {
+      "n": 6671,
+      "pairs": 95,
+      "xy_gap_mm": {
+        "median": 23.654407864408604,
+        "p95": 73.18301113087374,
+        "max": 249.85170754802138
+      },
+      "forward_px": {
+        "median": 0.43332667756816434,
+        "p95": 1.7340220944787306,
+        "max": 7.572587436728872
+      },
+      "reverse_px": {
+        "median": 0.41976206235538766,
+        "p95": 1.6175538783072128,
+        "max": 8.839709035538068
+      },
+      "pooled_px": {
+        "median": 0.42630399688738563,
+        "p95": 1.6596782847513099,
+        "max": 8.839709035538068
+      },
+      "symmetric_px": {
+        "median": 0.2457065370091429,
+        "p95": 0.8648717764738509,
+        "max": 3.918142686639727
+      },
+      "width_shift_mm": {
+        "median": 32.0066985592961,
+        "p95": 61.09153453218285,
+        "max": 70.78514037341704
+      }
+    },
+    "right": {
+      "n": 581,
+      "pairs": 18,
+      "xy_gap_mm": {
+        "median": 17.88055406884011,
+        "p95": 48.35267309055603,
+        "max": 140.6275942474571
+      },
+      "forward_px": {
+        "median": 0.826526699562741,
+        "p95": 3.357382341450983,
+        "max": 13.637868048167674
+      },
+      "reverse_px": {
+        "median": 0.7674638817505628,
+        "p95": 2.1139126846254612,
+        "max": 6.8717922808715315
+      },
+      "pooled_px": {
+        "median": 0.7888062435367422,
+        "p95": 2.9161295376288905,
+        "max": 13.637868048167674
+      },
+      "symmetric_px": {
+        "median": 0.454006593150427,
+        "p95": 1.3273549599999386,
+        "max": 4.312028522863388
+      },
+      "width_shift_mm": {
+        "median": 55.34821368288354,
+        "p95": 67.53501193790514,
+        "max": 77.22610945233599
+      }
+    },
+    "edges": {
+      "median": 0.15693460114868993,
+      "p95": 0.6173910538316038,
+      "max": 3.9734156383770833
+    }
+  }
+}

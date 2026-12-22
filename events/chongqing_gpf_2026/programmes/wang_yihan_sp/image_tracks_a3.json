@@ -1,0 +1,108 @@
+{
+  "schema": "rinkspace.exposure_image_tracks.v1",
+  "event_id": "chongqing_gpf_2026",
+  "programme_id": "wang_yihan_sp",
+  "source": "events/chongqing_gpf_2026/media/originals/ISU_Junior_Women_SP_Ts3DB67xTaQ_HLS.f616.mp4",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "camera": "frozen_camera_v1.json",
+  "camera_sha256": "46d44fff8b31f5ea9d7865acdc9417566ade9c1924b8339c2ae730aa5ed5265f",
+  "camera_binding_sha256": "80d6e6019e36e96bac2317224a26ccc4c5226c3888b9c5da06873e9da358519b",
+  "time_base": [
+    1,
+    1000
+  ],
+  "frame_range": [
+    46165,
+    51218
+  ],
+  "pts_range": [
+    1538833,
+    1707267
+  ],
+  "presentations": 5054,
+  "exposures": 4212,
+  "motion_states": 4208,
+  "motion_rate": [
+    25,
+    1
+  ],
+  "delay_ms": {
+    "S082": 0,
+    "S083": 0,
+    "S084": 0,
+    "S085": 80,
+    "S086": 0,
+    "S087": 0,
+    "S088": 80
+  },
+  "coordinates": "original pixel xy, athlete L then R, blade tail to front when ordered, undirected segment otherwise",
+  "stage": "A3",
+  "status": "lower_body_contact_review",
+  "holdout": 0,
+  "use_fitted_3d": false,
+  "baseline": {
+    "path": "image_tracks_a2.json",
+    "sha256": "45873b12f21cf23793d5f234e56e708c9ecfebc78ac72b86e5a69ac580f86024"
+  },
+  "plan": {
+    "path": "contact_review.json",
+    "sha256": "ff266e983d3367d6078124f60372a30556a285a60bb06c1c0023253d14fec845"
+  },
+  "module": "ce7705f9e673a8c251b1f52b7dcf8eaab198483f158fab1b1232bc920de45697",
+  "profiles": "cd4cffdf9707ba3a6ed77423883cf04daaaf704d7a8d4d28cfde0835618b1326",
+  "detector": "9c079fd1f48e206c464b3d1a3692a609099800e25f38357ea07cf64673913ae6",
+  "data_relative": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/image_tracks_a3",
+  "file": "tracks.npz",
+  "sha256": "26048dc0142419c815b87ce45293d1dd81c243f630778903a33f6df7642b31d6",
+  "review_relative": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/review/image_tracks_a3",
+  "audit": {
+    "views": 4212,
+    "states": 4208,
+    "simultaneous": 4,
+    "orders": {
+      "1": 379,
+      "2": 15,
+      "3": 7
+    },
+    "retired_points": 10,
+    "partial_runner": 2,
+    "load": {
+      "?": 203,
+      "L": 1599,
+      "R": 2060,
+      "both": 221,
+      "none": 125
+    },
+    "unknown_load": 203,
+    "uncertain_second": 1001,
+    "manual": 513,
+    "flight": 60,
+    "flight_bounds": 12,
+    "grip": 354,
+    "knee": 65,
+    "recovered_joint": [
+      1,
+      2,
+      40,
+      29
+    ],
+    "scanlines": 68,
+    "alert": 313,
+    "profile_checks": 4588,
+    "changes_from_a2": 1481,
+    "runs": 606,
+    "whole_body_solution_used": false
+  },
+  "contact_codes": {
+    "1": "contact",
+    "0": "clear",
+    "-1": "unresolved"
+  },
+  "load_codes": {
+    "L": "left",
+    "R": "right",
+    "both": "two contacts, split unknown",
+    "none": "flight or knee",
+    "?": "undetermined"
+  }
+}

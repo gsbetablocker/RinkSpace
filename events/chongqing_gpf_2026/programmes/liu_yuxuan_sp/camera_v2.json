@@ -1,0 +1,396 @@
+{
+  "schema": "rinkspace.exposure_camera.v1",
+  "event_id": "chongqing_gpf_2026",
+  "programme_id": "liu_yuxuan_sp",
+  "skater": "Yuxuan LIU",
+  "segment": "Junior Women Short Program",
+  "version": "camera_v2",
+  "status": "working",
+  "source": "events/chongqing_gpf_2026/media/originals/ISU_Junior_Women_SP_Ts3DB67xTaQ_HLS.f616.mp4",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "basis": "../../scene/frozen_v4.json",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "time_base": [
+    1,
+    1000
+  ],
+  "start_frame": 35328,
+  "end_frame": 40600,
+  "first_pts": 1177600,
+  "last_pts": 1353333,
+  "timeline": "camera_v2.npz",
+  "sha256": "495c921b9b491191a7b1e20bc2000e6d2444ca2a6afe047e72e94e186d6be559",
+  "frame_count": 5273,
+  "exposure_count": 4394,
+  "layer_rows": 5278,
+  "within_shot_intervals": 5268,
+  "full_shot_layers": true,
+  "holdout": 0,
+  "clock": "frame and pts are original zero-based decode order and integer stream PTS. exposure_frame is the first frame carrying that image phase.",
+  "convention": {
+    "q16": [
+      "Cx",
+      "Cy",
+      "Cz",
+      "rx",
+      "ry",
+      "rz",
+      "fx",
+      "k1",
+      "k2",
+      "cx",
+      "cy",
+      "k3",
+      "p1",
+      "p2",
+      "fy/fx-1",
+      "skew/fx"
+    ],
+    "rotation": "Rodrigues world to camera",
+    "contact_z": 0,
+    "station": "clockwise on contact, starting at (0,width/2)",
+    "print_z": "apparent plane for painted graphics only",
+    "calibration": "Sparse by exposure. Use main and low_transfer for measured anchors only. Local initializers apply to the named shot only. Diagnostic and check poses are excluded from anchors."
+  },
+  "error_px": "Same original per-layer point sets as v1. Additional motion and contour terms reported separately.",
+  "display": "Upright rink lettering. Left is the red curtain end (+X).",
+  "manual": "Opening from the left confirmed by user. Corner position and zoom estimated.",
+  "dissolve_in": {
+    "35539": 0.09587527997300124,
+    "35540": 0.277768181709765,
+    "35541": 0.5673774566414136,
+    "35542": 0.5673774566414136,
+    "35543": 0.870339241452277
+  },
+  "segments": [
+    {
+      "shot": "S054",
+      "view": "左端低位特写",
+      "start": 35328,
+      "end": 35543,
+      "pts_first": 1177600,
+      "pts_last": 1184767,
+      "time_first": "19:37.600",
+      "time_last": "19:44.767",
+      "frames": 216,
+      "shared_repeats": 36,
+      "observations": 11947,
+      "min_points": 9,
+      "fx_px": [
+        40652.98,
+        64801.51
+      ],
+      "c_median_m": [
+        27.9289,
+        12.7214,
+        0.7307
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.93646,
+        1.2635,
+        2.15661
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S054.npz",
+      "sha256": "5e5547ba945c486a74546aa6fa96e022da8434e32bd957fb5f1a3a47ba97f83d"
+    },
+    {
+      "shot": "S055",
+      "view": "长边中央",
+      "start": 35539,
+      "end": 36528,
+      "pts_first": 1184633,
+      "pts_last": 1217600,
+      "time_first": "19:44.633",
+      "time_last": "20:17.600",
+      "frames": 990,
+      "shared_repeats": 165,
+      "observations": 168087,
+      "min_points": 9,
+      "fx_px": [
+        2712.4,
+        13568.71
+      ],
+      "c_median_m": [
+        -0.5416,
+        17.4164,
+        3.1925
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.60042,
+        1.94984,
+        2.54001
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S055.npz",
+      "sha256": "c8c075808cfb579927706365f3f2aeeb6a7ea055262e33985942d905d993db34"
+    },
+    {
+      "shot": "S056",
+      "view": "右端低位",
+      "start": 36529,
+      "end": 36756,
+      "pts_first": 1217633,
+      "pts_last": 1225200,
+      "time_first": "20:17.633",
+      "time_last": "20:25.200",
+      "frames": 228,
+      "shared_repeats": 38,
+      "observations": 87706,
+      "min_points": 282,
+      "fx_px": [
+        4743.1,
+        8378.45
+      ],
+      "c_median_m": [
+        -28.7152,
+        12.535,
+        0.744
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.66174,
+        1.09513,
+        1.26612
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S056.npz",
+      "sha256": "063f4ea3a29650255abc4459059e0fc3892aabf1ceb383140e7c9c3b2c524d3d"
+    },
+    {
+      "shot": "S057",
+      "view": "长边中央",
+      "start": 36757,
+      "end": 37337,
+      "pts_first": 1225233,
+      "pts_last": 1244567,
+      "time_first": "20:25.233",
+      "time_last": "20:44.567",
+      "frames": 581,
+      "shared_repeats": 97,
+      "observations": 191497,
+      "min_points": 45,
+      "fx_px": [
+        4625.78,
+        10827.12
+      ],
+      "c_median_m": [
+        -0.5884,
+        17.33,
+        3.1975
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.82562,
+        1.83046,
+        3.11568
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S057.npz",
+      "sha256": "c3c4d6e92650cd0b0965d03e3eb443fa22acca69abe1ed7a079d626e658504fd"
+    },
+    {
+      "shot": "S058",
+      "view": "移动高位",
+      "start": 37338,
+      "end": 37567,
+      "pts_first": 1244600,
+      "pts_last": 1252233,
+      "time_first": "20:44.600",
+      "time_last": "20:52.233",
+      "frames": 230,
+      "shared_repeats": 38,
+      "observations": 48373,
+      "min_points": 155,
+      "fx_px": [
+        2826.62,
+        2848.61
+      ],
+      "c_median_m": [
+        1.3086,
+        9.6919,
+        7.8293
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.84305,
+        1.03064,
+        1.27021
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S058.npz",
+      "sha256": "e6c8479b7c4c28e8b97d7684b0299ed80362a89b7fb0bc255433c491f7dbe343"
+    },
+    {
+      "shot": "S059",
+      "view": "长边中央",
+      "start": 37568,
+      "end": 38074,
+      "pts_first": 1252267,
+      "pts_last": 1269134,
+      "time_first": "20:52.267",
+      "time_last": "21:09.134",
+      "frames": 507,
+      "shared_repeats": 85,
+      "observations": 82094,
+      "min_points": 121,
+      "fx_px": [
+        6120.05,
+        13846.46
+      ],
+      "c_median_m": [
+        -0.7422,
+        17.4552,
+        3.1973
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.29372,
+        0.44162,
+        0.65479
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S059.npz",
+      "sha256": "059ba7f43b4c9b484daa4ee60f74c3f688bce7856cbf6165c0acd8840fa7ff5c"
+    },
+    {
+      "shot": "S060",
+      "view": "左端低位",
+      "start": 38075,
+      "end": 38948,
+      "pts_first": 1269167,
+      "pts_last": 1298267,
+      "time_first": "21:09.167",
+      "time_last": "21:38.267",
+      "frames": 874,
+      "shared_repeats": 145,
+      "observations": 386057,
+      "min_points": 336,
+      "fx_px": [
+        3967.0,
+        11896.38
+      ],
+      "c_median_m": [
+        27.8791,
+        12.8232,
+        0.707
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.42274,
+        0.52042,
+        0.65713
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S060.npz",
+      "sha256": "5102564112b78edb6cf7a2fda8b3b7e33a6cbd7184a54dca9c2670740de92796"
+    },
+    {
+      "shot": "S061",
+      "view": "移动高位",
+      "start": 38949,
+      "end": 39200,
+      "pts_first": 1298300,
+      "pts_last": 1306667,
+      "time_first": "21:38.300",
+      "time_last": "21:46.667",
+      "frames": 252,
+      "shared_repeats": 42,
+      "observations": 85337,
+      "min_points": 226,
+      "fx_px": [
+        1601.58,
+        2797.66
+      ],
+      "c_median_m": [
+        9.2345,
+        12.4274,
+        7.8471
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.20419,
+        0.26719,
+        0.29369
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S061.npz",
+      "sha256": "2258c373c3fbfa07ad4ec7b9c6218666fc5da5b72805246a2a755bd3baff02fa"
+    },
+    {
+      "shot": "S062",
+      "view": "右端低位",
+      "start": 39201,
+      "end": 39469,
+      "pts_first": 1306700,
+      "pts_last": 1315634,
+      "time_first": "21:46.700",
+      "time_last": "21:55.634",
+      "frames": 269,
+      "shared_repeats": 45,
+      "observations": 116791,
+      "min_points": 372,
+      "fx_px": [
+        9280.26,
+        12071.35
+      ],
+      "c_median_m": [
+        -28.4636,
+        12.7706,
+        0.749
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.46968,
+        0.64775,
+        0.87379
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S062.npz",
+      "sha256": "73175d4d4c8455c0feeb16d23251ccba861bc4e9ef61daba440b72f5e9a272c1"
+    },
+    {
+      "shot": "S063",
+      "view": "长边中央",
+      "start": 39470,
+      "end": 40600,
+      "pts_first": 1315667,
+      "pts_last": 1353333,
+      "time_first": "21:55.667",
+      "time_last": "22:33.333",
+      "frames": 1131,
+      "shared_repeats": 189,
+      "observations": 189177,
+      "min_points": 111,
+      "fx_px": [
+        3853.28,
+        8981.37
+      ],
+      "c_median_m": [
+        -0.3945,
+        17.4302,
+        3.192
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.31886,
+        0.42059,
+        0.87484
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/review/drift/v2/S063.npz",
+      "sha256": "eb081a97926a36df588ed835c4a2fffe50c0f21bf87b080fc77766ad25fe785e"
+    }
+  ],
+  "qa_root": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera",
+  "evidence": {
+    "review/drift/v2/exposures.csv": "7d382b6d7ed4024ebd1890fc176e5bb2cb3a339d6b3141b4699f849c14a11f26",
+    "review/drift/v2/segments.csv": "ff9e54fb7c2a0e8ece89434c70d330b1bf99417c2188e3e18ddb2b75816aa610",
+    "review/drift/v2/midpoints.npz": "b57d00b6bfca9053706eeec979886162c6d68935fa28be286de6b0293cd1d19a",
+    "review/drift/v2/midpoints.csv": "152435ce88e102243d3d1008e039a7679d5046c66828f8f276e04cb9daefdd45",
+    "repeat_motion.csv": "bfa49885efa464f454a7548fe822d18c7162d3dc61a34f6319f4121e03d3d2f5",
+    "l/drift/contact.csv": "fafe90946a02ef978da35d9f4e265bff9074364f956f47714603ace49aba1d77",
+    "h2/S054_epipolar.csv": "f77f939354e4a20b3891720cad341198b9cc1d47caa3561c05eeb5fc074bfd76",
+    "review/drift/S055_c_observed.npz": "a47b7de2c137174badcdb093131d6bc9dbc5b0068fc140dfba401f35172e5f11",
+    "review/drift/S057_b_observed.npz": "dd900b2015ab490ffcf4470fbea791ec2efa6cafb17793bf775ae25ce999675a",
+    "review/drift/S063_evidence.npz": "e0c28888a9487dbb223e0487ad3765efc3eb0a66b7a9692fcaee625bae67de2c",
+    "review/long/S059_evidence.npz": "ff4a3bbb53c53bf0b199809ab59aad36f0b1bac69ed398f2dfed7dbf8e4c6240",
+    "review/high/h58.npz": "6a966cffd1001c17e869bc0141119b5e1245e6046ab36c4c9b65d6d38e68b98f",
+    "review/high/h61.npz": "4af46331d6aaa18efd1f1098194a9e0c8a453ee6152acafaaf66409d31afe5a2",
+    "review/drift/flow54.npy": "52e21e8c979e44a6d821d46cebb41cbf90394d7cade75c67fdf7a2936c95975f",
+    "review/drift/flow55.npy": "fec88d21cbff9a91fdd19fd7d213c6e231529bfd4abe15949fb4642227ada8b3",
+    "review/drift/flow56.npy": "9fd040ba72639ee6313b8fe0453794c12d9c2f8f3235c8add39f3aefbccbdb9f",
+    "review/drift/flow57.npy": "e06dc5da9f95b3cdf572899dc15d1f5773ac7adf2b8eab918b8495f4b2b4a305",
+    "review/drift/flow58.npy": "6e8a042b5842c47f218a471c9c170c47459c546f081267643459a9ea1dfa43b1",
+    "review/drift/flow59.npy": "c96802a3e7243dc9c03886fd1f940687aba35dae2c5e1f0c59f8f9d60fc0e94b",
+    "review/drift/flow60.npy": "f1f38a15420283b47a0af61c34f41a5683daf8cea697929f8e03b21e44513491",
+    "review/drift/flow61.npy": "35cc5fa6c7b4fe6d1f7448889be764641d3565514e21b7857a7bc4bc05a06bd2",
+    "review/drift/flow62.npy": "9a7eef856f58c065f2796ceac43869377d43a05db6766b073c21cb9611302804",
+    "review/drift/flow63.npy": "c69d1d407abadcc7539f8a6e36b6c950d103e4b62afb0f5460421f5463f5d332"
+  },
+  "previous": "camera_v1.json",
+  "review_directory": "review/v2",
+  "audit_directory": "review/drift/v2"
+}

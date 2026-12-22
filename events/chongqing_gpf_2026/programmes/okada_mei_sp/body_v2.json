@@ -1,0 +1,133 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "okada_mei_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v3.json",
+  "camera_lock_sha256": "42ec55fa74c9b99011b65d2910ab7cef4161d26610949ce0bd348fe1deb2c090",
+  "camera_sha256": "a517040b0d9405e7dece10d10a77c9c50701853ba082c074436d21ef03ce02f2",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S138": 0,
+      "S139": 0,
+      "S140": 0,
+      "S141": 50,
+      "S142": 0,
+      "S143": 0,
+      "S144": 0,
+      "S145": 0
+    },
+    "state_count": 4206,
+    "shot_exposures": 4206,
+    "within_shot_intervals": 4198,
+    "definition": "Action ns = (40 * motion_tick - delay_ms) * 1000000. Use sorted states for physics and integer source PTS for playback.",
+    "axis": "camera/grid3/exposures.csv",
+    "midpoints": "camera/grid3/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    2273767,
+    2441967
+  ],
+  "layers": 5047,
+  "states": 4206,
+  "frames": 5047,
+  "holdout": 0,
+  "sole_length_m": 0.2268380501216019,
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/body_v2.npz",
+      "sha256": "59dc4b70411fbcd5ecb4c1e3ccb5a9a32f88da3e10c1339110ff4377becd9376"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/body_v2_score.npz",
+      "sha256": "05b864c0a21bed74f4e43f18388760538ae95a98076a62b832633c54b013b1c6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/body_v2_report.json",
+      "sha256": "9d8034919f895013eb2d944d78bf21a5572271c4216e2b42c9daabad71e23409"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/body_v2_traj.npz",
+      "sha256": "a569a07addae43e98c2c99565bf14f8a6b7c8ab69ad15c50d0811a738a38970b"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/input.npz",
+      "sha256": "d39e0798b1f619251b45e8342511491292aeb34e0aca67a19dd1af3a8812c130"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/start.npz",
+      "sha256": "338e91aaebc8254ef6b5bad610850ac4346c0a28e921e349261e643b09ec0c74"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/support.npz",
+      "sha256": "473f1193e611b0421923e82c08428051d8c5de5ae50eb5d41fd30e1d857c18b1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/turns.json",
+      "sha256": "03ecca39cecf93ea12ec2526b329f4263c71687a53b93b92803075773e902bd5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/turns_web.npz",
+      "sha256": "8b7f33aa15abb05680f87bef26da0d7dcc8af52c222896912905fa5913e4360a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/contact_inputs.npz",
+      "sha256": "5f7f5ef5b3e06cd3585a3217ec874fd6189c7970454367086c602f57f77e2aa9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities.json",
+      "sha256": "f799b45849817f34034ce11c8c3630073e44981ada01b87cb21d3ef08e31255d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities_late.json",
+      "sha256": "14e3c3661b1cda210c8356a818f3173d0ef869c868dc12dd18bcf89a8968deb7"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/late_constraints.npz",
+      "sha256": "ff462855918146586462a8a3f4836dd713092370d7db43d67e82a4f6249e4eff"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities_jumps.json",
+      "sha256": "bb6cf0e2619cb498cf5f447b113ea6d9f8b134985b39bb74baa55eb27e0ceb8e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/flight_input.npz",
+      "sha256": "363eb157f8866f56a4e26eb24fe3c6205648c1f8dfa95f956e42a8dc090a2a11"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/flight2_input.npz",
+      "sha256": "d80418c85334b6edd9b84cf336187ab01cc0a1484cd7f9ed7488122a84312297"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/flight_review.json",
+      "sha256": "91c7d1c0b3cc4dc744d6e4aef7e257d25172e74bac37270aa5b61d078a609cb9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/identities_step.json",
+      "sha256": "241ace3484fe9da262e2ef7e06c7b7a1e5c4ee1b7c2cc06c43432dc61ece2dd1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/push_profiles.npz",
+      "sha256": "0dcc67dd0ba45006c7f154a4ac8b3fc83d8a101b57f99ad9c7d096b32f1f05dc"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v2/push_solution.npz",
+      "sha256": "c468b65fe436d22a34af6bfd120107126bc76dfec84d2b4b37a6ab376834b514"
+    }
+  ],
+  "events": "trajectory_events_v2.json",
+  "events_sha256": "a1b192354b7a97ebb1e401cda0d7531c0a6f166be629a70f2120354289b0f926",
+  "subject_parameter_sha256": "25c5cd00ff7c2859ee923a7c9477cf91af4e8202ff72c05fb1893093218e5030",
+  "player": "START_LATEST_3D.cmd"
+}

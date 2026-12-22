@@ -1,0 +1,380 @@
+{
+  "schema": "rinkspace.exposure_camera.v1",
+  "event_id": "chongqing_gpf_2026",
+  "programme_id": "liu_yuxuan_sp",
+  "skater": "Yuxuan LIU",
+  "segment": "Junior Women Short Program",
+  "version": "camera_v1",
+  "status": "working",
+  "source": "events/chongqing_gpf_2026/media/originals/ISU_Junior_Women_SP_Ts3DB67xTaQ_HLS.f616.mp4",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "basis": "../../scene/frozen_v4.json",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "time_base": [
+    1,
+    1000
+  ],
+  "start_frame": 35328,
+  "end_frame": 40600,
+  "first_pts": 1177600,
+  "last_pts": 1353333,
+  "timeline": "camera_v1.npz",
+  "sha256": "81c63eb17b46c363a82b6b02e5b152a9595039940c0529a355fd80da8032b203",
+  "frame_count": 5273,
+  "exposure_count": 4394,
+  "layer_rows": 5278,
+  "within_shot_intervals": 5268,
+  "full_shot_layers": true,
+  "holdout": 0,
+  "clock": "frame and pts are original zero-based decode order and integer stream PTS. exposure_frame is the first frame carrying that image phase.",
+  "convention": {
+    "q16": [
+      "Cx",
+      "Cy",
+      "Cz",
+      "rx",
+      "ry",
+      "rz",
+      "fx",
+      "k1",
+      "k2",
+      "cx",
+      "cy",
+      "k3",
+      "p1",
+      "p2",
+      "fy/fx-1",
+      "skew/fx"
+    ],
+    "rotation": "Rodrigues world to camera",
+    "contact_z": 0,
+    "station": "clockwise on contact, starting at (0,width/2)",
+    "print_z": "apparent plane for painted graphics only",
+    "calibration": "Sparse by exposure. Use main and low_transfer for measured anchors only. Local initializers apply to the named shot only. Diagnostic and check poses are excluded from anchors."
+  },
+  "error_px": "Median image observation residual per layer. Supports differ across shots.",
+  "display": "Upright rink lettering. Left is the red curtain end (+X).",
+  "manual": "Opening from the left confirmed by user. Corner position and zoom estimated.",
+  "dissolve_in": {
+    "35539": 0.09587527997300124,
+    "35540": 0.277768181709765,
+    "35541": 0.5673774566414136,
+    "35542": 0.5673774566414136,
+    "35543": 0.870339241452277
+  },
+  "segments": [
+    {
+      "shot": "S054",
+      "view": "左端低位特写",
+      "start": 35328,
+      "end": 35543,
+      "pts_first": 1177600,
+      "pts_last": 1184767,
+      "time_first": "19:37.600",
+      "time_last": "19:44.767",
+      "frames": 216,
+      "shared_repeats": 36,
+      "observations": 11947,
+      "min_points": 9,
+      "fx_px": [
+        40652.98,
+        64801.51
+      ],
+      "c_median_m": [
+        27.9289,
+        12.7214,
+        0.7307
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.93646,
+        1.2635,
+        2.15661
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/h2/S054_full.npz",
+      "sha256": "5e5547ba945c486a74546aa6fa96e022da8434e32bd957fb5f1a3a47ba97f83d"
+    },
+    {
+      "shot": "S055",
+      "view": "长边中央",
+      "start": 35539,
+      "end": 36528,
+      "pts_first": 1184633,
+      "pts_last": 1217600,
+      "time_first": "19:44.633",
+      "time_last": "20:17.600",
+      "frames": 990,
+      "shared_repeats": 165,
+      "observations": 168087,
+      "min_points": 9,
+      "fx_px": [
+        2703.95,
+        13576.32
+      ],
+      "c_median_m": [
+        -0.5329,
+        17.4193,
+        3.1923
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.54701,
+        1.92991,
+        3.43276
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/h1/S055.npz",
+      "sha256": "c89fb527b6f58e6c6352ab00800afd5a99aa6d9df07619a98a0ba599e4675d53"
+    },
+    {
+      "shot": "S056",
+      "view": "右端低位",
+      "start": 36529,
+      "end": 36756,
+      "pts_first": 1217633,
+      "pts_last": 1225200,
+      "time_first": "20:17.633",
+      "time_last": "20:25.200",
+      "frames": 228,
+      "shared_repeats": 38,
+      "observations": 87706,
+      "min_points": 282,
+      "fx_px": [
+        4727.28,
+        8381.24
+      ],
+      "c_median_m": [
+        -28.7145,
+        12.5353,
+        0.749
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.74244,
+        1.36858,
+        1.61142
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/l/S056.npz",
+      "sha256": "91d8a1222ef30ead5c920928e408623d031e9dfcc65c45781b9fe64cec420b54"
+    },
+    {
+      "shot": "S057",
+      "view": "长边中央",
+      "start": 36757,
+      "end": 37337,
+      "pts_first": 1225233,
+      "pts_last": 1244567,
+      "time_first": "20:25.233",
+      "time_last": "20:44.567",
+      "frames": 581,
+      "shared_repeats": 97,
+      "observations": 191497,
+      "min_points": 45,
+      "fx_px": [
+        4615.09,
+        10844.42
+      ],
+      "c_median_m": [
+        -0.5886,
+        17.3195,
+        3.1973
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.83831,
+        1.90838,
+        3.16994
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/h1/S057.npz",
+      "sha256": "8626781cfee46ceedee03571ed278045c63c533bb492ba51d6e196ee7946c411"
+    },
+    {
+      "shot": "S058",
+      "view": "移动高位",
+      "start": 37338,
+      "end": 37567,
+      "pts_first": 1244600,
+      "pts_last": 1252233,
+      "time_first": "20:44.600",
+      "time_last": "20:52.233",
+      "frames": 230,
+      "shared_repeats": 38,
+      "observations": 48373,
+      "min_points": 155,
+      "fx_px": [
+        2826.6,
+        2848.91
+      ],
+      "c_median_m": [
+        1.3083,
+        9.6921,
+        7.8299
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.84205,
+        1.02988,
+        1.26931
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/v/S058.npz",
+      "sha256": "23fabcfedd53e14f8e62424b1d59401c62d03345601a5f544da2c537faa443c7"
+    },
+    {
+      "shot": "S059",
+      "view": "长边中央",
+      "start": 37568,
+      "end": 38074,
+      "pts_first": 1252267,
+      "pts_last": 1269134,
+      "time_first": "20:52.267",
+      "time_last": "21:09.134",
+      "frames": 507,
+      "shared_repeats": 85,
+      "observations": 82094,
+      "min_points": 121,
+      "fx_px": [
+        6115.66,
+        13846.0
+      ],
+      "c_median_m": [
+        -0.774,
+        17.4312,
+        3.1918
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.29127,
+        0.44372,
+        0.92375
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/h2/S059.npz",
+      "sha256": "c254e5bf875766c78af0001931da091388d4b86b06494a5de9ace99b3a2f3cb9"
+    },
+    {
+      "shot": "S060",
+      "view": "左端低位",
+      "start": 38075,
+      "end": 38948,
+      "pts_first": 1269167,
+      "pts_last": 1298267,
+      "time_first": "21:09.167",
+      "time_last": "21:38.267",
+      "frames": 874,
+      "shared_repeats": 145,
+      "observations": 386057,
+      "min_points": 336,
+      "fx_px": [
+        3959.07,
+        11905.83
+      ],
+      "c_median_m": [
+        27.8786,
+        12.824,
+        0.707
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.60022,
+        0.72747,
+        0.79828
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/l/S060.npz",
+      "sha256": "0deab239a7dd9f99d550f6e0c68f418f6d15259edb0f02afe8a03539344162ae"
+    },
+    {
+      "shot": "S061",
+      "view": "移动高位",
+      "start": 38949,
+      "end": 39200,
+      "pts_first": 1298300,
+      "pts_last": 1306667,
+      "time_first": "21:38.300",
+      "time_last": "21:46.667",
+      "frames": 252,
+      "shared_repeats": 42,
+      "observations": 85337,
+      "min_points": 226,
+      "fx_px": [
+        1601.62,
+        2797.61
+      ],
+      "c_median_m": [
+        9.2344,
+        12.4282,
+        7.8473
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.20517,
+        0.26896,
+        0.2942
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/v/S061.npz",
+      "sha256": "e2fc5cfe2593583aab32c518eea4966813db967c1b0fcfc764d278dd46fbe92a"
+    },
+    {
+      "shot": "S062",
+      "view": "右端低位",
+      "start": 39201,
+      "end": 39469,
+      "pts_first": 1306700,
+      "pts_last": 1315634,
+      "time_first": "21:46.700",
+      "time_last": "21:55.634",
+      "frames": 269,
+      "shared_repeats": 45,
+      "observations": 116791,
+      "min_points": 372,
+      "fx_px": [
+        9274.73,
+        12080.51
+      ],
+      "c_median_m": [
+        -28.463,
+        12.7711,
+        0.749
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.62191,
+        0.768,
+        0.85456
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/l/S062.npz",
+      "sha256": "326a08ff2d9909dd0cee0d86052dc2b39ef53c850a645f8414b5764a905cec6b"
+    },
+    {
+      "shot": "S063",
+      "view": "长边中央",
+      "start": 39470,
+      "end": 40600,
+      "pts_first": 1315667,
+      "pts_last": 1353333,
+      "time_first": "21:55.667",
+      "time_last": "22:33.333",
+      "frames": 1131,
+      "shared_repeats": 189,
+      "observations": 189177,
+      "min_points": 111,
+      "fx_px": [
+        3856.04,
+        8984.16
+      ],
+      "c_median_m": [
+        -0.3945,
+        17.4302,
+        3.192
+      ],
+      "frame_median_px_p50_p95_max": [
+        0.31403,
+        0.42215,
+        0.88437
+      ],
+      "artifact": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera/h2/S063.npz",
+      "sha256": "46a81d795b2d6c491ab53f4d0eb7c41759e9818bee2e02ffe22b93a233697fea"
+    }
+  ],
+  "qa_root": "events/chongqing_gpf_2026/programmes/liu_yuxuan_sp/camera",
+  "evidence": {
+    "exposures.csv": "d387ef12bb6f25505f0f781bdcb7d455b769af85517840b6e989a910e1594f6c",
+    "repeat_motion.csv": "bfa49885efa464f454a7548fe822d18c7162d3dc61a34f6319f4121e03d3d2f5",
+    "midpoints.npz": "33a42ec12d3e6e90bb7da152ba6a7e1f77dd07a4a13d681622149fb13d94f944",
+    "l/contact.csv": "2538eca4cff208b3eb758e3917412dee0f8924a65c732235539f9dd469a1f7b1",
+    "l/contact_sensitivity.csv": "28dc100194978e6ce2dddea3decb0e47fe14822509e843e504953d69880ea672",
+    "l/metrics.json": "f42976f0e8964b2fd664665486049e287a45d3dd83510b54fd4edd56d3b336b8",
+    "l/recover.py": "0821931b80c0ba8aaa1c31163c629dd57b776f484136ed56b5334f9bf5383345",
+    "h2/S054_epipolar.csv": "f77f939354e4a20b3891720cad341198b9cc1d47caa3561c05eeb5fc074bfd76",
+    "h1/S055_influence.csv": "5b1fdb7472881a736663a83d63566d77557607c62ef66c905ed3d42804d841c1",
+    "h1/S057_influence.csv": "ef1bcedfdb2189814fe27d21659dcc0bbdb61e4211ec33408da4b714a94077e3"
+  }
+}

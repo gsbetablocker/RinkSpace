@@ -4,12 +4,12 @@
   "designation": {
     "status": "provisional_final",
     "label_zh": "Jessica JURKA 短节目人体轨迹暂定最终版",
-    "designated_on": "2026-12-18",
+    "designated_on": "2026-12-21",
     "authority": "explicit_user_instruction",
-    "scope": "Jessica JURKA 安卡拉站短节目 S01–S12（严格对齐右下角计时器 0:00.000 -> 2:50，原片 00:34.940–03:24.820，PTS 447232..2621696，8,495 帧）全节目人体轨迹及随踝刚体双鞋双刃装配",
-    "version": "dd52a2d9bc46",
-    "run_version": "v4_clearance_1218_p3",
-    "parameter_sha256": "dd52a2d9bc46342d4afa5efa5aa5ff5a5b19ae30ac0ffe791378f3af86820078"
+    "scope": "Jessica JURKA 安卡拉站短节目 S01–S12（严格对齐右下角计时器 0:00.000 -> 2:50，原片 00:34.940–03:24.820，PTS 447232..2621696，8,495 帧）Route-A 局部物理精修人体轨迹及随踝刚体双鞋双刃装配（基于干净 v5_clean_mainline/solver_motion.npz + coupled_local_refiner b1..b4 原画像素锚点精修 + 0.1 ms 刚体防穿模）",
+    "version": "368978a6ada7",
+    "run_version": "v5_routeA_final",
+    "parameter_sha256": "368978a6ada7948a242eedc0dc224d38d6b3f14eb2996e7a5cd53a8bf5c950ee"
   },
   "query": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
   "source": {
@@ -36,12 +36,12 @@
   "trajectory_reference": "com",
   "parameters": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\body_provisional_final_1218.npz",
   "parameter": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\body_provisional_final_1218.npz",
-  "sha256": "dd52a2d9bc46342d4afa5efa5aa5ff5a5b19ae30ac0ffe791378f3af86820078",
-  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\review\\player",
-  "runtime_parameters": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\coupled_motion.npz",
+  "sha256": "368978a6ada7948a242eedc0dc224d38d6b3f14eb2996e7a5cd53a8bf5c950ee",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v5_routeA_final\\review\\player",
+  "runtime_parameters": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v5_routeA_final\\coupled_motion.npz",
   "launcher": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\START_LATEST_3D.cmd",
-  "clean_global_baseline_parameter": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_general_adaptive\\coupled_motion.npz",
-  "clean_global_baseline_sha256": "9d6535725068cdd890dde2b8a645a3d3d43b499721bdf5f6cd40289d1a0db742",
+  "clean_global_baseline_parameter": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v5_routeA_final\\solver_motion.npz",
+  "clean_global_baseline_sha256": "c651929389f50d07b8d9c85ac8c88b770a950ebbf37de31b4adc566dca8e6f89",
   "status": "provisional_final",
   "official": false,
   "withdrawn": false,
@@ -101,48 +101,43 @@
     "geometry": "individual whole-skate assembly with dual edges and cavity"
   },
   "protected_native_exposures_excluded_from_source_fit": 0,
-  "analytics_refinement_spec": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\analytics_refinement_v4.json",
-  "analytics_refinement_spec_sha256": "c47242a6b8458f158fb13fefdc205460bb65d1cd93e63dbcee2ae4aa157f7d74",
   "completed_refinement_batches": [
     {
-      "version": "v4_analytics_refined_1218_p3 (b1..b5)",
-      "motion_sha256": "41bffe077a5f149849afe45eb2a70cd6b3b1df0351da3025dca1247a54604c55",
-      "summary": "在通用耦合基线 v4_general_adaptive（9d6535725068）上完成声明式五批局部精修（analytics_refinement_v4.json）：(1) 严格按转播右下角时钟 0:00.000 -> 2:50 裁剪导出范围（PTS 447232..2621696，34.940–204.820s，8,495 帧）并同步 8 处直播丢帧真实步长；(2) 压实 S01 半身近景开场起滑双靴贴冰（34.94–37.24s，消除画外下肢悬空乱踢）并平滑 S01–S02 展臂与燕式衔接；(3) 解开 S02–S11 全片 18 处短时 2D 左右脚互换与单帧假高踢噪点，消除双脚突然交换；(4) 逐圈贴合 FCSp（燕式→甜甜圈抓刀→补齐直立提刀漏转 2 圈，14.77r、定心中位 5.4 cm）、SSp（恢复 4 字盘腿 pancake 与抱腿团身蹲转浮腿门控，15.34r、定心中位 9.2 cm）及 CCoSp（左燕式→前直立→仰身扭转燕式→解开右足扭身蹲转 9 处半圈左右腿互换→右足后蹲转，15.97r、定心中位 3.1 cm）；(5) 平滑 3T+3T、2A、3Lz 与劈叉跳弹道，释放纯滑行单目双足伪吸附（明确单足支撑 80.3%，有效均速 13.99 km/h，有效距离 541.9 m），并跨 S11->S12 锁定双白靴并拢驻立终姿（全片人体关节冰下帧 0 / 8,495）。"
+      "version": "v5_routeA_final (coupled_local_refiner b1..b4 on clean v5_clean_mainline/solver_motion.npz)",
+      "motion_sha256": "c651929389f50d07b8d9c85ac8c88b770a950ebbf37de31b4adc566dca8e6f89",
+      "summary": "以未受旧防穿模畸变污染的 v5_clean_mainline/solver_motion.npz 为底模，沿用安卡拉前 5 套验证有效的 C2 局部物理精修工作流（local_refinement_v4.json b1..b4，零留出原片时钟 PTS 447232..2621696，8,495 帧 @ 50 Hz）：(1) 修正 body_events_v4.json 两段写反的跪滑手掌侧别（SSp 退出 142.58–142.84 s 实为右掌触冰，StSq 侧劈叉跪滑 167.80–168.20 s 实为左掌触冰）；(2) 原画像素锚点精修 S01 近景、3T+3T/2A/3Lz、飞燕跳入、FCSp 仰身燕式/抓刀、SSp 深蹲、劈叉跳落冰时机（156.02–156.42 s）、StSq 跪滑与起身、CCoSp A-frame 前折/换足/后段伸腿蹲转（200.70–202.85 s）；(3) 全片双踝互换降至 0 帧（原 v5 为 5 帧），>40 px 帧数从 179 (2.11%) 降至 144 (1.70%)，帧中位误差 P50=10.9 px / P95=28.4 px。"
     },
     {
-      "version": "v4_clearance_1218_p3",
-      "motion_sha256": "dd52a2d9bc46342d4afa5efa5aa5ff5a5b19ae30ac0ffe791378f3af86820078",
-      "summary": "全片 8,495 帧原生 B 样条与网页四元数球面插值 0.1 ms（1,698,801 个采样时刻）三维刚体双鞋网格、骨轴与上肢防穿模及全身关节冰面净空清零（native.hits = {}, slerp.hits = {}, 最低整鞋顶点 -1.808 / -1.809 mm，冰下人体关节 0 帧）。"
+      "version": "v5_routeA_final (programme_clearance --repair --subdivisions 200 --also-slerp + independent verify)",
+      "motion_sha256": "368978a6ada7948a242eedc0dc224d38d6b3f14eb2996e7a5cd53a8bf5c950ee",
+      "summary": "全片 8,495 帧原生三次样条与网页 SLERP 0.1 ms（各 1,698,801 采样时刻）独立复核零穿模通过（passed=true，native.hits={}, slerp.hits={}，最低整鞋顶点 -1.802 / -1.802 mm，最大腕步长 0.2520 m）；关节防穿模偏移 P50=0.00° / P90=1.94° / P95=8.46° / P99=35.11°（>15° 帧数由旧 v5 的 1,956 帧大幅压降至 251 帧）。"
     }
   ],
   "pending_local_refinements": [],
-  "limits": "原片 8495 个曝光（严格对齐转播右下角计时器 0:00.000 -> 2:50，原片 00:34.940–03:24.820，PTS 447232..2621696，全片原始观测零留出）。相对通用基线局部精修后，0.1 ms 净空阶段修正幅度超过 1 mm 的曝光共 865 帧，共 541 帧标记姿态复查，0 帧下肢推断。遮挡、手与鞋重叠、左右身份、单目视线深度、接触过渡及暂定相机残差仍影响估计。全程提供连续水平速度，存疑帧不用于峰值筛选。原生模型与网页四元数球面插值分别按 0.1 ms 核验 1698801 个时刻，双鞋网格穿越、受检骨轴穿越及肢体与对侧鞋具相交均为 0 处，整鞋最低顶点分别为 -1.81 和 -1.81 mm，未检出越过 −3 mm 筛查线。",
+  "limits": "原片 8,495 帧（PTS 447232..2621696，零留出全片观测）。相对 v5_local_refined_r3 精修结果，0.1 ms 防穿模修正幅度 >1 mm 的曝光为 1,841 帧（关节角 P50=0.00° / P95=8.46°，>15° 仅 251 帧，集中在高速旋转/甩臂腕速限幅处）。单目深度弱可观与 S01/S12 半身近景画外下肢推断仍限制局部三维精度。原生与 SLERP 各 1,698,801 时刻零碰撞通过，最低整鞋顶点 -1.802 / -1.802 mm（未越过 -3 mm 线）。",
   "original_audio_track": false,
   "review": {
-    "local_fit_summary": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\local_fit_summary.json",
-    "viewer3d": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\review\\player\\viewer3d.json",
-    "whole_shoe_1080p50": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\review\\jessica_jurka_sp_whole_shoe_1080p50.mp4",
-    "whole_shoe_1080p50_sha256": "690f7ee06680dd7e83795ef98a8ecb789372854f521097dad145ecbbe09de1f0",
-    "review_manifest": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\review\\review_manifest.json",
-    "analysis_report_json": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\analysis_report\\analysis_report.json",
-    "analysis_report_html": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\analysis_report\\report.html",
-    "clearance": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\acceptance.json",
-    "projection": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\projection_review.json",
-    "headless": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v4_clearance_1218_p3\\headless.json",
+    "local_fit_summary": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v5_routeA_final\\local_fit_summary.json",
+    "viewer3d": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v5_routeA_final\\review\\player\\viewer3d.json",
+    "whole_shoe_1080p50": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v5_routeA_final\\review\\jessica_jurka_sp_whole_shoe_1080p50.mp4",
+    "whole_shoe_1080p50_sha256": "4292e0842f3a0e9d60e2410392a60fb7dd981bec9349ca1e7739e2f042781672",
+    "review_manifest": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v5_routeA_final\\review\\review_manifest.json",
+    "clearance": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\v5_routeA_final\\impact\\clearance.json",
     "version_index": "D:\\CodexData\\RinkSpace_Data\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\runs\\VERSION_INDEX.json"
   },
   "clearance_revision": {
     "method": "calibration.program_tracking.body_tracking.programme_clearance",
-    "source_fit": "v4_analytics_refined_1218_p3",
-    "controls": "resynced warm start",
+    "source_fit": "v5_routeA_final/solver_motion.npz",
+    "controls": "boot-blade split-subhull cross-tier Clarabel + compact-support camera-depth 0.1ms detour",
     "interpolation": "ProgrammeMotion",
-    "review": 541,
-    "visibility": 0,
-    "web_sha256": "2a41c340686b53b002a4f8f0b0007f752971c30e59e810e62cc657df3dc34ac2",
-    "web_low_m": -0.0018089200061341126,
-    "native_low_m": -0.0018083223171052598,
+    "modified_frames_gt_1mm": 1841,
+    "modified_frames_gt_15deg": 251,
+    "native_low_m": -0.0018018127923608018,
+    "web_low_m": -0.0018015277996062395,
     "clock": "native integer PTS",
     "sampling_step_s": 0.0001,
-    "reference_observations": "inherited full source fit, zero holdout"
-  }
+    "reference_observations": "inherited full source fit + verified local source pixel anchors, zero holdout"
+  },
+  "local_refinement_spec": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\ankara_2026\\programmes\\jessica_jurka_sp\\local_refinement_v4.json",
+  "local_refinement_spec_sha256": "794c3b439b44b3d8b95050167ed27e757f4248f7aed9be11c2e1462ed5138052"
 }

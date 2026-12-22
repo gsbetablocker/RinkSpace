@@ -4,6 +4,8 @@
 
 用户已于 2026-12-18 确认机位，指定只拟合 **S01–S14**。单节目 **00:21.000–03:59.600** 共 10,931 帧，原片 PTS 为 268800–3066880，时基 1/12800 秒，步长 256。S15 的 12 帧教练画面仅保留在分镜记录中。见[拟合配置](ptz_reconstruct.json)和[范围与机位表](rebuild_scope.json)。
 
+**相机参数暂定最终版**　2026-12-19 用户指定 `geometry07`。后续人体与鞋刀拟合使用[相机登记](provisional_final_1219.json)和[冻结参数包](camera_geometry07.npz)，只覆盖上述 S01–S14。原始分镜与场地绑定保持不变。
+
 原转播计时窗口为单节目 **00:21.000–03:59.840**，对应全场 **05:59:35.767–06:03:14.683**。共 15 镜、10,943 个 50 fps 原片显示帧。
 
 00:21.000 配乐起，选手随后展开双臂。03:59.600 是最后一帧选手画面。03:59.620 切到教练，03:59.840 右下角首次显示最终读数 3:36，以此作为表演窗口末帧。选手收势被转播切走。
@@ -42,9 +44,69 @@
 
 [本地单节目原片（含原声）](<D:/CodexData/RinkSpace_Data/events/ankara_2026/media/originals/HZQx6HK8zR8.av.mp4>) · [两路切点前后帧](<D:/CodexData/RinkSpace_Data/events/ankara_2026/qa/women_fs_1205/HZQx6HK8zR8/cuts_both.jpg>) · [逐帧对应表](<D:/CodexData/RinkSpace_Data/events/ankara_2026/qa/women_fs_1205/HZQx6HK8zR8/frame_correspondence.csv>) · [整数 PTS 和机位依据](rebuild_scope.json)
 
-## S01–S14 相机拟合工作版（2026-12-18）
+## S01–S14 切镜冰面定位复核版（2026-12-19）
 
-当前使用 `s01_s14_clean01/motion_recovery/native01`，参数包 SHA-256 为 `c38b40100d0aa936e94c8cc54c2437e80bac23f95d838341e6bbdfd78f74510b`。场地沿用 `lane4_side_1118`，同机位共享物理参数，逐镜保存连续摇移、俯仰、变焦和原片整数 PTS。原始分镜文件是运行前签名输入，保留开跑时的 `fit_status`。未登记为最终版。
+以下 `geometry07/`、`geometry04/` 和 `geometry03/` 的复核文件位于数据盘 `events/ankara_2026/programmes/okada_mei_fs/s01_s14_clean01/motion_recovery/` 下。
+
+本版来自 `s01_s14_clean01/motion_recovery/geometry07`，直接从 `geometry04` 重算。切镜回投，原片 01:11.460–01:17.440（`geometry07/review/focus.mp4`） · 全片回投，原片 00:21.000–03:59.600（`geometry07/review/projection.mp4`） · 原始导出（`geometry07/export/camera.npz`） · 全片对照（`geometry07/comparison.json`） · 逐曝光记录（`geometry07/checks.csv`）。保留旧版。场地、相机物理参数和人体轨迹未改动。
+
+- 靶圈 23 点复测（`geometry04/contact_check/crossings.csv`）覆盖 S02 的 14 点和 S09 的 9 点，共 22 帧。19 个端点的原读数与重读位置相差中位数 0.28 像素，端点横向偏差仍有 8.82–19.50 像素。参照相邻帧两端，表观圈宽差异大于中心平移。另 4 个斜弧位置受模糊影响，重读移动 4.04–7.60 像素。重读后到投影轮廓的最近距离仍达到 10 像素的两点在 S02 01:07.840、01:07.860 的 R1。保留全部原始越线记录，最小中心圈继续排除。
+- 读点扰动试算（`geometry04/contact_check/sensitivity.csv`）只替换这 23 处的读点位置，按原始观测及运动约束线性化。用运动员检测框下沿中点附近作冰面探测点，22 帧中 2 帧下沿被裁。带背景运动约束时最大反算变化 0.30 毫米，仅用平滑约束时 0.41 毫米。此数只估计重读对解的影响，不能用于估算人体绝对误差。S02 和 S09 保持原解。
+- 在 S03 原片上分区读取 B2 与中线的双边中点，B2 实线在投影下方，中线方向相反。用两条线之间的观测插值约束脚下附近的连续相机运动，离开两线之间前平滑收回。只在 01:15.500–01:16.420 有投影变化。B2 绝对残差中位数（`geometry07/b2.csv`）首帧从 2.95 降至 2.56 像素，前 10 帧从 3.15 降至 2.85，前 30 帧从 3.48 降至 3.31。01:16.460–01:17.980 的 B2 仍为 4.63 像素，未外推修正。
+- 刀刃观测（`geometry07/skate_evidence.csv`）只用于独立切镜检查（`geometry07/cut.csv`）。按原片行时刻反算到冰面，在切镜两侧拟合带跳变量的二次运动。两侧各 3 帧、刀刃边缘 50% 灰度位置下，两把刀的平面跳变估计分别从 86.9 降至 65.2 毫米、141.9 降至 119.7 毫米。改用每侧 2、3、4 帧和 25%、50%、75% 边缘位置共 18 组，15 组改善，退步的 3 组均为第一把刀的 25% 读法。
+- 首帧 Ad20 左边与 Ad21 方标中心（`geometry07/tile_check.csv`）横向误差分别从 1.53、2.11 变为 2.63、2.64 像素。01:15.640 的 Ad22（`geometry07/sightlines.csv`）横向误差从 0.23 变为 0.09 像素，纵向从 2.55 变为 2.57。全片 3,136,721 个原始和补测位置按原对应关系重投，4 与 10 像素均零新增越线，66 个点回到 4 像素内。其他 13 镜的控制量、读点和残差不变。试算 `geometry05` 有 276 个新增达到 4 像素，`geometry06` 整段缩小修正后收益很小，均未采用。
+
+复算时在 `ptz-reconstruct` 中使用同一节目配置与 `--output s01_s14_clean01 --sightline-reference geometry04 --trial-id geometry07 --sightline-motif Ad22 --ground-refit s03 --contact-lines ice.B2:segment0 ice.C:segment0 --workers 4`，依次运行 `--stage sightlines-contact` 和 `--stage sightlines-contact-video`。参数包 SHA-256 为 `128d88a0bb0b28f262e6d0bbf499ebecc4e7640892e107f11995e52ebe7c181b`。
+
+## S01–S14 广告与靶圈复核版（2026-12-19）
+
+上一版是 `s01_s14_clean01/motion_recovery/geometry04`。两处连看，原片 01:11.460–01:17.440（`geometry04/review/focus.mp4`） · 全片回投（`geometry04/review/projection.mp4`） · 相机参数（`geometry04/export/camera.npz`） · 逐镜对照（`geometry04/shots.csv`） · 逐曝光检查（`geometry04/checks.csv`）。短片直接保留全片的 300 帧码流和原始 PTS。S01–S14 共 10,931 帧，原片 00:21.000–03:59.600，时基 1/12800。保留上一版 `geometry03`，未改动正式登记和人体轨迹。
+
+| 原片时刻 | PTS | 同一批原片位置的误差，单位为像素 | geometry03 | geometry04 |
+|---|---:|---|---:|---:|
+| S02 01:12.900 | 933120 | R3 外圈横向中心差，整圈估计 | 62.30 | 3.21 |
+| S02 01:12.900 | 933120 | R3 三层可见边缘，132 点法向绝对误差中位数 | 4.56 | 1.20 |
+| S02 01:12.900 | 933120 | R4 三层可见边缘，95 点法向绝对误差中位数 | 3.08 | 0.61 |
+| S03 01:15.500 | 966400 | Ad20 左边界横向误差 | 20.50 | 1.53 |
+| S03 01:15.500 | 966400 | Ad21 蓝色方标左右边界中点横向误差 | 11.89 | 2.11 |
+| S03 01:15.640 | 968192 | Ad22 外轮廓横向误差 | 0.45 | 0.23 |
+| S04 01:48.300 | 1386240 | 近端围挡上沿，39 点法向绝对误差中位数 | 1.51 | 1.51 |
+| S09 02:39.900 | 2046720 | 右球门线，71 点法向绝对误差中位数 | 1.09 | 1.08 |
+
+- S03 的 Ad20 竖边（`geometry04/panel_replay.csv`）和 Ad22 外轮廓在画面两边同时可读，支持修正开头的变焦和摇移。在 01:15.500–01:16.320 的 42 帧内，Ad20 左边界横向误差中位数从 5.33 降至 0.83。首帧的 Ad21 方标（`geometry04/tile_check.csv`）单独用原片左右边界复核。最初 30 帧 B2 法向绝对误差中位数从 2.29 增至 3.48，01:15.640 的 Ad22 纵向误差从 0.83 增至 2.55。
+- 结合多机位与双向摇镜的 558 组外圈测量（`geometry04/band_support.csv`），重新估计 R3、R4 的表观中心和长边副机位的共享逐行读出时间，后者从 1.57 改为 14.10 毫秒，应用于 S02、S05、S09、S12、S14。主机位轨迹不变。场地、冰面与支撑高度不变，重放轮廓时加载相机包中的 `sightlines_json`，不重复叠加已写入 `rig` 的读出时间增量。最小中心圈不参与拟合。
+- S02 01:12.440–01:13.320 的 45 帧共有 6,675 个靶圈读点，法向绝对误差中位数从 3.12 降至 1.04，P95 从 8.18 降至 3.94。01:12.900 的 R4 外圈一端超出画面，另一侧受遮挡，单帧外圈中心复测不稳定。轮廓复测（`geometry04/band_replay.csv`）保留失败记录，R4 用可见弧段验收。邻帧叠合（`geometry04/temporal_check.csv`）仅作辅助，未补造读点。Ad3 同段 26 帧可读右边界的横向误差（`geometry04/pan_edge.csv`）中位数从 1.61 降至 1.10。
+- 同点对照（`geometry04/comparison.json`）包括 3,011,894 个原读点和上版补测的 124,827 个位置，零留出。全片 P95 从 4.14 降至 3.96。按补测材料逐帧中位数（`geometry04/sightlines.csv`）看，上沿、球门线、广告轮廓均无新增达到 4 像素的组。按单点看，25,250 个点回到 4 像素内，5,272 个点新增达到 4 像素，其中 23 个靶圈读点达到 10 像素，分布在 S02、S09。冰线法向残差换算距离的逐帧中位数 P95 从 105.3 降至 98.4 毫米，峰值仍在 01:15.020 的远端 F4 区域，该帧从 797.5 增至 879.8 毫米。未把冰线残差当作人体位移。
+- 检查 10,917 个镜内间隔，10,916 个有相邻背景匹配，峰值从 1.57 降至 1.46 像素。跨两帧模板复测仍有 8 个间隔达到 3 像素，无新增。全片与短片的解码时钟见全片记录（`geometry04/review/projection.json`）和短片记录（`geometry04/review/focus.json`）。
+
+复算时在 `ptz-reconstruct` 中使用同一节目配置与 `--output s01_s14_clean01 --sightline-reference geometry03 --trial-id geometry04 --sightline-motif Ad22 --mount secondary --ring-houses ice.R3 ice.R4 --sightline-panels Ad20 Ad21 Ad3 --workers 3`，依次运行 `--stage sightlines-balance` 和 `--stage sightlines-balance-video`。参数包 SHA-256 为 `a4706b7eb2e4becc69ccb1dbd92c87c15f7732e02c888af592443a26b2abded1`。
+
+## S01–S14 相机复核版（2026-12-19）
+
+本轮基线是 `s01_s14_clean01/motion_recovery/geometry03`。全片回投（`geometry03/review/projection.mp4`） · 相机参数（`geometry03/export/camera.npz`） · 逐镜对照（`geometry03/shots.csv`） · 逐曝光检查（`geometry03/checks.csv`） · 异常和复看片段（`geometry03/peaks.csv`）。原片 **00:21.000–03:59.600**，10,931 帧，S15 未进入。保留原版 `native01`。该版参数包 SHA-256 为 `b65edc9d81821f9e95bd5e890bd41d490d3b035e264586e7624301c392f7e8bc`，尚未登记为最终版。
+
+三个目检位置在原片补测表（`geometry03/sightlines.csv`）中均可按整数 PTS 找到。广告比较外轮廓估计的水平位移，另外两项比较同一批补测点到投影线的绝对法向距离中位数，单位为原片像素。
+
+| 镜头与原片时刻 | PTS | 材料 | 原版 | 新版 |
+|---|---|---|---:|---:|
+| S03 01:15.640 | 968192 | Ad22 外轮廓，62 点 | 13.83 | 0.45 |
+| S04 01:48.300 | 1386240 | 近端围挡上沿，39 点 | 19.27 | 1.51 |
+| S09 02:39.900 | 2046720 | 右球门线，71 点 | 10.00 | 1.09 |
+
+- 全片从原帧补测 124,827 个位置。近端上沿按独立可见性取样，S04、S05、S08 分别确认 38、50、18 帧。S06 的 13 帧只有 20 个候选位置，未强行读线。副机位右球门线仅在 S02、S09 进入画面，分别确认 370、133 帧。只接受目标帧能读出两侧边缘且有相邻帧佐证的淡线。最小靶心继续排除。
+- 相机安装量按机位共享，连续摇移、俯仰、变焦按镜头重算。两端球门线的表观轮廓和蓝色上沿内唇按各自场地位置跨镜头共同估计，详见轮廓参数（`geometry03/paint.json`）。参数包的 `sightlines_json` 保留同一份光学轮廓。重放时要加载这份数据。物理场地沿用 `lane4_side_1118`，鞋刀接触仍用 z=0，不能把表观偏移当成冰面起伏。
+- 曝光间隔复测（`geometry03/cadence.csv`）发现 11 个背景位移突增的间隔，其中 10 个接近两倍，1 个接近三倍。整数 PTS 和视频帧数保持不变。选用相机时按 `*_pts` 查对应的 `*_times`，再计算行曝光。插入的是内部时间跨度，没有补造原片帧。
+- 同点对照（`geometry03/comparison.json`）使用原版 3,011,894 个约束，全部参与求解。P95 从 4.206 降至 4.135 像素，26,665 点回到 4 像素内，19,893 点新增达到 4 像素。原有冰线法向残差按局部比例换算、逐帧取中位数后，10,189 帧的 P95 从 117.7 降至 105.3 毫米。S03 单镜仍从 132.1 升至 166.6 毫米。这个指标衡量冰线，未重建人体。
+- 共检查 10,917 个镜内间隔。相邻背景位移有 10,916 个间隔支持，峰值从 3.58 降至 1.57 像素，00:23.340 起的间隔匹配不足。4,764 个快速移动间隔的 P95 从 0.92 降至 0.79 像素。曲线偏离帧间匀速插值的峰值从 5.31 降至 1.40 等效像素。见物理检查（`geometry03/physical.csv`）和跨两帧残差（`geometry03/two_frames.csv`）。
+- 重点复看 S02 原片 **01:12.440–01:13.320**。01:12.880 的整帧 P95 从 28.44 降到 8.90 像素，仍有原先低于 4 像素的 6 个点升到 10 像素以上，涉及 01:12.440–01:12.500 的 R4 内圈和 01:12.760–01:12.780 的 Ad3。01:13.320 的 R3 内圈仍有约 68 像素的孤立大残差。S05 原片 **01:48.760–01:48.860** 的跨两帧复测受近景设备影响，保留全部失败记录。
+- 摇镜中的广告边界复测（`geometry03/pan_edge.csv`）另取 Ad3 右边界中段的亮度剖面，26 帧的水平偏差中位数从 22.62 降至 1.59 像素。在与 R4 冲突的 4 帧中，右边界旧偏差 28.3–33.2 像素，新偏差为 0.1–3.1 像素，因而保留新版摇镜。对应 R4 读点的新偏差为 30.8–32.5 像素。两个 Ad3 冲突点的新偏差为 10.1–10.2 像素。
+- 冰面反投敏感度（`geometry03/sensitivity.csv`）按同一像素比较两版相机。取画面中部有效人物框的下边中点，两版都能落回场地范围内的有 10,476 帧。位置变化中位数 6.5 毫米，P95 为 39.4 毫米，最大 94.3 毫米。这是相机换版的影响估计，实际落刀点没有参与测量。
+
+按[节目配置](ptz_reconstruct.json)在统一入口 `ptz-reconstruct` 使用 `--output s01_s14_clean01 --sightline-reference native01 --sightline-motif Ad22 --trial-id geometry03`，依次执行 `sightlines-scan`、`sightlines-fit`、`sightlines-verify`、`sightlines-video`。独立复算请用新试验名。
+
+## S01–S14 相机对照基线（2026-12-18）
+
+上版使用 `s01_s14_clean01/motion_recovery/native01`，参数包 SHA-256 为 `c38b40100d0aa936e94c8cc54c2437e80bac23f95d838341e6bbdfd78f74510b`。场地沿用 `lane4_side_1118`，同机位共享物理参数，逐镜保存连续摇移、俯仰、变焦和原片整数 PTS。原始分镜文件是运行前签名输入，保留开跑时的 `fit_status`。未登记为最终版。
 
 - [相机参数](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_fs/s01_s14_clean01/motion_recovery/native01/export/camera.npz>) · [全片回投](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_fs/s01_s14_clean01/motion_recovery/native01/review/projection.mp4>)，原片 00:21.000–03:59.600。视频右栏显示原片时间和 PTS，含 10,931 帧，50 fps。S15 未进入求解、复核或视频。
 - [逐镜统计](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_fs/s01_s14_clean01/independent/native01/shots.csv>) · [三版同点对照](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_fs/s01_s14_clean01/independent/native01/comparison.csv>) · [高误差时刻](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_fs/s01_s14_clean01/independent/native01/peaks.csv>) · [验收数据](<D:/CodexData/RinkSpace_Data/events/ankara_2026/programmes/okada_mei_fs/s01_s14_clean01/independent/native01/summary.json>)。

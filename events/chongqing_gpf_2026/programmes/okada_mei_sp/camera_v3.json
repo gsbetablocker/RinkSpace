@@ -1,0 +1,1671 @@
+{
+  "schema": "rinkspace.camera_transfer.v1",
+  "programme_id": "okada_mei_sp",
+  "status": "frozen",
+  "source_reference": "../../source_jw_sp.json",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene": "../../scene/geometry_v4.json",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "reference_camera": "../liu_yuxuan_sp/camera_v4.npz",
+  "reference_sha256": "34ce342badfad2be5454f2b9d6f9ef7c2d9d01761afc0e69a6b2cbc5c5242612",
+  "file": "camera_v3.npz",
+  "sha256": "a517040b0d9405e7dece10d10a77c9c50701853ba082c074436d21ef03ce02f2",
+  "time_base": [
+    1,
+    1000
+  ],
+  "motion_rate": [
+    25,
+    1
+  ],
+  "motion_states": 4206,
+  "presentations": 5047,
+  "delay_ms": {
+    "S141": 50,
+    "default": 0
+  },
+  "data_relative": "events/chongqing_gpf_2026/programmes/okada_mei_sp/camera/grid3",
+  "event_id": "chongqing_gpf_2026",
+  "skater": "Mei OKADA",
+  "version": 3,
+  "segment": "Junior Women Short Program",
+  "timeline": "camera_v3.npz",
+  "source": "events/chongqing_gpf_2026/media/originals/ISU_Junior_Women_SP_Ts3DB67xTaQ_HLS.f616.mp4",
+  "first_pts": 2273767,
+  "last_pts": 2441967,
+  "start_frame": 68213,
+  "end_frame": 73259,
+  "holdout": 0,
+  "frame_count": 5047,
+  "convention": {
+    "q16": [
+      "Cx",
+      "Cy",
+      "Cz",
+      "rx",
+      "ry",
+      "rz",
+      "fx",
+      "k1",
+      "k2",
+      "cx",
+      "cy",
+      "k3",
+      "p1",
+      "p2",
+      "fy/fx-1",
+      "skew/fx"
+    ],
+    "rotation": "Rodrigues world to camera",
+    "contact_z": 0,
+    "station": "clockwise on contact, starting at (0,width/2)",
+    "print_z": "apparent plane for painted graphics only",
+    "calibration": "Joint fit by exposure within shots. PTS are unchanged. Use motion_ns for dynamics. Project the metre grid at z=0 and apply the apparent print correction only to printed outlines."
+  },
+  "initial_camera": "camera_v2.npz",
+  "initial_sha256": "21cfe5f2789fc6701cb29e8aed68f5616f31754a9d084ccbdbb65098abb85c17",
+  "shots": {
+    "S138": {
+      "first": 68213,
+      "last": 68912,
+      "motion_states": 584,
+      "weak": [
+        68213,
+        68214,
+        68215,
+        68216,
+        68217,
+        68219,
+        68220
+      ],
+      "tag": "joint",
+      "observations": {
+        "letter": 38519,
+        "sift": 146540,
+        "ink": 182622,
+        "rails": 86243,
+        "flow": 58758
+      },
+      "metrics": {
+        "foot": {
+          "rows": 49491,
+          "supported": 577,
+          "v1": [
+            0.2312,
+            0.9019
+          ],
+          "v2": [
+            0.3316,
+            0.9887
+          ],
+          "frame_v2": [
+            0.3113,
+            0.7863
+          ]
+        },
+        "ink": {
+          "rows": 92394,
+          "supported": 367,
+          "v1": [
+            1.8421,
+            8.6349
+          ],
+          "v2": [
+            0.5803,
+            2.5609
+          ],
+          "frame_v2": [
+            0.5837,
+            0.9149
+          ]
+        },
+        "letter": {
+          "rows": 36616,
+          "supported": 507,
+          "v1": [
+            4.425,
+            11.0212
+          ],
+          "v2": [
+            1.3538,
+            4.3625
+          ],
+          "frame_v2": [
+            1.4512,
+            3.1419
+          ]
+        },
+        "motion": {
+          "rows": 47198,
+          "supported": 579,
+          "v1": [
+            0.4702,
+            2.8361
+          ],
+          "v2": [
+            0.3195,
+            2.3629
+          ],
+          "frame_v2": [
+            0.3296,
+            0.7441
+          ]
+        },
+        "top": {
+          "rows": 36752,
+          "supported": 450,
+          "v1": [
+            1.1606,
+            3.2364
+          ],
+          "v2": [
+            0.9496,
+            2.7763
+          ],
+          "frame_v2": [
+            0.9827,
+            2.5193
+          ]
+        },
+        "mid_chord": {
+          "rows": 47198,
+          "supported": 579,
+          "v1": [
+            0.246,
+            1.4711
+          ],
+          "v2": [
+            0.1718,
+            1.2355
+          ],
+          "frame_v2": [
+            0.1736,
+            0.4167
+          ]
+        },
+        "seam": {
+          "rows": 617,
+          "supported": 396,
+          "v1": [
+            3.8618,
+            10.789
+          ],
+          "v2": [
+            1.705,
+            4.97
+          ],
+          "frame_v2": [
+            1.8364,
+            5.1103
+          ],
+          "unshifted_v2": [
+            2.4373,
+            11.5009
+          ]
+        }
+      },
+      "corrections": "../grid2/joint138.npz"
+    },
+    "S139": {
+      "first": 68913,
+      "last": 69167,
+      "motion_states": 212,
+      "weak": [],
+      "tag": "joint",
+      "observations": {
+        "letter": 20630,
+        "sift": 69244,
+        "ink": 749,
+        "rails": 27848,
+        "flow": 18510,
+        "links": 9043,
+        "blue": 8100,
+        "artwork": 189,
+        "ice_second_pass": 453,
+        "fixed": 672
+      },
+      "metrics": {
+        "foot": {
+          "rows": 16538,
+          "supported": 212,
+          "v2": [
+            0.5337,
+            2.8839
+          ],
+          "v3": [
+            0.565,
+            2.9789
+          ],
+          "frame_v3": [
+            0.593,
+            1.3647
+          ]
+        },
+        "ink": {
+          "rows": 380,
+          "supported": 59,
+          "v2": [
+            0.4196,
+            1.283
+          ],
+          "v3": [
+            0.4003,
+            1.2291
+          ],
+          "frame_v3": [
+            0.4124,
+            0.6584
+          ]
+        },
+        "letter": {
+          "rows": 18682,
+          "supported": 212,
+          "v2": [
+            1.8677,
+            5.7618
+          ],
+          "v3": [
+            1.8857,
+            5.7261
+          ],
+          "frame_v3": [
+            2.7846,
+            3.8827
+          ]
+        },
+        "motion": {
+          "rows": 14290,
+          "supported": 211,
+          "v2": [
+            0.2232,
+            1.1771
+          ],
+          "v3": [
+            0.2235,
+            1.185
+          ],
+          "frame_v3": [
+            0.2251,
+            0.3771
+          ]
+        },
+        "top": {
+          "rows": 11310,
+          "supported": 212,
+          "v2": [
+            0.861,
+            4.0634
+          ],
+          "v3": [
+            0.838,
+            3.8266
+          ],
+          "frame_v3": [
+            0.8155,
+            2.798
+          ]
+        },
+        "mid_chord": {
+          "rows": 14290,
+          "supported": 211,
+          "v2": [
+            0.1308,
+            0.6101
+          ],
+          "v3": [
+            0.1313,
+            0.6142
+          ],
+          "frame_v3": [
+            0.1331,
+            0.209
+          ]
+        },
+        "seam": {
+          "rows": 189,
+          "supported": 83,
+          "v2": [
+            0.6004,
+            1.4771
+          ],
+          "v3": [
+            0.6041,
+            1.5801
+          ],
+          "frame_v3": [
+            0.6055,
+            1.4119
+          ]
+        },
+        "fixed": {
+          "rows": 672,
+          "supported": 161,
+          "v2": [
+            0.7882,
+            1.7219
+          ],
+          "v3": [
+            0.6087,
+            1.5318
+          ],
+          "frame_v3": [
+            0.6073,
+            1.3359
+          ]
+        },
+        "first_blue": {
+          "rows": 8100,
+          "supported": 212,
+          "v2": [
+            0.6037,
+            1.5316
+          ],
+          "v3": [
+            0.5317,
+            1.4297
+          ],
+          "frame_v3": [
+            0.4942,
+            0.8753
+          ]
+        },
+        "ice_second": {
+          "rows": 453,
+          "supported": 78,
+          "v2": [
+            0.433,
+            1.2917
+          ],
+          "v3": [
+            0.4193,
+            1.2488
+          ],
+          "frame_v3": [
+            0.4088,
+            0.8638
+          ]
+        }
+      },
+      "corrections": "joint139.npz",
+      "seed_source": "local seed in correction file, shared nominal centre for multi-shot mount"
+    },
+    "S140": {
+      "first": 69168,
+      "last": 69686,
+      "motion_states": 433,
+      "weak": [],
+      "tag": "joint",
+      "observations": {
+        "letter": 43498,
+        "sift": 113856,
+        "ink": 92146,
+        "rails": 63753,
+        "flow": 43237
+      },
+      "metrics": {
+        "foot": {
+          "rows": 36964,
+          "supported": 433,
+          "v1": [
+            0.2499,
+            1.0017
+          ],
+          "v2": [
+            0.4596,
+            1.1977
+          ],
+          "frame_v2": [
+            0.4713,
+            0.8163
+          ]
+        },
+        "ink": {
+          "rows": 46312,
+          "supported": 278,
+          "v1": [
+            2.0549,
+            7.0972
+          ],
+          "v2": [
+            0.5815,
+            2.408
+          ],
+          "frame_v2": [
+            0.6164,
+            0.8496
+          ]
+        },
+        "letter": {
+          "rows": 42071,
+          "supported": 430,
+          "v1": [
+            8.553,
+            84.8316
+          ],
+          "v2": [
+            1.496,
+            4.7459
+          ],
+          "frame_v2": [
+            1.7857,
+            3.135
+          ]
+        },
+        "motion": {
+          "rows": 34597,
+          "supported": 432,
+          "v1": [
+            0.3745,
+            3.7737
+          ],
+          "v2": [
+            0.2304,
+            2.768
+          ],
+          "frame_v2": [
+            0.2106,
+            0.8651
+          ]
+        },
+        "top": {
+          "rows": 26789,
+          "supported": 336,
+          "v1": [
+            0.6751,
+            2.6606
+          ],
+          "v2": [
+            0.8839,
+            2.3398
+          ],
+          "frame_v2": [
+            0.8872,
+            1.4694
+          ]
+        },
+        "mid_chord": {
+          "rows": 34597,
+          "supported": 432,
+          "v1": [
+            0.1937,
+            1.9094
+          ],
+          "v2": [
+            0.1167,
+            1.3817
+          ],
+          "frame_v2": [
+            0.1114,
+            0.3914
+          ]
+        },
+        "seam": {
+          "rows": 491,
+          "supported": 356,
+          "v1": [
+            8.8366,
+            76.671
+          ],
+          "v2": [
+            0.68,
+            4.3692
+          ],
+          "frame_v2": [
+            0.7446,
+            3.9238
+          ],
+          "unshifted_v2": [
+            0.68,
+            4.3692
+          ]
+        }
+      },
+      "corrections": "../grid2/joint140.npz"
+    },
+    "S141": {
+      "first": 69687,
+      "last": 69858,
+      "motion_states": 143,
+      "weak": [],
+      "tag": "joint",
+      "observations": {
+        "letter": 26844,
+        "sift": 49942,
+        "ink": 88557,
+        "rails": 22556,
+        "flow": 15983
+      },
+      "metrics": {
+        "foot": {
+          "rows": 13112,
+          "supported": 143,
+          "v1": [
+            0.1651,
+            0.4914
+          ],
+          "v2": [
+            0.1453,
+            0.4168
+          ],
+          "frame_v2": [
+            0.1471,
+            0.1941
+          ]
+        },
+        "ink": {
+          "rows": 44333,
+          "supported": 143,
+          "v1": [
+            0.7439,
+            3.4388
+          ],
+          "v2": [
+            0.4136,
+            1.9281
+          ],
+          "frame_v2": [
+            0.4102,
+            0.748
+          ]
+        },
+        "letter": {
+          "rows": 25090,
+          "supported": 136,
+          "v1": [
+            1.2266,
+            3.5184
+          ],
+          "v2": [
+            0.6095,
+            2.0229
+          ],
+          "frame_v2": [
+            0.6268,
+            0.9653
+          ]
+        },
+        "motion": {
+          "rows": 15983,
+          "supported": 142,
+          "v1": [
+            0.2217,
+            1.0876
+          ],
+          "v2": [
+            0.1585,
+            0.8607
+          ],
+          "frame_v2": [
+            0.1635,
+            0.2202
+          ]
+        },
+        "top": {
+          "rows": 9444,
+          "supported": 143,
+          "v1": [
+            0.7432,
+            1.7321
+          ],
+          "v2": [
+            0.578,
+            1.863
+          ],
+          "frame_v2": [
+            0.5677,
+            1.1541
+          ]
+        },
+        "mid_chord": {
+          "rows": 15983,
+          "supported": 142,
+          "v1": [
+            0.1114,
+            0.5445
+          ],
+          "v2": [
+            0.079,
+            0.4281
+          ],
+          "frame_v2": [
+            0.0823,
+            0.1082
+          ]
+        },
+        "seam": {
+          "rows": 304,
+          "supported": 124,
+          "v1": [
+            0.9022,
+            2.99
+          ],
+          "v2": [
+            0.4412,
+            1.6576
+          ],
+          "frame_v2": [
+            0.472,
+            1.2446
+          ],
+          "unshifted_v2": [
+            2.5486,
+            4.9077
+          ]
+        }
+      },
+      "corrections": "../grid2/joint141.npz"
+    },
+    "S142": {
+      "first": 69859,
+      "last": 70620,
+      "motion_states": 635,
+      "weak": [],
+      "tag": "joint",
+      "observations": {
+        "letter": 79862,
+        "sift": 153154,
+        "ink": 4611,
+        "rails": 95296,
+        "flow": 62771,
+        "links": 64831,
+        "blue": 30781,
+        "artwork": 202,
+        "ice_second_pass": 1542,
+        "fixed": 2338
+      },
+      "metrics": {
+        "foot": {
+          "rows": 50433,
+          "supported": 635,
+          "v2": [
+            0.5391,
+            4.5469
+          ],
+          "v3": [
+            0.5995,
+            5.0587
+          ],
+          "frame_v3": [
+            0.5772,
+            4.2003
+          ]
+        },
+        "ink": {
+          "rows": 1227,
+          "supported": 105,
+          "v2": [
+            0.2831,
+            2.1819
+          ],
+          "v3": [
+            0.2489,
+            2.0268
+          ],
+          "frame_v3": [
+            0.4582,
+            1.3199
+          ]
+        },
+        "letter": {
+          "rows": 73327,
+          "supported": 606,
+          "v2": [
+            1.573,
+            5.0311
+          ],
+          "v3": [
+            1.4664,
+            4.8467
+          ],
+          "frame_v3": [
+            1.4695,
+            5.1624
+          ]
+        },
+        "motion": {
+          "rows": 50091,
+          "supported": 634,
+          "v2": [
+            0.1729,
+            2.0249
+          ],
+          "v3": [
+            0.1722,
+            2.0116
+          ],
+          "frame_v3": [
+            0.1488,
+            1.0355
+          ]
+        },
+        "top": {
+          "rows": 44863,
+          "supported": 635,
+          "v2": [
+            0.6614,
+            2.0477
+          ],
+          "v3": [
+            0.7733,
+            2.2937
+          ],
+          "frame_v3": [
+            0.802,
+            1.8346
+          ]
+        },
+        "mid_chord": {
+          "rows": 50091,
+          "supported": 634,
+          "v2": [
+            0.09,
+            1.0362
+          ],
+          "v3": [
+            0.0894,
+            1.0298
+          ],
+          "frame_v3": [
+            0.0735,
+            0.5345
+          ]
+        },
+        "seam": {
+          "rows": 202,
+          "supported": 146,
+          "v2": [
+            0.568,
+            2.539
+          ],
+          "v3": [
+            0.5415,
+            1.4686
+          ],
+          "frame_v3": [
+            0.5373,
+            1.4445
+          ]
+        },
+        "fixed": {
+          "rows": 2338,
+          "supported": 617,
+          "v2": [
+            0.5147,
+            2.4885
+          ],
+          "v3": [
+            0.2642,
+            1.7848
+          ],
+          "frame_v3": [
+            0.2621,
+            1.9753
+          ]
+        },
+        "first_blue": {
+          "rows": 30781,
+          "supported": 605,
+          "v2": [
+            1.0102,
+            2.3279
+          ],
+          "v3": [
+            0.831,
+            1.9398
+          ],
+          "frame_v3": [
+            0.8039,
+            1.3765
+          ]
+        },
+        "ice_second": {
+          "rows": 1542,
+          "supported": 575,
+          "v2": [
+            0.3114,
+            2.1301
+          ],
+          "v3": [
+            0.2651,
+            2.0951
+          ],
+          "frame_v3": [
+            0.2228,
+            1.3157
+          ]
+        }
+      },
+      "corrections": "joint142.npz",
+      "seed_source": "local seed in correction file, shared nominal centre for multi-shot mount"
+    },
+    "S143": {
+      "first": 70621,
+      "last": 70948,
+      "motion_states": 273,
+      "weak": [
+        70683,
+        70685,
+        70686,
+        70687,
+        70688,
+        70689,
+        70691,
+        70692,
+        70693,
+        70694,
+        70695,
+        70697,
+        70698,
+        70925,
+        70926,
+        70927,
+        70928,
+        70929,
+        70931,
+        70932,
+        70933
+      ],
+      "tag": "wide",
+      "observations": {
+        "letter": 10115,
+        "sift": 37514,
+        "ink": 165253,
+        "rails": 20144,
+        "flow": 25840
+      },
+      "metrics": {
+        "foot": {
+          "rows": 13550,
+          "supported": 162,
+          "v1": [
+            0.1929,
+            0.8379
+          ],
+          "v2": [
+            0.2986,
+            1.0662
+          ],
+          "frame_v2": [
+            0.3033,
+            0.7588
+          ]
+        },
+        "ink": {
+          "rows": 84545,
+          "supported": 246,
+          "v1": [
+            1.4542,
+            9.6801
+          ],
+          "v2": [
+            0.663,
+            2.8317
+          ],
+          "frame_v2": [
+            0.6399,
+            1.067
+          ]
+        },
+        "letter": {
+          "rows": 10053,
+          "supported": 123,
+          "v1": [
+            4.0069,
+            9.7817
+          ],
+          "v2": [
+            1.4249,
+            6.454
+          ],
+          "frame_v2": [
+            1.5006,
+            5.6184
+          ]
+        },
+        "motion": {
+          "rows": 20402,
+          "supported": 246,
+          "v1": [
+            0.5923,
+            3.8813
+          ],
+          "v2": [
+            0.4565,
+            2.8879
+          ],
+          "frame_v2": [
+            0.4615,
+            1.3476
+          ]
+        },
+        "top": {
+          "rows": 6594,
+          "supported": 96,
+          "v1": [
+            0.863,
+            1.9552
+          ],
+          "v2": [
+            0.5802,
+            1.9809
+          ],
+          "frame_v2": [
+            0.5801,
+            1.7349
+          ]
+        },
+        "mid_chord": {
+          "rows": 20402,
+          "supported": 246,
+          "v1": [
+            0.3237,
+            2.2471
+          ],
+          "v2": [
+            0.2576,
+            1.5463
+          ],
+          "frame_v2": [
+            0.2602,
+            0.7892
+          ]
+        },
+        "seam": {
+          "rows": 129,
+          "supported": 96,
+          "v1": [
+            2.8802,
+            13.4886
+          ],
+          "v2": [
+            0.9404,
+            9.3619
+          ],
+          "frame_v2": [
+            1.1217,
+            9.2727
+          ],
+          "unshifted_v2": [
+            7.7549,
+            13.0875
+          ]
+        }
+      },
+      "corrections": "../grid2/wide143.npz"
+    },
+    "S144": {
+      "first": 70949,
+      "last": 71302,
+      "motion_states": 295,
+      "weak": [],
+      "tag": "joint",
+      "observations": {
+        "letter": 19710,
+        "sift": 54982,
+        "ink": 2530,
+        "rails": 43203,
+        "flow": 28281,
+        "links": 15683,
+        "blue": 16594,
+        "artwork": 295,
+        "ice_second_pass": 1496,
+        "fixed": 675
+      },
+      "metrics": {
+        "foot": {
+          "rows": 24396,
+          "supported": 295,
+          "v2": [
+            0.4527,
+            2.9049
+          ],
+          "v3": [
+            0.4912,
+            3.1029
+          ],
+          "frame_v3": [
+            0.4694,
+            1.4337
+          ]
+        },
+        "ink": {
+          "rows": 1160,
+          "supported": 157,
+          "v2": [
+            0.6593,
+            3.0828
+          ],
+          "v3": [
+            0.5903,
+            2.8567
+          ],
+          "frame_v3": [
+            0.5806,
+            1.5422
+          ]
+        },
+        "letter": {
+          "rows": 17756,
+          "supported": 288,
+          "v2": [
+            1.8406,
+            8.873
+          ],
+          "v3": [
+            1.9018,
+            8.8667
+          ],
+          "frame_v3": [
+            2.0522,
+            8.5217
+          ]
+        },
+        "motion": {
+          "rows": 22401,
+          "supported": 294,
+          "v2": [
+            0.2666,
+            1.6869
+          ],
+          "v3": [
+            0.2735,
+            1.6865
+          ],
+          "frame_v3": [
+            0.2766,
+            0.494
+          ]
+        },
+        "top": {
+          "rows": 18807,
+          "supported": 295,
+          "v2": [
+            0.789,
+            2.8582
+          ],
+          "v3": [
+            0.7864,
+            3.0582
+          ],
+          "frame_v3": [
+            0.7764,
+            1.659
+          ]
+        },
+        "mid_chord": {
+          "rows": 22401,
+          "supported": 294,
+          "v2": [
+            0.1594,
+            0.8727
+          ],
+          "v3": [
+            0.1619,
+            0.8796
+          ],
+          "frame_v3": [
+            0.1715,
+            0.2782
+          ]
+        },
+        "seam": {
+          "rows": 295,
+          "supported": 209,
+          "v2": [
+            0.8015,
+            2.1484
+          ],
+          "v3": [
+            0.741,
+            1.8804
+          ],
+          "frame_v3": [
+            0.6641,
+            1.6224
+          ]
+        },
+        "fixed": {
+          "rows": 675,
+          "supported": 263,
+          "v2": [
+            1.0472,
+            2.2387
+          ],
+          "v3": [
+            0.5784,
+            1.7101
+          ],
+          "frame_v3": [
+            0.6011,
+            1.7734
+          ]
+        },
+        "first_blue": {
+          "rows": 16594,
+          "supported": 295,
+          "v2": [
+            0.7465,
+            1.8251
+          ],
+          "v3": [
+            0.7527,
+            1.8932
+          ],
+          "frame_v3": [
+            0.7776,
+            1.2263
+          ]
+        },
+        "ice_second": {
+          "rows": 1496,
+          "supported": 223,
+          "v2": [
+            0.6979,
+            3.3694
+          ],
+          "v3": [
+            0.6317,
+            3.1347
+          ],
+          "frame_v3": [
+            0.6201,
+            1.8904
+          ]
+        }
+      },
+      "corrections": "joint144.npz",
+      "seed_source": "local seed in correction file, shared nominal centre for multi-shot mount"
+    },
+    "S145": {
+      "first": 71303,
+      "last": 73259,
+      "motion_states": 1631,
+      "weak": [],
+      "tag": "joint",
+      "observations": {
+        "letter": 108933,
+        "sift": 516948,
+        "ink": 1295938,
+        "rails": 204641,
+        "flow": 165964
+      },
+      "metrics": {
+        "foot": {
+          "rows": 116224,
+          "supported": 1365,
+          "v1": [
+            0.2464,
+            0.915
+          ],
+          "v2": [
+            0.348,
+            0.9939
+          ],
+          "frame_v2": [
+            0.3274,
+            0.7186
+          ]
+        },
+        "ink": {
+          "rows": 649563,
+          "supported": 1191,
+          "v1": [
+            1.0224,
+            5.0592
+          ],
+          "v2": [
+            0.5328,
+            2.3111
+          ],
+          "frame_v2": [
+            0.5557,
+            1.082
+          ]
+        },
+        "letter": {
+          "rows": 105458,
+          "supported": 1229,
+          "v1": [
+            4.3495,
+            11.8196
+          ],
+          "v2": [
+            1.0313,
+            3.6725
+          ],
+          "frame_v2": [
+            1.4476,
+            3.2378
+          ]
+        },
+        "motion": {
+          "rows": 134732,
+          "supported": 1630,
+          "v1": [
+            0.2407,
+            2.016
+          ],
+          "v2": [
+            0.1938,
+            1.6514
+          ],
+          "frame_v2": [
+            0.184,
+            0.582
+          ]
+        },
+        "top": {
+          "rows": 88417,
+          "supported": 1115,
+          "v1": [
+            0.7257,
+            2.6376
+          ],
+          "v2": [
+            0.9623,
+            2.7839
+          ],
+          "frame_v2": [
+            0.9941,
+            2.0672
+          ]
+        },
+        "mid_chord": {
+          "rows": 134732,
+          "supported": 1630,
+          "v1": [
+            0.123,
+            1.0183
+          ],
+          "v2": [
+            0.0995,
+            0.8409
+          ],
+          "frame_v2": [
+            0.094,
+            0.3099
+          ]
+        },
+        "seam": {
+          "rows": 1255,
+          "supported": 760,
+          "v1": [
+            2.8819,
+            9.8823
+          ],
+          "v2": [
+            0.7496,
+            3.0681
+          ],
+          "frame_v2": [
+            0.8106,
+            2.9482
+          ],
+          "unshifted_v2": [
+            0.9721,
+            7.2978
+          ]
+        }
+      },
+      "corrections": "../grid2/joint145.npz"
+    }
+  },
+  "apparent_print": {
+    "depth_scale_m": 0.34056878979156,
+    "shots": [
+      "S139",
+      "S142",
+      "S144"
+    ],
+    "print_z_m": -0.02257091010507042
+  },
+  "quality": {
+    "n": "V2 native checks plus fixed control correspondences on low shots",
+    "error": "Median of absolute edge errors and point L2 in pixels",
+    "metrics": "Pairs give pooled absolute p50,p95 in native pixels. frame_v3 groups one median per unique exposure. Only S139, S142 and S144 were resampled. Unchanged shots use v2 keys. Mid_chord uses same-shot half-time re-intersection. Seam compares to registered artwork with the exposure model, see grid_v3.md.",
+    "midpoints": 4198,
+    "presentation_midpoints": 5039,
+    "footnote": "N2/R3 apparent offsets are photometric predictions. Green ticks and the metric grid are unshifted. Panel edge differences are absolute. Primary programmes retain their original camera binding.",
+    "per_exposure_px": "Unique frame medians. Coverage varies by channel. Local photo checks for the entrance end are in edges.csv."
+  },
+  "review": {
+    "main": "events/chongqing_gpf_2026/programmes/okada_mei_sp/review/grid_v3/Okada_SP_Grid_v3.mp4",
+    "geometry": "../grid2/overlay_geometry.npz",
+    "exposures": "exposures.csv",
+    "motion_midpoints": "midpoints.csv",
+    "native_midpoints": "presentation_midpoints.csv",
+    "qc": "grid_v3.md",
+    "overlay_start": 68221,
+    "source_pts_offset": 2273767,
+    "slow": "events/chongqing_gpf_2026/programmes/okada_mei_sp/review/grid_v3/Okada_39m24s_39m38s_3xSlow.mp4",
+    "time_base": "1/1000",
+    "slow_start_pts": 2364000,
+    "slow_scale": 3,
+    "verification": "review/grid_v3/verified.json",
+    "edges": "edges.csv",
+    "fixed": "fixed.csv",
+    "depth": "depth.csv"
+  },
+  "controls": "controls_v3.json",
+  "controls_sha256": "0608b550e334db37ee532bddf7975049dcb151bcad346729ef9c2786f5661141",
+  "solver": {
+    "gw": 17.0,
+    "lw": 1.0,
+    "iw": 2.6,
+    "bw": 0.72,
+    "ps": 1.0,
+    "sig": [
+      1.8,
+      1.8,
+      0.55
+    ],
+    "entry": "rinkspace.exposure_transfer.refine_control_network",
+    "rounds": 3,
+    "network": "network.npz",
+    "mounts": [
+      "mount0.npz",
+      "mount1.npz"
+    ],
+    "mount_type": "locked",
+    "min_angle_deg": 10.0,
+    "radii": [
+      25.0,
+      16.0,
+      9.0,
+      5.0,
+      3.0,
+      2.0,
+      1.7,
+      1.7
+    ],
+    "input_sha256": {
+      "network.npz": "3857d618953e75124d58b1fff435ddf558b82008d15094a55db2377c1354193f",
+      "mount0.npz": "5ea5a0882940329eb762a021b74ca9dfe398ce7a335ccaea318a11fad93fffc1",
+      "mount1.npz": "44712fa94944559ae2df83b79ceff9629a35fb69a569bcb9afd0cc273b8952f9",
+      "joint.npz": "ed676241b5d1a4f4009fabdbd238f0a4f8763b27e60fe8eeb23959bd79c881cd"
+    }
+  },
+  "depth_prior_check_cm": {
+    "139": {
+      "n": 211,
+      "distance_m": [
+        16.3437,
+        24.958
+      ],
+      "with_fixed": {
+        "dc_cm": [
+          1.3882,
+          1.3882
+        ],
+        "along_cm": [
+          0.292,
+          0.8758
+        ],
+        "xy_cm": [
+          0.6721,
+          0.9002
+        ]
+      },
+      "without_fixed": {
+        "dc_cm": [
+          4.1494,
+          4.1494
+        ],
+        "along_cm": [
+          0.5926,
+          1.6359
+        ],
+        "xy_cm": [
+          1.3723,
+          2.2293
+        ]
+      },
+      "change": {
+        "dc_cm": [
+          1.9997,
+          1.9997
+        ],
+        "along_cm": [
+          2.1744,
+          8.5604
+        ],
+        "xy_cm": [
+          2.5006,
+          8.619
+        ]
+      },
+      "effect": {
+        "dc_cm": [
+          0.7041,
+          0.7041
+        ],
+        "along_cm": [
+          0.5781,
+          1.4386
+        ],
+        "xy_cm": [
+          0.6273,
+          1.4448
+        ]
+      }
+    },
+    "142": {
+      "n": 632,
+      "distance_m": [
+        19.5874,
+        26.3377
+      ],
+      "with_fixed": {
+        "dc_cm": [
+          4.2336,
+          4.2336
+        ],
+        "along_cm": [
+          0.77,
+          1.6402
+        ],
+        "xy_cm": [
+          0.7942,
+          1.8968
+        ]
+      },
+      "without_fixed": {
+        "dc_cm": [
+          5.5527,
+          5.5527
+        ],
+        "along_cm": [
+          0.6579,
+          1.6089
+        ],
+        "xy_cm": [
+          0.8292,
+          2.1907
+        ]
+      },
+      "change": {
+        "dc_cm": [
+          1.0236,
+          1.0236
+        ],
+        "along_cm": [
+          0.8185,
+          4.2249
+        ],
+        "xy_cm": [
+          0.8603,
+          4.23
+        ]
+      },
+      "effect": {
+        "dc_cm": [
+          0.1563,
+          0.1563
+        ],
+        "along_cm": [
+          0.1896,
+          0.8806
+        ],
+        "xy_cm": [
+          0.2317,
+          0.9115
+        ]
+      }
+    },
+    "144": {
+      "n": 287,
+      "distance_m": [
+        21.5591,
+        26.7872
+      ],
+      "with_fixed": {
+        "dc_cm": [
+          1.3882,
+          1.3882
+        ],
+        "along_cm": [
+          0.436,
+          1.5112
+        ],
+        "xy_cm": [
+          0.5631,
+          1.5146
+        ]
+      },
+      "without_fixed": {
+        "dc_cm": [
+          4.1494,
+          4.1494
+        ],
+        "along_cm": [
+          0.7544,
+          2.9359
+        ],
+        "xy_cm": [
+          0.9834,
+          2.9645
+        ]
+      },
+      "change": {
+        "dc_cm": [
+          1.6648,
+          1.6648
+        ],
+        "along_cm": [
+          1.5058,
+          5.3099
+        ],
+        "xy_cm": [
+          1.663,
+          5.3172
+        ]
+      },
+      "effect": {
+        "dc_cm": [
+          0.7041,
+          0.7041
+        ],
+        "along_cm": [
+          0.2824,
+          1.4828
+        ],
+        "xy_cm": [
+          0.3552,
+          1.4986
+        ]
+      }
+    }
+  },
+  "tail_weight_check_cm": {
+    "139": {
+      "centre_cm": 0.00036632738026759335,
+      "xy_cm": [
+        0.0004,
+        0.0019
+      ],
+      "max_xy_cm": 0.006452319645742327
+    },
+    "142": {
+      "centre_cm": 0.000853651965271239,
+      "xy_cm": [
+        0.0009,
+        0.0136
+      ],
+      "max_xy_cm": 0.1001447139142407
+    },
+    "144": {
+      "centre_cm": 0.00036632738026759335,
+      "xy_cm": [
+        0.0004,
+        0.0007
+      ],
+      "max_xy_cm": 0.0017189869920006392
+    }
+  },
+  "per_exposure_px": {
+    "foot": {
+      "count": 3822,
+      "p50_p95": [
+        0.4092,
+        1.0364
+      ]
+    },
+    "ink": {
+      "count": 2546,
+      "p50_p95": [
+        0.5663,
+        1.0443
+      ]
+    },
+    "letter": {
+      "count": 3531,
+      "p50_p95": [
+        1.5173,
+        4.3784
+      ]
+    },
+    "motion": {
+      "count": 4168,
+      "p50_p95": [
+        0.2307,
+        0.7334
+      ]
+    },
+    "top": {
+      "count": 3282,
+      "p50_p95": [
+        0.842,
+        2.013
+      ]
+    },
+    "mid_chord": {
+      "count": 4168,
+      "p50_p95": [
+        0.1248,
+        0.3955
+      ]
+    }
+  },
+  "motion_clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S138": 0,
+      "S139": 0,
+      "S140": 0,
+      "S141": 50,
+      "S142": 0,
+      "S143": 0,
+      "S144": 0,
+      "S145": 0
+    },
+    "state_count": 4206,
+    "shot_exposures": 4206,
+    "within_shot_intervals": 4198,
+    "definition": "Action ns = (40 * motion_tick - delay_ms) * 1000000. Use sorted states for physics and integer source PTS for playback.",
+    "axis": "camera/grid3/exposures.csv",
+    "midpoints": "camera/grid3/midpoints.csv"
+  }
+}

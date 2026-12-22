@@ -2,7 +2,9 @@
 
 自由滑第 3 名，118.07 分，第 33 位出场。[ISU 单项成绩](https://results.isu.org/results/season2627/jgptur2026/SEG004.htm) · [Skating ISU 单节目](https://www.youtube.com/watch?v=ztqQXxNBjLU) · [官方全场回放](https://www.youtube.com/watch?v=Rd66CneD9io)
 
-表演范围为单节目 **00:19.400–04:07.860**，对应全场 **05:08:09.200–05:11:57.750**。共 13 镜、11,424 个 50 fps 原片显示帧。用户于 2026-12-17 确认下表全部机位。
+表演范围为单节目 **00:19.400–04:07.860**，对应全场 **05:08:09.200–05:11:57.750**。共 13 镜、11,424 个 50 fps 原片显示帧，原片 PTS 为 248320–3172608，时基 1/12800 秒，步长 256。用户于 2026-12-17 确认下表全部机位。
+
+**相机参数暂定最终版**　2026-12-19 用户指定 `refine03`。后续人体与鞋刀拟合使用[相机登记](provisional_final_1219.json)和[冻结参数包](camera_refine03.npz)，覆盖全部 S01–S13。历史对照包 [frozen_native02.json](frozen_native02.json) 与 [camera_native02.npz](camera_native02.npz) 保留不变。
 
 选取 00:19.400 的举臂定姿作为审阅起点。约 00:22.400 可辨持续乐音，约 00:27.800 手臂开始下落。停表后选手在围挡旁保持后仰，取 04:07.860 为起身前的末帧。
 
@@ -35,6 +37,22 @@
 两路视频分别使用 1/12800 秒和 1/15360 秒时基。11,423 / 11,424 个单节目帧通过双向最近画面检验，其余 1 帧的最佳匹配仍在同一镜头内。
 
 [本地单节目原片（含原声）](<D:/CodexData/RinkSpace_Data/events/ankara_2026/media/originals/ztqQXxNBjLU.mp4>) · [两路切点前后帧](<D:/CodexData/RinkSpace_Data/events/ankara_2026/qa/women_fs_1205/ztqQXxNBjLU/cuts_both.jpg>) · [逐帧对应表](<D:/CodexData/RinkSpace_Data/events/ankara_2026/qa/women_fs_1205/ztqQXxNBjLU/frame_correspondence.csv>) · [整数 PTS 和机位依据](rebuild_scope.json)
+
+## S01–S13 相机参数暂定最终版（2026-12-19）
+
+本版来自 `auto_1217_fs2/motion_recovery/refine03`，以 `native02` 为运动参考重标定同机位共享物理相机与二次变焦径向畸变，并在零留出条件下联合全片原帧补测约束重算连续摇移、俯仰与变焦。
+
+数据盘 `events/ankara_2026/programmes/stefania_gladki_fs/auto_1217_fs2/motion_recovery/refine03/` 下保留以下复核文件。
+
+- 全片回投，原片 00:19.400–04:07.860 · `review/projection.mp4`
+- 原始导出 · `export/camera.npz`
+- 汇总记录 · `summary.json`
+- 逐镜指标 · `metrics.csv`
+- 机位重标定记录 · `mounts.json`
+
+- 全片 3,603,792 条几何观测（含近端围挡上沿、长边副机位右球门线、宽蓝线 B2 及广告边界/文字补测 117,594 点）全部进入求解，3,368,912 点残差 `< 4 px`，119,666 点回到 `4 px` 内；S11 中焦段（`f ≈ 6635 px`）`Ad4` 左边界与右侧 `JUNIOR GRAND PRIX` 字样在消除副机位归一化 `k1` 箱式截断后，P95 由 `10.23 px` 降至 `2.53–2.76 px`。
+- 11,411 个镜内相邻曝光间隔的背景位移角度残差中位数由 `0.234` 降至 `0.200 px`，P95 由 `0.697` 降至 `0.495 px`，峰值由 `3.084` 降至 `1.507 px`（`>= 3.0 px` 由 2 降至 0）；跨两帧角度残差（11,201 个间隔）P95 由 `1.099` 降至 `0.611 px`（`>= 3.0 px` 由 15 降至 0）。
+- 复算使用 `rinkspace ptz-reconstruct events/ankara_2026/programmes/stefania_gladki_fs/ptz_reconstruct.json --output auto_1217_fs2 --ground-reference auto_1217_fs2/motion_recovery/native02/summary.json --trial-id refine03 --stage trajectory-refine` 与 `trajectory-video`。参数包 SHA-256 为 `3ef1ed3e0188f054c712a00f1e1e4012fbf47e0fedb56934506fb3ab6220b003`。
 
 ## 2026-12-17 自动重建工作版
 

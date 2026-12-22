@@ -1,0 +1,330 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "bath_hana_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v1.json",
+  "camera_lock_sha256": "0b92d320b0d7cc8583b9890afe79d92e3417c9252361f74eabcfc3bb84d03641",
+  "camera_sha256": "1ce1dade4ea7a6fe5cbcf52b931ebf05aa941f631b8e23d388c53ad065af8a02",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S166": 0,
+      "S167": 0,
+      "S168": 0
+    },
+    "state_count": 4250,
+    "shot_exposures": 4250,
+    "within_shot_intervals": 4247,
+    "presentations": 5100,
+    "exposure_overlaps": 0,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000",
+    "axis": "camera/exposures.csv",
+    "midpoints": "camera/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    2655500,
+    2825467
+  ],
+  "layers": 5100,
+  "states": 4250,
+  "frames": 5100,
+  "holdout": 0,
+  "sole_length_m": 0.2274509053107266,
+  "subject_parameter_sha256": "91efe7a159ebc8ffe817e7cff621409fed280254a5890c66db57157d7728c4d8",
+  "anatomy_source": "programme_fit_with_stature_prior",
+  "equipment": {
+    "blade_web_height_mm": 9.547952214652838,
+    "front_mount_height_mm": 52.620948892776205,
+    "front_post_pct": 65.00000000000007,
+    "heel_block_height_mm": 27.556198215480926,
+    "rear_mount_height_mm": 46.443801784518875,
+    "rear_post_pct": 12.481768743417216,
+    "runner_front_inset_mm": 2.889460634051873,
+    "runner_rear_extension_mm": 24.736687093400306,
+    "sole_length_mm": 227.4509053107266,
+    "sole_width_mm": 99.82419649058056,
+    "toe_head_length_mm": 18.529473363639426,
+    "upper_rise_mm": 140.52474519917786,
+    "ankle_anchor_mm": [
+      [
+        58.74975433694862,
+        -24.37074123784665,
+        146.92984718692654
+      ],
+      [
+        67.30413982004549,
+        11.448784106943682,
+        143.71798977037048
+      ]
+    ]
+  },
+  "actions": "body_actions_v3.json",
+  "actions_sha256": "1232bcee4d91fac3574e73f624f83c0d908fda66d24a98162a6285ffc33426fb",
+  "prior_registration": "body_v4.json",
+  "prior_registration_sha256": "c10e658b2d9009febacafe59772a5cdb8c0552b256cd7424a782f84b7223164e",
+  "events": "trajectory_events_v4.json",
+  "events_sha256": "b3e4254304c2ae0de45c9d92025681fcebe223b20c824095ea585b4577031eac",
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5.npz",
+      "sha256": "8c2cf7b6fd0a522807c57b277c6c31d336db1d937b1d523012c6e09e64553212"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_score.npz",
+      "sha256": "57f60117e1975f03d169b32e1e0e141331b671b5bded39fa5558d77edd144725"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_report.json",
+      "sha256": "9a8e8b1bc4517b09666341a7d20c87c1bc024a51c05b284a73cfbff66acb2041"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_report.html",
+      "sha256": "9dc8e57423446f3a3966362d7f43d378bdb09ac6a156782960ebda40e6d2cf5f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_traj.npz",
+      "sha256": "d7a5b27ddc2e42908391155d9d321891b24e87f46c3dab85f7f4278ce67a1cc1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_x400.json",
+      "sha256": "7a5d8b99aade722ceb3b3e781caa14505bad81fb2d41e0a2e284dced22905c15"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_kin4.npz",
+      "sha256": "72661588f0c100dfe340de5e3374463197392494f44bd6d37e1720285026f7d6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_readbacks.npz",
+      "sha256": "4a852c607bb08ef568b8fe540db9afebf107afb605f08651339ab5df8e5524d2"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_skin_audit.npz",
+      "sha256": "4b5dc859c1440b96d6c96f130641cb3661fa92aff2107f91a99852cadad904bd"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_mid_skin_audit.npz",
+      "sha256": "d0d366b34cfed50bc8ae3719ae9ee12b1a27302f724ad758c1d5382acd70cdc8"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_witness.npz",
+      "sha256": "9f68af80f4d877a70575af177ab33e7a784dc7d36b7930d7ab5f35e7723d35f0"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/body_v5_mid_witness.npz",
+      "sha256": "6ba032b6f085016e4126c0d41b4fe9354046625fb616740e83bab7224d29cae1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/review/body_v5/repair/qa.json",
+      "sha256": "da74f69e9963a0efcd1319611c82612a58adafa410774b54854987cbc14a03b4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/review/body_v5/repair/manifest.json",
+      "sha256": "f465fa3c3cd6fa294d0e805df9b4ff083dbb3ef381a0870751a1997511b2d3d7"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v4/body_v4.npz",
+      "sha256": "b83bbf85eddecfff1fb645b6cf1722d07d8be0a736fbef2fc416ab1c963885d4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v4/body_v4_score.npz",
+      "sha256": "93c767409163701d1a98dd203e0fbe56eaecfd9edaa9d6896e8cde2d40e3297d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v4/body_v4_readbacks.npz",
+      "sha256": "56b80b7677e1c986a3ff6ab289b97fd5a09ad04e67ef69bd31a0f32a9b4c8812"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v3/check/fullscan/audit.py",
+      "sha256": "9abec442616de5e868b85965387fad0510bfabfe7ef0a6063a711ee479681e81"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v4/check/repair/solver4.py",
+      "sha256": "623c7487ecb418ae25729f5f550b4b900a16bfa78d1917687c2034698cd924e0"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/review/body_v3/fullscan/blade_reads.csv",
+      "sha256": "8014ac51e2d68ae3a87b8802a35e3e8644589a2781bcc0cbbd7f1302b0ff7f20"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/review/body_v3/fullscan/cross_sections.csv",
+      "sha256": "4039298ad5eec7b7a8680e70e1cdd139cb208658225bdb9d196493c1b8b57cc9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/review/body_v3/fullscan/catalog.json",
+      "sha256": "efd4b2845698fe54ee1d8cf073ef15bdd7c920974edb5873f2960f839ac9dedd"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/mapping.json",
+      "sha256": "4f6deefce2232b9bc2ec5a548f987b6d3621d246b4c604313f51d301f02594cf"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/image_cues.json",
+      "sha256": "d8f63a615b26c300d795ff9088f56828f282b29d52f0e89e6af4e795a781ea4c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/critical.json",
+      "sha256": "493e61830bb20687cb03748639e767addada0eaab351fe6dbe46c65c01c8f7d9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/all_trials.json",
+      "sha256": "82f85a50e3b0451872d6e5bf15a3dc8aac9aaaf0c390577a65f9a0c316192e1e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/review/body_v5/repair/candidates.csv",
+      "sha256": "b8cb9a915e5e0fec072052b15cfc60580700da84d3238db4a653da3c2cfd5076"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/candidate_frames.csv",
+      "sha256": "de4ed66b51aefc0301ad5803334a7892b39ed9773f738a508039c54f6f21aa0c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/candidate_movement.csv",
+      "sha256": "16753787f25ac5154b7e0d35540d6f48829a2de98602ab37a804f12c49cb3321"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/review/body_v5/repair/steel_points.csv",
+      "sha256": "a13ba3a22b913a65389b45dd690d6c4d182512029bd399d73d11936de44450f5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/08_angle.npz",
+      "sha256": "01ba29c331fbfd98eafedfdc1aa9d45adf6071fe0f53ed62f5cf60bc2ced7752"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/10_edge2.npz",
+      "sha256": "cb5c114943ceae3a48b86010344dc2ee940bc856641fb3c1297e9357c8f1b621"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/11_edge1.npz",
+      "sha256": "37c5038f4f5b66411086e1bc5d8f6ddd22afb050528ea595088383ce96302ed6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/12_angle.npz",
+      "sha256": "4bdcf18f16141c5784da6fed6a6cf2ae2900d05fe5c75e4ab46f9995a1839580"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/07_lift75.npz",
+      "sha256": "0a4453a71bdc26b2a6bfc6fb9492b09c4223c670270a9781a4fc9b9ab22fd39e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/08_edge2.npz",
+      "sha256": "7920a981cdfd37ea77444194ba3729dab00e275db8433c6cb2fcbb5d72baae08"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/09_pivot40.npz",
+      "sha256": "799c33069458f7589ee36a35ce96c1982124e0c85ce8d5213935b520266aa18e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/10_c3.npz",
+      "sha256": "1c5459e162f97d4bd369bc8275c24596dd78671464e2dc71e6462202cdca79dc"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/11_edge2.npz",
+      "sha256": "d5ffb89afe6ed2ba077cacdd1e35b6bdcca6ed8672df52ebafa2ecf095c8077c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/12_edge4.npz",
+      "sha256": "d4aacc8a549f59ec163602cd9fb507b3dad106766703f006665450b00e86cdd3"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/13a_phase+15.npz",
+      "sha256": "c8fe5f0c244e6bc3d985efaa09e3823131808b81c8779bb7d61ec2c4f72c404c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/13b_phase+8.npz",
+      "sha256": "39402ae33cbbfff85551a3869f178699ca3f801a32a86642ab8ef01f9984b26e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/14_touch0.npz",
+      "sha256": "0652e44c730695e7425f79cd09329e78723a90dbc5ad45f6b193965546e4338f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/15_gap7.npz",
+      "sha256": "027112495b70ce593082db742c05c278e13f3aa158a845221e149a8826aeb009"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/16_phase-9.npz",
+      "sha256": "cc2028b7e3ade3f62500d408653998892ef19b5abee296c03eb378acfcbf2a4f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round1_grid.json",
+      "sha256": "f2f2e60837fea98d2d245dec3c50e6a8b569ba94c734a4dce39f9cb64f506a2d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round1_infeasible.json",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round2_grid.json",
+      "sha256": "9292f7436290bca3326d8e3837e12d6ba8d0bad5a4139ab324f0a4ca0997de65"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round2_infeasible.json",
+      "sha256": "d4836ac7435031a9b7379fa74364a74bc0af45197b4553501e14391fe6538c64"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round3_grid.json",
+      "sha256": "95f7909b8b6a69a0c60349fd05c2041f9dc9d7aa351d6c6dbf0cfba9805b9f63"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round3_infeasible.json",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round4_grid.json",
+      "sha256": "1bc19bc7a43851271381715690d5b35f4edc60c6a077a399c07d8c4a00db6428"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round4_infeasible.json",
+      "sha256": "43f6456dc800b97e1fd8fb6f4fa88ace1a752aff7d4244ccf5192d2feff5f7a2"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round5_grid.json",
+      "sha256": "00f3d16dba1a8b3e0c672f1050eeab82bc3daa7b177684e8452737a85c773d7a"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/round5_infeasible.json",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  ],
+  "solver": {
+    "module": "calibration.program_tracking.body_tracking.programme_world_motion",
+    "entry": "ProgrammeMotion.from_exposures",
+    "parent": "body_v4.json",
+    "binding": "body_actions_v3.json",
+    "source_actions": "body_actions_v3.json",
+    "source_actions_sha256": "1232bcee4d91fac3574e73f624f83c0d908fda66d24a98162a6285ffc33426fb",
+    "recipe": {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/body/trajectory_v5/check/repair/solver5.py",
+      "sha256": "e1d4748697b4653848f2153e0d157c72c0e9635aa7232406486a66a62bb593f0"
+    },
+    "mapping": {
+      "08": "angle",
+      "10": "edge2",
+      "11": "edge1",
+      "12": "angle"
+    },
+    "assessment": "ExposurePass.assess",
+    "validation": "ExposurePass.check",
+    "assessment_module": "calibration.program_tracking.body_tracking.exposure_programme_refinement",
+    "comparison": {
+      "path": "events/chongqing_gpf_2026/programmes/bath_hana_sp/review/body_v5/repair/index.html",
+      "sha256": "464d67b7943ba5a8b9a86398c6e4411184c495ff11571e4ad39f73251dabc222"
+    },
+    "body_states_changed": 39,
+    "alternatives": 166,
+    "unreachable": 6,
+    "source_holdout": 0,
+    "procedure": "Survey 07-16. Evaluate distinct leg, blade pose and phase alternatives on the source and preserve inconclusive windows. Reconstruct with packet5 using four local changes on the right. Keep camera, rig, left leg, pelvis, upper body, exterior curves and the prior v4 contact interpretation. Separate visible steel from shoe, mounts and archived automatic samples."
+  }
+}

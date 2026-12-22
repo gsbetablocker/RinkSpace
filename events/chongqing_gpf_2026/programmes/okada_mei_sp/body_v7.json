@@ -1,0 +1,294 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "okada_mei_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v3.json",
+  "camera_lock_sha256": "42ec55fa74c9b99011b65d2910ab7cef4161d26610949ce0bd348fe1deb2c090",
+  "camera_sha256": "a517040b0d9405e7dece10d10a77c9c50701853ba082c074436d21ef03ce02f2",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S138": 0,
+      "S139": 0,
+      "S140": 0,
+      "S141": 50,
+      "S142": 0,
+      "S143": 0,
+      "S144": 0,
+      "S145": 0
+    },
+    "state_count": 4206,
+    "shot_exposures": 4206,
+    "within_shot_intervals": 4198,
+    "definition": "Action ns = (40 * motion_tick - delay_ms) * 1000000. Use sorted states for physics and integer source PTS for playback.",
+    "axis": "camera/grid3/exposures.csv",
+    "midpoints": "camera/grid3/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    2273767,
+    2441967
+  ],
+  "layers": 5047,
+  "states": 4206,
+  "frames": 5047,
+  "holdout": 0,
+  "sole_length_m": 0.2306258534230786,
+  "events": "trajectory_events_v2.json",
+  "events_sha256": "a1b192354b7a97ebb1e401cda0d7531c0a6f166be629a70f2120354289b0f926",
+  "subject_parameter_sha256": "25c5cd00ff7c2859ee923a7c9477cf91af4e8202ff72c05fb1893093218e5030",
+  "anatomy_source": "same_subject_shape_only",
+  "equipment": {
+    "sole_length_mm": 230.62585342307858,
+    "sole_width_mm": 95.5288715750487,
+    "front_mount_height_mm": 46.19156654218819,
+    "rear_mount_height_mm": 46.69361885548774,
+    "heel_block_height_mm": 28.213154696140492,
+    "runner_rear_extension_mm": 15.627033713238028,
+    "toe_head_length_mm": 19.332795451413332,
+    "runner_front_inset_mm": 9.492299999998135,
+    "rear_post_pct": 11.492783531085413,
+    "front_post_pct": 65.0000002519156,
+    "blade_web_height_mm": 12.452358205342449,
+    "upper_rise_mm": 147.8685665438849,
+    "outsole_length_mm": 230.62585342307858,
+    "steel_overall_length_mm": 256.0933825877318,
+    "mounting_plate_span_mm": 214.4820436834631,
+    "ankle_anchor_mm": [
+      [
+        63.7738217589311,
+        -22.895484953916956,
+        145.19474894951716
+      ],
+      [
+        71.67646100860179,
+        10.501894083490527,
+        141.54302346516863
+      ]
+    ],
+    "shoe_mount_basis": [
+      [
+        [
+          0.06722385972822263,
+          0.9959979751892141,
+          -0.05889809930911383
+        ],
+        [
+          0.12688217790893472,
+          0.05001841356373392,
+          0.9906558793211965
+        ],
+        [
+          0.989637239402563,
+          -0.07406883098546424,
+          -0.12301196146765989
+        ]
+      ],
+      [
+        [
+          -0.0668983338196963,
+          0.9960020214911645,
+          0.05919954491093986
+        ],
+        [
+          0.12686812359051405,
+          -0.050359530932832984,
+          0.9906403973495364
+        ],
+        [
+          0.9896610996441008,
+          0.07378272717742917,
+          -0.12299193884759492
+        ]
+      ]
+    ],
+    "registration_sha256": "f005b77148f22e41c4d259a80c4d5bf357a79ca9e9dd49812778fbdfaea0039e",
+    "source": "source_marks_plus_matched_material_and_profiled_views",
+    "holdout": 0,
+    "inner_collar": "inner_rim_v1",
+    "upper_mode": "exposure_shin_relative_collar_flex_v1",
+    "grouped_sensitivity_mm": {
+      "manual": 227.5095,
+      "left": 229.91,
+      "right": 230.9758,
+      "low": 228.7893,
+      "main": 232.3199,
+      "all": 230.6259
+    },
+    "near_bound": [
+      "front_post_pct",
+      "runner_front_inset_mm"
+    ],
+    "relative_mass_per_foot": 0.02
+  },
+  "prior_registration": "body_v6.json",
+  "prior_registration_sha256": "ec962831dcfc0dd6770f3384e83cc7c5795f7c94537a5d758e8cc09c468e8b2f",
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7.npz",
+      "sha256": "0ff31c1e6c6be33a6fb1127051962b6b708e2ddc579ac79201cc579549b74446"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_score.npz",
+      "sha256": "6c10efc85276c9bf7c3754922db338e4fa05a62bd7928036c8eeed69f4ae1376"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_report.json",
+      "sha256": "c799ac3be162ec11a12f3f36562eb4dd66c71a4beb39eeb085dbd542716b16fe"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_report.html",
+      "sha256": "1372315fc9cf418e83f7c96b0d237d43dd0dce985122eb92635efefa4d51291e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_traj.npz",
+      "sha256": "b97cfc6af0b7168bb28e560a7e38481e1ed959d5627ba31da5cf0d2febd6fd87"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_x400.json",
+      "sha256": "10eb1ff69374aee36f305f614a1df7d40ab1b69d56f66aa27544ed8a4da825f4"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_kin.npz",
+      "sha256": "fd93ad819673712e2ce7b893dbed332c812cbd017cabf32ee638b5f9f0c3525d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_skin_audit.npz",
+      "sha256": "195f2fa4c5089496221c179788568365725dc0df2a677ed1053a8c8f36e40653"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_mid_skin_audit.npz",
+      "sha256": "f056fc811b8705feb9bf59b0e8b83ae543ca18f8be166253879a2e47002306f2"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_witness.npz",
+      "sha256": "a063e59c5e063bc479330fe2cfc10de6622b58187959da783030b1312110b64f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/body_v7_mid_witness.npz",
+      "sha256": "ff931481a33d1127ae8149f2b50db448f1419aab2a35c4d7e8f2e298e3a0dc5d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/comparison_v7/qa.json",
+      "sha256": "ee11013b7c135cba251dcf8ff0e7719c9b89c916390499c39b9407aabf269557"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/comparison_v7/manifest.json",
+      "sha256": "93d604c0fa71d01816b033b592d4c5b1e4ad77e1c9fa8c8f172bc473c1fc8b56"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v6/body_v6.npz",
+      "sha256": "ef45415245c00fd1ac0a1a1d0abfba4ac9452ac6d28537b5a5abfc9064e502bc"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v6/body_v6_score.npz",
+      "sha256": "4333b1909cbbfcd588e7e626d4d0b22a0f509bd7f2ae66777ea9bdae64aa0de9"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/check/trials.json",
+      "sha256": "e11b885d4978fce40888c7d03f2696a6d2184bdd0f59f0f836d0dddb5d6080a1"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/comparison_v7/readings.csv",
+      "sha256": "9d1c133d48f8eb6c74cd69710f376f0020a46f4df268428389e87eae6318ae50"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/comparison_v7/toe.csv",
+      "sha256": "19950985db49dc4dd425e0f0071ec686dfb6b2c1f9842661e91f0d6bd1f27feb"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/comparison_v7/image_lines.csv",
+      "sha256": "e6d8cae4d8db19d8137cd56af812192e2de4cd9fc8668cd65dab2018cc6dbc70"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/comparison_v7/image_points.csv",
+      "sha256": "b28a91b1ab191b553f09dbff2ec90008a4de3879b7117c62a1b79cbbc23315c8"
+    }
+  ],
+  "solver": {
+    "module": "calibration.program_tracking.body_tracking.programme_world_motion",
+    "binding": "body_actions_v4.json",
+    "parent": "body_v6.json",
+    "source_actions": "body_actions_v6.json",
+    "source_actions_sha256": "2529e9b6964800186b6e4d1563eb8d565dec4294c0c94bce68a480745ec3816b",
+    "entry": "ProgrammeMotion.from_exposures",
+    "procedure": "Locally refit free-chain rotations by measured projections and original image contours. Keep stance leg, original observations, PTS and pelvis. Restore angular rates at unchanged boundary knots. Select the monotonically rising between-exposure path for the right skate in 04.",
+    "recipe": {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/body/trajectory_v7/check/fit.py",
+      "sha256": "37975d56317fb8c6cd620cd8d5a4f65f6d315dd743143d8addb39973f75e15b8"
+    },
+    "mapping": {
+      "02": "toe_2.6",
+      "01": "guard",
+      "09": "pace",
+      "03a": "axis",
+      "03b": "track",
+      "04": "pchip"
+    },
+    "assessment": "ExposurePass.assess",
+    "validation": "ExposurePass.check",
+    "body_states_changed": [
+      69018,
+      69019,
+      69020,
+      69021,
+      69023,
+      69024,
+      69025,
+      69026,
+      69997,
+      69998,
+      69999,
+      70001,
+      70002,
+      70003,
+      70032,
+      70033,
+      70034,
+      70035,
+      70037,
+      70038,
+      70039,
+      72836,
+      72837,
+      72839,
+      72848,
+      72849,
+      72851,
+      72852,
+      72853,
+      72854
+    ],
+    "interior_height": {
+      "frames": [
+        70463,
+        70466
+      ],
+      "focus": [
+        70464,
+        70465
+      ],
+      "foot": "R",
+      "endpoint_poses": "unchanged",
+      "method": "two-link IK on registered stance clock, no root motion"
+    },
+    "assessment_module": "calibration.program_tracking.body_tracking.exposure_programme_refinement",
+    "candidates": 43,
+    "fcsp_combinations": 50,
+    "source_holdout": 0,
+    "comparison": {
+      "path": "events/chongqing_gpf_2026/programmes/okada_mei_sp/comparison_v7/index.html",
+      "sha256": "d035acdb80bb77fea7975536e686f8db8fd6fa0aee560355cdb4337491a61923"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "rinkspace.frozen_exposure_camera.v1",
+  "status": "frozen",
+  "registration": "camera_v4.json",
+  "registration_sha256": "8923d477a3cd43b6e0fa11b52a819e16c46dfff24b78a69b829db37066958ca5",
+  "timeline": "camera_v4.npz",
+  "sha256": "34ce342badfad2be5454f2b9d6f9ef7c2d9d01761afc0e69a6b2cbc5c5242612",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "motion_clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S054": 0,
+      "S055": 0,
+      "S056": 0,
+      "S057": 0,
+      "S058": 74,
+      "S059": 0,
+      "S060": 0,
+      "S061": 66,
+      "S062": 0,
+      "S063": 0
+    },
+    "description": "25 Hz nominal source motion. Relative constant visual delays per shot estimated on S058 and S061. The other cameras define the zero reference. No device timestamps. Sort acquisition times for trajectory work and scatter to native playback PTS. Low camera refinement uses static field and soft support priors.",
+    "binding": "review/cuts4/binding.json",
+    "axis": "review/drift/v4/motion_axis.npz",
+    "midpoints": "review/drift/v4/motion_midpoints.npz",
+    "state_count": 4394,
+    "shot_exposures": 4398,
+    "within_shot_intervals": 4388,
+    "definition": "motion_tick = frame - (frame + 2) // 6. Action time in ms = 40 * motion_tick - delay_ms. Sort by action time for dynamics. Source PTS retain presentation order."
+  },
+  "basis": "../../scene/frozen_v4.json",
+  "basis_sha256": "26b348ad41100bb7ee50a1fd850c8c8856c7ed1fba46199c8334fda5985d579e"
+}
