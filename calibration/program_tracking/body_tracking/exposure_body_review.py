@@ -109,15 +109,16 @@ def surface_batches(motion, packet, times, batch=64, selection=None, *, device="
         yield i, mesh, pose
 
 
-def surface_cache(track, packet, path, batch=64):
+def surface_cache(track, packet, path, batch=64, *, sample_ns=None, device="cuda"):
     """Cache a full skin for the actual player/reprojection data."""
     motion = ProgrammeMotion.from_exposures(track, packet)
     output = None
     try:
-        for i, mesh, _ in surface_batches(motion, packet, motion.times, batch=batch):
+        times = motion.times if sample_ns is None else np.asarray(sample_ns, dtype=np.int64) / 1.e9
+        for i, mesh, _ in surface_batches(motion, packet, times, batch=batch, device=device):
             if output is None:
                 output = np.lib.format.open_memmap(
-                    path, mode="w+", dtype=np.float32, shape=(len(motion.times), mesh.shape[1], 3)
+                    path, mode="w+", dtype=np.float32, shape=(len(times), mesh.shape[1], 3)
                 )
             output[i : i + len(mesh)] = mesh
         if output is not None:
@@ -135,7 +136,7 @@ def _file_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def surface_hot_cache(track, packet, parameter_path, cache_root, *, max_slots: int = 2, batch: int = 64) -> Path:
+def surface_hot_cache(track, packet, parameter_path, cache_root, *, max_slots: int = 2, batch: int = 64, sample_ns=None, device="cuda") -> Path:
     """Content-addressed bounded hot cache for baked SMPL-X skin vertices.
 
     Reuses ``skin_<sha12>.npy`` when ``parameter_path`` matches, and evicts the
@@ -151,6 +152,11 @@ def surface_hot_cache(track, packet, parameter_path, cache_root, *, max_slots: i
     root.mkdir(parents=True, exist_ok=True)
     slots = max(1, int(max_slots))
     sha = _file_sha256(param)
+    if sample_ns is not None:
+        sample_ns = np.ascontiguousarray(sample_ns)
+        if sample_ns.dtype.kind not in "iu" or sample_ns.ndim != 1 or not len(sample_ns):
+            raise ValueError("Expected integer motion ticks for a sampled surface")
+        sha = hashlib.sha256(sha.encode() + device.encode() + sample_ns.astype("<i8").tobytes()).hexdigest()
     target = root / f"skin_{sha[:12]}.npy"
     sidecar = root / f"skin_{sha[:12]}.sha256"
 
@@ -172,7 +178,8 @@ def surface_hot_cache(track, packet, parameter_path, cache_root, *, max_slots: i
         else:
             tmp = root / f".skin_{sha[:12]}_{os.getpid()}_{time.time_ns()}.tmp.npy"
             try:
-                surface_cache(track, packet, tmp, batch=batch)
+                options = {} if sample_ns is None and device == "cuda" else dict(sample_ns=sample_ns, device=device)
+                surface_cache(track, packet, tmp, batch=batch, **options)
                 tmp.replace(target)
                 sidecar.write_text(sha + "\n", encoding="utf-8")
             finally:

@@ -366,6 +366,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("contacts_json"); p.add_argument("--plane", required=True); p.add_argument("--out", required=True)
     p = sub.add_parser("demo", help="Run synthetic-only geometry/kinematics/mosaic demo")
     p.add_argument("--out", default="outputs/synthetic_demo")
+    from .local_refinement import add_parser as add_local_refine
+    add_local_refine(sub)
     p = sub.add_parser("body-refine", help="Run declarative C2 local coupled body+skate window refinement batches")
     p.add_argument("--registration", type=Path, required=True)
     p.add_argument("--bundle", type=Path, required=True)
@@ -398,6 +400,9 @@ def main(argv: list[str] | None = None) -> int:
 
 def _dispatch(args: argparse.Namespace) -> int:
     try:
+        if args.command == "local-refine":
+            from .local_refinement import run
+            return run(args)
         if args.command == "web-release":
             from .web_release import run
             return run(args)

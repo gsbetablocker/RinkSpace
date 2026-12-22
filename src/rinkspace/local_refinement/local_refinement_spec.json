@@ -1,0 +1,1991 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rinkspace:local-refinement:1.0.0-draft.1",
+  "title": "局部修复交换记录 · 接口草案 1.0.0-draft.1",
+  "description": "一条 JSON 或 JSONL 记录共用此信封。按 record_type 校验 payload。$defs 可独立引用。x- 扩展给实施者规定跨记录与数值验收，通用 JSON Schema 校验器不执行这些规则。完整清单必须通过两层检查。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","run_id","record_id","record_type","input_ids","payload"],
+  "properties": {
+    "schema_version": {"const":"1.0.0-draft.1"},
+    "run_id": {"$ref":"#/$defs/Id"},
+    "record_id": {"$ref":"#/$defs/Id"},
+    "record_type": {
+      "type": "string",
+      "enum": [
+        "Run",
+        "Binding",
+        "Clock",
+        "Observation",
+        "Scan",
+        "Probe",
+        "Window",
+        "Candidate",
+        "Decision",
+        "Patch",
+        "QA",
+        "Review",
+        "Manifest"
+      ]
+    },
+    "input_ids": {"$ref":"#/$defs/Ids"},
+    "payload": {"type":"object"}
+  },
+  "oneOf": [
+    {"properties":{"record_type":{"const":"Run"},"payload":{"$ref":"#/$defs/Run"}}},
+    {"properties":{"record_type":{"const":"Binding"},"payload":{"$ref":"#/$defs/Binding"}}},
+    {"properties":{"record_type":{"const":"Clock"},"payload":{"$ref":"#/$defs/Clock"}}},
+    {"properties":{"record_type":{"const":"Observation"},"payload":{"$ref":"#/$defs/Observation"}}},
+    {"properties":{"record_type":{"const":"Scan"},"payload":{"$ref":"#/$defs/Scan"}}},
+    {"properties":{"record_type":{"const":"Probe"},"payload":{"$ref":"#/$defs/Probe"}}},
+    {"properties":{"record_type":{"const":"Window"},"payload":{"$ref":"#/$defs/Window"}}},
+    {"properties":{"record_type":{"const":"Candidate"},"payload":{"$ref":"#/$defs/Candidate"}}},
+    {"properties":{"record_type":{"const":"Decision"},"payload":{"$ref":"#/$defs/Decision"}}},
+    {"properties":{"record_type":{"const":"Patch"},"payload":{"$ref":"#/$defs/Patch"}}},
+    {"properties":{"record_type":{"const":"QA"},"payload":{"$ref":"#/$defs/QA"}}},
+    {"properties":{"record_type":{"const":"Review"},"payload":{"$ref":"#/$defs/Review"}}},
+    {"properties":{"record_type":{"const":"Manifest"},"payload":{"$ref":"#/$defs/Manifest"}}}
+  ],
+  "x-stage-contract": {
+    "inspect": {"requires":["输入绑定与策略"],"emits":["Run","Binding","Clock","Observation"],"key":"run_id + row_id，原生 PTS 与相机层单独核对"},
+    "scan": {"requires":["Binding","Clock","Observation"],"emits":["Scan","Probe"],"key":"曝光行与侧别，或起止状态与侧别"},
+    "plan": {"requires":["Scan","Observation"],"emits":["Window"],"key":"case_id 保留人工编号，同一问题可拆多个 window record_id"},
+    "propose": {
+      "requires": ["Window","Observation","Binding"],
+      "emits": ["Candidate"],
+      "key": "window_id + parent_sha256 + variant，父解显式占一行"
+    },
+    "compare": {"requires":["Window","Candidate","Scan"],"emits":["Decision"],"key":"每窗一个当前决策，旧决策通过 input_ids 追溯"},
+    "splice": {"requires":["Decision","Candidate","Binding"],"emits":["Patch"],"key":"按父摘要和应用顺序合并，仅 select 可以产生改动"},
+    "verify": {"requires":["Patch","Clock","Observation","Scan"],"emits":["QA"],"key":"局部验证与合成全片验证分开，失败也发出报告或 blocked 清单"},
+    "review": {
+      "requires": ["Decision","QA"],
+      "emits": ["Review"],
+      "key": "窗口与行号同源，审阅后如需更新 QA 则创建新记录，保留待审记录",
+      "rule": "待审、已确认与不同意均保留旧记录。不得覆盖数值证据。"
+    },
+    "manifest": {"emits":["Manifest"],"rule":"每阶段提交一份清单，文件列表不含自身。所有文件先写任务盘独立目标并校验，再原子发布清单。无入选则结束于 compare 的保留或待审清单，禁止构造假补丁。"}
+  },
+  "x-metrics": {
+    "units": {
+      "pixel": "原图像素，原点左上，横右纵下，裁剪前坐标",
+      "length": "报告 mm，运动包 m，读入时显式换算",
+      "angle": "角位移 deg，角速度 rad/s，单独报旋转矩阵元素差",
+      "clock": "原片整数 PTS 与正有理 time_base，运动 ns，持续时间 ms"
+    },
+    "primary_key": "(run_id, record_id) 全局唯一。metric_id + side + cohort_id + stat + unit 确定可比组，缺测为 null，必须携带 n 与 missing。",
+    "legacy_screen": {
+      "description": "原始 1920×1080 复现配置。数值只作触发线，其他观测尺度由 Run.policy.scan_profile 绑定。",
+      "direct_gt_px": 20,
+      "along_gt_px": 10,
+      "contact_split_mm": 3,
+      "contact_sensitivity_mm": [1,3,5,10,20],
+      "reach_radius_px": 5,
+      "reach_circle_samples": 32,
+      "near_lt_mm": 1,
+      "near_abs_gt_mm": 20,
+      "simultaneous_low_gt_mm": 10,
+      "coarse_substeps": 80,
+      "fine_substeps": 400,
+      "legacy_supplement_gap_presentations": 7,
+      "legacy_detector_confidence_gt": 0.45
+    },
+    "definitions": [
+      {
+        "id": "direct_segment_px",
+        "unit": "px",
+        "scope": "exposure_side",
+        "formula": "仅直接图像段。dπ=(‖p0−qπ0‖₂+‖p1−qπ1‖₂)/2，报 min(d正,d反)。弱读、传播、估读分别计数。",
+        "trigger": "direct_segment_px > direct_gt_px"
+      },
+      {
+        "id": "oriented_segment_px",
+        "unit": "px",
+        "scope": "exposure_side",
+        "formula": "方向明确才用有向配对，另报头尾单点与翻转。短投影按可见长度和不确定度降级。",
+        "trigger": "方向可信且有向与无向残差冲突"
+      },
+      {
+        "id": "along_px",
+        "unit": "px",
+        "scope": "material",
+        "formula": "在同一材料点和读数切线 t 上计算 (prediction−read)·t，另报绝对值。",
+        "trigger": "abs(along_px) > along_gt_px"
+      },
+      {
+        "id": "normal_px",
+        "unit": "px",
+        "scope": "material",
+        "formula": "沿原观测法线的有符号位移，同读点集报绝对分布。保留旧边缘、误读归属与改判。",
+        "trigger": "按冻结的 guard 预算及逐材料尾部"
+      },
+      {
+        "id": "upper_px",
+        "unit": "px",
+        "scope": "exposure_side",
+        "formula": "可见鞋面估点到同定义鞋面代理投影的二维距离，标记估读，不能折算成刀刃高度实测。",
+        "trigger": "结合误差尺度、鞋长和连续轨迹"
+      },
+      {
+        "id": "joint_px",
+        "unit": "px",
+        "scope": "joint",
+        "formula": "同原始部位与关联版本，在机位层上算投影欧氏距离。分膝踝腕肘与躯干，关联前后分列。",
+        "trigger": "置信阈值只定义统计组，低置信样本另走遮挡与轮廓检测"
+      },
+      {
+        "id": "unsupported_outline_px",
+        "unit": "px",
+        "scope": "visible_region",
+        "formula": "双向轮廓距离分开记录，检查原片鞋腿出现在模型覆盖之外及模型投影落在背景中。记录可见性与共同边。",
+        "trigger": "持续漏覆盖、再入画或人体与鞋位互相矛盾"
+      },
+      {
+        "id": "reach_excess_mm",
+        "unit": "mm",
+        "scope": "exposure_side",
+        "formula": "用整条投影直线。每个端点独立取髋至各扰动直线的最短距离 d，r 为腿链长加踝至该端点距离。返回 min(max(d−r),max(reverse(d)−r))，保留负号。",
+        "trigger": "正值提示冻结几何或读点需查，非正值只通过必要条件"
+      },
+      {
+        "id": "height_mm",
+        "unit": "mm",
+        "scope": "state_side",
+        "formula": "变换到世界系的钢刃、刀齿顶点最低 z，排除支架、底座及鞋底。",
+        "trigger": "分开记录模型高度、观察提示和主撑"
+      },
+      {
+        "id": "contact_gap",
+        "unit": "count",
+        "scope": "primary_state_side",
+        "formula": "hint=1 且 height_mm > τ。",
+        "trigger": "τ 取接触分界，-1 不触发"
+      },
+      {
+        "id": "false_low",
+        "unit": "count",
+        "scope": "primary_state_side",
+        "formula": "hint=0 且 height_mm ≤ τ。",
+        "trigger": "冲突时刻对两脚按 state_id 去重"
+      },
+      {
+        "id": "load_reverse",
+        "unit": "count",
+        "scope": "primary_state",
+        "formula": "单侧主撑高度 > τ 且对侧 ≤ τ，复看来源另计。",
+        "trigger": "枚举敏感性阈值，未知或双触不指定主撑"
+      },
+      {
+        "id": "near_abs_mm",
+        "unit": "mm",
+        "scope": "interval_side",
+        "formula": "每子步选步中最低钢刃或刀齿材料点 k。d=(Xk末−Xk初)·步中水平单位横轴。只在步中 h<near_lt_mm 时累计 |d|。另存持续时间、全程 Σ|d| 和带符号 Σd。",
+        "trigger": "regular 且 near_abs_mm > near_abs_gt_mm，细扫优先"
+      },
+      {
+        "id": "hump",
+        "unit": "count",
+        "scope": "interval_side",
+        "formula": "同镜常规间隔，两端均为接触且两端高度 ≤ τ，但中间最高点 > τ。",
+        "trigger": "两端接触提示均为 1"
+      },
+      {
+        "id": "simultaneous_low_peak_mm",
+        "unit": "mm",
+        "scope": "interval",
+        "formula": "max_t min(hL(t),hR(t))，每间隔计一次。",
+        "trigger": "常规间隔且两端非飞行、非滑膝时超过 simultaneous_low_gt_mm"
+      },
+      {
+        "id": "stance_motion",
+        "unit": "mixed",
+        "scope": "interval_side",
+        "formula": "刀尾、中段、刀齿同材料速度与抖动、转角、角速度、膝屈伸、实际 Δt 下速度与加速度，分量各用独立 metric_id 和物理单位。",
+        "trigger": "同接触阶段与共同样本比较，切点和缺口另查"
+      },
+      {
+        "id": "solid_min_mm",
+        "unit": "mm",
+        "scope": "sweep",
+        "formula": "所有实体鞋刀顶点最低位置，独立于钢刃接冰指标。",
+        "trigger": "低于策略冰面线或任何刚体命中拒收"
+      },
+      {
+        "id": "surface_depth_mm",
+        "unit": "mm",
+        "scope": "witness",
+        "formula": "曝光、中点、风险亚时刻分别记部位、重叠、见证与遮挡前后。",
+        "trigger": "超策略预算或局部异常增大送复核，不并入刚体命中"
+      },
+      {
+        "id": "legacy_regression",
+        "unit": "count",
+        "scope": "cohort",
+        "formula": "对固定原始足别、材料点、相机行、激活与权重版本，统计改善、恶化、新增超差和仍存超差。",
+        "trigger": "不得通过丢弃不利样本改善分布"
+      },
+      {
+        "id": "pair_separation",
+        "unit": "1",
+        "scope": "exposure_pair_side_region",
+        "formula": "同侧可见法向预测差除以局部误差尺度，按质量加权取分位，按有效边长与可解释率降权。合并时按候选对与部位取平方和开根。参数在 selector_ref 中固定。",
+        "trigger": "仅用于挑选复核曝光。按方向、时刻、候选对覆盖补帧"
+      },
+      {
+        "id": "common_edge_px",
+        "unit": "px",
+        "scope": "exposure_side_material",
+        "formula": "保持同一原片读数集合和遮挡归属，法向绝对误差在区域内取加权中位，区域等权，按独立曝光汇总。另报排除单一区域与变更表面模型的结果。",
+        "trigger": "方向翻转或差值小于测量误差时转人工"
+      },
+      {
+        "id": "leak_p90_px",
+        "unit": "px",
+        "scope": "exposure_visible_component",
+        "formula": "原片前景连通区中每点到可见模型的距离取 P90，另报面积、同侧覆盖、任一侧覆盖和遮挡。低置信关节不取消区域检查。",
+        "trigger": "连续漏出、空背景侵占、侧别冲突或重新入画"
+      },
+      {
+        "id": "line_coverage",
+        "unit": "1",
+        "scope": "exposure_material",
+        "formula": "实测线段采样点到对应材料可见区域的距离小于登记容差的个数除以有效样本数，零分母记缺失。另报无向夹角、线距和端点。",
+        "trigger": "仅角度改善、覆盖不足或材料有争议"
+      },
+      {
+        "id": "near_duration_ms",
+        "unit": "ms",
+        "scope": "foot_interval",
+        "formula": "按真实时差积分 1[h(t) < ε]，对多个预登记 ε 分别报时长、进出顺序、侧移绝对累计和净值。低刀和受力分列。",
+        "trigger": "阈值改变后结论翻转或解除支撑缺少独立依据"
+      },
+      {
+        "id": "axial_twist_deg",
+        "unit": "deg",
+        "scope": "chain_time",
+        "formula": "在各骨本地参考轴上分解有符号轴转，展开周期后逐级统计。同步核对肩肘腕侧向、掌指世界表面、抓握与链端漂移。",
+        "trigger": "不得以相邻关节角相加替代逐级检查"
+      },
+      {
+        "id": "step_peak_mm",
+        "unit": "mm",
+        "scope": "joint_interval",
+        "formula": "相邻状态同一世界关节点位移模，附前后两步、真实时长与区间峰速。按动作相位复核。",
+        "trigger": "单点贴合但相邻步长或速度突增"
+      }
+    ],
+    "priority": {
+      "automatic_union": [
+        "direct_segment_px",
+        "contact_gap",
+        "false_low",
+        "reach_excess_mm",
+        "near_abs_mm",
+        "hump",
+        "simultaneous_low_peak_mm"
+      ],
+      "additional_channels": ["人工复看","归属冲突","反向漏覆盖","方向异常","低置信或缺测","上肢","刚体告警","旧点回退","关键阶段保护"],
+      "sort": ["impact DESC","discrimination DESC","persistence_ns DESC","severity DESC","first_pts ASC","case_id ASC"],
+      "reason_required_for_override": true,
+      "span_rule": "按同镜、动作和链身份合段，保护区切开，跨镜与长缺口单列。保留未进入主清单的所有触发记录。"
+    }
+  },
+  "x-invariants": {
+    "references": [
+      "同 run_id 下 record_id 唯一，input_ids 为无环依赖。资产使用已解析根、相对路径、完整 SHA-256，核实解析后的真实路径与摘要。重新绑定使所有受影响派生记录失效。",
+      "Integer64 解码为有符号 64 位整数，十进制字符串须无损往返。Span 首尾均含，0 ≤ start ≤ end，状态范围不超过 N−1，区间左索引不超过 N−2。无非有限数。",
+      "source、camera、scene、registration、rig、skate_mount、原始读点与父版均不可被覆盖。相同文件名、同版本标签或同长度不能替代摘要。"
+    ],
+    "clock": [
+      "原片 PTS 乘 time_base[0] / time_base[1] 得源秒，时间点严格按原生行反查。分层同 PTS 允许多行，不合并视角。每一独立 exposure_id 只赋一次观测权。重复呈现映射回源曝光。",
+      "分层参数只含 motion_state_ns，按真实 tick、rate=[num,den] 和 delay_ms 得 round_half_even(tick × 10^9 × den / num) − delay_ms × 10^6，按有序唯一轴分配状态。逐行核对层映射、曝光代表、相机和时钟。",
+      "原生参数含 pts 与 time_base，按范围和原始整数精确连接。派生 ns 不覆盖 PTS。额外 drop 信号单列来源、倍率和时间政策。跨镜、缺口、未定掉帧不参加常规差分或滚动段。",
+      "N 是唯一状态数，N−1 为运动间隔。每个状态一个 primary，主行仅用于初始化或状态计数。每条独立机位观测保留自身光学与权重。Subtime 的 right_state=left_state+1，0≤numerator≤denominator。"
+    ],
+    "observations": [
+      "所有有效原始观测全数参与，raw_valid=fit_valid，holdout=0。窗外常量损失有依赖证据。仅确认无效的读数可标 inactive_invalid，保留旧值、原因、版本和双口径。未知接触不赋为 0。",
+      "direct_read_id 必须引用同曝光、同足、已归属的 direct_image 刃段。仅位置、鞋面、未定归属、弱线和传播不计直接段，0 样本的统计量为 null。直接图像候选仍须核验。",
+      "同一物理材料不得双计。拟合、回读、人工估读、推断分源。未重新确认关联不得以重分配掩盖旧观测回退。共同样本 Delta 的指标、单位、分位数、材料、足别和 cohort 必须一致。"
+    ],
+    "selection": [
+      "每窗必须有且仅有一个同摘要 parent。单帧 Probe 无拼回权限。生成器只能读取冻结的绑定、证据、策略和已完成依赖。所有失败和分支均须记账，决策覆盖全部竞争者。",
+      "仅 eligible 候选能被 select。keep_parent 指向本窗 baseline。defer 与 reject_all 无选中 ID。保留父版、证据冲突、不可达、筛选和物理拒绝独立统计。",
+      "同父同证据且同保护域时比较主目标与旁损。以目标方向计算改善幅度，须超过测量不确定度且达到预注册 min_gain。所有 guard 不得超过预算，外域预算为 0。不可辨解不自动取胜。",
+      "每个方案记录实际迭代与停止原因。算法或审阅者的保留判断不得伪造用户确认，不能放行硬门禁。"
+    ],
+    "splice": {
+      "K": "许可状态 × 关节链，实改是其子集。只改帧间时 pose_states=[]。差分所有共同字段，新增及撤销字段逐项列入谱系白名单。",
+      "I": "声明影响区间为修改节点相邻区间、纯帧间修改、滚动修正及控制基函数完整支撑域之并集。不得越过 changed_interval_budget。统计并集长度，非编辑间隔数为 N−1−|I|。",
+      "H": "由导数模板与边界计算固定承接节点，允许存储速度补偿但有效速度必须保持。首尾单侧求导，禁止循环回绕。真实作用域和审阅范围分别保存。",
+      "locks": "K 外姿态与固定通道精确保护。相机、骨架、体形、鞋刀刚体安装、时间轴、事件、原始观测、受保护链和另一侧禁止变动。更新鞋筒或支撑需显式掩码。",
+      "boundary": "同半球归一四元数，补偿基曲线切向变化。新修正边界值和一阶导数为零。保留父端点姿态、根、有效速度、支撑边界与旧曲线。声明 C2 时一并验二阶连续性。",
+      "exterior": "在共同细分网格核对非编辑曲线系数、等价端值及导数或等价函数证明，独立确认组合项与装配。再查所有节点及分数 1/4、1/2、3/4、缝两侧速度和全程固定链。位置、旋转、速度与角速度分别按预登记舍入容差比较，不能只验采样点。",
+      "composition": "修改域、导数模板、可见性、接触或握持依赖相交时，联合求解或重定父版重验。只允许互相独立的同父增量合并。组合后必须再次核对全片。",
+      "representation": "曲线通道重采样或修改时，Patch.curve_audits 逐通道必填。按真实时间并集细分。new_knots = old_knots + inserted_knots − removed_knots。grid_changed_intervals 指开区间内增删节点，端点改值或改导数要同时纳入左右两段。比较每个子段两端的值和导数，或给出等价基函数证明。only_refined_intervals 必须是网格变化的子集，且与 curve_change_intervals、unresolved_intervals 互斥。不得用节点数、同名行或几个中点代替函数等价。",
+      "coverage": "所有 pose_neighbor_intervals、curve_change_intervals 和其他实际影响域均须落在 affected_intervals 及预算内。仅网格细分须显式获准、写入差量清单并证明函数等价。冻结原始字段仍需精确相同。舍入容差按物理单位和通道预先登记。通道 verified 只说明域外曲线通过，不能替代整体组合和场景验收。pending 阻断通过，changed_outside 触发 exterior 硬失败。"
+    },
+    "sweep": [
+      "每个间隔按实际物理 Δt 确定 n_i，至少 ceil(Δt_ns/max_final_step_ns)。固定子步历史数据单列实际最长步长。长间隔不足密度时补验。",
+      "区间按左端索引取并集，每个连通分量保留唯一首点，unique_samples = expected_samples = components + Σn_i。相邻分片共享一个端点并检查跨块骨段，再按时间与对象去重。",
+      "实体冰面低值、骨段交叉、同侧靴、异侧骨、双靴、握持和软组织分别留见证。未完成检查不能记为零命中。涉及手指、前臂或派生回放曲线时须单独证明。"
+    ],
+    "competition": [
+      "旧表导入允许扩展项缺失并在 Manifest.warnings 登记。新比较按适用性必填 Decision.basis，使用图像排解必须有 pair_evidence，有动作保护必须有 action_guards，组合候选必须有 combination。新提案和比较阶段输出 trial_ledgers。缺适用证据不得标记技术通过。",
+      "预测差只排审阅顺序。pair 中两项须来自同一父摘要和同一观测版本。observed_delta_px = 第一解误差 − 第二解误差。依据共同掩膜、同材料、同侧及相同原始样本 ID 取交集。并报失去和新增的可见部分，禁止把失配样本静默剔除。",
+      "图像支持只有在选中者确为胜方、配对改善超过不确定度并满足预设最小收益时才可引用。组合后的独立反证、不同表面、去掉主导区域或阈值变化造成翻转则保留分歧。弱读、推断、传播或单一关联假设不得单独决定支撑、接触时刻或有向钢刃。",
+      "曝光等价且缺少独立物理反证时用 exposure_tie。具备独立反证时须记录 physical_counterexample 和双足、接缝、姿态保护的实测差。快速转向、换足、蹬冰、点冰无依据不抹平。所有控制、参数和保护表面在许可域外按 exterior 检查。",
+      "组合的子候选引用不得成环。独立并集先证实影响域不相交。有交集时联合重解或串行改基，记录各步父摘要与最终共同比较基线。比较含全父解组与单边替换，不能把两个单窗最优直接拼回。每个分量只计入一次原窗口决策。",
+      "按 scope_id、unit 与 round_ids 去重。完整范围 baseline + generated = infeasible + duplicates + pre_score_failures + scored。scored_with_flags 是 scored 的子集，有分数仍可能被否决。0 ≤ selected_new ≤ eligible_new ≤ min(generated, scored)。父解按竞争单元只计一次。提案阶段未作决策的窗口计入 deferred。比较完成后各决策单元 select、keep_parent、defer、reject_all 数量从 Decision 分列核对，不能把逐帧行、探针、组合、问题编号和子窗相加。",
+      "历史账若缺失败细分或最终资格，保留可证的分母、缺项和原表引用，不用零补全 trial_ledgers。报告、候选初筛和最终回读绑定不同阶段与产物摘要，禁止互相替代。"
+    ]
+  },
+  "x-gates": {
+    "order": ["identity","coverage","authority","exterior","seam","rigid","contact","visual","replay","storage","human"],
+    "definitions": [
+      {"id":"identity","kind":"hard","pass":"摘要、包格式、相机锁、基准、时钟、动作和原始证据完全匹配。缺绑定阻断相关路线。"},
+      {"id":"coverage","kind":"hard","pass":"所有有效观测入拟合，无未解释漏行，零留出。全片复核覆盖全部层、独立曝光、状态与间隔，统计分母及缺测一致。"},
+      {"id":"authority","kind":"hard","pass":"只有选中增量进入合成，作用域、依赖、白名单和保护项满足。输入与节目登记无写入。"},
+      {"id":"exterior","kind":"hard","pass":"未改状态、冻结链和非编辑曲线满足精确/数值等价，外域指标无退化，未声明写入为零。"},
+      {"id":"seam","kind":"hard","pass":"每侧接缝、边界速度、符号、时间网格和曲线导数连续性均核实。"},
+      {"id":"rigid","kind":"hard","pass":"足够密度、无缺区间、实体最低值在策略内、所有相关骨架鞋刀与刚体命中为零，必要的握持及播放曲线另验。"},
+      {"id":"contact","kind":"review","pass":"分脚支撑、接触、误接、主撑反侧、横移、起落、转体和时序回读。未决承重保留不确定性，新增无法解释冲突待证。"},
+      {"id":"visual","kind":"review","pass":"同一批直接/定向/弱读/旧材料/人体分组比较，核对遮挡、软组织和新回退，查看原画与同曝光候选及帧间曲线。"},
+      {"id":"replay","kind":"hard","pass":"按配方和增量重建选中包。逐字段核对同版本结果，校 score、报告与证据引用。记录实际重建等级。"},
+      {"id":"storage","kind":"block","pass":"遵守空间阻断、峰值配额与输出隔离。增长告警入账，独立于精度判断。"},
+      {"id":"human","kind":"review","pass":"保留原始审阅记录。用户确认方可为 reviewed_candidate，登记或发布需要单独指令。"}
+    ],
+    "resolution": [
+      "各 gate_id 只出现一次。缺项为 pending，not_applicable 必须证明无适用对象，未运行记 pending。",
+      "硬失败为 rejected。缺少必要输入或空间为 blocked。检查未完或分歧未解决为 needs_evidence。",
+      "局部全部必要门禁通过只标 local_pass。全片技术通过且待用户审阅标 pending_review。Review.decision=accepted、有用户证据、全片门禁全过才为 reviewed_candidate。所有状态均禁止自动改登记。"
+    ]
+  },
+  "x-execution": {
+    "storage": {
+      "defaults": {"warn_free_gib":150,"block_high_cache_below_gib":80,"growth_warning_gib":5,"surface_hot_slots":2},
+      "overrides": ["RINKSPACE_DISK_WARN_GIB","RINKSPACE_DISK_BLOCK_GIB","RINKSPACE_RUN_GROWTH_GIB","--growth-gib"],
+      "comparison": "free < warn 告警。free < block 且 high_cache 且无明确单次放行时阻断。task_net_bytes 或 volume_net_bytes > growth_warning_gib × 2^30 告警。均为严格不等。",
+      "preflight": "planned_peak_bytes 含并发临时峰，须在任务配额与可用量内，写入前分批复查。现有增长警告不提供硬上限。",
+      "cache": "数值优先，流式取帧、无损片段或限期租约，皮肤受管 LRU。只读 NPZ 同卷用 link_or_copy。只输出变体差量与小型证据，避免试次全片视频。"
+    },
+    "parallel": "共用只读基线。无依赖的窗或变体可并行，依赖图串接。固定种子、合并顺序、线程数与容差。",
+    "early_exit": "仅不可行证据、可证明的劣界、同精度收敛或非有限失败可提前结束分支，记录原因。禁止削减最后验收密度或省略分歧记录。",
+    "review_index": "每项含原图、父版、选中版、关键弃解与局部曲线，原片曝光和模型插值分开。核对资源摘要、相机层、时钟和覆盖。",
+    "diagnostic_selection": "逐帧计算候选对的可见分离度。复核队列先覆盖每个可区分的候选对和关键动作相位，再用远离重复视角的曝光补足。所有原始观测留在拟合中。复核选帧不缩减数值验收。"
+  },
+  "$defs": {
+    "Id": {"type":"string","minLength":1,"maxLength":160,"pattern":"^[A-Za-z0-9][A-Za-z0-9_.:/+-]*$"},
+    "Ids": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":0,"uniqueItems":true},
+    "Hash": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "Integer64": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991,
+          "description": "传输时限于可精确表示的整数。范围外的 int64 用十进制字符串。"
+        },
+        {"type":"string","pattern":"^-?(0|[1-9][0-9]*)$"}
+      ]
+    },
+    "Asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root","path","sha256"],
+      "properties": {
+        "root": {"enum":["repo","data","task"]},
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^:\\\\]+$",
+          "description": "根内相对路径，使用 /。解析实际目标后再次校验范围。"
+        },
+        "sha256": {"$ref":"#/$defs/Hash"},
+        "bytes": {"type":"integer","minimum":0}
+      }
+    },
+    "Side": {"enum":["L","R","both","center","unknown"]},
+    "Ratio": {"type":"array","items":{"type":"integer","minimum":1},"minItems":2,"maxItems":2},
+    "Span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start","end"],
+      "properties": {"start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":0}},
+      "description": "闭区间。状态索引或区间左端索引，依字段名确定。end >= start。"
+    },
+    "Stamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row_id","frame","pts","shot_id","exposure_id","state_id","motion_ns"],
+      "properties": {
+        "row_id": {"$ref":"#/$defs/Id"},
+        "frame": {"type":"integer","minimum":0},
+        "pts": {"$ref":"#/$defs/Integer64"},
+        "shot_id": {"$ref":"#/$defs/Id"},
+        "exposure_id": {"$ref":"#/$defs/Id"},
+        "state_id": {"type":"integer","minimum":0},
+        "motion_ns": {"$ref":"#/$defs/Integer64"}
+      },
+      "description": "原片定位与运动时刻的一对绑定。原片时基取 Binding。"
+    },
+    "Subtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["left_state","right_state","numerator","denominator"],
+      "properties": {
+        "left_state": {"type":"integer","minimum":0},
+        "right_state": {"type":"integer","minimum":0},
+        "numerator": {"type":"integer","minimum":0},
+        "denominator": {"type":"integer","minimum":1}
+      },
+      "description": "相邻状态之间的有理位置，分子不得超过分母。由真实时间插值，不添加原片 PTS。"
+    },
+    "TimeRef": {"oneOf":[{"$ref":"#/$defs/Stamp"},{"$ref":"#/$defs/Subtime"}]},
+    "LossPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric_id","role","direction","unit","min_gain","max_regression","measurement_uncertainty","cohort_id"],
+      "properties": {
+        "metric_id": {"$ref":"#/$defs/Id"},
+        "role": {"enum":["target","guard","diagnostic"]},
+        "direction": {"enum":["lower","higher","equal"]},
+        "unit": {"type":"string","minLength":1},
+        "min_gain": {"type":"number","minimum":0},
+        "max_regression": {"type":"number","minimum":0},
+        "measurement_uncertainty": {"type":"number","minimum":0},
+        "cohort_id": {"$ref":"#/$defs/Id"}
+      }
+    },
+    "GatePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scan_profile",
+        "signal_policy",
+        "losses",
+        "holdout",
+        "max_final_step_ns",
+        "collision_floor_mm",
+        "soft_tissue_review_mm",
+        "outside_regression_budget",
+        "position_epsilon_mm",
+        "rotation_entry_epsilon",
+        "velocity_epsilon_m_s",
+        "angular_velocity_epsilon_rad_s",
+        "require_own_boot",
+        "require_full_sweep",
+        "require_review"
+      ],
+      "properties": {
+        "scan_profile": {"$ref":"#/$defs/Asset"},
+        "signal_policy": {"$ref":"#/$defs/Asset"},
+        "losses": {"type":"array","items":{"$ref":"#/$defs/LossPolicy"},"minItems":1},
+        "holdout": {"const":0},
+        "max_final_step_ns": {"type":"integer","minimum":1,"maximum":100000},
+        "collision_floor_mm": {"type":"number","minimum":-3,"maximum":0},
+        "soft_tissue_review_mm": {"type":"number","minimum":0},
+        "outside_regression_budget": {"const":0},
+        "position_epsilon_mm": {"type":"number","minimum":0},
+        "rotation_entry_epsilon": {"type":"number","minimum":0},
+        "velocity_epsilon_m_s": {"type":"number","minimum":0},
+        "angular_velocity_epsilon_rad_s": {"type":"number","minimum":0},
+        "require_own_boot": {"const":true},
+        "require_full_sweep": {"const":true},
+        "require_review": {"const":true}
+      }
+    },
+    "StoragePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "warn_free_gib",
+        "block_high_cache_below_gib",
+        "growth_warning_gib",
+        "allow_low_space",
+        "high_cache",
+        "task_quota_bytes",
+        "planned_peak_bytes",
+        "free_before_bytes",
+        "concurrency",
+        "full_frame_dumps",
+        "per_trial_skin_files",
+        "full_review_videos",
+        "surface_hot_slots"
+      ],
+      "properties": {
+        "warn_free_gib": {"type":"number","minimum":0},
+        "block_high_cache_below_gib": {"type":"number","minimum":0},
+        "growth_warning_gib": {"type":"number","minimum":0},
+        "allow_low_space": {"type":"boolean"},
+        "high_cache": {"type":"boolean"},
+        "task_quota_bytes": {"type":"integer","minimum":1},
+        "planned_peak_bytes": {"type":"integer","minimum":0},
+        "free_before_bytes": {"type":"integer","minimum":0},
+        "concurrency": {"type":"integer","minimum":1},
+        "full_frame_dumps": {"const":0},
+        "per_trial_skin_files": {"const":0},
+        "full_review_videos": {"const":0},
+        "surface_hot_slots": {"type":"integer","minimum":1,"maximum":2}
+      }
+    },
+    "Run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "implementation",
+        "policy",
+        "storage",
+        "input_manifest",
+        "output_root",
+        "seed",
+        "mode",
+        "registration_write",
+        "publish"
+      ],
+      "properties": {
+        "implementation": {"$ref":"#/$defs/Asset"},
+        "policy": {"$ref":"#/$defs/GatePolicy"},
+        "storage": {"$ref":"#/$defs/StoragePolicy"},
+        "input_manifest": {"$ref":"#/$defs/Asset"},
+        "output_root": {"const":"task"},
+        "seed": {"type":"integer","minimum":0},
+        "mode": {"enum":["read_only","plan_only","candidate","validation"]},
+        "registration_write": {"const":false},
+        "publish": {"const":false}
+      }
+    },
+    "Binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter",
+        "base_role",
+        "source",
+        "camera",
+        "camera_binding",
+        "scene",
+        "parent",
+        "registration",
+        "rig",
+        "skate_mount",
+        "actions",
+        "raw_observations",
+        "source_size_px",
+        "time_base",
+        "first_pts",
+        "last_pts",
+        "nominal_rate",
+        "packet_axis",
+        "packet_has_source_pts",
+        "protected_domain",
+        "drop_evidence",
+        "counts"
+      ],
+      "properties": {
+        "adapter": {"enum":["native_pts","layered_exposure"]},
+        "base_role": {"enum":["working","comparison","candidate","frozen"]},
+        "source": {"$ref":"#/$defs/Asset"},
+        "camera": {"$ref":"#/$defs/Asset"},
+        "camera_binding": {"$ref":"#/$defs/Asset"},
+        "scene": {"$ref":"#/$defs/Asset"},
+        "parent": {"$ref":"#/$defs/Asset"},
+        "registration": {"$ref":"#/$defs/Asset"},
+        "rig": {"$ref":"#/$defs/Asset"},
+        "skate_mount": {"$ref":"#/$defs/Asset"},
+        "actions": {"$ref":"#/$defs/Asset"},
+        "raw_observations": {"type":"array","items":{"$ref":"#/$defs/Asset"},"minItems":1},
+        "source_size_px": {"type":"array","items":{"type":"integer","minimum":1},"minItems":2,"maxItems":2},
+        "time_base": {"$ref":"#/$defs/Ratio"},
+        "first_pts": {"$ref":"#/$defs/Integer64"},
+        "last_pts": {"$ref":"#/$defs/Integer64"},
+        "nominal_rate": {"$ref":"#/$defs/Ratio"},
+        "packet_axis": {"enum":["pts","motion_state_ns"]},
+        "packet_has_source_pts": {"type":"boolean"},
+        "camera_lock": {"$ref":"#/$defs/Asset"},
+        "bundle": {"$ref":"#/$defs/Asset"},
+        "pose_layers": {"$ref":"#/$defs/Asset"},
+        "protected_domain": {"$ref":"#/$defs/Asset"},
+        "drop_evidence": {"type":"array","items":{"$ref":"#/$defs/Asset"},"minItems":0},
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["presentations","layers","independent_exposures","states","intervals","within_shot_pairs"],
+          "properties": {
+            "presentations": {"type":"integer","minimum":1},
+            "layers": {"type":"integer","minimum":1},
+            "independent_exposures": {"type":"integer","minimum":1},
+            "states": {"type":"integer","minimum":1},
+            "intervals": {"type":"integer","minimum":0},
+            "within_shot_pairs": {"type":"integer","minimum":0}
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"required":["adapter"],"properties":{"adapter":{"const":"layered_exposure"}}},
+          "then": {
+            "properties": {"packet_axis":{"const":"motion_state_ns"},"packet_has_source_pts":{"const":false}},
+            "required": ["camera_lock","pose_layers"]
+          },
+          "else": {"properties":{"packet_axis":{"const":"pts"},"packet_has_source_pts":{"const":true}},"required":["bundle"]}
+        }
+      ]
+    },
+    "Clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter",
+        "stamp",
+        "layer_id",
+        "layer_weight",
+        "representative_frame",
+        "is_repeat",
+        "primary",
+        "axis_source",
+        "next_interval",
+        "dt_to_next_ns",
+        "drop_multiplier",
+        "drop_source_ids"
+      ],
+      "properties": {
+        "adapter": {"enum":["native_pts","layered_exposure"]},
+        "stamp": {"$ref":"#/$defs/Stamp"},
+        "layer_id": {"$ref":"#/$defs/Id"},
+        "layer_weight": {"type":"number","minimum":0,"maximum":1},
+        "representative_frame": {"type":"integer","minimum":0},
+        "is_repeat": {"type":"boolean"},
+        "primary": {"type":"boolean"},
+        "axis_source": {"enum":["native_pts","registered_tick"]},
+        "tick": {"$ref":"#/$defs/Integer64"},
+        "delay_ms": {"type":"integer"},
+        "next_interval": {"enum":["regular","cut","gap","cut_gap","drop","unresolved","last"]},
+        "dt_to_next_ns": {"anyOf":[{"$ref":"#/$defs/Integer64"},{"type":"null"}]},
+        "drop_multiplier": {"type":"integer","minimum":1},
+        "drop_source_ids": {"$ref":"#/$defs/Ids"}
+      },
+      "allOf": [
+        {
+          "if": {"required":["adapter"],"properties":{"adapter":{"const":"layered_exposure"}}},
+          "then": {"properties":{"axis_source":{"const":"registered_tick"}},"required":["tick","delay_ms"]},
+          "else": {"properties":{"axis_source":{"const":"native_pts"},"tick":false,"delay_ms":false}}
+        },
+        {
+          "if": {"required":["is_repeat"],"properties":{"is_repeat":{"const":true}}},
+          "then": {"properties":{"primary":{"const":false}}}
+        },
+        {
+          "if": {"required":["next_interval"],"properties":{"next_interval":{"const":"last"}}},
+          "then": {"properties":{"dt_to_next_ns":{"const":null}}},
+          "else": {"properties":{"dt_to_next_ns":{"$ref":"#/$defs/Integer64"}}}
+        }
+      ]
+    },
+    "Contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hint","load","evidence","confidence","model_weight","user_confirmed"],
+      "properties": {
+        "hint": {"enum":[-1,0,1]},
+        "load": {"enum":["L","R","both","none","unknown"]},
+        "evidence": {"enum":["review","sequence","grasp","knee","flight","unknown","other"]},
+        "confidence": {"anyOf":[{"type":"number","minimum":0,"maximum":1},{"type":"null"}]},
+        "model_weight": {"anyOf":[{"type":"number","minimum":0,"maximum":1},{"type":"null"}]},
+        "user_confirmed": {"type":"boolean"}
+      },
+      "allOf": [{"if":{"properties":{"user_confirmed":{"const":true}}},"then":{"properties":{"evidence":{"const":"review"}}}}]
+    },
+    "Origin": {"enum":["direct_image","weak_image","manual_estimate","propagated","inferred","missing"]},
+    "Metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric_id","unit","cohort_id","side","stat","value","n","missing","evidence_ids"],
+      "properties": {
+        "metric_id": {"$ref":"#/$defs/Id"},
+        "unit": {"type":"string","minLength":1},
+        "cohort_id": {"$ref":"#/$defs/Id"},
+        "side": {"$ref":"#/$defs/Side"},
+        "stat": {"enum":["sample","median","p95","p99","max","min","mean","sum","count","fraction","duration","p90"]},
+        "value": {"anyOf":[{"type":"number"},{"type":"null"}]},
+        "n": {"type":"integer","minimum":0},
+        "missing": {"type":"integer","minimum":0},
+        "evidence_ids": {"$ref":"#/$defs/Ids"},
+        "worst_at": {"$ref":"#/$defs/TimeRef"}
+      },
+      "allOf": [
+        {
+          "if": {"required":["n"],"properties":{"n":{"const":0}}},
+          "then": {"properties":{"value":{"const":null}}},
+          "else": {"properties":{"value":{"type":"number"}}}
+        }
+      ]
+    },
+    "Delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["before","after","delta","added","lost","comparison","regression"],
+      "properties": {
+        "before": {"$ref":"#/$defs/Metric"},
+        "after": {"$ref":"#/$defs/Metric"},
+        "delta": {"anyOf":[{"type":"number"},{"type":"null"}]},
+        "added": {"type":"integer","minimum":0},
+        "lost": {"type":"integer","minimum":0},
+        "comparison": {"enum":["paired","separate"]},
+        "regression": {"type":"boolean"}
+      }
+    },
+    "Observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stamp",
+        "side",
+        "material",
+        "kind",
+        "origin",
+        "origin_code",
+        "visibility",
+        "ordered",
+        "uv_px",
+        "sigma_px",
+        "confidence",
+        "association",
+        "source_ref",
+        "raw_id",
+        "predecessor_ids",
+        "usage",
+        "reason",
+        "review"
+      ],
+      "properties": {
+        "stamp": {"$ref":"#/$defs/Stamp"},
+        "side": {"$ref":"#/$defs/Side"},
+        "material": {"$ref":"#/$defs/Id"},
+        "kind": {
+          "enum": [
+            "blade_segment",
+            "blade_endpoint",
+            "shoe_upper",
+            "shoe_outline",
+            "knee",
+            "ankle",
+            "shank",
+            "wrist",
+            "elbow",
+            "torso",
+            "hand",
+            "grip",
+            "depth_order",
+            "support",
+            "mask",
+            "flow",
+            "edge",
+            "other"
+          ]
+        },
+        "origin": {"$ref":"#/$defs/Origin"},
+        "origin_code": {"anyOf":[{"type":"integer"},{"type":"null"}]},
+        "visibility": {"enum":["clear","partial","occluded","offscreen","end_on","unknown"]},
+        "ordered": {"type":"boolean"},
+        "uv_px": {"type":"array","items":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},"minItems":0},
+        "sigma_px": {"anyOf":[{"type":"number","exclusiveMinimum":0},{"type":"null"}]},
+        "confidence": {"anyOf":[{"type":"number","minimum":0,"maximum":1},{"type":"null"}]},
+        "association": {"enum":["assigned","disputed","shared","unassigned"]},
+        "source_ref": {"$ref":"#/$defs/Asset"},
+        "raw_id": {"$ref":"#/$defs/Id"},
+        "predecessor_ids": {"$ref":"#/$defs/Ids"},
+        "usage": {"enum":["fit","weighted_fit","association_hypothesis","inactive_invalid","missing"]},
+        "reason": {"type":"string","minLength":1},
+        "review": {"enum":["none","automatic","analyst","user"]},
+        "attributes_ref": {"$ref":"#/$defs/Asset"}
+      },
+      "allOf": [
+        {
+          "if": {"required":["origin"],"properties":{"origin":{"const":"missing"}}},
+          "then": {"properties":{"usage":{"const":"missing"},"uv_px":{"maxItems":0},"ordered":{"const":false}}},
+          "else": {"properties":{"usage":{"not":{"const":"missing"}}}}
+        },
+        {
+          "if": {"required":["origin"],"properties":{"origin":{"const":"propagated"}}},
+          "then": {"properties":{"predecessor_ids":{"minItems":1}}}
+        },
+        {
+          "if": {"required":["kind"],"properties":{"kind":{"const":"blade_segment"}}},
+          "then": {
+            "if": {"properties":{"origin":{"enum":["direct_image","weak_image","manual_estimate","propagated"]}}},
+            "then": {
+              "properties": {
+                "uv_px": {
+                  "type": "array",
+                  "items": {"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required":["usage"],"properties":{"usage":{"const":"inactive_invalid"}}},
+          "then": {"properties":{"reason":{"type":"string","minLength":1}}}
+        }
+      ]
+    },
+    "Scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind","at","side","action","phase","source_ids","metrics","trigger_ids","unresolved_ids"],
+      "properties": {
+        "kind": {"enum":["exposure_side","interval_side"]},
+        "at": {"$ref":"#/$defs/Stamp"},
+        "side": {"$ref":"#/$defs/Side"},
+        "action": {"$ref":"#/$defs/Id"},
+        "phase": {"$ref":"#/$defs/Id"},
+        "source_ids": {"$ref":"#/$defs/Ids"},
+        "metrics": {"type":"array","items":{"$ref":"#/$defs/Metric"},"minItems":1},
+        "trigger_ids": {"$ref":"#/$defs/Ids"},
+        "unresolved_ids": {"$ref":"#/$defs/Ids"},
+        "contact": {"$ref":"#/$defs/Contact"},
+        "height_mm": {"anyOf":[{"type":"number"},{"type":"null"}]},
+        "opposite_height_mm": {"anyOf":[{"type":"number"},{"type":"null"}]},
+        "is_primary": {"type":"boolean"},
+        "direct_segment_px": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+        "direct_read_id": {"anyOf":[{"$ref":"#/$defs/Id"},{"type":"null"}]},
+        "end": {"$ref":"#/$defs/Stamp"},
+        "subdivisions": {"type":"integer","minimum":1},
+        "regular": {"type":"boolean"},
+        "dt_ns": {"$ref":"#/$defs/Integer64"},
+        "near_threshold_mm": {"type":"number","exclusiveMinimum":0},
+        "near_abs_mm": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+        "near_time_ms": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+        "total_abs_mm": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+        "net_mm": {"anyOf":[{"type":"number"},{"type":"null"}]},
+        "min_mm": {"anyOf":[{"type":"number"},{"type":"null"}]},
+        "max_mm": {"anyOf":[{"type":"number"},{"type":"null"}]},
+        "simultaneous_low_peak_mm": {"anyOf":[{"type":"number"},{"type":"null"}]}
+      },
+      "allOf": [
+        {
+          "if": {"required":["kind"],"properties":{"kind":{"const":"exposure_side"}}},
+          "then": {
+            "properties": {"end":false},
+            "required": ["contact","height_mm","opposite_height_mm","is_primary","direct_segment_px","direct_read_id"]
+          },
+          "else": {
+            "properties": {"direct_segment_px":false,"direct_read_id":false},
+            "required": [
+              "end",
+              "subdivisions",
+              "regular",
+              "dt_ns",
+              "near_threshold_mm",
+              "near_abs_mm",
+              "near_time_ms",
+              "total_abs_mm",
+              "net_mm",
+              "min_mm",
+              "max_mm",
+              "simultaneous_low_peak_mm"
+            ]
+          }
+        },
+        {
+          "if": {"required":["direct_segment_px"],"properties":{"direct_segment_px":{"type":"number","minimum":0}}},
+          "then": {"properties":{"direct_read_id":{"$ref":"#/$defs/Id"}}}
+        },
+        {
+          "if": {"required":["direct_segment_px"],"properties":{"direct_segment_px":{"const":null}}},
+          "then": {"properties":{"direct_read_id":{"const":null}}}
+        }
+      ]
+    },
+    "Probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at","side","seed","perturbation","rejections","metrics","feasible","screen_only","eligible_for_splice"],
+      "properties": {
+        "at": {"$ref":"#/$defs/Stamp"},
+        "side": {"$ref":"#/$defs/Side"},
+        "seed": {"$ref":"#/$defs/Id"},
+        "perturbation": {"$ref":"#/$defs/Asset"},
+        "rejections": {"$ref":"#/$defs/Ids"},
+        "metrics": {"type":"array","items":{"$ref":"#/$defs/Metric"},"minItems":0},
+        "feasible": {"type":"boolean"},
+        "screen_only": {"const":true},
+        "eligible_for_splice": {"const":false}
+      }
+    },
+    "Strategy": {"enum":["parent","association_only","free_leg","contact_transfer","interval_only","upper_chain","coupled"]},
+    "Mask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chain_ids","states","intervals"],
+      "properties": {
+        "chain_ids": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "states": {"type":"array","items":{"$ref":"#/$defs/Span"},"minItems":0},
+        "intervals": {"type":"array","items":{"$ref":"#/$defs/Span"},"minItems":0}
+      },
+      "description": "链与状态/区间范围的笛卡尔积。区间索引 i 指第 i 与 i+1 个状态之间。"
+    },
+    "Rank": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["impact","discrimination","persistence_ns","severity","automatic","final","override_reason"],
+      "properties": {
+        "impact": {"type":"integer","minimum":0},
+        "discrimination": {"type":"integer","minimum":0},
+        "persistence_ns": {"type":"integer","minimum":0},
+        "severity": {"type":"number","minimum":0},
+        "automatic": {"type":"integer","minimum":0},
+        "final": {"type":"integer","minimum":0},
+        "override_reason": {"anyOf":[{"type":"string","minLength":1},{"type":"null"}]}
+      }
+    },
+    "Window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "queue",
+        "classification",
+        "rank",
+        "review_first",
+        "review_last",
+        "anchor",
+        "context_states",
+        "variable_masks",
+        "changed_interval_budget",
+        "derivative_halo",
+        "frozen_chain_ids",
+        "protected_ids",
+        "cuts_or_gaps",
+        "strategies",
+        "evidence_ids",
+        "dependencies",
+        "hypotheses",
+        "readiness",
+        "reason"
+      ],
+      "properties": {
+        "case_id": {"$ref":"#/$defs/Id"},
+        "queue": {"enum":["hard","primary","secondary","needs_evidence","upper","protected","false_positive"]},
+        "classification": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "rank": {"$ref":"#/$defs/Rank"},
+        "review_first": {"$ref":"#/$defs/Stamp"},
+        "review_last": {"$ref":"#/$defs/Stamp"},
+        "anchor": {"$ref":"#/$defs/Stamp"},
+        "context_states": {"type":"array","items":{"$ref":"#/$defs/Span"},"minItems":1},
+        "variable_masks": {"type":"array","items":{"$ref":"#/$defs/Mask"},"minItems":0},
+        "changed_interval_budget": {"type":"array","items":{"$ref":"#/$defs/Span"},"minItems":0},
+        "derivative_halo": {"type":"array","items":{"type":"integer","minimum":0},"minItems":0,"uniqueItems":true},
+        "frozen_chain_ids": {"$ref":"#/$defs/Ids"},
+        "protected_ids": {"$ref":"#/$defs/Ids"},
+        "cuts_or_gaps": {"type":"array","items":{"type":"integer","minimum":0},"minItems":0,"uniqueItems":true},
+        "strategies": {"type":"array","items":{"$ref":"#/$defs/Strategy"},"minItems":1,"uniqueItems":true},
+        "evidence_ids": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "dependencies": {"$ref":"#/$defs/Ids"},
+        "hypotheses": {"type":"array","items":{"type":"string","minLength":1},"minItems":1},
+        "readiness": {"enum":["propose","review_only","protect"]},
+        "reason": {"type":"string","minLength":1}
+      },
+      "allOf": [
+        {
+          "if": {"required":["queue"],"properties":{"queue":{"enum":["protected","false_positive"]}}},
+          "then": {
+            "properties": {"readiness":{"const":"protect"},"variable_masks":{"maxItems":0},"changed_interval_budget":{"maxItems":0}}
+          }
+        },
+        {
+          "if": {"required":["readiness"],"properties":{"readiness":{"const":"propose"}}},
+          "then": {"properties":{"strategies":{"contains":{"const":"parent"},"minItems":2}}}
+        },
+        {
+          "if": {"properties":{"readiness":{"const":"protect"}}},
+          "then": {"properties":{"variable_masks":{"maxItems":0},"changed_interval_budget":{"maxItems":0}}}
+        }
+      ]
+    },
+    "Candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_id",
+        "parent_sha256",
+        "strategy",
+        "variant",
+        "seed_ids",
+        "recipe",
+        "delta",
+        "solver",
+        "observations_sha256",
+        "protected_sha256",
+        "stance_hypothesis_ids",
+        "metrics",
+        "failures",
+        "witnesses",
+        "state",
+        "time_ms",
+        "peak_bytes"
+      ],
+      "properties": {
+        "window_id": {"$ref":"#/$defs/Id"},
+        "parent_sha256": {"$ref":"#/$defs/Hash"},
+        "strategy": {"$ref":"#/$defs/Strategy"},
+        "variant": {"$ref":"#/$defs/Id"},
+        "seed_ids": {"$ref":"#/$defs/Ids"},
+        "recipe": {"$ref":"#/$defs/Asset"},
+        "delta": {"anyOf":[{"$ref":"#/$defs/Asset"},{"type":"null"}]},
+        "solver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["implementation","iterations","termination","tolerance","seed","device"],
+          "properties": {
+            "implementation": {"$ref":"#/$defs/Id"},
+            "iterations": {"type":"integer","minimum":0},
+            "termination": {"type":"string","minLength":1},
+            "tolerance": {"type":"number","minimum":0},
+            "seed": {"type":"integer","minimum":0},
+            "device": {"type":"string","minLength":1}
+          }
+        },
+        "observations_sha256": {"$ref":"#/$defs/Hash"},
+        "protected_sha256": {"$ref":"#/$defs/Hash"},
+        "stance_hypothesis_ids": {"$ref":"#/$defs/Ids"},
+        "metrics": {"type":"array","items":{"$ref":"#/$defs/Metric"},"minItems":0},
+        "failures": {"$ref":"#/$defs/Ids"},
+        "witnesses": {"type":"array","items":{"$ref":"#/$defs/Asset"},"minItems":0},
+        "state": {"enum":["baseline","infeasible","screened","fit_failed","eligible","rejected","inconclusive"]},
+        "time_ms": {"type":"number","minimum":0},
+        "peak_bytes": {"type":"integer","minimum":0},
+        "combination": {"$ref":"#/$defs/Combination"}
+      },
+      "allOf": [
+        {
+          "if": {"required":["strategy"],"properties":{"strategy":{"const":"parent"}}},
+          "then": {"properties":{"state":{"const":"baseline"},"delta":{"const":null}}},
+          "else": {"properties":{"state":{"not":{"const":"baseline"}}}}
+        },
+        {
+          "if": {"required":["state"],"properties":{"state":{"const":"eligible"}}},
+          "then": {"properties":{"delta":{"$ref":"#/$defs/Asset"},"failures":{"maxItems":0},"metrics":{"minItems":1}}}
+        },
+        {
+          "if": {"required":["state"],"properties":{"state":{"enum":["infeasible","fit_failed","rejected"]}}},
+          "then": {"properties":{"failures":{"minItems":1}}}
+        },
+        {"if":{"required":["combination"]},"then":{"properties":{"strategy":{"not":{"const":"parent"}}}}}
+      ]
+    },
+    "Rival": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_id","verdict","reason","failing_gate_ids","evidence_ids"],
+      "properties": {
+        "candidate_id": {"$ref":"#/$defs/Id"},
+        "verdict": {"enum":["retain","reject","unresolved"]},
+        "reason": {"type":"string","minLength":1},
+        "failing_gate_ids": {"$ref":"#/$defs/Ids"},
+        "evidence_ids": {"$ref":"#/$defs/Ids"}
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_id",
+        "parent_id",
+        "rivals",
+        "outcome",
+        "selected_id",
+        "comparison",
+        "reason",
+        "uncertainties",
+        "reviewer",
+        "review",
+        "evidence_ids"
+      ],
+      "properties": {
+        "window_id": {"$ref":"#/$defs/Id"},
+        "parent_id": {"$ref":"#/$defs/Id"},
+        "rivals": {"type":"array","items":{"$ref":"#/$defs/Rival"},"minItems":1},
+        "outcome": {"enum":["select","keep_parent","defer","reject_all"]},
+        "selected_id": {"anyOf":[{"$ref":"#/$defs/Id"},{"type":"null"}]},
+        "comparison": {"type":"array","items":{"$ref":"#/$defs/Delta"},"minItems":0},
+        "reason": {"type":"string","minLength":1},
+        "uncertainties": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+        "reviewer": {"enum":["algorithm","analyst","user"]},
+        "review": {"enum":["pending","inspected","confirmed","disputed"]},
+        "evidence_ids": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "pair_evidence": {"type":"array","items":{"$ref":"#/$defs/PairEvidence"},"minItems":1,"uniqueItems":true},
+        "action_guards": {"type":"array","items":{"$ref":"#/$defs/ActionGuard"},"minItems":1,"uniqueItems":true},
+        "basis": {
+          "enum": [
+            "source_margin",
+            "physical_counterexample",
+            "joint_comparison",
+            "insufficient",
+            "exposure_tie",
+            "guard_failure",
+            "hard_failure"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"required":["outcome"],"properties":{"outcome":{"enum":["select","keep_parent"]}}},
+          "then": {"properties":{"selected_id":{"$ref":"#/$defs/Id"}}},
+          "else": {"properties":{"selected_id":{"const":null}}}
+        },
+        {
+          "if": {"required":["outcome"],"properties":{"outcome":{"const":"select"}}},
+          "then": {"properties":{"comparison":{"minItems":1}}}
+        },
+        {
+          "if": {"required":["review"],"properties":{"review":{"const":"confirmed"}}},
+          "then": {"properties":{"reviewer":{"const":"user"}}}
+        },
+        {
+          "if": {
+            "required": ["basis"],
+            "properties": {"basis":{"enum":["insufficient","exposure_tie","guard_failure","hard_failure"]}}
+          },
+          "then": {"properties":{"outcome":{"not":{"const":"select"}}}}
+        },
+        {
+          "if": {"required":["outcome"],"properties":{"outcome":{"const":"select"}}},
+          "then": {
+            "properties": {"action_guards":{"items":{"properties":{"verdict":{"enum":["preserved","supported_change"]}}}}}
+          }
+        },
+        {
+          "if": {"required":["basis"],"properties":{"basis":{"const":"source_margin"}}},
+          "then": {
+            "required": ["pair_evidence"],
+            "properties": {"pair_evidence":{"contains":{"properties":{"support":{"enum":["favors_first","favors_second"]}}}}}
+          }
+        },
+        {
+          "if": {"required":["basis"],"properties":{"basis":{"enum":["physical_counterexample","joint_comparison"]}}},
+          "then": {"required":["action_guards"]}
+        }
+      ]
+    },
+    "Patch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parent_sha256",
+        "candidate_sha256",
+        "observations_sha256",
+        "selection_ids",
+        "application_order",
+        "chain_mask",
+        "pose_states",
+        "affected_intervals",
+        "compensation_states",
+        "held_side",
+        "changed_fields",
+        "removed_metadata",
+        "added_metadata",
+        "curve_clock",
+        "interpolation",
+        "continuity",
+        "quaternion_signs_aligned",
+        "merge_strategy",
+        "delta_manifest",
+        "reconstruction",
+        "output",
+        "registration_change"
+      ],
+      "properties": {
+        "parent_sha256": {"$ref":"#/$defs/Hash"},
+        "candidate_sha256": {"$ref":"#/$defs/Hash"},
+        "observations_sha256": {"$ref":"#/$defs/Hash"},
+        "selection_ids": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "application_order": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "chain_mask": {"type":"array","items":{"$ref":"#/$defs/Mask"},"minItems":1},
+        "pose_states": {"type":"array","items":{"$ref":"#/$defs/Span"},"minItems":0},
+        "affected_intervals": {"type":"array","items":{"$ref":"#/$defs/Span"},"minItems":1},
+        "compensation_states": {"type":"array","items":{"type":"integer","minimum":0},"minItems":0,"uniqueItems":true},
+        "held_side": {"anyOf":[{"$ref":"#/$defs/Side"},{"type":"null"}]},
+        "changed_fields": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "removed_metadata": {"$ref":"#/$defs/Ids"},
+        "added_metadata": {"$ref":"#/$defs/Ids"},
+        "curve_clock": {"enum":["pts","motion_state_ns"]},
+        "interpolation": {"enum":["hermite","bspline","composed"]},
+        "continuity": {"enum":["C1","C2"]},
+        "quaternion_signs_aligned": {"const":true},
+        "merge_strategy": {"enum":["disjoint","combined","rebased"]},
+        "delta_manifest": {"$ref":"#/$defs/Asset"},
+        "reconstruction": {"$ref":"#/$defs/Asset"},
+        "output": {"$ref":"#/$defs/Asset"},
+        "registration_change": {"const":false},
+        "curve_audits": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/CurveAudit"},"uniqueItems":true}
+      }
+    },
+    "Witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind","at","side","body_parts","value","unit","evidence"],
+      "properties": {
+        "kind": {"$ref":"#/$defs/Id"},
+        "at": {"$ref":"#/$defs/TimeRef"},
+        "side": {"$ref":"#/$defs/Side"},
+        "body_parts": {"$ref":"#/$defs/Ids"},
+        "value": {"anyOf":[{"type":"number"},{"type":"null"}]},
+        "unit": {"type":"string","minLength":1},
+        "evidence": {"$ref":"#/$defs/Asset"}
+      }
+    },
+    "Sweep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "curve",
+        "grid",
+        "ranges",
+        "interval_count",
+        "subdivision_runs",
+        "components",
+        "expected_samples",
+        "unique_samples",
+        "max_step_ns",
+        "minimum_solid_height_mm",
+        "own_boot",
+        "hard_hit_count",
+        "hit_evidence",
+        "soft_at_exposures_mm",
+        "soft_between_mm",
+        "grip_required",
+        "grip_evidence"
+      ],
+      "properties": {
+        "curve": {"enum":["native","layered","playback_slerp"]},
+        "grid": {"enum":["fixed_per_interval","bounded_time"]},
+        "ranges": {"type":"array","items":{"$ref":"#/$defs/Span"},"minItems":1},
+        "interval_count": {"type":"integer","minimum":1},
+        "subdivision_runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["intervals","steps"],
+            "properties": {"intervals":{"$ref":"#/$defs/Span"},"steps":{"type":"integer","minimum":1}}
+          },
+          "minItems": 1
+        },
+        "components": {"type":"integer","minimum":1},
+        "expected_samples": {"type":"integer","minimum":1},
+        "unique_samples": {"type":"integer","minimum":1},
+        "max_step_ns": {"type":"number","exclusiveMinimum":0},
+        "minimum_solid_height_mm": {"type":"number"},
+        "own_boot": {"type":"boolean"},
+        "hard_hit_count": {"type":"integer","minimum":0},
+        "hit_evidence": {"type":"array","items":{"$ref":"#/$defs/Witness"},"minItems":0},
+        "soft_at_exposures_mm": {"type":"number","minimum":0},
+        "soft_between_mm": {"type":"number","minimum":0},
+        "grip_required": {"type":"boolean"},
+        "grip_evidence": {"anyOf":[{"$ref":"#/$defs/Asset"},{"type":"null"}]}
+      },
+      "allOf": [
+        {
+          "if": {"required":["hard_hit_count"],"properties":{"hard_hit_count":{"type":"integer","minimum":1}}},
+          "then": {"properties":{"hit_evidence":{"minItems":1}}}
+        },
+        {
+          "if": {"required":["grip_required"],"properties":{"grip_required":{"const":true}}},
+          "then": {"properties":{"grip_evidence":{"$ref":"#/$defs/Asset"}}}
+        }
+      ]
+    },
+    "Exterior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unchanged_state_count",
+        "unchanged_interval_count",
+        "method",
+        "frozen_field_changes",
+        "undeclared_writes",
+        "missing_intervals",
+        "position_max_mm",
+        "rotation_entry_max",
+        "velocity_max_m_s",
+        "angular_velocity_max_rad_s",
+        "seams_checked",
+        "frozen_chain_checks",
+        "proof",
+        "regressions"
+      ],
+      "properties": {
+        "unchanged_state_count": {"type":"integer","minimum":0},
+        "unchanged_interval_count": {"type":"integer","minimum":0},
+        "method": {"enum":["coefficient_equality","endpoint_and_tangent","equivalent_function_proof","samples_only"]},
+        "frozen_field_changes": {"type":"integer","minimum":0},
+        "undeclared_writes": {"type":"integer","minimum":0},
+        "missing_intervals": {"type":"integer","minimum":0},
+        "position_max_mm": {"type":"number","minimum":0},
+        "rotation_entry_max": {"type":"number","minimum":0},
+        "velocity_max_m_s": {"type":"number","minimum":0},
+        "angular_velocity_max_rad_s": {"type":"number","minimum":0},
+        "seams_checked": {"type":"array","items":{"type":"integer","minimum":0},"minItems":0,"uniqueItems":true},
+        "frozen_chain_checks": {"type":"array","items":{"$ref":"#/$defs/Metric"},"minItems":0},
+        "proof": {"$ref":"#/$defs/Asset"},
+        "regressions": {"type":"integer","minimum":0}
+      }
+    },
+    "GateId": {
+      "enum": ["identity","coverage","authority","exterior","seam","rigid","contact","visual","replay","storage","human"]
+    },
+    "Gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate_id","status","reason","evidence_ids"],
+      "properties": {
+        "gate_id": {"$ref":"#/$defs/GateId"},
+        "status": {"enum":["pass","fail","pending","not_applicable"]},
+        "reason": {"type":"string","minLength":1},
+        "evidence_ids": {"$ref":"#/$defs/Ids"}
+      }
+    },
+    "StorageActual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_net_bytes",
+        "volume_net_bytes",
+        "peak_task_bytes",
+        "free_after_bytes",
+        "warnings",
+        "blocked",
+        "external_growth_possible"
+      ],
+      "properties": {
+        "task_net_bytes": {"$ref":"#/$defs/Integer64"},
+        "volume_net_bytes": {"$ref":"#/$defs/Integer64"},
+        "peak_task_bytes": {"type":"integer","minimum":0},
+        "free_after_bytes": {"type":"integer","minimum":0},
+        "warnings": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+        "blocked": {"type":"boolean"},
+        "external_growth_possible": {"type":"boolean"}
+      }
+    },
+    "QAState": {"enum":["rejected","blocked","needs_evidence","local_pass","pending_review","reviewed_candidate"]},
+    "QA": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "parent_sha256",
+        "candidate_sha256",
+        "clock_sha256",
+        "observations_sha256",
+        "holdout",
+        "coverage",
+        "exterior",
+        "sweeps",
+        "comparisons",
+        "reconstruction",
+        "gates",
+        "residual_ids",
+        "storage",
+        "result"
+      ],
+      "properties": {
+        "scope": {"enum":["local","full"]},
+        "parent_sha256": {"$ref":"#/$defs/Hash"},
+        "candidate_sha256": {"$ref":"#/$defs/Hash"},
+        "clock_sha256": {"$ref":"#/$defs/Hash"},
+        "observations_sha256": {"$ref":"#/$defs/Hash"},
+        "holdout": {"const":0},
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layers","exposures","states","intervals","raw_valid","fit_valid","missing","unexplained_drops"],
+          "properties": {
+            "layers": {"type":"integer","minimum":0},
+            "exposures": {"type":"integer","minimum":0},
+            "states": {"type":"integer","minimum":0},
+            "intervals": {"type":"integer","minimum":0},
+            "raw_valid": {"type":"integer","minimum":0},
+            "fit_valid": {"type":"integer","minimum":0},
+            "missing": {"type":"integer","minimum":0},
+            "unexplained_drops": {"type":"integer","minimum":0}
+          }
+        },
+        "exterior": {"$ref":"#/$defs/Exterior"},
+        "sweeps": {"type":"array","items":{"$ref":"#/$defs/Sweep"},"minItems":1},
+        "comparisons": {"type":"array","items":{"$ref":"#/$defs/Delta"},"minItems":0},
+        "reconstruction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level","exact","fields_checked","evidence"],
+          "properties": {
+            "level": {"enum":["assembly_only","candidate_generation","full_pipeline"]},
+            "exact": {"type":"boolean"},
+            "fields_checked": {"type":"integer","minimum":1},
+            "evidence": {"$ref":"#/$defs/Asset"}
+          }
+        },
+        "gates": {"type":"array","items":{"$ref":"#/$defs/Gate"},"minItems":1,"maxItems":11},
+        "residual_ids": {"$ref":"#/$defs/Ids"},
+        "storage": {"$ref":"#/$defs/StorageActual"},
+        "result": {"$ref":"#/$defs/QAState"}
+      },
+      "allOf": [
+        {
+          "if": {"required":["result"],"properties":{"result":{"const":"local_pass"}}},
+          "then": {"properties":{"scope":{"const":"local"}}}
+        },
+        {
+          "if": {"required":["result"],"properties":{"result":{"enum":["reviewed_candidate","pending_review"]}}},
+          "then": {"properties":{"scope":{"const":"full"}}}
+        },
+        {
+          "if": {
+            "required": ["result"],
+            "properties": {"result":{"enum":["local_pass","pending_review","reviewed_candidate"]}}
+          },
+          "then": {
+            "properties": {
+              "exterior": {
+                "properties": {
+                  "method": {"not":{"const":"samples_only"}},
+                  "frozen_field_changes": {"const":0},
+                  "undeclared_writes": {"const":0},
+                  "missing_intervals": {"const":0},
+                  "regressions": {"const":0}
+                }
+              },
+              "sweeps": {
+                "items": {
+                  "properties": {"hard_hit_count":{"const":0},"own_boot":{"const":true},"max_step_ns":{"maximum":100000}}
+                }
+              },
+              "coverage": {"properties":{"unexplained_drops":{"const":0}}},
+              "storage": {"properties":{"blocked":{"const":false}}},
+              "reconstruction": {"properties":{"exact":{"const":true}}},
+              "gates": {
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"identity"},"status":{"const":"pass"}}
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"coverage"},"status":{"const":"pass"}}
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"authority"},"status":{"const":"pass"}}
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"exterior"},"status":{"const":"pass"}}
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"seam"},"status":{"const":"pass"}}
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"rigid"},"status":{"const":"pass"}}
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"contact"},"status":{"const":"pass"}}
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"visual"},"status":{"const":"pass"}}
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"replay"},"status":{"const":"pass"}}
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"storage"},"status":{"const":"pass"}}
+                    }
+                  }
+                ],
+                "not": {"contains":{"properties":{"status":{"const":"fail"}}}}
+              }
+            }
+          }
+        },
+        {
+          "if": {"required":["result"],"properties":{"result":{"const":"reviewed_candidate"}}},
+          "then": {
+            "properties": {
+              "gates": {
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["gate_id","status"],
+                      "properties": {"gate_id":{"const":"human"},"status":{"const":"pass"}}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {"required":["result"],"properties":{"result":{"const":"pending_review"}}},
+          "then": {
+            "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"human"},"status":{"const":"pending"}}}}}
+          }
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"identity"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"coverage"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"authority"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"exterior"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"seam"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"rigid"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"contact"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"visual"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"replay"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"storage"}}},"minContains":0,"maxContains":1}}
+        },
+        {
+          "properties": {"gates":{"contains":{"properties":{"gate_id":{"const":"human"}}},"minContains":0,"maxContains":1}}
+        }
+      ]
+    },
+    "ReviewItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_id",
+        "at",
+        "source_crop",
+        "baseline_overlay",
+        "selected_overlay",
+        "rival_overlays",
+        "crop_xywh",
+        "curve_ref",
+        "evidence_ids",
+        "role",
+        "notes"
+      ],
+      "properties": {
+        "window_id": {"$ref":"#/$defs/Id"},
+        "at": {"$ref":"#/$defs/Stamp"},
+        "source_crop": {"$ref":"#/$defs/Asset"},
+        "baseline_overlay": {"$ref":"#/$defs/Asset"},
+        "selected_overlay": {"$ref":"#/$defs/Asset"},
+        "rival_overlays": {"type":"array","items":{"$ref":"#/$defs/Asset"},"minItems":0},
+        "crop_xywh": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {"type":"integer","minimum":0},
+            {"type":"integer","minimum":0},
+            {"type":"integer","minimum":1},
+            {"type":"integer","minimum":1}
+          ]
+        },
+        "curve_ref": {"$ref":"#/$defs/Asset"},
+        "evidence_ids": {"$ref":"#/$defs/Ids"},
+        "role": {"enum":["core","seam","peak","control","rejected","unknown"]},
+        "notes": {"type":"array","items":{"type":"string","minLength":1},"minItems":0}
+      }
+    },
+    "Review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qa_id",
+        "candidate_sha256",
+        "source_sha256",
+        "index",
+        "items",
+        "residuals",
+        "decision",
+        "user_record",
+        "registration_change"
+      ],
+      "properties": {
+        "qa_id": {"$ref":"#/$defs/Id"},
+        "candidate_sha256": {"$ref":"#/$defs/Hash"},
+        "source_sha256": {"$ref":"#/$defs/Hash"},
+        "index": {"$ref":"#/$defs/Asset"},
+        "items": {"type":"array","items":{"$ref":"#/$defs/ReviewItem"},"minItems":1},
+        "residuals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id","at","side","issue","severity","disposition","evidence_ids","next_action"],
+            "properties": {
+              "id": {"$ref":"#/$defs/Id"},
+              "at": {"$ref":"#/$defs/TimeRef"},
+              "side": {"$ref":"#/$defs/Side"},
+              "issue": {"type":"string","minLength":1},
+              "severity": {"enum":["critical","major","minor","uncertain"]},
+              "disposition": {"enum":["fixed","preserved","false_positive","unresolved","follow_up"]},
+              "evidence_ids": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+              "next_action": {"type":"string","minLength":1}
+            }
+          },
+          "minItems": 0
+        },
+        "decision": {"enum":["pending","accepted","rejected"]},
+        "user_record": {"anyOf":[{"$ref":"#/$defs/Asset"},{"type":"null"}]},
+        "registration_change": {"const":false}
+      },
+      "allOf": [
+        {
+          "if": {"required":["decision"],"properties":{"decision":{"enum":["accepted","rejected"]}}},
+          "then": {"properties":{"user_record":{"$ref":"#/$defs/Asset"}}}
+        }
+      ]
+    },
+    "Manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id","stage","input_hashes","result","files","record_counts","warnings","rollback","registration_change"],
+      "properties": {
+        "run_id": {"$ref":"#/$defs/Id"},
+        "stage": {"enum":["inspect","scan","plan","propose","compare","splice","verify","review"]},
+        "input_hashes": {"type":"array","items":{"$ref":"#/$defs/Hash"},"minItems":1,"uniqueItems":true},
+        "result": {"enum":["complete","blocked","pending","failed"]},
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["record_type","asset","rows"],
+            "properties": {
+              "record_type": {"$ref":"#/$defs/Id"},
+              "asset": {"$ref":"#/$defs/Asset"},
+              "rows": {"type":"integer","minimum":0}
+            }
+          },
+          "minItems": 1
+        },
+        "record_counts": {"type":"object","propertyNames":{"$ref":"#/$defs/Id"},"additionalProperties":{"type":"integer","minimum":0}},
+        "warnings": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+        "rollback": {"$ref":"#/$defs/Asset"},
+        "registration_change": {"const":false},
+        "trial_ledgers": {"type":"array","items":{"$ref":"#/$defs/TrialLedger"},"minItems":1,"uniqueItems":true}
+      }
+    },
+    "PairEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pair",
+        "at",
+        "side",
+        "material",
+        "origin",
+        "valid_rows",
+        "selection_score",
+        "selector_ref",
+        "review_pick",
+        "common_set_sha256",
+        "observed_delta_px",
+        "sigma_px",
+        "support",
+        "evidence_ids",
+        "reason"
+      ],
+      "properties": {
+        "pair": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":2,"uniqueItems":true,"maxItems":2},
+        "at": {"$ref":"#/$defs/Stamp"},
+        "side": {"$ref":"#/$defs/Side"},
+        "material": {"$ref":"#/$defs/Id"},
+        "origin": {"$ref":"#/$defs/Origin"},
+        "valid_rows": {"type":"integer","minimum":0},
+        "selection_score": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+        "selector_ref": {"$ref":"#/$defs/Asset"},
+        "review_pick": {"type":"boolean"},
+        "common_set_sha256": {"anyOf":[{"$ref":"#/$defs/Hash"},{"type":"null"}]},
+        "observed_delta_px": {"anyOf":[{"type":"number"},{"type":"null"}]},
+        "sigma_px": {"anyOf":[{"type":"number","exclusiveMinimum":0},{"type":"null"}]},
+        "support": {"enum":["order_only","indistinguishable","favors_first","favors_second","conflict","unobservable"]},
+        "evidence_ids": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "reason": {"type":"string","minLength":1}
+      },
+      "description": "一对候选在同一曝光、同侧同材料上的可区分性。正差代表第二解误差较低。选帧分数与裁决分开。",
+      "allOf": [
+        {
+          "if": {"required":["support"],"properties":{"support":{"enum":["order_only","unobservable"]}}},
+          "then": {"properties":{"observed_delta_px":{"type":"null"}}}
+        },
+        {
+          "if": {
+            "required": ["support"],
+            "properties": {"support":{"enum":["favors_first","favors_second","indistinguishable"]}}
+          },
+          "then": {
+            "properties": {
+              "valid_rows": {"type":"integer","minimum":1},
+              "common_set_sha256": {"$ref":"#/$defs/Hash"},
+              "observed_delta_px": {"type":"number"},
+              "sigma_px": {"type":"number","exclusiveMinimum":0},
+              "origin": {"enum":["direct_image","manual_estimate","weak_image"]}
+            }
+          }
+        },
+        {
+          "if": {"required":["support"],"properties":{"support":{"const":"favors_first"}}},
+          "then": {"properties":{"observed_delta_px":{"exclusiveMaximum":0}}}
+        },
+        {
+          "if": {"required":["support"],"properties":{"support":{"const":"favors_second"}}},
+          "then": {"properties":{"observed_delta_px":{"exclusiveMinimum":0}}}
+        },
+        {
+          "if": {"required":["origin"],"properties":{"origin":{"enum":["inferred","missing","propagated"]}}},
+          "then": {
+            "properties": {"support":{"enum":["order_only","unobservable","conflict"]},"observed_delta_px":{"type":"null"}}
+          }
+        },
+        {
+          "if": {"required":["valid_rows"],"properties":{"valid_rows":{"const":0}}},
+          "then": {"properties":{"observed_delta_px":{"type":"null"},"support":{"enum":["order_only","unobservable"]}}}
+        }
+      ]
+    },
+    "ActionGuard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature","at","baseline_assumption","evidence_ids","verdict","reason","comparisons"],
+      "properties": {
+        "feature": {
+          "enum": [
+            "contact_order",
+            "transfer",
+            "push_off",
+            "rotation",
+            "toe_pivot",
+            "phase",
+            "hand_grip",
+            "joint_path",
+            "surface",
+            "visibility",
+            "label_pair",
+            "material",
+            "interval_shape"
+          ]
+        },
+        "at": {"$ref":"#/$defs/TimeRef"},
+        "baseline_assumption": {"type":"string","minLength":1},
+        "evidence_ids": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "verdict": {"enum":["preserved","supported_change","ambiguous","regressed"]},
+        "reason": {"type":"string","minLength":1},
+        "comparisons": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/Delta"}}
+      },
+      "description": "对每项动作特征，保存不变或允许改变的理由、证据和成对量。"
+    },
+    "Combination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["members","common_parent_sha256","joint_metrics","joint_checks","overlap_policy","compatibility_ref"],
+      "properties": {
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["window_id","candidate_id"],
+            "properties": {"window_id":{"$ref":"#/$defs/Id"},"candidate_id":{"$ref":"#/$defs/Id"}}
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "common_parent_sha256": {"$ref":"#/$defs/Hash"},
+        "joint_metrics": {"type":"array","items":{"$ref":"#/$defs/Metric"},"minItems":1,"uniqueItems":true},
+        "joint_checks": {"type":"array","items":{"$ref":"#/$defs/GateId"},"minItems":1,"uniqueItems":true},
+        "overlap_policy": {"enum":["joint_solve","disjoint_union","serial_rebase"]},
+        "compatibility_ref": {"$ref":"#/$defs/Asset"}
+      },
+      "description": "候选元组须重验连接段、材料归属、时序和保护链。组合本身有独立的候选 ID 与配方。"
+    },
+    "TrialLedger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_id",
+        "unit",
+        "round_ids",
+        "baseline",
+        "generated",
+        "infeasible",
+        "duplicates",
+        "pre_score_failures",
+        "scored",
+        "scored_with_flags",
+        "eligible_new",
+        "selected_new",
+        "kept_parent",
+        "deferred",
+        "source_ref",
+        "reject_all"
+      ],
+      "properties": {
+        "scope_id": {"$ref":"#/$defs/Id"},
+        "unit": {"enum":["proposal","combination","probe"]},
+        "round_ids": {"type":"array","items":{"$ref":"#/$defs/Id"},"minItems":1,"uniqueItems":true},
+        "baseline": {"type":"integer","minimum":0},
+        "generated": {"type":"integer","minimum":0},
+        "infeasible": {"type":"integer","minimum":0},
+        "duplicates": {"type":"integer","minimum":0},
+        "pre_score_failures": {"type":"integer","minimum":0},
+        "scored": {"type":"integer","minimum":0},
+        "scored_with_flags": {"type":"integer","minimum":0},
+        "eligible_new": {"type":"integer","minimum":0},
+        "selected_new": {"type":"integer","minimum":0},
+        "kept_parent": {"type":"integer","minimum":0},
+        "deferred": {"type":"integer","minimum":0},
+        "source_ref": {"$ref":"#/$defs/Asset"},
+        "reject_all": {"type":"integer","minimum":0}
+      },
+      "description": "同粒度同范围一次汇总。generated 排除父解，scored 含父解。前三类失败按首次退出互斥。eligible_new 只计通过适用门禁的新解。deferred 按未决窗口计。",
+      "allOf": [
+        {
+          "if": {"required":["unit"],"properties":{"unit":{"const":"probe"}}},
+          "then": {
+            "properties": {
+              "selected_new": {"const":0},
+              "eligible_new": {"const":0},
+              "kept_parent": {"const":0},
+              "deferred": {"const":0},
+              "reject_all": {"const":0}
+            }
+          }
+        },
+        {
+          "if": {"required":["scored"],"properties":{"scored":{"const":0}}},
+          "then": {"properties":{"scored_with_flags":{"const":0},"eligible_new":{"const":0},"selected_new":{"const":0}}}
+        },
+        {
+          "if": {"required":["eligible_new"],"properties":{"eligible_new":{"const":0}}},
+          "then": {"properties":{"selected_new":{"const":0}}}
+        }
+      ]
+    },
+    "CurveAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "单个曲线通道的表示变化与函数变化分类。区间以状态左端索引定位。只细分的区间必须有端值和导数等价证明。",
+      "properties": {
+        "channel": {"$ref":"#/$defs/Id"},
+        "pose_neighbor_intervals": {"type":"array","items":{"$ref":"#/$defs/Span"},"uniqueItems":true},
+        "grid_changed_intervals": {"type":"array","items":{"$ref":"#/$defs/Span"},"uniqueItems":true},
+        "only_refined_intervals": {"type":"array","items":{"$ref":"#/$defs/Span"},"uniqueItems":true},
+        "curve_change_intervals": {"type":"array","items":{"$ref":"#/$defs/Span"},"uniqueItems":true},
+        "unresolved_intervals": {"type":"array","items":{"$ref":"#/$defs/Span"},"uniqueItems":true},
+        "old_knots": {"type":"integer","minimum":0},
+        "new_knots": {"type":"integer","minimum":0},
+        "inserted_knots": {"type":"integer","minimum":0},
+        "removed_knots": {"type":"integer","minimum":0},
+        "comparison": {"enum":["exact_coefficients","common_hermite_pieces","common_bspline_basis","unverified"]},
+        "exterior_max_abs_value": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+        "exterior_max_abs_rate": {"anyOf":[{"type":"number","minimum":0},{"type":"null"}]},
+        "value_unit": {"$ref":"#/$defs/Id"},
+        "rate_unit": {"$ref":"#/$defs/Id"},
+        "policy": {"$ref":"#/$defs/Asset"},
+        "proof": {"$ref":"#/$defs/Asset"},
+        "status": {"enum":["verified","changed_outside","pending"]}
+      },
+      "required": [
+        "channel",
+        "pose_neighbor_intervals",
+        "grid_changed_intervals",
+        "only_refined_intervals",
+        "curve_change_intervals",
+        "unresolved_intervals",
+        "old_knots",
+        "new_knots",
+        "inserted_knots",
+        "removed_knots",
+        "comparison",
+        "exterior_max_abs_value",
+        "exterior_max_abs_rate",
+        "value_unit",
+        "rate_unit",
+        "policy",
+        "proof",
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {"properties":{"status":{"const":"verified"}}},
+          "then": {
+            "properties": {
+              "comparison": {"not":{"const":"unverified"}},
+              "unresolved_intervals": {"maxItems":0},
+              "exterior_max_abs_value": {"type":"number","minimum":0},
+              "exterior_max_abs_rate": {"type":"number","minimum":0}
+            }
+          }
+        },
+        {
+          "if": {"properties":{"comparison":{"const":"unverified"}}},
+          "then": {
+            "properties": {
+              "status": {"const":"pending"},
+              "only_refined_intervals": {"maxItems":0},
+              "exterior_max_abs_value": {"const":null},
+              "exterior_max_abs_rate": {"const":null}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

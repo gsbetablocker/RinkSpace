@@ -261,7 +261,8 @@ def test_surface_hot_cache_reuses_and_rotates_slots(tmp_path, monkeypatch):
     def _fake_from_exposures(_track, _packet):
         return SimpleNamespace(times=np.array([0.0, 0.02, 0.04]))
 
-    def _fake_batches(_motion, _packet, times, batch=64):
+    def _fake_batches(_motion, _packet, times, batch=64, *, device="cuda"):
+        assert device == "cuda"
         calls["count"] += 1
         yield 0, np.full((len(times), 8, 3), float(calls["count"]), dtype=np.float32), {}
 
