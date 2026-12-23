@@ -1823,8 +1823,10 @@ def test_bilingual_jump_elements_combo_clipping_and_spin_postures() -> None:
     assert sp["code"] == "LSp"
     assert sp["title_zh"] == "躬身旋转 · LSp"
     assert sp["title_en"] == "Layback Spin · LSp"
+    assert sp["holds"][0]["label_zh"] == "躬身"
     assert sp["holds"][0]["label_en"] == "Layback"
-    assert "上体拱仰" in sp["holds"][0]["posture_display_zh"]
+    assert "后仰角" in sp["holds"][0]["posture_display_zh"] and "波动 ±" in sp["holds"][0]["posture_display_zh"]
+    assert sp["holds"][1]["label_zh"] == "贝尔曼"
     assert sp["holds"][1]["label_en"] == "Biellmann"
     assert "双手过顶" in sp["holds"][1]["posture_display_zh"]
     assert len(sp["profile"]["hold_index"]) == len(sp["profile"]["blade_xy_rel_cm"])
@@ -2054,7 +2056,7 @@ def test_a1_a6_b1_b3_biomechanics_calibrations() -> None:
     # A3 & A4: Folded Sit CoM display, Layback upper-back arch (>45 deg), and per-hold CCoSp bullseye centering (<5 cm despite 1.01m foot shift!)
     sp = rep["spins"][0]
     h_sit, h_lb = sp["holds"]
-    assert "折叠低蹲" in h_sit["posture_display_zh"] and "Folded sit" in h_sit["posture_display_en"]
+    assert "折叠蹲 · 重心高" in h_sit["posture_display_zh"] and "Folded sit" in h_sit["posture_display_en"]
     assert h_lb["posture_metrics"]["upper_arch_from_vertical_p50_deg"] > 45.0
     assert f"{h_lb['posture_metrics']['upper_arch_from_vertical_p50_deg']:.1f}°" in h_lb["posture_display_zh"]
     core_pts = [pt for pt, cf in zip(sp["profile"]["blade_xy_rel_cm"], sp["profile"]["is_steady_core"]) if cf == 1]
@@ -2888,3 +2890,73 @@ def test_visual_regression_pairs_by_lineage_without_reusing_a_split_or_a_deleted
     stats = visual_score(refs, calls, {10}, [1, 100])["outside"]
     assert stats["matched_additions"] == {"counter": 1}
     assert stats["eight"]["hits"] == 1 and stats["eight"]["false_positives"] == 2
+
+
+def test_spin_posture_and_footwork_zh_terminology_alignment() -> None:
+    from rinkspace.analytics.footwork_terms import DETAILS, HOPS, NAMES
+    from rinkspace.programme_spin import _resolve_spin_hold_posture
+
+    base = dict(
+        form_str="",
+        hold_name="h",
+        grasp_str="",
+        spin_code="CCoSp",
+        sit_ang_deg=-35.0,
+        sup_knee_flex_deg=110.0,
+        camel_knee_dz_cm=0.2,
+        free_ank_hip_cm=-0.4,
+        free_ank_head_cm=15.0,
+        trunk_tilt_deg=74.8,
+        trunk_std_deg=4.3,
+        upper_arch_deg=56.9,
+        upper_arch_std_deg=4.4,
+        sit_com_z_cm=56.0,
+        sit_drop_pct=38.0,
+    )
+    expected = {
+        "extended_camel": "燕式",
+        "camel": "燕式",
+        "camel_catch": "提刀燕式",
+        "donut_catch": "甜甜圈",
+        "side_layback": "侧躬身",
+        "haircutter": "Haircutter",
+        "side_catch": "提刀躬身",
+        "i_spin": "I 字转",
+        "upright_catch": "I 字转",
+        "sit": "蹲踞",
+        "sit_like": "蹲踞",
+        "layback": "躬身",
+        "biellmann": "贝尔曼",
+        "upright": "直立",
+        "leg_raise": "提腿过渡",
+    }
+    for var, zh in expected.items():
+        res = _resolve_spin_hold_posture(variation_str=var, **base)
+        assert res["label_zh"] == zh
+        assert "-0 cm" not in res["posture_display_zh"]
+        assert "+0 cm" not in res["posture_display_zh"]
+        assert "-0 cm" not in res["posture_display_en"]
+        assert "+0 cm" not in res["posture_display_en"]
+    donut = _resolve_spin_hold_posture(variation_str="donut_catch", **base)
+    assert "浮足相对髋部 0 cm" in donut["posture_display_zh"]
+    assert "Catch vs hip 0 cm" in donut["posture_display_en"]
+    hair = _resolve_spin_hold_posture(variation_str="haircutter", **base)
+    assert hair["label_en"] == "Haircutter"
+    side_c = _resolve_spin_hold_posture(variation_str="side_catch", **base)
+    assert side_c["label_zh"] == "提刀躬身" and side_c["label_en"] == "Catch-Foot Layback"
+
+    assert NAMES["crossover"] == ("压步", "Crossover")
+    assert NAMES["toe_step"] == ("刀齿步", "Toe step")
+    for key, code in (
+        ("single_axel", "1A"),
+        ("single_salchow", "1S"),
+        ("single_loop", "1Lo"),
+        ("single_toe_loop", "1T"),
+        ("single_flip", "1F"),
+        ("single_lutz", "1Lz"),
+    ):
+        assert HOPS[key][0] == code and NAMES[key][0] == code
+    assert DETAILS["in_registered_step_sequence"][0] == "定级步法内"
+    assert DETAILS["com_path"][0] == "重心轨迹"
+    assert DETAILS["smoothed_com"][0] == "平滑重心轨迹"
+    assert all("质心" not in zh for zh, _ in DETAILS.values())
