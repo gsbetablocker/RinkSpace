@@ -1,0 +1,186 @@
+{
+  "schema": "rinkspace.body-working-replay.v1",
+  "event_id": "chongqing_gpf_2026",
+  "programme_id": "wang_yihan_sp",
+  "designation": {
+    "status": "provisional_final",
+    "label_zh": "王一涵 2026 重庆 JGPF 青年组女单短节目人体轨迹暂定最终版",
+    "designated_on": "2026-12-23",
+    "authority": "explicit_user_instruction",
+    "scope": "S082–S088 全节目连续人体与左右鞋刀（9l 局部修订 f115e1a20933）。回放含 0–0.360 s 推断开场，运动学统计采用原拟合窗 F46165–51218（parent_domain 3870eec448b2 + camera_v2 ceb60626ebe6）。",
+    "version": "f115e1a20933",
+    "run_version": "v8",
+    "parameter_sha256": "f115e1a2093368a13f54a704b09c6f4e8a23ff3564f1929449727c8f10d2310c"
+  },
+  "status": "provisional_final",
+  "official": false,
+  "withdrawn": false,
+  "accuracy_accepted": false,
+  "metric_scale_verified": false,
+  "query": "calibration.program_tracking.body_tracking.programme_world_motion.ProgrammeMotion",
+  "query_factory": "ProgrammeMotion.from_exposures",
+  "source": {
+    "path": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\media\\originals\\ISU_Junior_Women_SP_Ts3DB67xTaQ_HLS.f616.mp4",
+    "sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+    "url": "https://www.youtube.com/watch?v=Ts3DB67xTaQ"
+  },
+  "source_time_base": [
+    1,
+    1000
+  ],
+  "source_pts": [
+    1538467,
+    1707267
+  ],
+  "source_range_seconds": [
+    1538.467,
+    1707.267
+  ],
+  "frames": 5065,
+  "source_frame_range": [
+    46154,
+    51218
+  ],
+  "exposure_layers": 5065,
+  "clock": {
+    "policy": "layered_exposure_motion_ns",
+    "motion_rate": [
+      25,
+      1
+    ],
+    "camera_delays_ms": {
+      "PRE": 0,
+      "S082": 0,
+      "S083": 0,
+      "S084": 0,
+      "S085": 80,
+      "S086": 0,
+      "S087": 0,
+      "S088": 80
+    },
+    "motion_time_base": [
+      1,
+      1000000000
+    ],
+    "motion_range_ns": [
+      1538480000000,
+      1707200000000
+    ],
+    "motion_states": 4217,
+    "motion_replay_samples": 4228,
+    "calibrated_motion_states": 4208,
+    "clock_mapping": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\clock.csv"
+  },
+  "programme_scope": {
+    "source_pts": [
+      1538833,
+      1707267
+    ],
+    "source_frame_range": [
+      46165,
+      51218
+    ],
+    "frames": 5054,
+    "exposure_layers": 5054,
+    "motion_range_ns": [
+      1538840000000,
+      1707200000000
+    ],
+    "motion_states": 4208,
+    "duration_s": 168.36,
+    "initial_source_pts": 1538833,
+    "initial_motion_ns": 1538480000000,
+    "programme_seconds": [
+      0.36,
+      168.72
+    ],
+    "role": "fitted_analysis"
+  },
+  "motion_replay_scope": {
+    "source_pts": [
+      1538467,
+      1707267
+    ],
+    "estimated_start_frame": 46154,
+    "end_frame": 51218,
+    "duration_s": 168.72,
+    "opening_samples": 9,
+    "opening_inferred_s": 0.36,
+    "opening_used_in_analysis": false,
+    "join_frame": 46171
+  },
+  "trajectory_reference": "com",
+  "parameter": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8.npz",
+  "parameters": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8.npz",
+  "sha256": "f115e1a2093368a13f54a704b09c6f4e8a23ff3564f1929449727c8f10d2310c",
+  "analysis_parameter": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\parent_domain.npz",
+  "analysis_sha256": "3870eec448b2067bde80f6fe7df7dc32899bb1142aa634cc180c0b2d83b2d7ec",
+  "previous_parameter_sha256": "3b836c6267e8bbb58a1179a2398bd3eee4ffb8e92890e6a6a0d454f024405297",
+  "parent_9l_parameter_sha256": "44e8209885c2c28c34dc36c6530e5eaf0d57441730f97304f40ab19f69a6fe73",
+  "fit_registration": "body_v8.json",
+  "fit_registration_sha256": "4863d722b40710d051e95f3b76a45f11daa3db92a14a627b3480f52291a1badd",
+  "runtime": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8\\f115e1a20933\\player",
+  "runtime_parameters": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8.npz",
+  "viewer": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8\\f115e1a20933\\player\\viewer3d.json",
+  "motion_runtime": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8\\f115e1a20933\\player_motion",
+  "motion_viewer": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8\\f115e1a20933\\player_motion\\viewer3d.json",
+  "launcher": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\START_LATEST_3D.cmd",
+  "motion_launcher": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\START_MOTION_3D.cmd",
+  "camera": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\camera_v2_local.npz",
+  "camera_sha256": "0718d9dd285dccdfde1cb092d451c38b24a9e5d397eba735e85b905ae813f792",
+  "camera_lock": "frozen_camera_v2_local.json",
+  "camera_lock_sha256": "070ce8aab4e06868354d5dc8cde9557914a1c6e10d3d6af243d576122b682bf0",
+  "calibrated_camera": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\camera_v2.npz",
+  "calibrated_camera_sha256": "ceb60626ebe629beaccfe598012201dcb423875a7dfd1fc155cadf8fee3d01f7",
+  "scene": "D:\\OneDrive\\codex_projs\\RinkSpace\\events\\chongqing_gpf_2026\\scene\\geometry_v4.json",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "events": "trajectory_events_v2.json",
+  "events_sha256": "d5a786aea255bbd623c31816efa2eb071dccd8a7aaa35986bd9adf3452ce6b63",
+  "model": {
+    "body_nodes": 55,
+    "shape_coefficients": [
+      -2.241910219192505,
+      -0.8400988578796387,
+      -0.6574129462242126,
+      0.030753714963793755,
+      0.25477272272109985,
+      -0.09188449382781982,
+      -0.22859294712543488,
+      0.7061892747879028,
+      -0.4860078990459442,
+      0.5482426285743713
+    ],
+    "assembly_sha256": "72d0132bf6e2b8f9d794718278e09805f2cac0f8acede06f3279b52642a50305",
+    "mass_policy": "Use 24 saved segments in v8 for identity with motion playback"
+  },
+  "protected_native_exposures_excluded_from_source_fit": 0,
+  "review": {
+    "viewer3d": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8\\f115e1a20933\\player\\viewer3d.json",
+    "viewer3d_motion": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8\\f115e1a20933\\player_motion\\viewer3d.json",
+    "analysis_report_json": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\review\\v8\\analysis_report.json",
+    "comparison": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\review\\v8\\index.html",
+    "clearance": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\body_v8_rigid.json",
+    "local_fit_summary": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\summary.json",
+    "identity": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\identity.json",
+    "check": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\check.json",
+    "clock_mapping": "D:\\CodexData\\RinkSpace_Data\\events\\chongqing_gpf_2026\\programmes\\wang_yihan_sp\\body\\trajectory_v8\\clock.csv"
+  },
+  "checksums": {
+    "source_viewer": "764bf7adbb90d5ba6e963b7a765aa2dfc95f0ea79a4b408544003ad86111e5bd",
+    "source_result": "e3ab587251c49cddd68ff890a9fdd0d3b829bd2bab44852d6316c2fb7ebde0ba",
+    "motion_viewer": "5ee6b6d24f75c2fa69dc6b74be24eaec4dde5c80f0f3f695c1ab101ee8b03b6b",
+    "motion_result": "cdac530832d9bd1d36c5785f3779661c2a2e673457140c29db9248b51da8a78b",
+    "analysis_report_json": "0862b2c80e54c356132eac1a1f9c78d9fd076b8bf6bd8fdec8550fe106663fe6",
+    "comparison": "5373ddc86d7d1ae91d42312b660aedef2090c76eaee433c7d8c45c80457a4098",
+    "clearance": "3ef6c36cef989e2fd345366ed0a24798a19f004df91471cb4e5c46188c761ace",
+    "local_fit_summary": "52035a9f4affe6bf165199f20652fa0ad4916770aeb8d73a81fecc4d11a94ff4",
+    "identity": "2fc2b3bab800197fa987a88b9edc9889447cd8d23da429d179881060cfe41635",
+    "check": "5dd6b8d3589d0046e54079f270499c11a8cd0af93c18b1a50791e9f900e03231",
+    "clock_mapping": "4fbe1c892025d826ca4d869d763fbdea434d19d4a15435c127c8adb42a9d5b7b"
+  },
+  "limits": [
+    "开场 0–0.360 秒（F46154–F46164，9 姿态，镜头 PRE）为展示推断，无场地标定，不进入运动学统计；随后 5 个叠化节点衔接至 F46171。",
+    "F50063 跪滑右腿距冰 7.31 mm，F50066 右膝误差增 11.82 px；F50868 右膝过伸余 −7.38°，F50901 右肘仍有窄峰。",
+    "5 mm 距冰带常规横滑仍有 6 段超 20 mm，旧支撑直接段偏高 >4 px 保留 13 处，瞬时加速度不用于估计冲击力。"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "rinkspace.frozen_exposure_camera.v1",
+  "status": "frozen",
+  "registration": "camera_v2_local.json",
+  "registration_sha256": "167492ad0c8d293ad646ec828b507e8b7176aecb6b2baf5f05558302fd207269",
+  "timeline": "camera_v2_local.npz",
+  "sha256": "0718d9dd285dccdfde1cb092d451c38b24a9e5d397eba735e85b905ae813f792",
+  "calibrated_timeline": "camera_v2.npz",
+  "calibrated_sha256": "ceb60626ebe629beaccfe598012201dcb423875a7dfd1fc155cadf8fee3d01f7",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "motion_clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "PRE": 0,
+      "S082": 0,
+      "S083": 0,
+      "S084": 0,
+      "S085": 80,
+      "S086": 0,
+      "S087": 0,
+      "S088": 80
+    },
+    "state_count": 4217,
+    "calibrated_state_count": 4208,
+    "shot_exposures": 4221,
+    "calibrated_shot_exposures": 4212,
+    "presentations": 5065,
+    "calibrated_presentations": 5054,
+    "exposure_overlaps": 4,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000"
+  },
+  "basis": "../../scene/frozen_v4.json",
+  "basis_sha256": "26b348ad41100bb7ee50a1fd850c8c8856c7ed1fba46199c8334fda5985d579e",
+  "controls": "../okada_mei_sp/controls_v3.json",
+  "controls_sha256": "0608b550e334db37ee532bddf7975049dcb151bcad346729ef9c2786f5661141"
+}

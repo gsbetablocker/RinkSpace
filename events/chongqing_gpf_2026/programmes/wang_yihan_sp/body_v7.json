@@ -1,0 +1,242 @@
+{
+  "schema": "rinkspace.layered_programme_motion.v1",
+  "programme": "wang_yihan_sp",
+  "status": "working",
+  "camera_lock": "frozen_camera_v1.json",
+  "camera_lock_sha256": "80d6e6019e36e96bac2317224a26ccc4c5226c3888b9c5da06873e9da358519b",
+  "camera_sha256": "46d44fff8b31f5ea9d7865acdc9417566ade9c1924b8339c2ae730aa5ed5265f",
+  "source_sha256": "3ac82561ca6ccc571ef50d657e4a9aa94fa954e8ad20edaa9ccb36d7a5d14ac9",
+  "scene_sha256": "ae48d2d619da8e3a6dd193b2a91e2b11b547194a015e3558d2c633e14cb65140",
+  "clock": {
+    "motion_rate": [
+      25,
+      1
+    ],
+    "delay_ms": {
+      "S082": 0,
+      "S083": 0,
+      "S084": 0,
+      "S085": 80,
+      "S086": 0,
+      "S087": 0,
+      "S088": 80
+    },
+    "state_count": 4208,
+    "shot_exposures": 4212,
+    "within_shot_intervals": 4205,
+    "presentations": 5054,
+    "exposure_overlaps": 4,
+    "definition": "action_ns = (40 * motion_tick - delay_ms) * 1000000",
+    "axis": "camera/exposures.csv",
+    "midpoints": "camera/midpoints.csv"
+  },
+  "time_base": [
+    1,
+    1000
+  ],
+  "pts": [
+    1538833,
+    1707267
+  ],
+  "layers": 5054,
+  "states": 4208,
+  "frames": 5054,
+  "holdout": 0,
+  "sole_length_m": 0.22026133184272154,
+  "events": "trajectory_events_v1.json",
+  "events_sha256": "cf88bda8ccb80d6e19cb4b201da0b34a349b8cc20763a0050ea25850ff61fa21",
+  "subject_parameter_sha256": "c0e7a9afb62513ea6a90ae6d6a1e39116cbc7d2e009ba607a9328bbb409c0f91",
+  "anatomy_source": "programme_fit_with_stature_prior",
+  "equipment": {
+    "blade_web_height_mm": 11.656350475717817,
+    "front_mount_height_mm": 40.83264566607724,
+    "front_post_pct": 65.00000000053241,
+    "heel_block_height_mm": 40.623233418389745,
+    "rear_mount_height_mm": 39.95157322713839,
+    "rear_post_pct": 13.53848047055939,
+    "runner_front_inset_mm": 7.465822457954052,
+    "runner_rear_extension_mm": 18.16694511231225,
+    "sole_length_mm": 220.26133184272152,
+    "sole_width_mm": 101.68905211797306,
+    "toe_head_length_mm": 22.715607138164028,
+    "upper_rise_mm": 146.81801495102812,
+    "ankle_anchor_mm": [
+      [
+        63.304054416344954,
+        -22.831426131499292,
+        150.20944830081277
+      ],
+      [
+        70.95818233682552,
+        10.440418013514403,
+        145.92319068333322
+      ]
+    ]
+  },
+  "actions": "body_actions_v6.json",
+  "actions_sha256": "2f869a3032900d32489d0267b35cdf5d25022f59ce0a0c9dbae92e8d5f017846",
+  "prior_registration": "body_v6.json",
+  "prior_registration_sha256": "bfb40eacc8a8e77590085fa597ba4e43196b4cec3ece32d8abb92f5512ed028b",
+  "artifacts": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7.npz",
+      "sha256": "5896ab01d2744df4e710c208ab8996c8c69343d9a71c8ed3d48d5fdf75c09a96"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_score.npz",
+      "sha256": "c3dfe5a232893a848cc262174bd784703f2040645b08c9006b2db8b22c69fcb5"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_report.json",
+      "sha256": "247999587610018af649fe98aaaeb1ac3b3a7975b599a834a4a7bb47af110ce0"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_report.html",
+      "sha256": "faa6d0e6decefaaccb805012d58e1f7b034286fae0ab22db0f23b664ea19f760"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_traj.npz",
+      "sha256": "b87c1cf81114eb7be29bf081f7d52dfb581801cbdedf4c0dab8b9a30c23764b2"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_x400.json",
+      "sha256": "af52a18589be1a1ef698573f31ac31da50283777ae11671f1d4b97f8eb58bdf8"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_kin4.npz",
+      "sha256": "31f330aa9797589f1c71960c26febdebbbf63c81ef713b10250d715d0a3e8975"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_readbacks.npz",
+      "sha256": "5c0793024d3da060e105f9ead25c48fb8a12d275d8724d28893f10b640eb232f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_skin_audit.npz",
+      "sha256": "67669227e8fc8939b07e53a33468411e39b717073bddfb2ab8a79c29bbd2cc9c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_mid_skin_audit.npz",
+      "sha256": "0c778a6595046ce72415f43c2318c3cec23c88ea56beea95089f46dffb9ca65d"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_witness.npz",
+      "sha256": "9b5b70e247f6f4cf41fa2225f753d1cfd29db5c476704b8025bc34c1b1b4d513"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/body_v7_mid_witness.npz",
+      "sha256": "3a07b2e1b246dce5846f724e3725120d6d4cb552e64528bcab67ff5d67ef9436"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/review/body_v7/repair/qa.json",
+      "sha256": "516fc447c3749330733235521b54f745c469dd54829ed28708586e4dc4d3be83"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/review/body_v7/repair/manifest.json",
+      "sha256": "a478a6598e4606eadf3fb3fbbb85040f3983b141f27329edf0744f79a00d9624"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v6/body_v6.npz",
+      "sha256": "3b836c6267e8bbb58a1179a2398bd3eee4ffb8e92890e6a6a0d454f024405297"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v6/body_v6_score.npz",
+      "sha256": "02b3adea58b41c718cba6f8d6d7c31dd3f63315ac61693c9ab02eec50d5b95b2"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v6/body_v6_readbacks.npz",
+      "sha256": "e3d99afea03bf05177410ea0ca567acebeb86bd27e14538055b0a1d9fbf26457"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/image_tracks_a3/tracks.npz",
+      "sha256": "26048dc0142419c815b87ce45293d1dd81c243f630778903a33f6df7642b31d6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/action_contact/body_contact_probe.npz",
+      "sha256": "085cd9dfd4e312b152a77ce130ee88878128d9b4281ea53bdd4d043beb49e7f7"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/review/body_v6/fullscan/full_feet.csv",
+      "sha256": "897685ec77b45420c8855aebc7009c92fa60122d96e4ca8722ca0cee0dc9fd3c"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/review/body_v6/fullscan/priority.csv",
+      "sha256": "13f9ec7d2f9d633e436fec092b6d9683a7ba6523600829ddc9f9e59c2da3a0c6"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/mapping.json",
+      "sha256": "cb8221a5aec48e94e1d5c6ab41d80d72ff8c0d8c6652ad92a6cf2acf8e808d90"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/observations.json",
+      "sha256": "54ce537b5f2023ffd0f94d924b7f4378a5c8c590b7d478ce9bf5cdee6b12d255"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/trials.json",
+      "sha256": "f93fed3b91438b5bd885391e852f6f3fc424eb64372ccc5da47f083d6c74f22e"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/decisions.json",
+      "sha256": "d12df28474e3acd7559a766a346c91730fc544a0aa11570076b6b35e3396517f"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/candidate_frames.csv",
+      "sha256": "3da6c40aad2242a9e761ecb71a2ac27e32c819f41e7e802615f91af5c14aceac"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/viewer.html",
+      "sha256": "6df8d7a08ad9cea689dabe9d75317519f945f22db3a97187e9163a922235fa52"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/review/body_v7/repair/candidates.csv",
+      "sha256": "015946f174909e520c8f22c01af252e5254b60849e179a70bddbe57805033b75"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/01_early.npz",
+      "sha256": "bc5c08de1437131aec22857d4df7edc77f113d52cec048bb19c59e2e3d51fb00"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/02_drive.npz",
+      "sha256": "5aefec4f5dafa2acd950ebc3bc2afad12676e70900602559ce0a15c0824205b7"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/03_arc.npz",
+      "sha256": "a771e61448342dbedc368d3e0e35f9b7d89a6b64b17470d21b64c673647d1d44"
+    },
+    {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/04_width.npz",
+      "sha256": "2bf4b4d6ee989fed1c805cfed61a956d02c8bf519f77454843ad111dd4c9e0e7"
+    }
+  ],
+  "solver": {
+    "module": "calibration.program_tracking.body_tracking.programme_world_motion",
+    "entry": "ProgrammeMotion.from_exposures",
+    "parent": "body_v6.json",
+    "binding": "body_actions_v6.json",
+    "source_actions": "body_actions_v6.json",
+    "source_actions_sha256": "2f869a3032900d32489d0267b35cdf5d25022f59ce0a0c9dbae92e8d5f017846",
+    "recipe": {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/body/trajectory_v7/check/repair/solve7.py",
+      "sha256": "23dc31f9dfca10989c9b4798ba34e7932398f2d1ed67466500a5ae837a997676"
+    },
+    "reconstruct": "packet7",
+    "mapping": {
+      "01": "early",
+      "02": "drive",
+      "03": "arc",
+      "04": "width"
+    },
+    "assessment": "ExposurePass.assess",
+    "validation": "ExposurePass.check",
+    "assessment_module": "calibration.program_tracking.body_tracking.exposure_programme_refinement",
+    "comparison": {
+      "path": "events/chongqing_gpf_2026/programmes/wang_yihan_sp/review/body_v7/repair/index.html",
+      "sha256": "aa52081403e4db7b4b352e8c504e01cdd9562db91d01a67b26d51a9d9e1d207a"
+    },
+    "body_states_changed": 119,
+    "alternatives": 30,
+    "source_holdout": 0,
+    "procedure": "Four local lower-body windows. Left-only free-leg recovery in 01-02. Bilateral contact alternatives in 03-04, fitted_support and continuous rolling IK in the packet. Preserve v6 camera, body shape, rig, pelvis, torso, hands, skate assets, clock, original observations, events and other intervals. Body_actions_v6 is the observation binding. Rebuild from the selected candidate files and the v6 packet using packet7."
+  }
+}
