@@ -14,9 +14,72 @@ import json
 from typing import Any
 
 
+from .analytics.footwork_terms import (
+    DETAILS, GRADES, HOPS, NAMES, REASONS, TECHNICAL, TRANSFERS, display_identity, evidence,
+)
+
+
+def _public_footwork(fw):
+    """Allow-list the panel payload, including when opening an older report."""
+    source = fw.get("actions")
+    if source is None:
+        source = sorted([*fw.get("events", []), *fw.get("hops_and_leaps", [])],
+                        key=lambda e: e.get("source_pts", 0))
+    details = {e["source_pts"]: e for group in ("events", "context_candidates", "hops_and_leaps")
+               for e in fw.get(group, []) if "source_pts" in e}
+    rows = []
+    for action in source:
+        name = display_identity(action.get("identity", action.get("kind")))
+        execution = action.get("execution") or evidence(action)
+        reasons = [REASONS[k] for k in execution["reasons"] if k in REASONS]
+        if execution["grade"] == "limited" and not reasons:
+            reasons = [REASONS["unavailable"]]
+        anchor = action.get("parent_pts", action.get("source_pts"))
+        event = details.get(anchor, {})
+        body = event.get("body_motion", {})
+        arcs = event.get("edge_evidence", {})
+        foot = action.get("foot")
+        rows.append(dict(
+            name=NAMES[name], technical=name in TECHNICAL, transfer=name in TRANSFERS,
+            hop=name in HOPS, twizzle=name == "twizzle",
+            foot=foot if foot in ("L", "R", "L→R", "R→L", "both") else "",
+            direction=action.get("direction") if action.get("direction") in ("CW", "CCW") else "",
+            pts=action.get("source_pts"), start=action.get("start_pts"), end=action.get("end_pts"),
+            t_prog_s=event.get("t_prog_s", action.get("t_prog_s")),
+            sequence=bool(action.get("in_registered_step_sequence")),
+            difficult=bool(action.get("is_difficult_candidate")),
+            grade=GRADES.get(execution["grade"], GRADES["limited"]), reasons=reasons,
+            limited=execution["grade"] == "limited",
+            hip=body.get("hip_deg"), shoulder=body.get("shoulder_deg"),
+            support=DETAILS.get(event.get("foot_mode")),
+            edges=[(a.get("edge", "").replace("f", "?"), a.get("samples"), DETAILS.get(a.get("method")))
+                   for a in (arcs[k] for k in ("entry", "exit") if k in arcs)],
+        ))
+    sequences = []
+    for review in fw.get("step_sequence_reviews", []):
+        sequences.append(dict(
+            count=review["candidate_count"], capped=review["capped_count"],
+            both=[NAMES[k] for k in review["both_directions"] if k in TECHNICAL],
+            pairs=len(review["pairs"]),
+            attempts=[dict(foot=a["foot"], names=[NAMES[display_identity(k)] for k in a["kinds"]],
+                           issues=[REASONS[k] for k in a["issues"] if k in REASONS])
+                      for a in review["attempts"]],
+        ))
+    return dict(rows=rows, sequences=sequences)
+
+
 def render_report_html(report: dict[str, Any]) -> str:
     """Render a standalone single-programme HTML report from a report dictionary."""
-    safe_json = json.dumps(report, ensure_ascii=False).replace("</", "<\\/")
+    sq = report["skating_quality"]
+    raw = sq["footwork_and_turns"]
+    # Keep internal classifications, model hypotheses and rejected items
+    # out of both the table and its embedded data.
+    compact = {k: raw[k] for k in ("tier", "method_card") if k in raw}
+    compact.update(_public_footwork(raw))
+    compact.update(value=len(compact["rows"]), unit="次", uncertainty="动作身份与执行证据分列")
+    public = dict(report, skating_quality=dict(sq, footwork_and_turns=compact),
+                  jumps=[j for j in report.get("jumps", []) if j["category"] == "scored_jump"])
+    safe_json = json.dumps(public, ensure_ascii=False).replace("</", "<\\/")
     pid = str(report.get("provenance", {}).get("programme_id", "programme"))
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -501,9 +564,10 @@ function drawTimeline() {{
   }});
 
   // Turn dots along bottom of speed track
-  R.skating_quality.footwork_and_turns.events.forEach(ev => {{
-    ctx.fillStyle = ev.kind === "twizzle" ? "#f43f5e" : "#fb923c";
-    ctx.beginPath(); ctx.arc(tx(ev.t_prog_s), pt + speedH - 4, ev.kind === "twizzle" ? 3.5 : 2.2, 0, Math.PI * 2); ctx.fill();
+  R.skating_quality.footwork_and_turns.rows.forEach(ev => {{
+    if (ev.t_prog_s == null || ev.hop) return;
+    ctx.fillStyle = ev.twizzle ? "#f43f5e" : "#fb923c";
+    ctx.beginPath(); ctx.arc(tx(ev.t_prog_s), pt + speedH - 4, ev.twizzle ? 3.5 : 2.2, 0, Math.PI * 2); ctx.fill();
   }});
 
   // Track 2: Support tri-state ribbon
@@ -820,7 +884,7 @@ document.getElementById("quality-grid").innerHTML = `
     </div>
     ${{caHtml}}
     <div style="margin-top:12px;">
-      ${{metricCard("q_fw", "步法与转体事件（单足 + 换足 + 跳步）", fw, `每分钟 ${{fw.turns_per_active_minute}} 次 · 难度转体候选 ${{fw.difficult_candidate_count ?? "—"}} 次（捻转步 ${{fw.classification_summary.twizzle ?? 0}} · 结环步 ${{fw.classification_summary.loop ?? fw.classification_summary.loop_or_multi_turn ?? 0}} · 内勾步 ${{fw.classification_summary.rocker ?? 0}} · 外勾步 ${{fw.classification_summary.counter ?? 0}} · 括弧步 ${{fw.classification_summary.bracket ?? 0}} · 乔克塔步 ${{fw.classification_summary.choctaw ?? 0}}）· 转三 ${{fw.classification_summary.three_turn ?? 0}} · 莫霍克步 ${{fw.classification_summary.mohawk ?? 0}} · 跳步/编排跳 ${{fw.hop_count ?? 0}}`)}}
+      ${{metricCard("q_fw", "步法与编排动作", fw, `八类步法 ${{fw.rows.filter(r=>r.technical).length}} 次 · 换足 ${{fw.rows.filter(r=>r.transfer).length}} 次 · 小跳与编排跳 ${{fw.rows.filter(r=>r.hop).length}} 次`)}}
     </div>
   </div>
   <div class="panel">
@@ -832,123 +896,50 @@ document.getElementById("quality-grid").innerHTML = `
     ${{sp3.upper_body_wrist_path_t3 ? `<div style="margin-top:10px;">${{metricCard("q_wp", "上肢胸廓局部独立手腕路径", sp3.upper_body_wrist_path_t3, `滑行段 ${{sp3.upper_body_wrist_path_t3.glide_m}} m · 旋转段 ${{sp3.upper_body_wrist_path_t3.spin_m}} m（已剥离全身平移与自转）`)}}</div>` : ""}}
   </div>`;
 
-// ---- Section 5b: Interactive Footwork & One-Foot Difficult Turn Clusters Panel ----
-const TURN_LABELS = {{
-  twizzle: "Twizzle 捻转步",
-  loop: "Loop 结环步",
-  loop_or_multi_turn: "Loop 结环步",
-  multi_turn_or_slow_twizzle: "复合多周转 / 慢速捻转",
-  rocker: "Rocker 内勾步",
-  counter: "Counter 外勾步",
-  bracket: "Bracket 括弧步",
-  choctaw: "Choctaw 乔克塔步",
-  three_turn: "Three-turn 转三",
-  mohawk: "Mohawk 莫霍克步",
-  step_turn_flat: "平刃换足转体",
-  multi_turn_or_pivot: "低速枢轴/出口转",
-  unclassified_turn: "待细分转体",
-  single_axel: "编排 1A (Single Axel)",
-  waltz_jump: "华尔兹跳 (Waltz)",
-  euler_hop: "编排欧勒跳 (1Eu)",
-  single_loop: "编排 1Lo (Single Loop)",
-  single_salchow: "编排 1S (Single Salchow)",
-  single_toe_loop: "编排 1T (Single Toe Loop)",
-  single_flip: "编排 1F (Single Flip)",
-  single_lutz: "编排 1Lz (Single Lutz)",
-  single_toe_jump: "编排一周点冰跳 (1F/1Lz)",
-  unannotated_multi_rev_jump: "未登记多周跳",
-  split_or_stag_leap: "分腿跳 / 鹿跳",
-  half_toe_jump: "半周点冰跳",
-  choreo_leap: "编排大跳",
-  turning_hop: "转体跳步",
-  hop_step: "换足跳步 / 小跳"
-}};
-const EDGE_QUALITY_LABELS = {{
-  clear: "",
-  shallow_or_brief: " · 浅刃/短保持",
-  los_ice_trace: " · 冰痕反演(LOS)",
-  partial_or_flat: " · 刃浅/不全"
-}};
-let fwFilter = "difficult";
+// ---- Section 5b: Footwork ----
+let fwFilter = "all", fwLang = 0, fwName = "";
 function renderFootworkPanel() {{
-  const clusters = fw.one_foot_difficult_clusters || [];
-  const evsAll = fw.events || [];
-  const hopsAll = fw.hops_and_leaps || [];
-  const fz = (R.pacing_and_distribution.open_ice_pacing || {{}}).dense_footwork_window;
-  const clusterHtml = clusters.length
-    ? clusters.map((c, idx) => `<div class="card" style="padding:10px 12px;">
-        <div class="card-top">
-          <span class="card-label">单足连续难度步法串 #${{idx + 1}} · ${{c.foot === "L" ? "左足" : "右足"}}</span>
-          <span class="badge b-T2">${{c.count}} 步连续</span>
-        </div>
-        <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin:4px 0;">${{c.sequence.join(" → ")}}</div>
-        <div class="small-muted">节目 ${{c.t_prog_range[0]}}–${{c.t_prog_range[1]}} s（时长 ${{c.duration_s}} s · 均速 ${{c.mean_kmh}} km/h · 不换脚）</div>
-      </div>`).join("")
-    : `<div class="small-muted">未检出 ≥3 步同足连续不换脚难度转体串。</div>`;
-
-  let tableHtml = "";
-  if (fwFilter === "hops") {{
-    const hopRows = hopsAll.map(h => {{
-      const fbTxt = (h.takeoff_fb && h.landing_fb) ? `${{h.takeoff_fb}}→${{h.landing_fb}}` : "";
-      const pickTxt = h.toe_pick_takeoff ? (h.pick_foot ? ` · ${{h.pick_foot}}点冰` : " · 点冰") : "";
-      const splitTxt = (h.max_split_deg && h.max_split_deg >= 60) ? ` · 劈叉 ${{h.max_split_deg}}°` : "";
-      const airTxt = (h.air_turn_deg !== undefined && Math.abs(h.turn_deg - h.air_turn_deg) >= 35) ? ` (空中 ${{h.air_turn_deg}}°)` : "";
-      return `<tr>
-      <td>${{h.t_prog_s}} s${{h.source ? "<br><small>"+sourceLabel(h.source)+"</small>" : ""}}</td>
-      <td style="color:#fbbf24;font-weight:600;">${{TURN_LABELS[h.kind] || h.kind}}</td>
-      <td>${{h.foot}}${{fbTxt ? ` <span class="small-muted">${{fbTxt}}${{pickTxt}}</span>` : ""}}</td>
-      <td>腾空 ${{h.duration_s}} s · 跨距 ${{h.horizontal_dist_m}} m</td>
-      <td>${{h.direction}} ${{h.turn_deg}}°${{airTxt}}</td>
-      <td>双刀离冰 ${{h.max_blade_clear_cm}} cm / 浮刀 ${{h.max_free_blade_cm}} cm</td>
-      <td class="small-muted">骨盆抬升 +${{h.pelvis_rise_cm}} cm${{splitTxt}}${{h.in_registered_step_sequence ? " · StSq内" : ""}}</td>
-    </tr>`;
-    }}).join("");
-    tableHtml = `<table><thead><tr><th>时刻</th><th>跳步 / 编排跳类型</th><th>起落足与方向</th><th>腾空 / 跨距</th><th>转向角</th><th>离冰高度</th><th>备注</th></tr></thead>
-      <tbody>${{hopRows || "<tr><td colspan='7'>未检出非计分跳步或编排跳</td></tr>"}}</tbody></table>`;
-  }} else {{
-    const evs = evsAll.filter(ev => {{
-      if (fwFilter === "difficult") return !!ev.is_difficult_candidate;
-      if (fwFilter === "stsq") return fz ? (ev.t_prog_s >= fz.t_prog_range[0] && ev.t_prog_s <= fz.t_prog_range[1]) : true;
-      if (fwFilter === "foot_change") return ev.foot_mode === "foot_change";
-      return true;
-    }});
-    const rowsHtml = evs.map(ev => {{
-      const lbl = TURN_LABELS[ev.kind] || ev.kind;
-      const eqTag = EDGE_QUALITY_LABELS[ev.edge_quality] || "";
-      const geomTxt = (ev.foot_mode === "both_near_ice" ? "双刀近冰 · "+ev.both_near_ice_s+" s"
-        : ev.foot_mode === "uncertain_support" ? "支撑待定"
-        : ev.foot_mode === "foot_change"
-        ? (ev.edge_change_detected ? "换足换刃" : "换足同刃/平")
-        : (ev.curve_change_detected ? "S弯·保同刃" : (ev.edge_change_detected ? "C弯·换内外刃" : "同刃/平弧"))) + eqTag;
-      const styleDiff = ev.is_difficult_candidate ? "color:#38bdf8;font-weight:600;" : "color:#cbd5e1;";
-      return `<tr>
-        <td>${{ev.t_prog_s}} s${{ev.source ? "<br><small>"+sourceLabel(ev.source)+"</small>" : ""}}</td>
-        <td style="${{styleDiff}}">${{lbl}}</td>
-        <td>${{ev.foot}}</td>
-        <td>${{ev.entry_edge || "—"}} → ${{ev.exit_edge || "—"}}</td>
-        <td>${{ev.direction}} ${{ev.turn_deg}}° (${{ev.peak_dps}}°/s)</td>
-        <td>${{ev.speed_kmh}} km/h</td>
-        <td class="small-muted">${{geomTxt}}</td>
-        <td>${{badge(ev.tier)}}</td>
-      </tr>`;
-    }}).join("");
-    tableHtml = `<table><thead><tr><th>时刻</th><th>步法类型</th><th>脚</th><th>入刃 → 出刃</th><th>方向 / 转角 / 峰值角速</th><th>滑速</th><th>弧线与刃性</th><th>评级</th></tr></thead>
-      <tbody>${{rowsHtml || "<tr><td colspan='8'>该筛选条件下无转体记录</td></tr>"}}</tbody></table>`;
-  }}
-
+  const t = (zh, en) => fwLang ? en : zh;
+  const word = pair => pair[fwLang];
+  const list = values => values.map(word).join(" · ");
+  const labels = {{
+    all:t("全部动作","All actions"), technical:t("八类步法","Technical steps and turns"),
+    sequence:t("登记接续步","Step sequence"), difficult:t("难度候选","Difficulty candidates"),
+    transfer:t("换足","Changes of foot"), hop:t("小跳与编排跳","Hops and leaps"),
+    limited:t("证据有限","Limited evidence")
+  }};
+  const foot = v => ({{"L":t("左","Left"),"R":t("右","Right"),"both":t("双足","Both"),
+                      "L→R":t("左→右","Left → right"),"R→L":t("右→左","Right → left")}})[v] || "";
+  const direction = v => v === "CW" ? t("顺时针","Clockwise") : v === "CCW" ? t("逆时针","Counterclockwise") : "";
+  const accepts = (row, k) => k === "all" || row[k];
+  const rows = fw.rows.filter(r => accepts(r, fwFilter) && (!fwName || fwName === r.name[1]));
+  const names = new Map(fw.rows.map(r => [r.name[1],word(r.name)]));
+  const controls = Object.entries(labels).map(([k,title]) =>
+    `<button class="elem-pill ${{k === fwFilter ? "active" : ""}}" onclick="fwFilter='${{k}}';fwName='';renderFootworkPanel()">${{title}} (${{fw.rows.filter(r=>accepts(r,k)).length}})</button>`).join("");
+  const selector = `<select aria-label="${{t("按动作名筛选","Filter by name")}}" onchange="fwName=this.value;renderFootworkPanel()">
+    <option value="">${{t("所有名称","All names")}}</option>${{[...names].map(([k,title]) =>
+      `<option value="${{k}}" ${{k===fwName?"selected":""}}>${{title}}</option>`).join("")}}</select>`;
+  const sequence = fw.sequences.map(s =>
+    `<details><summary>${{t("接续步难度候选","Step sequence candidates")}} ${{s.count}} · ${{t("限次后","After cap")}} ${{s.capped}} · ${{t("双向完成","Both directions")}} ${{s.both.length}} · ${{t("左右足组合配对","Paired combinations")}} ${{s.pairs}}</summary>
+    <p>${{list(s.both)}}</p><b>${{t("单足难度转体组合","One-foot combinations")}}</b>
+    ${{s.attempts.map(a=>`<div>${{foot(a.foot)}} · ${{list(a.names)}} · ${{list(a.issues) || t("衔接相符","Matching links")}}</div>`).join("")}}</details>`).join("");
+  const headings = [t("原片 PTS","Source PTS"),t("动作","Movement"),t("脚别与转向","Foot and rotation"),
+                    t("执行证据","Execution evidence"),t("单目局限与说明","Monocular limitations and notes")];
+  const body = rows.map(r => {{
+    const interval = r.start == null ? (r.pts ?? "") : "[" + r.start + ", " + r.end + ")";
+    const detail = r.hip == null ? "" : `<details><summary>${{t("肩髋、支撑与入出弧","Shoulders, hips, support and arcs")}}</summary>
+      ${{t("肩","Shoulders")}} ${{r.shoulder}}° · ${{t("髋","Hips")}} ${{r.hip}}° · ${{r.support ? word(r.support) : ""}} · ${{r.edges.map(([edge,n,m])=>edge+" ("+n+") "+(m ? word(m) : "")).join(" → ")}}</details>`;
+    return `<tr><td>${{interval}}</td><td><b>${{word(r.name)}}</b></td><td>${{foot(r.foot)}} ${{direction(r.direction)}}</td>
+            <td>${{word(r.grade)}}</td><td style="white-space:normal">${{list(r.reasons)}}${{detail}}</td></tr>`;
+  }}).join("");
   document.getElementById("footwork-panel").innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-      <div style="font-size:14px;font-weight:600;color:#f8fafc;">步法明细与单足连续难度步法串（几何候选，需原片复核）</div>
-      <div class="elem-pills" style="margin:0;">
-        <button class="elem-pill ${{fwFilter === "difficult" ? "active" : ""}}" onclick="fwFilter='difficult';renderFootworkPanel();">难度转体候选 (${{evsAll.filter(e=>e.is_difficult_candidate).length}})</button>
-        ${{fz ? `<button class="elem-pill ${{fwFilter === "stsq" ? "active" : ""}}" onclick="fwFilter='stsq';renderFootworkPanel();">高密步法窗 ${{fz.t_prog_range[0]}}–${{fz.t_prog_range[1]}}s (${{fz.turn_count}})</button>` : ""}}
-        <button class="elem-pill ${{fwFilter === "foot_change" ? "active" : ""}}" onclick="fwFilter='foot_change';renderFootworkPanel();">换足转体 (${{evsAll.filter(e=>e.foot_mode==='foot_change').length}})</button>
-        <button class="elem-pill ${{fwFilter === "hops" ? "active" : ""}}" onclick="fwFilter='hops';renderFootworkPanel();">跳步 / 编排跳 (${{hopsAll.length}})</button>
-        <button class="elem-pill ${{fwFilter === "all" ? "active" : ""}}" onclick="fwFilter='all';renderFootworkPanel();">全部转体 (${{evsAll.length}})</button>
-      </div>
-    </div>
-    <div class="cards" style="margin-bottom:12px;">${{clusterHtml}}</div>
-    <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">${{tableHtml}}</div>`;
+    <div style="display:flex;align-items:center;gap:12px"><b>${{t("步法与编排动作","Footwork and choreography")}} (${{rows.length}})</b>
+    <button class="elem-pill" onclick="fwLang=1-fwLang;renderFootworkPanel()">${{t("切换语言","Switch language")}}</button></div>
+    <p class="small-muted">${{t("单机位无法直接看到冰痕。动作名综合支撑、前后弧与身体转向判断。难度候选另按用刃与衔接核算。区间含起点，不含终点。",
+       "A single camera cannot directly show the ice trace. Names use support, entry and exit arcs, and body rotation. Difficulty is assessed separately. Intervals exclude the end PTS.")}}</p>
+    ${{sequence}}<div style="margin:10px 0">${{controls}} ${{selector}}</div>
+    <div style="overflow:auto;max-height:440px"><table><thead><tr>${{headings.map(x=>"<th>"+x+"</th>").join("")}}</tr></thead>
+    <tbody>${{body}}</tbody></table></div>`;
 }}
 
 drawRink();

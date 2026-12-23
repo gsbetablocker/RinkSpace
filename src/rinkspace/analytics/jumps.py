@@ -20,6 +20,7 @@ from .common import (
     _round,
 )
 from .footwork import FootworkResult
+from .footwork_terms import HOPS, named_hop
 from .kinematics import ProgrammeKinematics
 from .skating_quality import SkatingQualityResult, SupportEdgeworkState
 
@@ -482,7 +483,13 @@ def analyze_jumps(
         prior_element_ends_t.append(float(t_la))
 
         neutral_single = _neutral_single_jump_code(name) if cat == "scored_jump" else name
-        j_title_zh, j_title_en = _jump_element_titles([neutral_single]) if cat == "scored_jump" else (name, name)
+        if cat == "scored_jump":
+            j_title_zh, j_title_en = _jump_element_titles([neutral_single])
+        elif cat == "spin_entry_or_hop":
+            j_title_zh, j_title_en = "旋转跳入或小跳", "Spin entry or hop"
+        else:
+            # Preserve the exact annotation in name, never use it as a UI label.
+            j_title_zh, j_title_en = HOPS.get(named_hop(name), ("编排跳或小跳", "Choreographic leap or hop"))
         seek_frame = max(0, int(np.searchsorted(t, t_to - 0.55)))
         airborne_prof_mask = [1 if (t_to - 0.006 <= float(t[pi]) <= t_la + 0.006) else 0 for pi in p_idx]
         ballistic_air_prof = [
@@ -625,10 +632,10 @@ def analyze_jumps(
                 ),
                 "air_revolutions": _metric(
                     round(air_rev_hip, 2), "rev", "T3",
-                    uncertainty=f"[{round(rev_lo, 2)}, {round(rev_hi, 2)}] rev (±1 帧)",
+                    uncertainty=f"[{round(rev_lo, 2)}, {round(rev_hi, 2)}] rev (±1 采样步)",
                     definition="在登记起落窗口内按刀具过阈时刻计算骨盆净转圈数，边界无法定位时标记回退。",
                     inputs_priors="连续 3D 骨盆偏航角解卷绕 + 亚帧起落边界。",
-                    uncertainty_basis=f"仅变动 ±1 帧（20 ms）即波动 {round((rev_hi - rev_lo) * 360, 0)}°；同段肩轴净转为 {round(air_rev_sh, 2)} 圈。",
+                    uncertainty_basis=f"起落各变动 ±1 采样步（{dt_med * 1000:.1f} ms）时波动 {round((rev_hi - rev_lo) * 360, 0)}°，同段肩轴净转为 {round(air_rev_sh, 2)} 圈。",
                     upgrade_path="更高帧率有助于缩小时窗，仍需验证边界和刀向。",
                     extra={
                         "shoulder_rev": round(air_rev_sh, 2),

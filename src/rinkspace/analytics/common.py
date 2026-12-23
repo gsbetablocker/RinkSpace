@@ -53,7 +53,7 @@ _JUMP_KIND_NAMES: dict[str, tuple[str, str]] = {
     "F": ("后内点冰", "Flip"),
     "Lz": ("勾手", "Lutz"),
     "A": ("阿克塞尔", "Axel"),
-    "Eu": ("欧拉", "Euler"),
+    "Eu": ("Euler", "Euler"),
 }
 _JUMP_REV_ZH = {1: "一周", 2: "两周", 3: "三周", 4: "四周"}
 _AXEL_REV_ZH = {1: "一周半", 2: "两周半", 3: "三周半", 4: "四周半"}
@@ -196,6 +196,8 @@ def _single_jump_titles(code: str) -> tuple[str, str]:
     revs, kind_up = parsed
     canon = _CANON_JUMP_KIND.get(kind_up, kind_up)
     zh_kind, en_kind = _JUMP_KIND_NAMES.get(canon, (canon, canon))
+    if canon == "Eu":
+        return zh_kind, en_kind
     if canon == "A":
         zh_rev = _AXEL_REV_ZH.get(revs, f"{revs}周半")
         zh = f"{zh_kind}{zh_rev}跳"
@@ -260,7 +262,7 @@ def _classify_flight(name: str) -> str:
     if _parse_isu_jump(name) is not None:
         return "scored_jump"
     low = str(name).lower()
-    if any(tok in low for tok in ("旋转", "spin", "fly", "换足")):
+    if any(tok in low for tok in ("旋转", "spin", "fly", "ccosp", "fcsp", "fcssp", "fssp")):
         return "spin_entry_or_hop"
     return "choreo_leap_or_hop"
 
@@ -300,15 +302,29 @@ def _turn_support(blade_z, clear, times, start, end):
         raise ValueError("Turn interval must run in physical motion order")
     near = (z <= 0.006).all(axis=1)
     both_s = float(np.dot(dt, 0.5 * (near[:-1].astype(float) + near[1:])))
-    if near[m - start] and both_s >= max(0.12, 0.60 * float(dt.sum())):
+    # Weight by physical time. A pitch excursion at the fastest instant is
+    # common, even with the other blade well above the ice throughout.
+    single = (clear[q] & ~near).astype(float)
+    single_s = float(np.dot(dt, 0.5 * (single[:-1] + single[1:])))
+    duration = float(dt.sum())
+    fraction = single_s / duration if duration > 0 else 0.0
+    central = np.abs(times[q] - 0.5 * (times[start] + times[end])) <= max(0.06, 0.20 * duration)
+    # One isolated low point cannot establish a second support. Separate
+    # contradictory input (a 'clear' sample with two blades on the ice).
+    brush = bool(np.any(near & central))
+    sustained = bool((near[1:] & near[:-1] & (central[1:] | central[:-1])).any())
+    inconsistent = bool((near & central & clear[q]).any())
+    if both_s >= max(0.12, 0.60 * duration):
         mode = "both_near_ice"
-    elif clear[m] and not near[m - start]:
+    elif fraction >= 0.55 and not sustained and not inconsistent:
         mode = "one_foot"
     else:
         mode = "uncertain_support"
     return dict(
         foot_mode=mode,
         both_near_ice_s=round(both_s, 5),
+        clear_support_fraction=round(fraction, 3),
+        central_both_near_ice=brush,
         blade_height_mid_mm=np.round(blade_z[m] * 1000.0, 3).tolist(),
         state_range=[int(start), int(end)],
     )

@@ -64,6 +64,7 @@ def replay_caption(catalog, variant):
 class ResultsPlayer(Viewer):
     def __init__(self, catalog, variant=None, restore=True, size=(1600, 900)):
         self.catalog = catalog
+        self.footwork_overlay = None
         self.trajectory_reference = catalog.config.get('trajectory_reference', 'pelvis')
         if self.trajectory_reference not in ('pelvis', 'com'):
             raise ValueError('Invalid trajectory_reference; expected pelvis or com')
@@ -818,6 +819,22 @@ class ResultsPlayer(Viewer):
             self.source_texture=None
             self.source_texture_pts=None
 
+    def load_source_texture(self, pts):
+        try:
+            if self.source_reader is None:self.source_reader=SourceVideo(self.catalog.source_video,self.catalog.time_base)
+            if self.source_texture_pts!=pts:
+                image=self.source_reader.read(pts)
+                height,width=image.shape[:2]
+                if self.source_texture is None or self.source_texture.size!=(width,height):
+                    self.release_source_texture()
+                    self.source_texture=self.ctx.texture((width,height),3)
+                    self.imgui.register_texture(self.source_texture)
+                self.source_texture.write(image.tobytes())
+                self.source_texture_pts=pts;self.source_image_size=(width,height)
+            self.source_error=''
+        except Exception as error:
+            self.source_error=str(error)
+
     def gui_source(self):
         """The same selected integer PTS drives source pixels and saved 3D."""
         if not self.catalog.source_video:return
@@ -829,6 +846,8 @@ class ResultsPlayer(Viewer):
                 pts=int(self.catalog.pts[self.frame]);state=self.sequence.state
                 imgui.text('原片 PTS %d  |  time_base %d/%d'%(pts,*self.catalog.time_base))
                 imgui.text_wrapped('当前保存版本：'+replay_caption(self.catalog,self.variant))
+                if self.footwork_overlay is not None:
+                    self.footwork_overlay.controls(imgui)
                 if self.body_overlay is not None:
                     _,self.show_body_observations=imgui.checkbox('实际入拟合的人体点（青左／橙右）',self.show_body_observations)
                     if self.blade_review is None:
@@ -869,20 +888,7 @@ class ResultsPlayer(Viewer):
                 mask=state.get('support_image_in_optimization')
                 used='unknown（未保存）' if mask is None else ('是' if np.any(mask) else '否')
                 if self.show_legacy_source:imgui.text('保存状态中旧源区域的整体入优化标记：'+used)
-                try:
-                    if self.source_reader is None:self.source_reader=SourceVideo(self.catalog.source_video,self.catalog.time_base)
-                    if self.source_texture_pts!=pts:
-                        image=self.source_reader.read(pts)
-                        height,width=image.shape[:2]
-                        if self.source_texture is None or self.source_texture.size!=(width,height):
-                            self.release_source_texture()
-                            self.source_texture=self.ctx.texture((width,height),3)
-                            self.imgui.register_texture(self.source_texture)
-                        self.source_texture.write(image.tobytes())
-                        self.source_texture_pts=pts;self.source_image_size=(width,height)
-                    self.source_error=''
-                except Exception as error:
-                    self.source_error=str(error)
+                self.load_source_texture(pts)
                 if self.source_error:
                     imgui.text_wrapped('当前原片帧不可用：'+self.source_error)
                 elif self.source_texture_pts==pts:
@@ -902,7 +908,7 @@ class ResultsPlayer(Viewer):
                                           or p['evidence_kind'] in ('model_body_projection','model_edge_projection'))
                     width,height=self.source_image_size
                     display_width=max(100.,imgui.get_content_region_available()[0])
-                    self.gui_source_image(rows,(0.,0.,float(width),float(height)),display_width,primitives)
+                    self.gui_source_image(rows,(0.,0.,float(width),float(height)),display_width,primitives,full_image=True)
                     crops=[]
                     for source_row in ([] if review is None else review.get('source_structures',[])):
                         source_points=[np.asarray(f.get('points_uv',[]),float)for f in source_row['features'].values()if len(f.get('points_uv',[]))]
@@ -958,7 +964,7 @@ class ResultsPlayer(Viewer):
                     imgui.text_wrapped('区域来自原图；3D范围为同源名义平面条件诊断，不是第二份观测。')
             imgui.end()
 
-    def gui_source_image(self,rows,crop,display_width,primitives=()):
+    def gui_source_image(self,rows,crop,display_width,primitives=(),*,full_image=False):
         """Draw saved native pixels/projections; no geometry is inferred here."""
         left,top,right,bottom=crop;width,height=self.source_image_size
         scale=display_width/max(right-left,1.);display_height=(bottom-top)*scale
@@ -980,6 +986,9 @@ class ResultsPlayer(Viewer):
                     for a,b in zip(points[:-1],points[1:]):draw.add_line(*map(float,a),*map(float,b),color,primitive['width'])
                 elif primitive['kind']=='point':draw.add_circle_filled(*map(float,points[0]),3.,color)
                 else:draw.add_text(float(points[0,0]+4),float(points[0,1]+3),color,primitive['text'])
+            if full_image and self.footwork_overlay is not None:
+                self.footwork_overlay.draw(imgui,draw,self.source_texture_pts,self.variant,
+                                           self.source_image_size,x,y,scale)
         finally:draw.pop_clip_rect()
 
     def gui_height_plot(self,label,series,band=None):
@@ -1297,6 +1306,87 @@ class ResultsPlayer(Viewer):
 
 
 
+class FootworkSourcePlayer(Viewer):
+    """The native source panel without any mesh preparation or session writes."""
+
+    # Share the existing paced playback loop, decoded texture and source
+    # coordinates. Do not construct a ResultsPlayer or open a CachedSequence.
+    run = ResultsPlayer.run
+    release_source_texture = ResultsPlayer.release_source_texture
+    load_source_texture = ResultsPlayer.load_source_texture
+    gui_source_image = ResultsPlayer.gui_source_image
+
+    def __init__(self, catalog, variant, overlay):
+        self.catalog, self.variant, self.footwork_overlay = catalog, variant, overlay
+        self.exposure_clock = ExposureClock(catalog.pts, catalog.time_base)
+        self.frame, self.speed = 0, 1.
+        self.source_reader = self.source_texture = self.source_texture_pts = self.blade_review = None
+        C.update_conf(dict(window_type='pyglet', device='cpu', z_up=True, server_enabled=False,
+                           scene_fps=self.exposure_clock.nominal_rate, run_animations=False,
+                           auto_set_floor=False, auto_set_camera_target=False, shadows_enabled=False,
+                           export_dir=str(catalog.session_root)))
+        super().__init__(title='RinkSpace · 原片步法复核', size=(1120, 740))
+        install_dynamic_buffers(self.imgui)
+        self._imgui_io = imgui.get_io()
+        self._imgui_io.ini_file_name = None
+        self._zh_ranges = self._imgui_io.fonts.get_glyph_ranges_chinese_full()
+        self.zh_font = self._imgui_io.fonts.add_font_from_file_ttf(
+            'C:/Windows/Fonts/msyh.ttc', 18 * self.window.pixel_ratio, glyph_ranges=self._zh_ranges)
+        self.imgui.refresh_font_texture()
+        self.scene.floor.enabled = self.scene.origin.enabled = self.scene.camera_target.enabled = False
+        self.gui_controls = {'source': self.gui_source, 'exit': self.gui_exit}
+
+    def close(self):
+        if self.source_reader is not None:
+            self.source_reader.close()
+            self.source_reader = None
+        self.release_source_texture()
+        self.window.is_closing = True
+
+    def toggle_animation(self, run):
+        super().toggle_animation(run)
+        self.exposure_clock.reset(self.frame, time.perf_counter())
+
+    def seek_source(self, index):
+        self.frame = max(0, min(index, len(self.catalog.pts)-1))
+        self.toggle_animation(False)
+
+    def gui_source(self):
+        if self.run_animations:
+            self.frame = self.exposure_clock.index(time.perf_counter(), self.speed)
+        width, height = self.window_size
+        imgui.set_next_window_position(0, 0)
+        imgui.set_next_window_size(width, height)
+        with imgui.font(self.zh_font):
+            imgui.begin('原片', flags=imgui.WINDOW_NO_TITLE_BAR | imgui.WINDOW_NO_RESIZE | imgui.WINDOW_NO_MOVE)
+            if imgui.button('暂停' if self.run_animations else '播放'):
+                self.toggle_animation(not self.run_animations)
+            for label, offset in [('上一帧', -1), ('下一帧', 1)]:
+                imgui.same_line()
+                if imgui.button(label):
+                    self.seek_source(self.frame + offset)
+            imgui.same_line()
+            changed, half = imgui.checkbox('半速', self.speed == .5)
+            if changed:
+                self.speed = .5 if half else 1.
+                self.exposure_clock.reset(self.frame, time.perf_counter())
+            imgui.same_line()
+            self.footwork_overlay.controls(imgui)
+            changed, index = imgui.slider_int('原片曝光', self.frame, 0, len(self.catalog.pts)-1)
+            if changed:
+                self.seek_source(index)
+            pts = int(self.catalog.pts[self.frame])
+            imgui.text(f'PTS {pts}')
+            self.load_source_texture(pts)
+            if self.source_error:
+                imgui.text_wrapped(self.source_error)
+            elif self.source_texture_pts == pts:
+                w, h = self.source_image_size
+                dx, dy = imgui.get_content_region_available()
+                self.gui_source_image([], (0, 0, w, h), max(1., min(dx, dy*w/h)), full_image=True)
+            imgui.end()
+
+
 def main():
     parser=argparse.ArgumentParser(description='RinkSpace saved result player')
     parser.add_argument('--project');parser.add_argument('--data-root');parser.add_argument('--config')
@@ -1304,6 +1394,10 @@ def main():
     parser.add_argument('--variant');parser.add_argument('--fresh',action='store_true')
     parser.add_argument('--registered-parameter-sha256', help='Open the checksum-bound programme replay with shared presentation defaults')
     parser.add_argument('--registered-mesh', type=Path, help='Exact reviewed mesh named by the selected programme registration')
+    parser.add_argument('--footwork-track', type=Path, help='Native PTS footwork subtitle track')
+    parser.add_argument('--footwork-lang', choices=('zh','en'), default='zh')
+    parser.add_argument('--footwork-source-only', action='store_true',
+                        help='Play original exposures with subtitles without constructing a 3D mesh')
     checks = parser.add_mutually_exclusive_group()
     checks.add_argument('--check', action='store_true', help='Verify the saved replay, navigation and footwear without opening a window')
     checks.add_argument('--self-check',action='store_true',help='Verify this application against its own rendered frames; exits after checks')
@@ -1314,6 +1408,18 @@ def main():
     variant = catalog.variant(args.variant or catalog.config['default_variant'])
     if args.registered_parameter_sha256:
         registered_programme_presentation(catalog, variant, args.registered_parameter_sha256)
+    overlay = None
+    if args.footwork_track:
+        from .footwork_overlay import FootworkOverlay
+        overlay = FootworkOverlay.load(args.footwork_track, catalog, variant, args.footwork_lang)
+    if args.footwork_source_only:
+        if overlay is None or args.self_check or args.benchmark:
+            parser.error('--footwork-source-only needs --footwork-track and supports --check for headless validation')
+        if args.check:
+            print(json.dumps(overlay.check(catalog, variant, imgui)))
+        else:
+            FootworkSourcePlayer(catalog, variant, overlay).run()
+        return
     if args.check:
         check_replay(catalog, variant)
         return
@@ -1326,6 +1432,7 @@ def main():
         catalog.session_root.mkdir(exist_ok=True)
         benchmark = PlaybackBenchmark(catalog.session_root)
     player=ResultsPlayer(catalog,selected,restore=not (args.fresh or args.benchmark))
+    player.footwork_overlay = overlay
     player._announce_first_frame = True
     if args.self_check:
         from .verify import PlayerVerification

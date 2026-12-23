@@ -5,14 +5,51 @@ from typing import Any
 
 import numpy as np
 
+from .common import _classify_flight
 from .kinematics import ProgrammeKinematics
 from .skating_quality import SupportEdgeworkState
+
+
+def non_blade_support(kin, *, pad=True):
+    """Non-skating contacts, shared by hop detection and the turn veto."""
+    t, dt_med, joints, events, n = kin.t, kin.dt_med, kin.joints, kin.events, kin.n
+    # Exclude non-blade body support on ice (cartwheel / handstand / palm support / knee slide / ice split)
+    min_knee_z = np.minimum(joints[:, 4, 2], joints[:, 5, 2])
+    min_wrist_z = np.minimum(joints[:, 20, 2], joints[:, 21, 2])
+    head_z = joints[:, 15, 2]
+    pelvis_z = joints[:, 0, 2]
+    body_ice_contact_mask = (
+        kin.slides
+        | (min_knee_z < 0.14)
+        | (pelvis_z < 0.50)
+        | (min_wrist_z < 0.25)
+        | ((head_z < pelvis_z + 0.05) & (min_wrist_z < 0.35))
+    )
+    if not pad:
+        # A low pose or a hand passing close to the ice is not proof of
+        # support. Only direct contacts suppress a grounded turn.
+        body_ice_contact_mask = kin.slides | (min_knee_z < .10) | (min_wrist_z < .12)
+    margin = .12 if pad else 0.
+    for ev_key in ("palm_support", "blades_off_during_hand_support", "knee_contacts"):
+        for item in events.get(ev_key, []) or []:
+            rng = item.get("range") if isinstance(item, dict) else item
+            if isinstance(rng, (list, tuple)) and len(rng) == 2:
+                body_ice_contact_mask |= (t >= float(rng[0]) - margin) & (t <= float(rng[1]) + margin)
+    pad_bc = max(1, int(round(0.10 / max(dt_med, 1e-6))))
+    if pad and body_ice_contact_mask.any():
+        bc_dil = body_ice_contact_mask.copy()
+        for k_bc in np.flatnonzero(body_ice_contact_mask):
+            bc_dil[max(0, k_bc - pad_bc) : min(n, k_bc + pad_bc + 1)] = True
+        body_ice_contact_mask = bc_dil
+
+    return body_ice_contact_mask
 
 
 def detect_hops_and_leaps(
     kin: ProgrammeKinematics,
     se: SupportEdgeworkState,
     hip_yaw_sm: np.ndarray,
+    *, rejected=None,
 ) -> tuple[list[dict[str, Any]], np.ndarray]:
     """Detect and sub-classify non-scored hops and choreographic jumps outside scored jumps/spins."""
     n = kin.n
@@ -36,29 +73,7 @@ def detect_hops_and_leaps(
     v_left = se.v_left
     los_depth_degraded = se.los_depth_degraded
 
-    # Exclude non-blade body support on ice (cartwheel / handstand / palm support / knee slide / ice split)
-    min_knee_z = np.minimum(joints[:, 4, 2], joints[:, 5, 2])
-    min_wrist_z = np.minimum(joints[:, 20, 2], joints[:, 21, 2])
-    head_z = joints[:, 15, 2]
-    pelvis_z = joints[:, 0, 2]
-    body_ice_contact_mask = (
-        kin.slides
-        | (min_knee_z < 0.14)
-        | (pelvis_z < 0.50)
-        | (min_wrist_z < 0.25)
-        | ((head_z < pelvis_z + 0.05) & (min_wrist_z < 0.35))
-    )
-    for ev_key in ("palm_support", "blades_off_during_hand_support", "knee_contacts"):
-        for item in events.get(ev_key, []) or []:
-            rng = item.get("range") if isinstance(item, dict) else item
-            if isinstance(rng, (list, tuple)) and len(rng) == 2:
-                body_ice_contact_mask |= (t >= float(rng[0]) - 0.12) & (t <= float(rng[1]) + 0.12)
-    pad_bc = max(1, int(round(0.10 / max(dt_med, 1e-6))))
-    if body_ice_contact_mask.any():
-        bc_dil = body_ice_contact_mask.copy()
-        for k_bc in np.flatnonzero(body_ice_contact_mask):
-            bc_dil[max(0, k_bc - pad_bc) : min(n, k_bc + pad_bc + 1)] = True
-        body_ice_contact_mask = bc_dil
+    body_ice_contact_mask = non_blade_support(kin)
 
     geom_hop_raw = (
         active_mask
@@ -69,12 +84,28 @@ def detect_hops_and_leaps(
         & (z_min >= 0.025)
     )
     ann_hop_raw = kin.short_air & (~jump_guard_mask) & (~spin_mask) & (~leg_unknown) & (~body_ice_contact_mask)
-    hop_union = geom_hop_raw | ann_hop_raw
+    # The jump guard covers *all* registered flights, including choreographic
+    # ones. Restore those from their own brackets, once, on the motion axis.
+    registered = np.zeros(n, dtype=bool)
+    named = []
+    for flight in events.get("flights", []):
+        name = str(flight.get("name", ""))
+        if _classify_flight(name) != "choreo_leap_or_hop":
+            continue
+        start, end = (float(np.mean(flight[key])) for key in ("takeoff", "landing"))
+        span = (t >= start) & (t <= end)
+        if not span.any() or (spin_mask[span] | body_ice_contact_mask[span]).any():
+            continue
+        registered |= span
+        named.append((start, end, name))
+    hop_union = geom_hop_raw | ann_hop_raw | registered
 
     hop_merged = hop_union.copy()
     hop_gaps = np.diff((~hop_merged).astype(int), prepend=0, append=0)
     for gs, ge in zip(np.flatnonzero(hop_gaps == 1), np.flatnonzero(hop_gaps == -1) - 1):
-        if gs > 0 and ge < n - 1 and float(t[ge] - t[gs]) <= 0.08:
+        if (gs > 0 and ge < n - 1 and float(kin.dt_node[gs:ge + 1].sum()) <= 0.08
+                and not (jump_guard_mask | spin_mask | leg_unknown | body_ice_contact_mask)[gs:ge + 1].any()
+                and not (z_min[gs:ge + 1] < 0.010).any()):
             hop_merged[gs : ge + 1] = True
 
     leg_L_vec = joints[:, 7] - joints[:, 1]
@@ -87,19 +118,26 @@ def detect_hops_and_leaps(
     hop_mask = np.zeros(n, dtype=bool)
     dh = np.diff(hop_merged.astype(int), prepend=0, append=0)
     for hs, he in zip(np.flatnonzero(dh == 1), np.flatnonzero(dh == -1) - 1):
-        is_ann = bool(ann_hop_raw[hs : he + 1].any())
-        dur_h = float(t[he] - t[hs] + dt_med)
+        span = slice(hs, he + 1)
+        names = [name for start, end, name in named if start <= t[he] and end >= t[hs]]
+        is_ann = bool(kin.short_air[span].any())
+        dur_h = float(kin.dt_node[span].sum())
         pk_h = hs + int(np.argmax(z_min[hs : he + 1]))
         max_clear_m = float(z_min[pk_h])
         max_free_m = float(np.max(z_max[hs : he + 1]))
-        pre_sl = slice(max(0, hs - 6), hs + 1)
-        post_sl = slice(he, min(n, he + 7))
+        pre_sl = slice(np.searchsorted(t, t[hs] - 0.16), hs + 1)
+        post_sl = slice(he, np.searchsorted(t, t[he] + 0.16, side="right"))
         base_pelvis = min(float(np.min(joints[pre_sl, 0, 2])), float(np.min(joints[post_sl, 0, 2])))
         pelvis_rise_m = float(np.max(joints[hs : he + 1, 0, 2]) - base_pelvis)
-        if not is_ann:
-            if dur_h < 0.075 or max_clear_m < 0.030 or pelvis_rise_m < 0.045:
+        # Very short springs need both a release and a return, plus a rise
+        # of the body. A high free leg alone cannot trigger this branch.
+        rise_fall = max_clear_m - max(float(z_min[pre_sl].min()), float(z_min[post_sl].min()))
+        short_spring = he - hs >= 2 and dur_h >= 0.055 and rise_fall >= 0.025
+        if not names and not is_ann:
+            if (dur_h < 0.075 and not short_spring) or max_clear_m < 0.030 or pelvis_rise_m < 0.045:
+                if rejected is not None:
+                    rejected(pk_h, "weak_release", "hop", hs, he)
                 continue
-        hop_mask[hs : he + 1] = True
 
         # Frame-rate-invariant takeoff approach gliding foot & landing foot
         to_app_idx = np.flatnonzero((t >= t[hs] - 0.24) & (t <= t[hs] - 0.03) & (~hop_merged) & (z_min < 0.035))
@@ -228,7 +266,7 @@ def detect_hops_and_leaps(
                     h_kind = "single_toe_jump"
         elif abs_tot >= 650.0 and abs_air >= 500.0 and dur_h >= 0.36 and max_clear_m >= 0.15:
             h_kind = "unannotated_multi_rev_jump"
-        elif (max_split >= 85.0 and dur_h >= 0.20) or (max_split >= 65.0 and max_free_m >= 0.65 and dur_h >= 0.24):
+        elif max_split >= 85.0 and dur_h >= 0.20:
             h_kind = "split_or_stag_leap"
         elif is_toe_pick and 110.0 <= abs_tot <= 265.0 and dur_h >= 0.14 and max_clear_m >= 0.05:
             h_kind = "half_toe_jump"
@@ -240,8 +278,20 @@ def detect_hops_and_leaps(
             h_kind = "hop_step"
 
         in_stsq_h = any(a["range"][0] <= t[pk_h] <= a["range"][1] for a in events.get("step_sequences", []))
+        weak_air = bool(he == hs or max_clear_m < .025 or leg_unknown[span].any())
+        if not weak_air:
+            hop_mask[hs : he + 1] = True
         hops_and_leaps.append({
             "frame": int(pk_h),
+            "source_pts": int(kin.pts[pk_h]),
+            "registered_names": names,
+            "air_status": "review" if weak_air else "candidate",
+            "evidence": (["registered"] if names else []) + (["motion_air"] if is_ann else [])
+                        + (["geometry"] if (z_min[span] >= 0.025).any() else []),
+            "sample_count": int(he - hs + 1),
+            "review_reasons": (["short_air"] if dur_h < 0.075 or he == hs else [])
+                              + (["low_clearance"] if max_clear_m < 0.025 else [])
+                              + (["inferred_legs"] if leg_unknown[span].any() else []),
             "frame_range": [int(hs), int(he)],
             "t_prog_s": round(float(t_prog[pk_h]), 2),
             "duration_s": round(dur_h, 3),
@@ -264,7 +314,7 @@ def detect_hops_and_leaps(
             "horizontal_dist_m": round(h_dist, 2),
             "xy_m": [round(float(com[pk_h, 0]), 2), round(float(com[pk_h, 1]), 2)],
             "in_registered_step_sequence": in_stsq_h,
-            "source_annotated": is_ann,
+            "source_annotated": bool(names),
         })
 
     return hops_and_leaps, hop_mask

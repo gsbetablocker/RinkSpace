@@ -834,11 +834,12 @@ def test_footwork_isu_turns_mohawk_choctaw_clusters_and_crossover_filter() -> No
 
     # HTML renders the new ISU footwork & clusters panel cleanly
     html = render_report_html(rep)
-    assert "单足连续难度步法串" in html
-    assert "Rocker 内勾步" in html
-    assert "Counter 外勾步" in html
-    assert "Three-turn 转三" in html
-    assert "Choctaw 乔克塔步" in html
+    assert "单足难度转体组合" in html
+    for label in ("内勾步", "外勾步", "转三", "乔克塔步", "Rocker", "Counter", "Three-turn", "Choctaw"):
+        assert label in html
+    assert "Rocker 内勾步" not in html
+    assert all(a["start_pts"] <= a["source_pts"] < a["end_pts"] for a in fw["actions"])
+    assert all(a["end_pts"] <= b["start_pts"] for a, b in zip(fw["actions"], fw["actions"][1:]))
 
 
 def test_edgework_los_fusion_turn_split_and_t3_slip() -> None:
@@ -1637,12 +1638,25 @@ def test_p1_combo_float_gap_strict_loop_forward_spin_accel_and_passive_decel() -
         ],
     }
     cam_centers = np.tile(np.array([sp_ctr[0], sp_ctr[1] - 25.0, 2.0]), (n, 1))
-    # A depth-aligned exit is unresolved even on a synthetic loop.
+    # Same-edge yaw and a speed dip without a lobe must not pass, even
+    # when the camera sees the lean transversely.
     oblique = build_programme_report(pkt, events, programme_id="loop_depth", camera_centers_m=cam_centers)
     assert oblique["skating_quality"]["footwork_and_turns"]["classification_summary"]["loop"] == 0
     # Test the positive case with lean transverse to the viewing direction on the loop.
     mask = (t >= 6.0) & (t < 9.0)
     cam_centers[mask, :2] = P[mask, :2] + 25 * np.column_stack([np.cos(psi[mask]), np.sin(psi[mask])])
+    no_lobe = build_programme_report(pkt, events, programme_id="curve_only", camera_centers_m=cam_centers)
+    assert no_lobe["skating_quality"]["footwork_and_turns"]["classification_summary"]["loop"] == 0
+    # Supply an actual closed path for the positive case, retaining the
+    # original entrance/exit, timing and rotation.
+    q = np.abs(t - 7.50) < .20
+    phase = (t[q] - 7.50) * np.pi / .20
+    angle = psi[np.argmin(abs(t - 7.50))]
+    tangent = np.array([np.cos(angle), np.sin(angle), 0.])
+    normal = np.array([-np.sin(angle), np.cos(angle), 0.])
+    offset = (-.43 * np.sin(phase)[:, None] * tangent + .20 * (1 + np.cos(phase))[:, None] * normal)
+    be[q, 0] += offset[:, None, :]
+    O_sk[q, 0] += offset
     rep = build_programme_report(pkt, events, programme_id="p1_all_checks", camera_centers_m=cam_centers)
 
     # P1-5: 60.96 -> 62.56 IEEE-754 gap groups 3F+3T into combo and suppresses 3T prep telegraphing!
@@ -2243,7 +2257,126 @@ def test_los_virtual_ice_trace_rocker_cluster_and_hop_detection() -> None:
     assert hops[0]["foot"] == "L→R"
     assert hops[0]["turn_deg"] >= 120.0
     html = render_report_html(rep)
-    assert "跳步 / 编排跳" in html
+    assert "小跳与编排跳" in html
+    assert "执行证据" in html and "单目局限与说明" in html and "肩髋、支撑与入出弧" in html
+    assert fw["events"][0]["edge_evidence"]["entry"]["method"] == "blade_path"
+    # When a choreographic flight is registered, its guard must not
+    # erase it or produce a second geometric hop.
+    events["flights"] = [{"name": "换足小跳", "takeoff": [28.79, 28.81], "landing": [29.03, 29.05]}]
+    again = build_programme_report(pkt, events, programme_id="registered_hop", camera_centers_m=cam_centers)
+    steps = again["skating_quality"]["footwork_and_turns"]
+    assert len(steps["hops_and_leaps"]) == 1
+    hop = steps["hops_and_leaps"][0]
+    assert hop["registered_names"] == ["换足小跳"] and hop["source_annotated"]
+    assert hop["source_pts"] == pts[hop["frame"]]
+    assert not any(hop["frame_range"][0] <= e["frame"] <= hop["frame_range"][1] for e in steps["events"])
+    events["flights"][0]["name"] = "CCoSp_change"
+    spin = build_programme_report(pkt, events, programme_id="spin_hop", camera_centers_m=cam_centers)
+    assert not spin["skating_quality"]["footwork_and_turns"]["hops_and_leaps"]
+
+
+def test_support_is_time_weighted_across_a_pitched_blade() -> None:
+    from rinkspace.analytics.common import _turn_support
+
+    for step in (.02, .04):
+        times = np.arange(0, .41, step)
+        z = np.tile([.12, .001], (len(times), 1))
+        clear = np.ones(len(times), dtype=bool)
+        clear[len(times) // 2] = False
+        result = _turn_support(z, clear, times, 0, len(times) - 1)
+        assert result["foot_mode"] == "one_foot"
+        assert .89 < result["clear_support_fraction"] < .96
+        z[:, 0] = .002
+        assert _turn_support(z, clear, times, 0, len(times) - 1)["foot_mode"] == "both_near_ice"
+
+
+def test_body_motion_can_suggest_twizzle_but_cannot_supply_blade_turns() -> None:
+    from rinkspace.analytics.turn_evidence import interpret
+
+    event = dict(kind="multi_turn_or_slow_twizzle", turn_deg=620., direction="CW", peak_dps=900., speed_kmh=12.,
+                 mean_dps=700., is_difficult_candidate=False)
+    body = dict(direction="CW", hip_deg=-610., shoulder_deg=-630., ankle_span_fraction=[.12, .22],
+                traveling_rotation=dict(hip_deg=-825., shoulder_deg=-850., includes_transfer=True, inferred_samples=5))
+    interpret(event, {"issues": []}, {"issues": []}, body, {"stable": False, "length_m": 0})
+    assert event["movement_hypotheses"] == ["twizzle"]
+    assert {"inferred_legs", "rotation_transfer", "rotation_window"} <= set(event["review_reasons"])
+    assert event["kind"] == "multi_turn_or_slow_twizzle" and event["turn_deg"] == 620
+    assert not event["is_difficult_candidate"]
+    body["transition"] = "open"
+    interpret(event, {"issues": []}, {"issues": []}, body, {"stable": True, "length_m": .75})
+    assert event["kind"] == "compound_turn" and event["movement_hypotheses"] == ["rotate_then_open"]
+
+
+def test_rotation_split_needs_a_separate_lobe_and_body_transition() -> None:
+    from rinkspace.analytics.turn_evidence import rotation_boundary
+
+    t = np.arange(101) * .02
+    yaw = np.radians(np.interp(t, [0., 1.2, 2.], [0., -930., -1380.]))
+    omega = np.gradient(np.degrees(yaw), t)
+    omega[60] = -230.
+    body = dict(transition="open", transition_state=48)
+    shape = dict(stable=True, crossing_offsets=[72, 95])
+    assert rotation_boundary(t, yaw, omega, 0, 100, body, shape) == 60
+    assert rotation_boundary(t, yaw, omega, 0, 100, {}, shape) is None
+    shape["crossing_offsets"] = [51, 75]
+    assert rotation_boundary(t, yaw, omega, 0, 100, body, shape) is None
+
+
+def test_short_exit_and_inclination_conflict_keep_both_readings() -> None:
+    from rinkspace.analytics.turn_evidence import arc_reading, interpret
+
+    local = ("LBO", "B", "O", -1, -10., -.23, "los_ice_trace")
+    short = ("LBI", "B", "I", 1, 9., .20, "los_ice_trace")
+    details = dict(method="blade_path", samples=7, body_deg=18., boot_deg=24., blade_k=-.23,
+                   com_k=.10, forward_dot=-.97)
+    exit_arc = arc_reading(local, short, details, True)
+    event = dict(kind="bracket", foot_mode="one_foot", direction="CCW", entry_edge="LFI", exit_edge="LBO")
+    interpret(event, {"issues": [], "possible_signs": [-1]}, exit_arc, {"direction": "CCW"})
+    assert set(event["movement_hypotheses"]) == {"counter", "bracket"}
+    assert set(event["review_reasons"]) == {"signal_conflict", "window_conflict"}
+    assert event["exit_edge"] == "LBO"
+
+
+def test_step_sequence_links_and_first_pair_repetition() -> None:
+    from types import SimpleNamespace
+    from rinkspace.analytics.step_sequence import combinations, coverage
+
+    n = 250
+    t = np.arange(n) * .04
+    foot = (t >= 5).astype(int)
+    air = np.zeros(n, bool)
+    z = np.full((n, 2), .09)
+    z[np.arange(n), foot] = 0.
+    kin = SimpleNamespace(t=t, t_prog=t, dt_node=t * 0 + .04, z_low=z, pts=np.arange(n),
+                          spin_mask=air.copy(), slides=air.copy(), leg_unknown=air.copy(), active_mask=~air,
+                          be=np.zeros((n, 2, 4, 3)), com=np.zeros((n, 3)), spd_xy=t * 0 + 4.)
+    se = SimpleNamespace(sup_foot_all=foot, v_left=np.zeros((n, 3)))
+
+    def turn(k, kind, direction="CW"):
+        side = "LR"[foot[k]]
+        return dict(frame=k, foot=side, kind=kind, is_difficult_candidate=kind != "three_turn",
+                    body_motion={"direction": direction}, movement_hypotheses=[kind],
+                    edge_evidence={"exit": {"sign": 1}}, state_range=[k - 4, k + 4],
+                    core_states=[k - 2, k + 2], entry_edge=side + "FO", exit_edge=side + "FO")
+
+    ev = [turn(10, "rocker"), turn(40, "counter"), turn(70, "rocker", "CCW"),
+          turn(140, "bracket"), turn(170, "twizzle"), turn(200, "loop")]
+    clusters, _, pairs = combinations(kin, se, air, ev)
+    assert len(clusters) == 2 and len(pairs) == 1
+    review = coverage(ev + [turn(105, "rocker")])
+    assert review["capped_count"] == 6 and review["both_directions"] == ["rocker"]
+    assert not combinations(kin, se, air, ev[:-1] + [turn(200, "counter")])[2]
+    assert "intervening_turn" in combinations(kin, se, air, ev + [turn(55, "three_turn")])[1][0]["issues"]
+    air[55] = True
+    assert "air" in combinations(kin, se, air, ev)[1][0]["issues"]
+    air[55] = False
+    ev[1]["entry_edge"] = "LFI"
+    assert not combinations(kin, se, air, ev)[2]
+    ev[1]["entry_edge"] = "LFO"
+    z[74, 1] = .001  # after the final core
+    assert combinations(kin, se, air, ev)[1][0]["exit_contact_pts"] == 74
+    z[55, 1] = .001
+    assert "possible_touch" in combinations(kin, se, air, ev)[1][0]["issues"]
 
 
 def test_tight_arc_carving_hop_prerot_and_choreo_jump_subclassification() -> None:
@@ -2423,7 +2556,9 @@ def test_tight_arc_carving_hop_prerot_and_choreo_jump_subclassification() -> Non
     assert "single_lutz" in by_kind and by_kind["single_lutz"]["pick_foot"] == "R"
     assert "split_or_stag_leap" in by_kind and by_kind["split_or_stag_leap"]["max_split_deg"] >= 85.0
     html = render_report_html(rep)
-    assert "华尔兹跳 (Waltz)" in html and "编排欧勒跳 (1Eu)" in html and "分腿跳 / 鹿跳" in html
+    assert "华尔兹跳" in html and "Euler" in html and "分腿跳" in html
+    assert "欧勒" not in html and "欧拉" not in html
+    assert any(a["label_zh"] == a["label_en"] == "Euler" for a in fw["actions"])
 
 
 def test_cartwheel_and_kneeling_slide_not_classified_as_hops() -> None:
@@ -2488,5 +2623,268 @@ def test_cartwheel_and_kneeling_slide_not_classified_as_hops() -> None:
     assert len(fw["hops_and_leaps"]) == 0, f"Cartwheel or kneeling slide leaked into hops: {fw['hops_and_leaps']}"
 
 
+def test_three_grade_vocabulary_and_euler() -> None:
+    from rinkspace.analytics.common import _single_jump_titles
+    from rinkspace.analytics.footwork_terms import GRADES, NAMES, TECHNICAL, evidence
+
+    assert set(TECHNICAL.values()) == {
+        ("转三", "Three-turn"), ("括弧步", "Bracket"), ("内勾步", "Rocker"),
+        ("外勾步", "Counter"), ("莫霍克步", "Mohawk"), ("乔克塔步", "Choctaw"),
+        ("结环步", "Loop"), ("捻转步", "Twizzle"),
+    }
+    for name in ("Euler", "Stag jump", "Chassé", "Cross roll"):
+        assert (name, name) in NAMES.values()
+    assert _single_jump_titles("1Eu") == ("Euler", "Euler")
+    assert set(GRADES.values()) == {("清晰", "Clear"), ("浅刃或短弧", "Shallow edge / Short arc"),
+                                     ("证据有限", "Limited evidence")}
+    event = dict(review_reasons=[], edge_evidence={})
+    assert evidence(event)["grade"] == "clear"
+    event["edge_evidence"]["entry"] = dict(samples=2, non_los_samples=2, contiguous=True, quality="clear")
+    assert evidence(event) == dict(grade="shallow_or_short", reasons=["short_arc"])
+    event["edge_evidence"]["entry"]["non_los_samples"] = 0
+    assert evidence(event) == dict(grade="limited", reasons=["short_arc", "los_ice_trace"])
 
 
+def test_native_intervals_use_all_exposures_and_end_exclusively() -> None:
+    from types import SimpleNamespace
+    from rinkspace.analytics.footwork_identity import _source_intervals
+
+    kin = SimpleNamespace(n=4, pts=np.array([11, 22, 33, 55]), exposure_camera=None)
+    assert _source_intervals(kin)(1, 2) == (22, 55)
+    kin.exposure_camera = SimpleNamespace(
+        pts=np.array([11, 22, 22, 33, 44, 55]),
+        motion_axis=lambda: SimpleNamespace(row_to_state=np.array([0, 1, 1, 2, 2, 3])))
+    assert _source_intervals(kin)(1, 2) == (22, 55)
+    assert _source_intervals(kin)(3, 3) == (55, 56)
+
+
+def test_context_ranking_requires_shared_support_for_propagation() -> None:
+    from rinkspace.analytics.footwork_identity import _rank
+
+    events = [dict(source_pts=10), dict(source_pts=30)]
+    options = [{"bracket": (4., (-1, -1))}, {"three_turn": (2., (1, 1)), "counter": (1.8, (-1, 1))}]
+    assert _rank(events, options, set())[1][0]["identity"] == "three_turn"
+    changed = _rank(events, options, {(10, 30)})[1]
+    assert [x["identity"] for x in changed] == ["counter", "three_turn"]
+    assert changed[0]["gap"] == 0 and changed[1]["gap"] > 0
+
+
+def test_bilateral_guard_and_low_transfer_have_distinct_outcomes() -> None:
+    from types import SimpleNamespace
+    from rinkspace.analytics.footwork_identity import _options
+
+    n = 25
+    kin = SimpleNamespace(n=n, t_phys=np.arange(n) * .02, joints=np.zeros((n, 22, 3)),
+                          be=np.zeros((n, 2, 3, 3)), com=np.zeros((n, 3)), z_low=np.zeros((n, 2)))
+    se = SimpleNamespace(sustained_both=np.zeros(n, bool), sup_foot_all=np.repeat([0, 1], [12, 13]))
+    phases = np.tile(np.arange(n)[:, None] * .10, (1, 2))
+    ev = dict(frame=12, kind="two_foot_transition", foot="L→R", direction="CCW",
+              body_motion=dict(context_states=[0, 24]), both_near_ice_s=.32, movement_hypotheses=["choctaw"],
+              transfer=dict(before_s=.0, after_s=.0, swaps=1, pelvis_shift_fraction=.04, both_near_ice_s=.32),
+              edge_evidence={k: dict(sign=s, issues=[], possible_signs=[s], contiguous=True, forward_dot=s*.95)
+                             for k, s in (("entry", 1), ("exit", -1))})
+    context = {key: dict(blade_k=s*.1, com_k=[s*.2]*3) for key, s in (("entry", 1), ("exit", -1))}
+    def decide():
+        choices = _options(kin, se, ev, context.copy(), None, phases)
+        return max(choices, key=choices.get)
+    assert decide() == "choctaw"
+    ev["extended_transfer"] = True
+    assert decide() not in ("choctaw", "mohawk")
+    del ev["extended_transfer"]
+    se.sustained_both[:] = True
+    assert decide() not in ("choctaw", "mohawk")
+    se.sustained_both[:] = False
+    se.sup_foot_all[:] = 0
+    assert decide() not in ("choctaw", "mohawk")
+    se.sup_foot_all[12:] = 1
+    ev["edge_evidence"]["exit"]["forward_dot"] = .98
+    assert decide() == "change_foot"
+
+
+def test_shorter_compound_needs_closed_lobe_and_independent_turn() -> None:
+    from types import SimpleNamespace
+    from rinkspace.analytics.footwork_identity import _split
+    from rinkspace.analytics.turn_evidence import loop_shape
+
+    n = 101
+    t = np.arange(n) * .02
+    xy = np.zeros((n, 2))
+    angle = np.linspace(0, 2 * np.pi, 31)
+    xy[:20, 0] = np.linspace(-1., -.05, 20)
+    xy[20:51] = np.c_[.2 * np.sin(angle), .2 * (1 - np.cos(angle))]
+    xy[51:, 0] = np.linspace(.05, 2., 50)
+    be = np.zeros((n, 2, 3, 3))
+    be[:, 0, 1, :2] = xy
+    kin = SimpleNamespace(pts=np.arange(n)*256, dt_med=.02, be=be)
+    event = dict(state_range=[0, n-1], foot="L", direction="CCW",
+                 loop_shape=loop_shape(xy, .02), body_motion={})
+    yaw = np.tile(np.radians(np.interp(t, [0., 1.2, 2.], [0., 405., 795.]))[:, None], (1, 2))
+    omega = np.gradient(np.degrees(yaw), t, axis=0)
+    omega[60] = 130
+    split = _split(kin, event, yaw, yaw, omega)
+    assert split["identities"] == ["loop", "one_foot_turn"]
+    assert split["boundary_pts"] == 60 * 256
+    assert _split(kin, event, yaw * 0, yaw, omega) is None
+    event["loop_shape"]["stable"] = False
+    assert _split(kin, event, yaw, yaw, omega) is None
+
+
+def test_scripted_footwork_language_and_final_identity_filters() -> None:
+    import shutil
+    import subprocess
+    import pytest
+    from rinkspace.programme_report_html import _public_footwork
+
+    packet, _, _ = _synthetic_programme()
+    report = build_programme_report(packet, {}, programme_id="panel_test")
+    fw = report["skating_quality"]["footwork_and_turns"]
+    fw["events"] = [dict(kind="two_foot_transition", foot_mode="both_near_ice", source_pts=10)]
+    fw["actions"] = [
+        dict(identity="choctaw", source_pts=10, start_pts=8, end_pts=15, foot="L→R", direction="CW",
+             execution=dict(grade="limited", reasons=["los_ice_trace", "never_print"])),
+        dict(identity="hop_step", source_pts=30, start_pts=29, end_pts=31,
+             execution=dict(grade="clear", reasons=[])),
+    ]
+    panel = _public_footwork(fw)
+    assert [r["transfer"] for r in panel["rows"]] == [True, False]
+    assert panel["rows"][0]["reasons"] == [("视角受限", "Limited view")]
+    old = _public_footwork(dict(events=[dict(kind="loop_or_multi_turn"), dict(kind="unknown_raw")]))
+    assert [x["name"][0] for x in old["rows"]] == ["连续转体", "转身"]
+    html = render_report_html(report)
+    for key in ("two_foot_transition", "step_turn_flat", "unclassified_turn", "multi_turn_or_slow_twizzle",
+                "S弯", "never_print", "欧拉", "欧勒"):
+        assert key not in html
+    if not shutil.which("node"):
+        pytest.skip("Optional Node runtime unavailable for DOM interaction check")
+    js = html.split("<script>")[-1].split("</script>")[0]
+    block = js[js.index("// ---- Section 5b"):js.rindex("drawRink();")]
+    driver = ("new Function(" + json.dumps(js) + ");\nconst fw = " + json.dumps(panel)
+              + ";\nconst el={};const document={getElementById:()=>el};\n" + block + """
+const views=[];
+function capture(){
+  renderFootworkPanel();
+  views.push(el.innerHTML.replace(/<[^>]+>/g,' '));
+}
+capture();fwLang=1;capture();fwFilter="transfer";capture();fwFilter="hop";capture();
+console.log(JSON.stringify(views));
+""")
+    result = subprocess.run(["node", "-"], input=driver, text=True, encoding="utf8", capture_output=True)
+    assert result.returncode == 0, result.stderr
+    zh, en, transfer, hop = json.loads(result.stdout)
+    assert "乔克塔步" in zh and "小跳" in zh and "Choctaw" not in zh
+    assert "Choctaw" in en and "Hop" in en and not any("\u4e00" <= c <= "\u9fff" for c in en)
+    assert "[8, 15)" in transfer and "[29, 31)" not in transfer
+    assert "[8, 15)" not in hop and "[29, 31)" in hop
+
+
+def test_checked_turns_and_in_place_rotation_are_not_twizzles() -> None:
+    from types import SimpleNamespace
+    from rinkspace.analytics.footwork_identity import _rotation
+
+    n = 81
+    t = np.arange(n) * .02
+    be = np.zeros((n, 2, 3, 3))
+    be[:, 0, 1, 0] = t * 2.
+    kin = SimpleNamespace(t_phys=t, dt_node=np.full(n, .02), be=be)
+    event = dict(loop_shape=dict(stable=False), direction="CCW", body_motion=dict(direction="CCW"),
+                 state_range=[0, n-1], foot="L", speed_kmh=7.2, mean_dps=650, turn_deg=900,
+                 movement_hypotheses=["twizzle"], review_reasons=[])
+    omega = np.full((n, 2), 700.)
+    def classify():
+        phases = np.radians(omega.cumsum(axis=0) * .02)
+        return _rotation(kin, event, omega, phases)
+    assert classify() == "twizzle"
+    omega[16:26] = omega[50:61] = 75.
+    assert classify() == "continuous_rotation"
+    omega[:] = 700.
+    be[:] = 0.
+    event["speed_kmh"] = 2.
+    assert classify() == "turn_in_place"
+
+
+def test_brief_blade_gap_never_supplies_a_difficulty_edge() -> None:
+    from types import SimpleNamespace
+    from rinkspace.analytics.footwork_identity import _context
+
+    n = 41
+    t = np.arange(n) * .02
+    kin = SimpleNamespace(t_phys=t, dt_node=np.full(n, .02), leg_unknown=np.zeros(n, bool),
+                          z_low=np.zeros((n, 2)), com_sm=np.c_[t, t*t],
+                          be=np.zeros((n, 2, 3, 3)))
+    kin.leg_unknown[11:13] = True
+    kin.be[:, 0, 1, :2] = kin.com_sm
+    kin.pts = np.arange(n) * 256
+    se = SimpleNamespace(sup_foot_all=np.zeros(n, int))
+    out = _context(kin, se, 0, 0, 1, n, np.zeros(n, bool), np.zeros((n, 2)))
+    assert out["inferred"] and out["blade_pts"] == [4*256, 10*256]
+    assert out["com_k"][0] > 0.
+    kin.leg_unknown[:] = False
+    se.sup_foot_all[14:] = 1
+    out = _context(kin, se, 0, 0, 1, n, np.zeros(n, bool), np.zeros((n, 2)))
+    assert out["blade_pts"][-1] == 13*256
+
+
+def test_outside_pivot_needs_sustained_shared_load_and_visible_legs():
+    from types import SimpleNamespace
+    from rinkspace.analytics.footwork_identity import _transition
+
+    n = 21
+    kin = SimpleNamespace(t_phys=np.arange(n)*.02, leg_unknown=np.zeros(n, bool),
+                          z_low=np.zeros((n, 2)), com=np.zeros((n, 3)),
+                          be=np.zeros((n, 2, 3, 3)), joints=np.zeros((n, 22, 3)))
+    kin.be[:, :, 1, 0] = [-.3, .3]
+    turn = dict(frame=10, in_registered_step_sequence=False, core_states=[1, 19],
+                central_both_near_ice=True, clear_support_fraction=.30, both_near_ice_s=.20)
+    assert _transition(kin, turn) == "two_foot_turn"
+    assert _transition(kin, dict(turn, in_registered_step_sequence=True)) is None
+    assert _transition(kin, dict(turn, clear_support_fraction=.75)) is None
+    kin.com[:, 0] = .30
+    assert _transition(kin, turn) is None
+    kin.com[:, 0] = 0
+    kin.leg_unknown[[8, 12]] = True
+    assert _transition(kin, turn) is None
+    kin.leg_unknown[:] = False
+    kin.z_low[:, 1] = .015
+    assert _transition(kin, turn) is None
+
+    transfer = dict(pelvis_shift_fraction=.12, com_shift=.16, before_s=.12, after_s=.16,
+                    swaps=3, both_near_ice_s=.0)
+    edge = dict(sign=0, issues=["unclear_edge"])
+    ev = dict(frame=10, in_registered_step_sequence=False, transfer=transfer,
+              edge_evidence=dict(entry=edge, exit=edge))
+    assert _transition(kin, ev) == "two_foot_turn"
+    transfer["com_shift"] = .6
+    assert _transition(kin, ev) is None
+    transfer.update(com_shift=.15, before_s=.02, both_near_ice_s=.18)
+    ev["edge_evidence"]["exit"] = dict(sign=1, issues=[])
+    assert _transition(kin, ev) == "change_foot_turn"
+    ev["edge_evidence"]["entry"] = dict(sign=1, issues=[])
+    assert _transition(kin, ev) is None
+    # A wide stance alone is insufficient. One knee bends to a right angle,
+    # the other leg extends almost horizontally. Both blades remain low.
+    kin.joints[:, 1:3, 2] = .42
+    kin.joints[:, 4] = [.30, 0., .42]
+    kin.joints[:, 7] = [.30, 0., 0.]
+    kin.joints[:, 5] = [-.35, 0., .21]
+    kin.joints[:, 8] = [-.7, 0., 0.]
+    kin.be[:, :, 1, 0] = [.30, -.7]
+    assert _transition(kin, ev) == "lunge_transfer"
+    kin.z_low[:, 1] = .1
+    assert _transition(kin, ev) is None
+
+
+def test_visual_regression_pairs_by_lineage_without_reusing_a_split_or_a_deleted_turn():
+    from scripts.evaluate_footwork import visual_score
+
+    def row(p, kind, parent, op="split"):
+        return dict(source_pts=p, start_pts=p-5, end_pts=p+5, identity=kind, parent_ids=[parent],
+                    operation=op, in_registered_step_sequence=False)
+
+    refs = [row(10, "two_foot_turn", 10), row(20, "mohawk", 10), row(50, "counter", 55, "add")]
+    calls = [row(10, "mohawk", 10), row(50, "counter", 50), row(51, "counter", 51)]
+    # An old explicitly deleted call cannot be used to explain a new visual addition.
+    stats = visual_score(refs, calls, {10, 50, 51}, [1, 100])["outside"]
+    assert stats["transfer_errors"] == 1 and stats["eight"]["hits"] == 0
+    stats = visual_score(refs, calls, {10}, [1, 100])["outside"]
+    assert stats["matched_additions"] == {"counter": 1}
+    assert stats["eight"]["hits"] == 1 and stats["eight"]["false_positives"] == 2
