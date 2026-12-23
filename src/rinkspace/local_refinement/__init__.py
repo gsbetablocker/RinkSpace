@@ -12,6 +12,7 @@ def add_parser(commands):
     stages = cli.add_subparsers(dest="stage", required=True)
     for stage, files in (
         ("inspect", ["binding"]),
+        ("materials", ["requests"]),
         ("scan", ["observations", "policy"]),
         ("plan", ["review-input"]),
         ("propose", ["requests"]),
@@ -25,6 +26,8 @@ def add_parser(commands):
         if stage == "inspect":
             p.add_argument("--read-only", action="store_true", required=True)
             p.add_argument("--out", type=Path, help="existing task directory; omitted for stdout-only")
+        elif stage == "materials":
+            p.add_argument("--out", type=Path, required=True)
         elif stage != "validate":
             p.add_argument("--run", type=Path, required=True)
         for name in files:
@@ -50,7 +53,7 @@ def add_parser(commands):
             p.add_argument(
                 "--write-packet", action="store_true", help="also export a standalone motion package"
             )
-        if stage != "validate":
+        if stage not in ("validate", "materials"):
             p.add_argument("--resume", action="store_true")
 
 

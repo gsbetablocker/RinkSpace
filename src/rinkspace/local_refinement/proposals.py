@@ -29,6 +29,8 @@ def get_inputs(run):
         keys=["frame", "pts", "motion_ns", "joint", "rotation", "steel_lowest"],
     )
     require(np.array_equal(score["motion_ns"], p["motion_state_ns"]), "FK clock")
+    if b.get("lineage"):
+        require(book["score"] == b["lineage"]["fk"], "unregistered continuation FK")
     return p, score, t, book
 
 
@@ -39,10 +41,14 @@ def observation_hash(run):
 def metric(job, value, n, evidence):
     return dict(
         metric_id=job["objective"],
-        unit="mm" if job["objective"] == "height" else "px",
+        unit="states" if job["objective"] == "contact" else ("mm" if job["objective"] == "height" else "px"),
         cohort_id="paired." + job["window"],
         side=job["side"],
-        stat="median" if job["objective"] != "height" else "max",
+        stat=(
+            "count"
+            if job["objective"] == "contact"
+            else ("median" if job["objective"] != "height" else "max")
+        ),
         value=value,
         n=n,
         missing=int(n == 0),
@@ -102,7 +108,12 @@ def evaluate(job, packet, camera, policy):
             a, z = sorted(bracket[i : i + 2])
             excursions.append(float(max(a - row.min(), row.max() - z, 0)))
         evidence = excursions
-    score = float((max if kind == "height" else np.median)(evidence)) if evidence else None
+    if kind == "contact":
+        known = sorted({v["state"] for v in contacts if v["hint"] >= 0})
+        evidence = [int(i in conflicts) for i in known]
+        score = float(sum(evidence)) if known else None
+    else:
+        score = float((max if kind == "height" else np.median)(evidence)) if evidence else None
     return dict(
         score=score,
         n=len(evidence),
@@ -111,6 +122,66 @@ def evaluate(job, packet, camera, policy):
         paired=evidence,
         low_mm=low.tolist(),
     )
+
+
+def dynamics(camera, packet, ids, side, policy):
+    """Measure unsupported duration and shoe attitude steps on the same time base."""
+    motion = ProgrammeMotion.from_exposures(camera, packet)
+    steel, _ = solve.equipment(packet)
+    time = motion.times[ids]
+    count = policy["screen_steps"]
+    mid = (time[:-1, None] + np.diff(time)[:, None] * (np.arange(count) + 0.5) / count).ravel()
+    pose = motion(mid)
+    heights = pose["joints"][:, 7:9, 2] * 1000 + (steel @ pose["rotations"][:, 7:9, 2, :, None])[
+        :, :, :, 0
+    ].min(-1)
+    unsupported = (heights.min(1) > policy["contact_mm"]).reshape(-1, count)
+    air = unsupported.mean(1) * np.diff(time) * 1000
+    rots = motion(time)["rotations"][:, 7 + "LR".index(side)]
+    angles = np.rad2deg(np.arccos(np.clip(((rots[:-1] * rots[1:]).sum((1, 2)) - 1) * 0.5, -1, 1)))
+    return dict(air_ms=air.tolist(), turn_deg=angles.tolist())
+
+
+def dynamic_failures(old, new, budget):
+    require(set(budget) == set(old) == set(new) == {"air_ms", "turn_deg"}, "motion budgets")
+    failed = []
+    for k, limit in budget.items():
+        a, b = np.asarray(old[k]), np.asarray(new[k])
+        require(
+            a.shape == b.shape
+            and np.isfinite(a).all()
+            and np.isfinite(b).all()
+            and np.isfinite(limit)
+            and limit >= 0,
+            "invalid dynamic comparison",
+        )
+        if k == "air_ms":
+            if b.sum() > a.sum() + limit or (b > a + limit).any():
+                failed.append("unsupported")
+        elif b.max() > a.max() + limit:
+            failed.append("angular_step")
+    return failed
+
+
+def coupling_trigger(pool, variant):
+    """A projection miss or a numerical failure alone is insufficient."""
+    name = variant["locked"]
+    locked = next((x for x in pool if x["id"] == name), None)
+    require(locked and locked["mode"] == "contact_transfer", "missing locked control")
+    physical = set(locked["failures"]) & {
+        "rigid",
+        "ice",
+        "exposure",
+        "midpoint",
+        "stance",
+        "unsupported",
+        "angular_step",
+    }
+    if locked["state"] == "infeasible" and locked.get("failure_reason", "").startswith("unreachable "):
+        return locked["failure_reason"]
+    if physical:
+        return ", ".join(sorted(physical))
+    return None
 
 
 def generate(parent, score, camera, job, variant, policy):
@@ -135,11 +206,21 @@ def generate(parent, score, camera, job, variant, policy):
             job["solver"],
         )
     if mode == "contact_transfer":
-        require(all(job["side"] in ("both", entry["foot"]) for entry in variant.get("rolling", [])),
-                "rolling outside the requested side")
-        delta, stats = solve.contact_transfer(
-            parent, score, camera, ids, job["obs"], settings, job["solver"], side_mask=job["side"]
+        side = variant.get("side", job["side"])
+        require(
+            job["side"] in (side, "both")
+            and all(side in ("both", entry["foot"]) for entry in variant.get("rolling", [])),
+            "rolling outside the requested side",
         )
+        seed, extra = None, {}
+        if "swivel_degrees" in variant:
+            cfg = dict(policy["proximal_limits"], degrees=variant["swivel_degrees"])
+            require("separate" not in settings, "unlocked stance")
+            seed, extra = solve.proximal_seed(parent, score, ids, side, cfg)
+        delta, stats = solve.contact_transfer(
+            parent, score, camera, ids, job["obs"], settings, job["solver"], seed=seed, side_mask=side
+        )
+        delta.update(extra)
         delta["support"] = (delta["height"] <= policy["support_mm"]).astype(parent["fitted_support"].dtype)
         return delta, stats
     if mode == "interval_only":
@@ -208,9 +289,7 @@ def upper_measurement(job, target, camera):
 
 
 def checked(job, window, score, t):
-    require(
-        window["readiness"] == "propose" and job["mode"] in window["strategies"], "unauthorized strategy"
-    )
+    require(window["readiness"] == "propose" and job["mode"] in window["strategies"], "unauthorized strategy")
     ids = np.array(job["ids"])
     require(
         ids.dtype.kind in "iu"
@@ -244,6 +323,18 @@ def check_delta(window, job, chunk, proof):
         <= set(window["derivative_halo"]) | {k for m in allowed for k in intervals(m["states"])},
         "undeclared derivative halo",
     )
+    if "prox_k" in chunk:
+        require("coupled" in window["strategies"] and chunk["mode"] == "coupled", "undeclared coupling")
+        for chain in ("pelvis", "spine", "leg.both"):
+            require(
+                chain not in window["frozen_chain_ids"]
+                and any(
+                    chain in m["chain_ids"] and set(chunk["prox_k"]) <= intervals(m["states"])
+                    for m in allowed
+                ),
+                "undeclared proximal chain",
+            )
+        require(not set(window["frozen_chain_ids"]) & {"leg.L", "leg.R"}, "frozen support joint")
     mode = job["mode"]
     if mode == "interval_only":
         require(not proof["pose_states"], "interval pose drift")
@@ -367,13 +458,28 @@ def execute(args, run, writer, clock):
                 "association scales",
             )
         for option in job["variants"]:
-            tasks.append(
-                dict(
-                    id=key + "." + option["name"], window=key, option=option, after=option.get("after", [])
+            if "swivel_degrees" in option:
+                require(
+                    job["mode"] == "contact_transfer" and "coupled" in windows[key]["strategies"],
+                    "undeclared swivel",
                 )
+                locked = next((x for x in job["variants"] if key + "." + x["name"] == option["locked"]), None)
+                require(
+                    locked
+                    and "swivel_degrees" not in locked
+                    and all(
+                        option.get(k) == locked.get(k) for k in ("profile", "rolling", "subdivisions", "side")
+                    )
+                    and option.get("after") == [option["locked"]],
+                    "unmatched control",
+                )
+            tasks.append(
+                dict(id=key + "." + option["name"], window=key, option=option, after=option.get("after", []))
             )
 
-    def fit(task, deps):
+    def fit(task, deps, *, activated=False):
+        if "swivel_degrees" in task["option"] and not activated:
+            return dict(deferred=True, cost=0.0)
         start = perf_counter()
         try:
             require(all("error" not in d for d in deps.values()), "failed prerequisite")
@@ -407,6 +513,15 @@ def execute(args, run, writer, clock):
             output = {} if base else answers[name]
             mode = "parent" if base else job["mode"]
             params = option or {}
+            trigger = None
+            if output.get("deferred"):
+                mode = "coupled"
+                trigger = coupling_trigger(pool, params)
+                if trigger:
+                    output = fit(dict(window=key, option=params), {}, activated=True)
+                else:
+                    output = dict(cost=0.0, trace=dict(termination="not_triggered"))
+
             recipe = writer.put(
                 "Recipe",
                 dict(
@@ -435,6 +550,8 @@ def execute(args, run, writer, clock):
                 subdivisions=params.get("subdivisions"),
                 stats=stats,
             )
+            if "swivel_degrees" in params:
+                item["activation"] = dict(locked=params["locked"], physical_witness=trigger)
             payload = output.get("delta")
             allocated = 0
             if payload is not None:
@@ -442,7 +559,7 @@ def execute(args, run, writer, clock):
                 allocated = sum(x.nbytes for x in payload.values())
             failure = output.get("error")
             started = perf_counter()
-            if not failure:
+            if not failure and ("swivel_degrees" not in params or trigger):
                 try:
                     target = p
                     if not base and mode != "association_only":
@@ -454,8 +571,7 @@ def execute(args, run, writer, clock):
                         item["footprint"] = sorted(intervals(proof["affected_intervals"]))
                         require(item["footprint"], "no motion update")
                         item["audit"] = {
-                            k: proof[k]
-                            for k in ("pose_states", "compensation_states", "affected_intervals")
+                            k: proof[k] for k in ("pose_states", "compensation_states", "affected_intervals")
                         }
                     if job["mode"] == "association_only":
                         origin = (
@@ -480,7 +596,32 @@ def execute(args, run, writer, clock):
                             t, target, domain, policy, writer.root, _array_digest(target), policy["device"]
                         )
                         item["failures"] = item["screen"]["failures"].copy()
-                        if mode in ("upper_chain", "coupled"):
+                        if job["mode"] == "contact_transfer" and job.get("contact"):
+                            if set(item["measurement"]["conflicts"]) - set(
+                                pool[0]["measurement"]["conflicts"]
+                            ):
+                                item["failures"].append("stance")
+                        if "dynamic_budget" in job:
+                            require(job["mode"] == "contact_transfer", "contact control required")
+                            for limb in "LR":
+                                if params.get("side", job["side"]) not in ("both", limb):
+                                    continue
+                                old, new = [
+                                    dynamics(t, x, np.array(job["ids"]), limb, policy) for x in (p, target)
+                                ]
+                                faults = dynamic_failures(old, new, job["dynamic_budget"])
+                                item["screen"].setdefault("dynamics", {})[limb] = dict(
+                                    parent=old, trial=new, failures=faults
+                                )
+                                item["failures"].extend(k for k in faults if k not in item["failures"])
+                        if "swivel_degrees" in params:
+                            audit = solve.proximal_audit(
+                                t, p, target, np.array(job["ids"]), params["side"], policy["proximal_limits"]
+                            )
+                            item["screen"]["proximal"] = audit
+                            if audit["exceeded"]:
+                                item["failures"].append("proximal_envelope")
+                        elif mode in ("upper_chain", "coupled"):
                             hand = physics.palm_guard(
                                 t, p, target, domain, writer.root, job["side"], device=policy["device"]
                             )
@@ -528,7 +669,7 @@ def execute(args, run, writer, clock):
                     seed=book["seed"],
                     device="cpu",
                 ),
-                stance_hypothesis_ids=[name] if mode == "contact_transfer" else [],
+                stance_hypothesis_ids=[name] if job["mode"] == "contact_transfer" and not base else [],
                 metrics=[metric(job, m["score"], m["n"], name)],
                 failures=item["failures"],
                 witnesses=[evidence],

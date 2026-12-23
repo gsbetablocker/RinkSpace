@@ -47,12 +47,18 @@ def check_inputs(paths):
         require(sha256(Path(name)) == expected, f"input changed: {name}")
 
 
-def open_run(path):
+def open_run(path, *, archived=None):
     require(path.name == "run.json" and not path.is_symlink(), "expected run.json")
     saved = read(path)
     checksum = saved.pop("checksum")
     require(digest(saved) == checksum, "manifest digest mismatch")
-    require(saved["implementation"] == implementation(), "implementation changed")
+    if archived is None:
+        require(saved["implementation"] == implementation(), "implementation changed")
+    else:
+        require(
+            sha256(path) == archived["sha256"] and saved["implementation"] == archived["implementation"],
+            "ancestor stamp mismatch",
+        )
     require(str(path.parent.resolve()) == saved["root"], "foreign run directory")
     check_inputs(saved["inputs"])
     for info in saved["stages"].values():
@@ -129,8 +135,7 @@ class Writer:
                 else:
                     for index, row in enumerate(body if suffix == ".jsonl" else [body]):
                         line = (
-                            json.dumps(row, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
-                            + "\n"
+                            json.dumps(row, allow_nan=False, ensure_ascii=False, separators=(",", ":")) + "\n"
                         ).encode()
                         if index % 256 == 0 or self.quota:
                             out.flush()
@@ -178,8 +183,7 @@ class Writer:
         )
         out = self.root / "run.json"
         raw = (
-            json.dumps(dict(run, checksum=digest(run)), allow_nan=False, ensure_ascii=False, indent=2)
-            + "\n"
+            json.dumps(dict(run, checksum=digest(run)), allow_nan=False, ensure_ascii=False, indent=2) + "\n"
         ).encode()
         self.check(len(raw))
         with tempfile.NamedTemporaryFile(dir=self.root, delete=False) as handle:

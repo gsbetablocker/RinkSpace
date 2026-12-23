@@ -55,6 +55,12 @@ def record_exterior(camera, p, t, proof):
 
 def replay(run):
     inputs = get_inputs(run)
+    if "lineage" in run["binding"]:
+        from .lineage import reconstruct
+
+        inherited = reconstruct(run["binding"]["lineage"])
+        require(_array_digest(inherited) == _array_digest(inputs[0]), "prior packet divergence")
+        inputs = (inherited, *inputs[1:])
     candidate, proof, _, _ = reassemble(run, inputs, groups_for(run))
     signature = _array_digest(candidate)
     require(signature == run["stages"]["splice"]["summary"]["packet_digest"], "replay divergence")
@@ -245,6 +251,8 @@ def execute(args, run, writer, clock):
     for k, name in run["stages"]["compare"]["summary"]["selected"].items():
         item = next(r for r in groups[k] if r["id"] == name)
         chunk = chunk_for(writer.root, item)
+        if "prox_k" in chunk:
+            frozen[np.ix_(chunk["prox_k"], [0, 3, 2 - int(chunk["b"][0])])] = False
         if "joints" in chunk:
             frozen[np.ix_(chunk["k"], chunk["joints"])] = False
         elif "k" in chunk:

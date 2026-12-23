@@ -233,9 +233,7 @@ def scan(clock, feet, intervals, detail, policy, reverse=()):
                 if record:
                     if "duration_ms" in record:
                         dt = end["motion_ns"] - at["motion_ns"]
-                        require(
-                            round(float(record["duration_ms"]) * 1.0e6) == dt, "wrong interval duration"
-                        )
+                        require(round(float(record["duration_ms"]) * 1.0e6) == dt, "wrong interval duration")
                     require(
                         int(record["pts"]) == at["pts"] and int(record[follow]) == end["frame"],
                         "wrong interval endpoints",
@@ -374,9 +372,7 @@ def plan(clock, alerts, casebook):
                 or k - current["end"] > casebook.get("merge_states", 1)
                 or any(states[i]["next_interval"] != "regular" for i in range(current["end"], k))
             ):
-                current = dict(
-                    queue=queue, kind=kind, side=side, start=k, end=k, anchor=e["at"], reasons=[]
-                )
+                current = dict(queue=queue, kind=kind, side=side, start=k, end=k, anchor=e["at"], reasons=[])
                 proposals.append(current)
             current["end"] = k
             current["reasons"].extend(e["trigger_ids"] or e["unresolved_ids"])
@@ -399,9 +395,7 @@ def plan(clock, alerts, casebook):
         queue, anchor = item["queue"], item["anchor"]
         require(0 <= a <= anchor["state_id"] <= b < n, "case bounds")
         only = item["kind"] == "interval_side"
-        cuts = [
-            k for k in range(max(0, a - 1), min(b + 1, n - 1)) if states[k]["next_interval"] != "regular"
-        ]
+        cuts = [k for k in range(max(0, a - 1), min(b + 1, n - 1)) if states[k]["next_interval"] != "regular"]
         person = item["side"]
         chains = item.get("chains", ["arm." + person] if queue == "upper" else ["leg." + person])
         blocked = queue in ("protected", "false_positive")
@@ -424,7 +418,11 @@ def plan(clock, alerts, casebook):
             requested = intervals(item["interval_ranges"])
             require(only and requested and requested <= affected, "I outside interval review window")
             affected = requested
-        if editable and (item.get("strategy") in ("upper_chain", "coupled") or queue == "upper"):
+        if editable and (
+            item.get("strategy") in ("upper_chain", "coupled")
+            or queue == "upper"
+            or item.get("allow_proximal")
+        ):
             # A changed rotation affects the centred velocities at its two neighbours.
             affected |= {i for k in ids for i in range(k - 2, k + 2) if 0 <= i < n - 1}
         halo = {x for k in affected for x in (k, k + 1)} - ids if not only else set()
@@ -443,6 +441,12 @@ def plan(clock, alerts, casebook):
             ),
         )
         strategy = ["parent", limit] if editable else ["parent"]
+        if editable and item.get("allow_proximal"):
+            require(
+                limit == "contact_transfer" and "pelvis" in chains and "spine" in chains,
+                "proximal mask required",
+            )
+            strategy.append("coupled")
         first, last = states[a]["stamp"], states[b]["stamp"]
         reasons = list(dict.fromkeys(item["reasons"]))
         if blocked:
@@ -470,9 +474,7 @@ def plan(clock, alerts, casebook):
                 anchor=anchor,
                 context_states=spans(range(max(0, a - 2), min(n, b + 3))),
                 variable_masks=(
-                    [dict(chain_ids=chains, states=spans(ids), intervals=spans(affected))]
-                    if editable
-                    else []
+                    [dict(chain_ids=chains, states=spans(ids), intervals=spans(affected))] if editable else []
                 ),
                 changed_interval_budget=spans(affected),
                 derivative_halo=halo,
@@ -488,9 +490,7 @@ def plan(clock, alerts, casebook):
             )
         )
     windows.sort(
-        key=lambda w: tuple(
-            -w["rank"][k] for k in ("impact", "discrimination", "persistence_ns", "severity")
-        )
+        key=lambda w: tuple(-w["rank"][k] for k in ("impact", "discrimination", "persistence_ns", "severity"))
         + (w["review_first"]["pts"], w["case_id"])
     )
     rank_index = len(casebook.get("cases", []))

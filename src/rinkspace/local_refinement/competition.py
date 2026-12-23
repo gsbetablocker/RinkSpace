@@ -206,6 +206,38 @@ def paired_legs(run, writer, inputs, jobs, pools, admissible):
     return trials
 
 
+def paired_scores(job, rows, policy):
+    """Compute a predeclared tail statistic on exactly the same direct segments.
+    Proposal records keep the original median. No reweighting or model-based exclusions.
+    """
+    if "decision_stat" not in job:
+        return rows
+    require(job["objective"] == "blade" and job["decision_stat"] == "p95", "unsupported decision statistic")
+    limit = job["max_mean_increase_px"]
+    require(0 <= limit <= policy["uncertainty"], "invalid centre budget")
+    output = []
+    for row in rows:
+        if not row["parent"] and row["state"] != "eligible":
+            output.append(row)
+            continue
+        m = row["measurement"]
+        x = np.asarray(m["direct"], float)
+        require(
+            x.shape == (len(job["raw"]),)
+            and len(x) == m["n"] > 0
+            and np.isfinite(x).all()
+            and np.array_equal(x, m["paired"]),
+            "inconsistent paired cohort",
+        )
+        if row["parent"]:
+            origin = x
+        failures = list(row["failures"])
+        if np.mean(x - origin) > limit:
+            failures.append("centre_regression")
+        output.append(dict(row, measurement=dict(m, score=float(np.percentile(x, 95))), failures=failures))
+    return output
+
+
 def assess(run, writer, inputs, groups, veto_file=None):
     reasons, notes_by_window = {}, {}
     paired = []
@@ -228,6 +260,7 @@ def assess(run, writer, inputs, groups, veto_file=None):
     guards = read(writer.root / _asset(run, "plan", "ActionGuards")["path"])
     blocked = any(row["verdict"] in ("ambiguous", "regressed") for row in guards)
     jobs = {j["window"]: j for j in book["jobs"]}
+    groups = {k: paired_scores(jobs[k], rows, policy) for k, rows in groups.items()}
     choices = {}
     joint = []
     ledgers = []
@@ -390,9 +423,29 @@ def assess(run, writer, inputs, groups, veto_file=None):
                 comparison="paired",
                 regression=False,
             )
+            if "decision_stat" in job:
+                for which in ("before", "after"):
+                    difference[which].update(stat=job["decision_stat"])
             d.update(comparison=[difference], reason="Matched objective improved after physical screening")
             anchor = windows[key]["anchor"]
-            if job["mode"] == "interval_only":
+            if job["objective"] == "contact":
+                require(set(b["conflicts"]) < set(a["conflicts"]) and a["n"] == b["n"], "no contact witness")
+                d.update(
+                    basis="physical_counterexample",
+                    reason="Fewer independently annotated stance conflicts on the same states",
+                    action_guards=[
+                        dict(
+                            feature="contact_order",
+                            at=anchor,
+                            baseline_assumption="Parent contact height",
+                            evidence_ids=[best["id"], baseline["id"]],
+                            verdict="supported_change",
+                            reason="No new mismatched contact state",
+                            comparisons=[difference],
+                        )
+                    ],
+                )
+            elif job["mode"] == "interval_only":
                 d.update(
                     basis="physical_counterexample",
                     reason="Unsupported transverse travel at ice level",

@@ -108,6 +108,7 @@ def _interval(packet, chunk):
 def apply_pose(parent, chunks):
     q = parent[Q].copy()
     area = np.zeros(q.shape[:2], bool)
+    packet = dict(parent)
     for chunk in chunks:
         if chunk["mode"] == "interval_only":
             continue
@@ -127,6 +128,26 @@ def apply_pose(parent, chunks):
         rows = k[:, None]
         require(not area[rows, joints].any(), "overlapping controls require joint selection")
         area[rows, joints] = True
+        if "prox_k" in chunk:
+            x = chunk["prox_k"]
+            require(
+                chunk["mode"] == "contact_transfer"
+                and len(set(b)) == 1
+                and len(x) > 0
+                and x.dtype.kind in "iu"
+                and np.all(np.diff(x) > 0)
+                and set(x) <= set(k),
+                "proximal control domain",
+            )
+            sel = np.ix_(x, [0, 3, 2 - int(b[0])])
+            z = chunk["prox_quat"]
+            require(not area[sel].any() and z.shape == q[sel].shape, "proximal control overlap")
+            q[sel] = np.where((z * q[sel]).sum(-1, keepdims=True) < 0, -z, z)
+            area[sel] = True
+            if packet["pelvis_world_m"] is parent["pelvis_world_m"]:
+                packet["pelvis_world_m"] = packet["pelvis_world_m"].copy()
+            require(chunk["prox_pos"].shape == (len(x), 3), "pelvis shape")
+            packet["pelvis_world_m"][x] = chunk["prox_pos"]
         norm = np.linalg.norm(values, axis=-1, keepdims=True)
         require(np.isfinite(norm).all() and np.all(norm > 0), "invalid quaternion")
         # Keep already unit-length archived controls bit-for-bit.
@@ -138,7 +159,7 @@ def apply_pose(parent, chunks):
         return dict(parent), area, area[:, LEGS]
     require(RATE in parent, "missing derivative channel for pose splice")
     fixed, halo = bound_rates(parent[Q][:, LEGS], q[:, LEGS], seconds(parent), parent[RATE])
-    return dict(parent, local_quaternion=q, stance_local_rate_rad_s=fixed), area, halo
+    return dict(packet, local_quaternion=q, stance_local_rate_rad_s=fixed), area, halo
 
 
 def _contact_curves(camera, packet, entries, score, settings):

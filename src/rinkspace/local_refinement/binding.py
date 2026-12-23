@@ -339,4 +339,8 @@ def inspect_binding(path):
         intervals=len(times) - 1,
         within_shot_pairs=len(samples) - len({r["shot"] for r in rows}),
     )
+    if config.get("lineage"):
+        from .lineage import attach
+
+        attach(binding, config["lineage"], Path(config["data"]))
     return binding, clock

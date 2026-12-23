@@ -211,6 +211,10 @@ def execute(args):
     )
 
     stage = args.stage
+    if stage == "materials":
+        from .materials import collect
+
+        return PENDING, collect(args.requests, args.out)
     if stage == "validate":
         roots = read(args.roots) if args.roots else None
         with args.records.open(encoding="utf-8-sig") as stream:

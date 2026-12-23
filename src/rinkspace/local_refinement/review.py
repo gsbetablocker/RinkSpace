@@ -13,7 +13,7 @@ from .binding import read
 from .contracts import validate, envelope, require, PENDING
 from .workflow import _asset, _records, _file
 from .execution import replay
-from .competition import groups_for
+from .competition import groups_for, paired_scores
 from .proposals import chunk_for, build
 from calibration.program_tracking.body_tracking.local_refinement_candidates import (
     equipment,
@@ -227,6 +227,15 @@ def execute(args, run, writer, clock):
     inputs, target, _, patch, _ = replay(run)
     p, s, t, book = inputs
     source = _file(run, book["source"], str(p["source_sha256"]))
+    annotations = {}
+    material_ref = book.get("materials")
+    if material_ref:
+        require(material_ref in book["assets"], "missing material digest")
+        index = read(
+            _file(run, Path(run["request_file"]).parent / material_ref["path"], material_ref["sha256"])
+        )
+        require(index["source"]["sha256"] == str(p["source_sha256"]), "foreign materials")
+        annotations = {row["pts"]: row["active"] for row in index["association_only"]}
     jobs = {j["window"]: j for j in book["jobs"]}
     windows = {w["case_id"]: w for w in _records(run, "plan", "Window")}
     choices = run["stages"]["compare"]["summary"]["choices"]
@@ -235,6 +244,7 @@ def execute(args, run, writer, clock):
     stamps = [r["stamp"] for r in clock]
     for k, pool in groups_for(run).items():
         job = jobs[k]
+        pool = paired_scores(job, pool, policy)
         if job["side"] == "both" and "curve_side" not in job:
             anchor = job["frames"].index(job["anchor"])
             visible = {x["side"] for x in job["raw"] if x["i"] == anchor}
@@ -298,6 +308,10 @@ def execute(args, run, writer, clock):
                 for name, arr in coords.items()
             }
             note = "两侧身份仍须核看重叠与遮挡" if not reads else "读点含人工估读或检测，遮挡关系待核"
+            if annotations.get(pts):
+                note += "。" + " ".join(
+                    x["side"] + " · " + x["material"] + " " + x["reason"] for x in annotations[pts]
+                )
             items.append(
                 dict(
                     window_id=k,
@@ -308,7 +322,7 @@ def execute(args, run, writer, clock):
                     rival_overlays=[overlays[r] for r in rivals],
                     crop_xywh=box,
                     curve_ref=asset,
-                    evidence_ids=list(coords),
+                    evidence_ids=list(coords) + ([material_ref["sha256"]] if annotations.get(pts) else []),
                     role=role,
                     notes=[note]
                     + details
@@ -341,6 +355,11 @@ def execute(args, run, writer, clock):
                 comparison.get("vetoes", {}).get(row["id"])
                 or row.get("failure_reason", "")
                 or ", ".join(row["failures"])
+                or (
+                    "锁髋对照未触发联动"
+                    if row.get("activation") and not row["activation"]["physical_witness"]
+                    else ""
+                )
             )
             comparisons.append(
                 [
@@ -363,7 +382,7 @@ def execute(args, run, writer, clock):
                 rivals=rivals,
                 curves=curves,
                 rows=comparisons,
-                note=f"目标 {job['objective']} · 保护范围 {effect}。空缺表示该证据未提供。"
+                note=f"目标 {job['objective']} {job.get('decision_stat','')} · 保护范围 {effect}。空缺表示该证据未提供。"
                 + comparison.get("notes", {}).get(k, "")
                 + joint_note,
             )
@@ -381,7 +400,10 @@ def execute(args, run, writer, clock):
             )
         )
     index = writer.put(
-        "ReviewIndex", dict(qa=qa["record_id"], items=items, residuals=residuals, source=str(source))
+        "ReviewIndex",
+        dict(
+            qa=qa["record_id"], items=items, residuals=residuals, source=str(source), materials=material_ref
+        ),
     )
     html = writer.binary("Compare", page(panels, qa["payload"], t.time_base).encode("utf8"), ".html")
     record = dict(

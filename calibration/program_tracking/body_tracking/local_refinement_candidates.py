@@ -81,7 +81,8 @@ def association_only(detections, hypotheses, min_axis_px):
             uv = np.array(original["uv"], float)
             require(uv.shape in ((1, 2), (2, 2)) and np.isfinite(uv).all(), "image geometry")
             require(
-                c["material"] in ("shoe", "upper", "blade", "unknown", "boot", "toe_pick"),
+                c["material"]
+                in ("shoe", "upper", "blade", "unknown", "boot", "toe_pick", "sole", "bracket", "reflection"),
                 "unknown material",
             )
             blade = c["material"] == "blade" and original["material"] in ("blade", "unknown")
@@ -93,15 +94,13 @@ def association_only(detections, hypotheses, min_axis_px):
                 dict(
                     c,
                     original=original,
-                    segment=segment,
+                    segment=bool(segment),
                     ordered=bool(segment and original.get("ordered") and c["side"] != "unknown"),
                     uv=(uv if segment else uv.mean(0, keepdims=True)).tolist(),
                 )
             )
         answer.append(
-            dict(
-                active=rows, untouched=[v for v in detections if v["id"] not in {r["raw_id"] for r in rows}]
-            )
+            dict(active=rows, untouched=[v for v in detections if v["id"] not in {r["raw_id"] for r in rows}])
         )
     return answer
 
@@ -197,9 +196,7 @@ def equipment(packet):
     vertices = packet["skate_mesh_local_m"] * 1000
 
     def select(names):
-        return vertices[
-            :, np.unique(packet["skate_mesh_faces"][np.isin(packet["skate_mesh_parts"], names)])
-        ]
+        return vertices[:, np.unique(packet["skate_mesh_faces"][np.isin(packet["skate_mesh_parts"], names)])]
 
     steel = select(["steel_runner", "toe_pick_head"])
     landmarks = np.concatenate(
@@ -338,6 +335,105 @@ def free_leg(parent, score, camera, ids, b, obs, profile, solver):
     return dict(k=ids[1:-1], b=np.full(len(opt), b), quat=quat), stats
 
 
+def proximal_seed(parent, score, ids, side, settings):
+    """Swivel about the spine-to-stance-hip line, counter-rotate both hips and spine."""
+    require(side in ("L", "R") and len(ids) >= 5, "single moving side required")
+    fixed = 2 - "LR".index(side)
+    k = ids[2:-2]
+    cap = float(settings["max_mm"])
+    angle = float(settings["degrees"])
+    require(0 < abs(angle) <= settings["angle_limit_deg"] and np.isfinite(cap) and cap > 0, "swivel envelope")
+    j = score["joint"][k]
+    r = score["rotation"][k]
+    origin = j[:, 3]
+    axis = j[:, fixed] - origin
+    require((np.linalg.norm(axis, axis=-1) > 0).all(), "degenerate swivel")
+    ts = parent["motion_state_ns"][ids[1:-1]]
+    pulse = np.sin(np.pi * (ts[1:-1] - ts[0]) / (ts[-1] - ts[0])) ** 2
+    radius = np.linalg.norm(np.cross(unit(axis), j[:, 0] - origin), axis=1) * 1000
+    angle_rad = np.sign(angle) * min(abs(np.deg2rad(angle)), cap / max(cap, float(radius.max())))
+    turn = rotate(unit(axis) * (pulse * angle_rad)[:, None])
+    pos = origin + mv(turn, j[:, 0] - origin)
+    root = turn @ r[:, 0]
+    inner = root[:, None].swapaxes(-1, -2) @ r[:, 1:4]
+    quats = make_quat(np.concatenate([root[:, None], inner], axis=1))
+    seed = dict(parent, local_quaternion=parent[Q].copy(), pelvis_world_m=parent["pelvis_world_m"].copy())
+    old = seed[Q][k, :4]
+    seed[Q][k, :4] = np.where((quats * old).sum(-1, keepdims=True) < 0, -quats, quats)
+    seed["pelvis_world_m"][k] = pos
+    return seed, dict(
+        prox_k=k, prox_pos=pos, prox_quat=seed[Q][k][:, [0, 3, fixed]], prox_limit=np.asarray(cap)
+    )
+
+
+def proximal_audit(camera, parent, target, ids, side, cfg):
+    """Enforce the full root envelope and check stance geometry and the upper chain."""
+    old, new = [ProgrammeMotion.from_exposures(camera, p) for p in (parent, target)]
+    fixed = 1 - "LR".index(side)
+    t = old.times[ids]
+    steps = np.ceil(np.diff(t) / cfg["step_s"]).astype(int)
+    require((steps > 0).all(), "bad coupling resolution")
+    times = np.r_[
+        np.concatenate([np.linspace(a, b, int(n), endpoint=False) for a, b, n in zip(t, t[1:], steps)]), t[-1]
+    ]
+    steel, _ = equipment(parent)
+    shoe = steel[fixed][ConvexHull(steel[fixed]).vertices]
+    upper = [k for k in range(1, parent[Q].shape[1]) if k not in (1, 2, 4, 5, 7, 8, 10, 11)]
+    peak = np.zeros(6)
+    for start in range(0, len(times), 512):
+        x = times[start : start + 512]
+        a, b = old(x), new(x)
+        dj = (a["joints"] - b["joints"]) * 1000
+        dr = a["rotations"] - b["rotations"]
+        foot = 7 + fixed
+
+        def low(p):
+            return p["joints"][:, foot, 2] * 1000 + (p["rotations"][:, foot, 2] @ shoe.T).min(-1)
+
+        def length(v):
+            return float(np.linalg.norm(v, axis=-1).max())
+
+        # This bounds the change of transverse travel of *every* fixed material
+        # point by twice the maximum displacement, including both endpoints.
+        drift = length(dj[:, foot]) + np.linalg.norm(dr[:, foot], axis=(1, 2)).max() * length(shoe)
+        peak = np.maximum(
+            peak,
+            [
+                length(dj[:, 0]),
+                length(dj[:, upper]),
+                np.max(abs(dr[:, upper])),
+                np.max(abs(low(a) - low(b))),
+                2 * drift,
+                np.rad2deg(
+                    np.max(
+                        np.linalg.norm(
+                            Rotation.from_matrix(
+                                b["rotations"][:, 0] @ a["rotations"][:, 0].swapaxes(1, 2)
+                            ).as_rotvec(),
+                            axis=1,
+                        )
+                    )
+                ),
+            ],
+        )
+    limits = [
+        cfg["max_mm"],
+        cfg["upper_mm"],
+        cfg["upper_rotation"],
+        cfg["stance_mm"],
+        cfg["transverse_mm"],
+        cfg["angle_limit_deg"],
+    ]
+    require(np.isfinite(peak).all() and np.isfinite(limits).all(), "nonfinite swivel")
+    keys = ["pelvis_mm", "upper_mm", "upper_rotation", "stance_mm", "transverse_mm", "angle_deg"]
+    return dict(
+        samples=len(times),
+        maximum=dict(zip(keys, peak.tolist())),
+        limits=dict(zip(keys, limits)),
+        exceeded=[k for k, v, tol in zip(keys, peak, limits) if v > tol],
+    )
+
+
 def contact_transfer(parent, score, camera, ids, obs, profile, solver, seed=None, *, side_mask="both"):
     from .exposure_action_trial import separate_shoes
 
@@ -364,9 +460,7 @@ def contact_transfer(parent, score, camera, ids, obs, profile, solver, seed=None
         goal = z.copy()
         for i, h in cfg["height"]:
             goal[i] = h
-        mask = (
-            (goal > profile["free_height"]) & (z > profile["free_height"]) & np.array(cfg["movable"], bool)
-        )
+        mask = (goal > profile["free_height"]) & (z > profile["free_height"]) & np.array(cfg["movable"], bool)
         goal[[0, -1]] = z[[0, -1]]
         target, weight = image_terms(obs[side])
         c = camera.c[obs[side]["rows"]]
@@ -376,6 +470,21 @@ def contact_transfer(parent, score, camera, ids, obs, profile, solver, seed=None
         ).sum(1)
         target[swap, 3:] = target[swap, 4:2:-1]
         weight[:, 3:] /= profile["image_scale"]
+        along = obs[side].get("material_projection")
+        if along and "material_sigma_px" in profile:
+            along_axis = np.asarray(along["axis"], float)
+            along_value = np.asarray(along["scalar"], float)
+            along_valid = np.isfinite(along_value)
+            along_point = np.asarray(along["local_m"], float) * 1000
+            require(
+                along_axis.shape == (len(ids), 2)
+                and along_point.shape == (3,)
+                and along_value.shape == (len(ids),)
+                and profile["material_sigma_px"] > 0
+                and np.isfinite(along_axis[along_valid]).all()
+                and np.allclose(np.linalg.norm(along_axis[along_valid], axis=1), 1.0),
+                "material projection",
+            )
         widths = np.where(
             np.maximum(goal[:-1], goal[1:]) < profile["grounded"], profile["slip"], profile["loose"]
         )
@@ -414,6 +523,10 @@ def contact_transfer(parent, score, camera, ids, obs, profile, solver, seed=None
                 second(a) / profile["ankle_acc"],
                 second(a + mv(r, marks[b, 1])) / profile["shoe_acc"],
             ]
+            if along and "material_sigma_px" in profile:
+                uv = project(c, (a + mv(r, along_point))[..., None, :])[..., 0, :]
+                residual = np.where(along_valid, dot(uv, along_axis) - along_value, 0.0)
+                terms.append((residual / profile["material_sigma_px"])[..., None])
             if "toe_height_mm" in cfg:
                 pick = parent["skate_mesh_faces"][parent["skate_mesh_parts"] == "toe_pick_head"]
                 tooth = parent["skate_mesh_local_m"][b, np.unique(pick)] * 1000
@@ -460,9 +573,7 @@ def interval_only(parent, camera, lo, hi, side, settings):
     clock, d, r = (parent[IK + name] for name in ("ns", "delta", "rate"))
     if settings.get("rolling"):
         rows = primary(camera)
-        window = dict(
-            settings["rolling"], foot="LR"[side], frame_range=camera.frame[rows[[lo, hi]]].tolist()
-        )
+        window = dict(settings["rolling"], foot="LR"[side], frame_range=camera.frame[rows[[lo, hi]]].tolist())
         updated = rolling_support(camera, parent, [window], settings["subdivisions"])
         ticks = updated[IK + "ns"]
         idx = np.where((ticks >= nt[0]) & (ticks <= nt[-1]))[0]
@@ -546,9 +657,7 @@ def upper_chain(parent, score, ids, side, config):
             "unlock needs an independent counterexample",
         )
         orbit = brace.ArmOrbit(parent, poses, attitudes, side)
-        hand = project_rotation(
-            np.array(config.get("hand_orientation", score["rotation"][states, arm[-1]]))
-        )
+        hand = project_rotation(np.array(config.get("hand_orientation", score["rotation"][states, arm[-1]])))
         local = orbit.validate(np.asarray(config["orbit_degrees"]), np.asarray(config["wrist_m"]), hand)
         q = make_quat(local)
     else:
@@ -568,9 +677,7 @@ def upper_chain(parent, score, ids, side, config):
     if "pelvis_degrees" in config:
         more.append(0)
         chunks.append(make_quat(pelvis)[:, None])
-    return dict(
-        k=states, joints=np.r_[arm, np.asarray(more, dtype=int)], quat=np.concatenate(chunks, axis=1)
-    )
+    return dict(k=states, joints=np.r_[arm, np.asarray(more, dtype=int)], quat=np.concatenate(chunks, axis=1))
 
 
 def assemble(parent, camera, score, chunks, settings, *, protected=(), value_tol, rate_tol):
@@ -583,7 +690,12 @@ def assemble(parent, camera, score, chunks, settings, *, protected=(), value_tol
     support = parent["fitted_support"].copy() if "fitted_support" in parent else None
     intervals = set()
     leg, arm = [], []
+    limits = {}
     for d in chunks:
+        if "prox_k" in d:
+            require(d["mode"] == "coupled", "proximal mode")
+            limits.update({int(i): float(d["prox_limit"]) for i in d["prox_k"]})
+            d = dict(d, mode="contact_transfer")
         if d["mode"] == "contact_transfer":
             support[d["k"], d["b"]] = d["support"]
         if d["mode"] == "interval_only":
@@ -606,15 +718,11 @@ def assemble(parent, camera, score, chunks, settings, *, protected=(), value_tol
             sel = np.ix_(d["k"], d["joints"])
             require(not area[sel].any(), "overlapping arm writes")
             before = parent[Q][sel]
-            target[Q][sel] = (
-                np.where((before * d["quat"]).sum(-1, keepdims=True) < 0, -1.0, 1.0) * d["quat"]
-            )
+            target[Q][sel] = np.where((before * d["quat"]).sum(-1, keepdims=True) < 0, -1.0, 1.0) * d["quat"]
             area[sel] = True
     if IK + "ns" not in target and settings.get("floor_subdivisions"):
         use = np.any(area[:-1, LEGS] | area[1:, LEGS], axis=1)
-        target = between_exposure_clearance(
-            camera, target, sub=settings["floor_subdivisions"], intervals=use
-        )
+        target = between_exposure_clearance(camera, target, sub=settings["floor_subdivisions"], intervals=use)
     for d in leg:
         if d.get("rolling"):
             target = rolling_support(camera, target, d["rolling"], int(d["subdivisions"]))
@@ -623,6 +731,7 @@ def assemble(parent, camera, score, chunks, settings, *, protected=(), value_tol
         target,
         area,
         extra_intervals=intervals,
+        pelvis_limits=limits,
         protected=protected,
         metadata=dict.fromkeys(remove),
         value_tol=value_tol,

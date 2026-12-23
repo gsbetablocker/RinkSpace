@@ -54,9 +54,7 @@ def check_grid(times, actual, domain=None):
         "incomplete sweep",
     )
     require(
-        sum(seen.values()) + expected["components"]
-        == actual["unique_samples"]
-        == actual["expected_samples"]
+        sum(seen.values()) + expected["components"] == actual["unique_samples"] == actual["expected_samples"]
         and max(float((Fraction(times[k + 1]) - Fraction(times[k])) / steps) for k, steps in seen.items())
         <= actual["max_step_ns"]
         <= 100_000,
@@ -179,9 +177,7 @@ def curve_audits(diff, pose, permitted, policy, proof):
 
 
 def same(a, b):
-    return (
-        a.dtype == b.dtype and a.shape == b.shape and np.array_equal(a, b, equal_nan=a.dtype.kind in "fc")
-    )
+    return a.dtype == b.dtype and a.shape == b.shape and np.array_equal(a, b, equal_nan=a.dtype.kind in "fc")
 
 
 def verify_packet(
@@ -196,6 +192,7 @@ def verify_packet(
     metadata=None,
     support=None,
     allowed_grid=None,
+    pelvis_limits=None,
 ):
     """K is an explicit states × joints boolean array. Return a proof summary, not physical acceptance."""
     changed = set(parent) ^ set(target)
@@ -210,6 +207,32 @@ def verify_packet(
     curve_tick = IK + ("ns" if axis_key == "motion_state_ns" else "pts")
     curve_keys = [curve_tick, IK + "delta", IK + "rate"]
     permitted = {Q, RATE, "fitted_support", "skate_upper_coefficients", *curve_keys}
+    if pelvis_limits:
+        name = "pelvis_world_m"
+        a, b = parent[name], target[name]
+        require(a.dtype == b.dtype and a.shape == b.shape == (len(allowed), 3), "pelvis packet")
+        bound = np.zeros(len(a))
+        for i, mm in pelvis_limits.items():
+            require(
+                0 <= i < len(a)
+                and i not in protected
+                and allowed[i, 0]
+                and allowed[i, 3]
+                and np.isfinite(mm)
+                and mm > 0,
+                "pelvis permission",
+            )
+            bound[i] = mm
+        require(
+            same(a[bound == 0], b[bound == 0]) and np.all(np.linalg.norm(b - a, axis=1) * 1000 <= bound),
+            "pelvis envelope",
+        )
+        require(
+            set(np.flatnonzero(np.any(a != b, axis=1)))
+            <= set(np.flatnonzero(np.any(parent[Q][:, 0] != target[Q][:, 0], axis=1))),
+            "unpaired pelvis translation",
+        )
+        permitted.add(name)
     for key in parent.keys() & target.keys():
         if key not in permitted:
             require(same(parent[key], target[key]), "undeclared field: " + key)
@@ -339,9 +362,7 @@ def compare(candidate, policy):
         if candidate.get(key):
             reasons.append(key)
     for g in candidate.get("action_guards", []):
-        require(
-            g["verdict"] in ("preserved", "supported_change", "regressed", "ambiguous"), "guard verdict"
-        )
+        require(g["verdict"] in ("preserved", "supported_change", "regressed", "ambiguous"), "guard verdict")
         if g["verdict"] == "regressed":
             reasons.append("protected_action")
         if g["verdict"] == "ambiguous":

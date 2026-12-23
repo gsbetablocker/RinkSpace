@@ -90,6 +90,29 @@ python -B -m rinkspace local-refine review --run $run --view crops-curves
 
 在请求中附带 `grasp` 可启用全片掌指检查。`actions` 和 `field` 为绝对路径与 SHA-256 组成的资产引用，`sub` 为每区间正整数步数，`reference` 可指向同网格父版 CSV。所有引用也加入 `assets`。执行 `verify --scope full --execute` 后，`GripDistances` 逐手覆盖全部进入、保持及退出区间，`GripWitness` 按相位汇总五指、手掌、钢刃和鞋壳距离，并记录骨段命中和掌指网格变化。缺样、重复样点、时钟或手脚身份不一致会阻断对照。人工审阅仍需独立记录。
 
+### 从待审父包续算
+
+登记保持原样。给 inspect 的绑定描述符增加 `lineage`，其中 `base` 和 `base_sha256` 指向登记入口，`run` 用 `path`、`sha256` 和 `implementation` 固定前一轮清单及其实现摘要。`packet` 和 `fk` 分别引用带摘要的独立父包和配套 FK。`digest` 是前一轮 splice 的数组内容摘要。父包须位于数据根下。初次盘点与验收都会重放先前的增量，核对独立包、时钟、相机和父摘要。旧阶段的实现标识只能在明确固定的祖先重放中使用。常规 `--resume` 仍要求本轮实现和全部输入一致。保留原始父包、每轮清单及清单引用的输入与输出。
+
+### 材料与归属复核
+
+```powershell
+python -B -m rinkspace local-refine materials --requests $sourceList --out $images
+python -B -m rinkspace local-refine materials --requests $adjudication --out $images
+```
+
+第一轮按 `groups` 分组流式读取同源整数 PTS。每项有 `frame`、`pts`、绝对像素矩形 `box`（右下开区间）及 `raw`。源视频、观测轨迹与相机都要在 `assets` 内按摘要绑定。裁切保留未标注的 PNG。每条线的法向亮度剖面按 `radius_px` 展开，同时报告有效像素数。越界位置无值，亮度剖面本身不判定材料。
+
+下一轮的 `previous` 指向上一版 Materials 索引，`choices` 逐条声明原始编号、侧别、材料、判读理由及图像摘要。每条理由必须绑定当帧原图，可补充邻图。关联竞争禁止同一实体边重复认领。短投影、支架、反光和不明材料不提供钢刃方向。独立判断保留所有原始观测，变更拟合权重必须在请求中显式给出。把最终索引同时列入 `materials` 与 `assets`，审阅页会按 PTS 展示判读。
+
+### 近端约束与同组比较
+
+在 contact_transfer 窗显式声明 `allow_proximal` 和 `leg.both`、`pelvis`、`spine`。先提供独立的单侧锁髋对照。挑战项通过相同的 `side`、`profile`、滚动与采样参数、`locked` 和 `after` 指向该对照，另给 `swivel_degrees`。对照确有不可达、穿冰、硬碰撞、软表面越限、支撑或运动学退化才启动。普通像素残差与数值失败均不解锁。未触发的方案记为未决，保留原因。
+
+绕对侧髋与脊柱基点的连线施加平滑微旋，反向补偿支撑髋与脊柱，使两处锚点及其下游朝向在曝光节点保持不变。仅在窗内写入增量，额外检查骨盆位移和旋角、上身位置与方向、支撑刃高度及材料点横移变化上界。连续曲线上的补偿有插值误差，按策略 `proximal_limits` 逐项拒收越界方案。保护动作和抓刀区仍由不可写掩码隔离。可在任务中给出 `dynamic_budget`，限制单段及累计新增双足离冰毫秒数与相邻鞋体转角峰值增量。
+
+`material_projection` 可给出独立测量轴、沿轴坐标与鞋体材料点，`material_sigma_px` 控制该项拟合尺度。缺测保留为空。比较直接段时默认使用中位数，预设 `decision_stat=p95` 时按相同样本比较尾部，同时要求均值增加不超过 `max_mean_increase_px` 和观测不确定度。接触目标 `contact` 仅计已知接触状态的去重冲突数。必须是严格子集，分脚新增冲突在执行验收时继续拦截。
+
 ### 回归复现
 
 `python -B scripts/verify_local_refinement_phase2b.py --repo <只读登记仓> --data <数据根> --out <任务输出根>` 在 phase2b_final 子目录建立回归，按上述 CLI 解析和执行各阶段。可用 `--case wang` 或 `--case okada` 分开执行，用 `--report-only` 在两者完成后重新校验并生成汇总和受控上肢回归。历史范围、读点策略、搜索尺度与期望仅放在回归脚本和测试夹具中。阶段 III 可以从本轮的逐行残差、候选配方、失败证据和对应原片索引选择复核窗口，在新的 run 里提交经确认的关联及动作保护依据。
